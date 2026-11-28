@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
-import { Building2, Database, GraduationCap, Palette, SlidersHorizontal, Sparkles, Trophy, Dumbbell } from "lucide-react";
+import { Building2, Database, GraduationCap, PanelBottom, Palette, SlidersHorizontal, Sparkles, Trophy, Dumbbell } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { useProfil } from "@/lib/use-profil";
 import { usePreferences } from "@/lib/preferences-context";
@@ -19,6 +19,8 @@ import { AbmeldenZeile } from "@/components/profile/abmelden-zeile";
 import { SupportButton } from "@/components/support-button";
 import { RechtlicheLinks } from "@/components/rechtliche-links";
 import { ladeSportarten } from "@/lib/sportarten";
+import { useVorschauVereinsleben } from "@/lib/system-features";
+import { LeisteSheet, useLeistenKontext } from "@/components/profile/leiste-sheet";
 
 /**
  * Das Profil als Einstellungsliste (wie die iOS-Einstellungen): Jede Zeile
@@ -35,6 +37,10 @@ export default function ProfilePage() {
   const { theme } = useTheme();
   const neuerungenUngelesen = useNeuerungenUngelesen();
   const [sportarten, setSportarten] = useState<Sport[] | null>(null);
+  // Vorschau Vereinsleben: Auswahl der unteren Leiste (gilt je Konto, daher auch am Rechner einstellbar).
+  const vorschau = useVorschauVereinsleben();
+  const leistenKontext = useLeistenKontext(vorschau);
+  const [leisteOffen, setLeisteOffen] = useState(false);
 
   useEffect(() => {
     // Nur für die Vorschau "BH, Fährte"; fällt der Abruf aus, fehlt die Vorschau.
@@ -85,6 +91,14 @@ export default function ProfilePage() {
           titel={t("Funktionen")}
           vorschau={vorschauFunktionen(preferences.disabledModules, isTrainer, t)}
         />
+        {vorschau && (
+          <ListenZeile
+            onClick={() => setLeisteOffen(true)}
+            icon={PanelBottom}
+            titel={t("Untere Leiste")}
+            vorschau={preferences.bottomNavItems === null ? t("Vorgabe") : t("Angepasst")}
+          />
+        )}
       </ListenGruppe>
 
       {/* Angemeldete Nutzer sehen die Fußzeile der öffentlichen Seiten nie -
@@ -118,6 +132,8 @@ export default function ProfilePage() {
       <RechtlicheLinks />
 
       <AbmeldenZeile />
+
+      {vorschau && <LeisteSheet offen={leisteOffen} onSchliessen={() => setLeisteOffen(false)} kontext={leistenKontext} />}
     </div>
   );
 }

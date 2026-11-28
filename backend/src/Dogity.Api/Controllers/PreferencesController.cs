@@ -1,3 +1,4 @@
+using Dogity.Api.Hosting;
 using Dogity.Application.Preferences;
 using Dogity.Infrastructure.Identity;
 using Microsoft.AspNetCore.Authorization;
@@ -60,6 +61,12 @@ public class PreferencesController(IPreferenceService preferences, UserManager<A
     [HttpPut("color-safe")]
     public async Task<IActionResult> UpdateColorSafe(UpdateColorSafeRequest request, CancellationToken ct) =>
         FromResult(await preferences.UpdateColorSafeAsync(CurrentUserId, request, ct));
+
+    /// <summary>Untere Leiste am Telefon (Vorschau Vereinsleben): welche wählbaren Einträge erscheinen.</summary>
+    [VorschauVereinsleben]
+    [HttpPut("bottom-nav")]
+    public async Task<IActionResult> UpdateBottomNav(UpdateBottomNavRequest request, CancellationToken ct) =>
+        FromResult(await preferences.UpdateBottomNavAsync(CurrentUserId, request, ct));
 
     /// <summary>Zeitzone des Geräts, vom Frontend nach der Anmeldung gemeldet - "heute" und Ruhezeiten rechnen danach.</summary>
     [HttpPut("time-zone")]

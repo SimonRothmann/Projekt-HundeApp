@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { adminNavItem, bottomNavItems, profileNavItem, statsNavItem, trainerNavItem } from "@/components/nav/nav-items";
+import { adminNavItem, bottomNavItems, profileNavItem, statsNavItem, trainerNavItem, vereinNavItem } from "@/components/nav/nav-items";
 import { useAuth } from "@/lib/auth-context";
 import { usePreferences } from "@/lib/preferences-context";
 import { useT } from "@/lib/i18n";
 import { useNeuerungenUngelesen } from "@/lib/neuerungen-gelesen";
+import { leistenEintraege, type LeistenSchluessel } from "@/lib/leiste";
+import { useVorschauVereinsleben } from "@/lib/system-features";
 
 // Tailwind muss Klassennamen als Literal im Quellcode sehen, um sie ins CSS
 // aufzunehmen - eine zur Laufzeit interpolierte Klasse wie `grid-cols-${n}`
@@ -61,8 +63,9 @@ const PILL_WIDTH_CLASS = (anzahl: number) => (anzahl >= 6 ? "max-w-12" : "max-w-
 
 export function BottomNav() {
   const pathname = usePathname();
-  const { user, isTrainer } = useAuth();
-  const { moduleEnabled } = usePreferences();
+  const { user, isTrainer, clubMember } = useAuth();
+  const { moduleEnabled, preferences } = usePreferences();
+  const vorschau = useVorschauVereinsleben();
   const t = useT();
   // Punkt am Profil-Reiter, solange die laufende Fassung ungelesen ist (die
   // Neuerungen stehen im Profil; die Startseite zeigt dafür keine Karte mehr).
@@ -73,15 +76,25 @@ export function BottomNav() {
   // Höchstens fünf Ziele für die meisten (Material: drei bis fünf; Apple:
   // weniger Tabs sind leichter). Vorher sieben bei 54 px je Feld. Keine
   // Aktion in der Leiste - Erfassen steht als Kachel auf der Startseite.
+  //
+  // Home und Profil sind fest; dazwischen stehen die waehlbaren Einträge (lib/leiste.ts): bei
+  // ausgeschalteter Vorschau wie bisher, sonst nach Auswahl der Person, höchstens vier.
+  const [home] = bottomNavItems;
+  const waehlbar: Record<LeistenSchluessel, typeof home> = {
+    hunde: bottomNavItems[1],
+    verein: vereinNavItem,
+    trainer: trainerNavItem,
+    statistiken: statsNavItem,
+    admin: adminNavItem,
+  };
   const navItems = [
-    ...bottomNavItems,
-    ...(isTrainer ? [trainerNavItem] : []),
-    statsNavItem,
-    ...(user?.roles.includes("ADMIN") ? [adminNavItem] : []),
+    home,
+    ...leistenEintraege(
+      { vorschau, clubMember, istTrainer: isTrainer, istAdmin: !!user?.roles.includes("ADMIN"), modulAn: moduleEnabled },
+      preferences.bottomNavItems,
+    ).map((s) => waehlbar[s]),
     profileNavItem,
-  ].filter(
-    (item) => !item.module || moduleEnabled(item.module),
-  );
+  ];
 
   return (
     <nav data-bottom-nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border/60 bg-background/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl supports-backdrop-filter:bg-background/60 md:hidden print:hidden">

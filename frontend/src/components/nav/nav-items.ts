@@ -42,4 +42,6 @@ export const profileNavItem: NavItem = { href: "/profile", label: uebersetzbar("
 // (siehe TODO.md "Rollenswitch": rein datengetrieben, keine eigene
 // Identity-Rolle nötig - useAuth().isTrainer/roles entscheidet).
 export const trainerNavItem: NavItem = { href: "/trainer", label: uebersetzbar("Trainer"), icon: Users, module: MODULE.gruppentraining };
+/** Reiter "Verein" (Vorschau Vereinsleben): das Zuhause der Mitglieder; die Seitenleiste behält zusätzlich "Vereine". */
+export const vereinNavItem: NavItem = { href: "/verein", label: uebersetzbar("Verein"), icon: Building2 };
 export const adminNavItem: NavItem = { href: "/admin", label: uebersetzbar("Admin"), icon: ShieldCheck };

@@ -30,6 +30,9 @@ public class ClubService(IApplicationDbContext db, IUserLookupService userLookup
     public Task<bool> ManagesMembersAsync(Guid userId, CancellationToken ct = default) =>
         db.CanManageMembersAnywhereAsync(userId, ct);
 
+    public Task<bool> IsMemberAnywhereAsync(Guid userId, CancellationToken ct = default) =>
+        db.ClubMemberships.AnyAsync(m => m.UserId == userId && m.Status == ClubMembershipStatus.Approved, ct);
+
     private async Task<IReadOnlyList<ClubDto>> MeineVereineAsync(Guid userId, ClubRole mitRolle, CancellationToken ct)
     {
         // Die eigene Rollenmenge kommt gleich mit der Abfrage; die Rechte daraus

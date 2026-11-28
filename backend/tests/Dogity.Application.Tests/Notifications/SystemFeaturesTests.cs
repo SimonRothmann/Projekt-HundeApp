@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Dogity.Api.Controllers;
+using Dogity.Application.Common;
 using Dogity.Application.Notifications;
 using Dogity.Infrastructure.Email;
 using Dogity.Infrastructure.Notifications;
@@ -20,8 +21,8 @@ public class SystemFeaturesTests
     private const string PrivateKey = "PRIVATER-SCHLUESSEL-geheim";
     private const string SmtpPasswort = "SMTP-PASSWORT-geheim";
 
-    private static SystemController Controller(SmtpSettings smtp, PushSettings push) =>
-        new(new NotificationChannels(Options.Create(smtp), Options.Create(push)));
+    private static SystemController Controller(SmtpSettings smtp, PushSettings push, bool vorschau = false) =>
+        new(new NotificationChannels(Options.Create(smtp), Options.Create(push)), new Vorschau(vorschau));
 
     private static SystemFeaturesDto Antwort(SystemController controller) =>
         Assert.IsType<SystemFeaturesDto>(Assert.IsType<OkObjectResult>(controller.Features().Result).Value);
@@ -71,10 +72,16 @@ public class SystemFeaturesTests
         Assert.DoesNotContain("brevo", json);
         Assert.DoesNotContain("benutzer@example.org", json);
         Assert.DoesNotContain("mailto:", json);
-        // Genau diese zwei Felder - ein neues Feld ist eine bewusste Entscheidung.
+        // Genau diese Felder - ein neues Feld ist eine bewusste Entscheidung (VorschauVereinsleben: Wahrheitswert, siehe Vorschau).
         using var dokument = JsonDocument.Parse(json);
-        Assert.Equal(["Email", "PushPublicKey"], dokument.RootElement.EnumerateObject().Select(p => p.Name).Order());
+        Assert.Equal(["Email", "PushPublicKey", "VorschauVereinsleben"], dokument.RootElement.EnumerateObject().Select(p => p.Name).Order());
     }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void VorschauVereinsleben_FolgtDemSchalter(bool schalter) =>
+        Assert.Equal(schalter, Antwort(Controller(new SmtpSettings(), new PushSettings(), schalter)).VorschauVereinsleben);
 
     [Fact]
     public void Endpunkt_IstAnonymErreichbar()

@@ -2142,6 +2142,10 @@ namespace Dogity.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("BottomNavItems")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
                     b.Property<bool>("ColorSafe")
                         .HasColumnType("boolean");
 

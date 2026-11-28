@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { coreNavItems, profileNavItem, trainerNavItem, adminNavItem } from "@/components/nav/nav-items";
+import { coreNavItems, profileNavItem, trainerNavItem, adminNavItem, vereinNavItem } from "@/components/nav/nav-items";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { NotificationBell } from "@/components/nav/notification-bell";
 import { useAuth } from "@/lib/auth-context";
@@ -12,10 +12,12 @@ import { PawPrint } from "lucide-react";
 import { EnvBadge } from "@/components/env-badge";
 import { useT } from "@/lib/i18n";
 import { useNeuerungenUngelesen } from "@/lib/neuerungen-gelesen";
+import { useVorschauVereinsleben } from "@/lib/system-features";
 
 export function SidebarNav() {
   const pathname = usePathname();
-  const { user, isTrainer } = useAuth();
+  const { user, isTrainer, clubMember } = useAuth();
+  const vorschau = useVorschauVereinsleben();
   const { moduleEnabled } = usePreferences();
   const t = useT();
   const neuerungenUngelesen = useNeuerungenUngelesen();
@@ -23,6 +25,8 @@ export function SidebarNav() {
   // aus dem Menü.
   const items = [
     ...coreNavItems,
+    // Vorschau Vereinsleben: "Verein" (das Zuhause der Mitglieder) steht zusätzlich zu "Vereine" (Liste, Beitritt).
+    ...(vorschau && clubMember ? [vereinNavItem] : []),
     ...(isTrainer ? [trainerNavItem] : []),
     profileNavItem,
     ...(user?.roles.includes("ADMIN") ? [adminNavItem] : []),

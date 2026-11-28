@@ -13,6 +13,8 @@ export type SystemFeatures = {
   email: boolean;
   /** Öffentlicher VAPID-Schlüssel; null = Push nicht eingerichtet. */
   pushPublicKey: string | null;
+  /** Vorschau-Schalter "Vereinsleben" (Dogity 2.0): an auf Test, aus auf Prod - blendet die neuen Einstiege ein. */
+  vorschauVereinsleben: boolean;
 };
 
 let abruf: Promise<SystemFeatures> | null = null;
@@ -52,4 +54,9 @@ export function useSystemFeatures(): SystemFeatures | null {
   }, []);
 
   return features;
+}
+
+/** Ob die Vorschau "Vereinsleben" an ist; false, solange der Server nicht geantwortet hat (dann bleibt alles wie bisher). */
+export function useVorschauVereinsleben(): boolean {
+  return useSystemFeatures()?.vorschauVereinsleben === true;
 }

@@ -115,6 +115,14 @@ public class UserPreference : Entity
     /// </summary>
     public string? TimeZone { get; set; }
 
+    /// <summary>
+    /// Gewählte Einträge der unteren Leiste am Telefon als kommagetrennte Schlüssel in fester Reihenfolge
+    /// ("hunde,verein"; siehe Application.Preferences.Leiste). Null = Vorgabe, leer = nur die festen
+    /// Einträge. Eine Einstellung des Menschen und nicht des Geräts: Wer die Leiste ändert, will sie
+    /// auf jedem Handy so.
+    /// </summary>
+    public string? BottomNavItems { get; set; }
+
     public ICollection<UserDisabledModule> DisabledModules { get; set; } = new List<UserDisabledModule>();
     public ICollection<UserSportSelection> Sports { get; set; } = new List<UserSportSelection>();
 }

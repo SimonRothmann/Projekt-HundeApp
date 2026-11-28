@@ -13,6 +13,7 @@ public class UserPreferenceConfiguration : IEntityTypeConfiguration<UserPreferen
         builder.Property(p => p.Locale).HasMaxLength(10);
         builder.Property(p => p.Country).HasMaxLength(2);
         builder.Property(p => p.TimeZone).HasMaxLength(Ortszeit.ZoneMaxLaenge);
+        builder.Property(p => p.BottomNavItems).HasMaxLength(100);
 
         // Vorgabe "ja": Bestehende Zeilen bekommen mit der Migration true - wer
         // vorher nichts eingestellt hat, hat auch nichts abgelehnt.

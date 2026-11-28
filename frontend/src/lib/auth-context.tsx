@@ -23,6 +23,8 @@ type AuthContextValue = {
   // Ob die Person in einem Verein Mitglieder verwaltet (Mitgliederverwaltung,
   // Verwaltung) - auch ohne Trainer-Rolle. null = noch nicht ermittelt.
   managesMembers: boolean | null;
+  // Mitglied in mindestens einem Verein (Mitgliedschaft angenommen) - für den Reiter "Verein". null = noch nicht ermittelt.
+  clubMember: boolean | null;
   unreadNotificationCount: number;
   refreshUnreadNotificationCount: () => void;
   login: (email: string, password: string) => Promise<void>;
@@ -48,6 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const [isTrainer, setIsTrainer] = useState<boolean | null>(null);
   const [managesMembers, setManagesMembers] = useState<boolean | null>(null);
+  const [clubMember, setClubMember] = useState<boolean | null>(null);
   const [unreadNotificationCount, setUnreadNotificationCount] = useState(0);
   // Ob der Zähler schon einmal vom Server kam. Bis dahin ist die 0 nur der
   // Startwert - sie am App-Symbol anzuzeigen hieße, eine per Push gesetzte
@@ -74,11 +77,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let wiederholung: ReturnType<typeof setTimeout> | undefined;
     function ermittle(nochmal: boolean) {
       api
-        .get<{ isTrainer: boolean; managesMembers: boolean }>("/api/groups/my-trainer-status")
+        .get<{ isTrainer: boolean; managesMembers: boolean; clubMember: boolean }>("/api/groups/my-trainer-status")
         .then((res) => {
           if (cancelled) return;
           setIsTrainer(res.isTrainer);
           setManagesMembers(res.managesMembers);
+          setClubMember(res.clubMember);
         })
         .catch(() => {
           // Ein Fehler heißt "unbekannt" (null), nicht "kein Trainer": Sonst
@@ -231,6 +235,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
     setIsTrainer(null);
     setManagesMembers(null);
+    setClubMember(null);
     setUnreadNotificationCount(0);
     setZaehlerBekannt(false);
   }
@@ -242,6 +247,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isLoading,
         isTrainer,
         managesMembers,
+        clubMember,
         unreadNotificationCount,
         refreshUnreadNotificationCount,
         login,

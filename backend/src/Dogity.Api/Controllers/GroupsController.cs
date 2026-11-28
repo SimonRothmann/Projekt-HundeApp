@@ -19,7 +19,9 @@ public class GroupsController(IGroupService groupService, IClubService clubServi
         var isTrainer = await groupService.IsTrainerAsync(CurrentUserId, ct);
         // Auch ohne Trainer-Rolle gibt es Offenes: die Beitrittsanfragen der Mitgliederverwaltung.
         var managesMembers = await clubService.ManagesMembersAsync(CurrentUserId, ct);
-        return Ok(new { isTrainer, managesMembers });
+        // Für den Reiter "Verein" (Vorschau Vereinsleben): Mitglied in mindestens einem Verein.
+        var clubMember = await clubService.IsMemberAnywhereAsync(CurrentUserId, ct);
+        return Ok(new { isTrainer, managesMembers, clubMember });
     }
 
     /// <summary>Zahlen für "Zu erledigen" auf der Trainer-Übersicht (siehe TrainerOpenCountsService).</summary>

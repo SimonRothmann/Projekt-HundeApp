@@ -112,6 +112,9 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     options.KnownProxies.Clear();
 });
 
+// Vorschau-Schalter (Standard aus), siehe Dogity.Application.Common.Vorschau und docs/BETRIEB.md.
+builder.Services.AddSingleton(new Dogity.Application.Common.Vorschau(builder.Configuration.GetValue<bool>("Vorschau:Vereinsleben")));
+
 // Zähler je E-Mail-Adresse für die Anmeldung, siehe AnmeldeDrossel.
 builder.Services.AddSingleton(_ => new AnmeldeDrossel());
 

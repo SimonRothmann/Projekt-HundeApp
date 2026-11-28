@@ -1790,6 +1790,8 @@ export type UserPreferences = {
   colorSafe: boolean;
   /** Zeitzone des Geräts (IANA-Kennung), vom Gerät gemeldet; null = noch nicht gemeldet, es gilt Europe/Berlin. */
   timeZone: string | null;
+  /** Gewählte Einträge der unteren Leiste am Telefon (siehe lib/leiste.ts); null = Vorgabe. */
+  bottomNavItems: string[] | null;
 };
 
 /** Ein wählbarer Geltungsbereich - Spiegel von Application/Sports/CountryDto. */

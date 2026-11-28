@@ -3,6 +3,7 @@ using Dogity.Application.Common;
 using Dogity.Application.Community;
 using Dogity.Application.Learning;
 using Dogity.Application.Notifications;
+using Dogity.Application.Preferences;
 using Dogity.Domain.Community;
 using Dogity.Domain.Dogs;
 using Dogity.Domain.Notifications;
@@ -188,7 +189,8 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
                     einstellung.StepLengthCm,
                     einstellung.ReminderTrainingNotes,
                     einstellung.ColorSafe,
-                    einstellung.TimeZone),
+                    einstellung.TimeZone,
+                    Leiste.Lesen(einstellung.BottomNavItems)),
             hunde.Select(hund =>
             {
                 var rolle = besitz.First(b => b.DogId == hund.Id);

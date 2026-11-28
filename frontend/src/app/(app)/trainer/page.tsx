@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { MyGroupsSection } from "@/components/trainer/my-groups-section";
+import { Werkzeug } from "@/components/trainer/werkzeug";
 import { NextSessionCard } from "@/components/trainer/next-session-card";
 import { SupervisedDogsSection } from "@/components/trainer/supervised-dogs-section";
 
@@ -120,33 +121,5 @@ export default function TrainerPage() {
         </section>
       )}
     </div>
-  );
-}
-
-function Werkzeug({
-  href,
-  icon: Icon,
-  titel,
-  zeile,
-}: {
-  href: string;
-  icon: typeof ClipboardList;
-  titel: string;
-  zeile: string;
-}) {
-  return (
-    <li>
-      <Link
-        href={href}
-        className="flex min-w-0 items-center gap-3 px-4 py-3 transition-colors hover:bg-accent/30 coarse:min-h-14"
-      >
-        <Icon className="size-5 shrink-0 text-primary-text" />
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-sm font-medium">{titel}</span>
-          <span className="text-xs text-muted-foreground [overflow-wrap:anywhere]">{zeile}</span>
-        </span>
-        <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
-      </Link>
-    </li>
   );
 }

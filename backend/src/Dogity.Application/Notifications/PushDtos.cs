@@ -14,4 +14,5 @@ public record UnsubscribePushRequest(string Endpoint);
 /// <summary>Antwort von <c>GET /api/system/features</c>: nur, was die Oberfläche zum Anzeigen braucht - keine Geheimnisse.</summary>
 /// <param name="Email">Ob der Server E-Mails versendet (Text der Seite "Passwort vergessen").</param>
 /// <param name="PushPublicKey">Öffentlicher VAPID-Schlüssel; null = Push nicht eingerichtet.</param>
-public record SystemFeaturesDto(bool Email, string? PushPublicKey);
+/// <param name="VorschauVereinsleben">Vorschau-Schalter "Vereinsleben" (Dogity 2.0): an auf Test, aus auf Prod.</param>
+public record SystemFeaturesDto(bool Email, string? PushPublicKey, bool VorschauVereinsleben = false);

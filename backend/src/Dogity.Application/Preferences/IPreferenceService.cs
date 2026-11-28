@@ -39,6 +39,9 @@ public interface IPreferenceService
     /// <summary>Farbsichere Darstellung ein-/ausschalten, siehe <see cref="Dogity.Domain.Preferences.UserPreference.ColorSafe"/>.</summary>
     Task<Result> UpdateColorSafeAsync(Guid userId, UpdateColorSafeRequest request, CancellationToken ct = default);
 
+    /// <summary>Gewählte Einträge der unteren Leiste speichern (null = Vorgabe), siehe <see cref="Leiste"/>.</summary>
+    Task<Result> UpdateBottomNavAsync(Guid userId, UpdateBottomNavRequest request, CancellationToken ct = default);
+
     /// <summary>
     /// Merkt sich die Zeitzone des Geräts (IANA-Kennung) - siehe <see cref="Dogity.Domain.Preferences.UserPreference.TimeZone"/>.
     /// Unbekannte Kennungen werden abgelehnt; leer stellt die Vereinszeit wieder her.

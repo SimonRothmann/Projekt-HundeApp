@@ -1,3 +1,4 @@
+using Dogity.Application.Common;
 using Dogity.Application.Notifications;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -10,7 +11,7 @@ namespace Dogity.Api.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/system")]
-public class SystemController(INotificationChannels channels) : ControllerBase
+public class SystemController(INotificationChannels channels, Vorschau vorschau) : ControllerBase
 {
     /// <summary>
     /// Nur Wahrheitswerte und der ÖFFENTLICHE VAPID-Schlüssel - keine
@@ -20,5 +21,5 @@ public class SystemController(INotificationChannels channels) : ControllerBase
     [AllowAnonymous]
     [HttpGet("features")]
     public ActionResult<SystemFeaturesDto> Features() =>
-        Ok(new SystemFeaturesDto(channels.EmailAktiv, channels.PushPublicKey));
+        Ok(new SystemFeaturesDto(channels.EmailAktiv, channels.PushPublicKey, vorschau.Vereinsleben));
 }

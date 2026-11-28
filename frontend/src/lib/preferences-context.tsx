@@ -44,6 +44,7 @@ const VORGABE: UserPreferences = {
   stepLengthCm: null,
   colorSafe: false,
   timeZone: null,
+  bottomNavItems: null,
 };
 
 const PreferencesContext = createContext<PreferencesValue | undefined>(undefined);

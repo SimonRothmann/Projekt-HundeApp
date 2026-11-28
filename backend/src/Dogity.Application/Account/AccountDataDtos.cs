@@ -59,7 +59,9 @@ public record EinstellungenExportDto(
     bool ErinnerungMerkzettel = true,
     bool FarbsichereDarstellung = false,
     // Zeitzone des Geräts (IANA-Kennung); null = Vereinszeit (Europe/Berlin).
-    string? Zeitzone = null);
+    string? Zeitzone = null,
+    // Gewählte Einträge der unteren Leiste am Telefon; null = Vorgabe.
+    IReadOnlyList<string>? UntereLeiste = null);
 
 /// <summary>
 /// Eine versendete Erinnerung - der Merkzettel gegen Doppelversand. Der Text steht

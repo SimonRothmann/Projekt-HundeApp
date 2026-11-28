@@ -155,6 +155,9 @@ services:
       # jedem Start (siehe Program.cs).
       ASPNETCORE_ENVIRONMENT: Staging
       Demo__Aktiv: "true"
+      # Vorschau-Schalter (siehe docs/BETRIEB.md): Dogity 2.0 "Vereinsleben"
+      # sammelt sich auf master und läuft auf Test; Prod lässt ihn aus.
+      Vorschau__Vereinsleben: "true"
       Cors__AllowedOrigins__0: "https://${TEST_DOMAIN}"
       ConnectionStrings__Default: "Host=postgres;Database=dogity_test;Username=dogity_test;Password=${DOGITY_TEST_DB_PASSWORD};Maximum Pool Size=20"
       Jwt__Secret: ${TEST_JWT_SECRET}

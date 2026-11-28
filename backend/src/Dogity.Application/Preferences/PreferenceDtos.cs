@@ -19,6 +19,7 @@ namespace Dogity.Application.Preferences;
 /// <param name="StepLengthCm">Schrittlänge in cm (40 bis 120) für die Umrechnung der Fährtenlänge in Schritte, null = Standard (75).</param>
 /// <param name="ColorSafe">Farbsichere Darstellung (Ampel in Blau, Gelb, Rot) für Rot-Grün-Schwäche. Vorgabe: aus.</param>
 /// <param name="TimeZone">Zeitzone des Geräts (IANA-Kennung), null = Vereinszeit (Europe/Berlin).</param>
+/// <param name="BottomNavItems">Gewählte Einträge der unteren Leiste (siehe <see cref="Leiste"/>), null = Vorgabe.</param>
 public record UserPreferenceDto(
     string? Locale,
     string? Country,
@@ -35,7 +36,8 @@ public record UserPreferenceDto(
     int? StepLengthCm = null,
     bool ReminderTrainingNotes = true,
     bool ColorSafe = false,
-    string? TimeZone = null);
+    string? TimeZone = null,
+    IReadOnlyList<string>? BottomNavItems = null);
 
 public record UpdateModulesRequest(IReadOnlyList<string> DisabledModules);
 public record UpdateSportsRequest(IReadOnlyList<Guid> SportIds);
@@ -44,6 +46,9 @@ public record UpdateCountryRequest(string? Country);
 public record UpdateFontScaleRequest(string? FontScale);
 public record UpdateEmailNotificationsRequest(bool Enabled);
 public record UpdateColorSafeRequest(bool Enabled);
+
+/// <summary>Gewählte Einträge der unteren Leiste; null setzt auf die Vorgabe zurück.</summary>
+public record UpdateBottomNavRequest(IReadOnlyList<string>? Items);
 
 /// <summary>Zeitzone des Geräts als IANA-Kennung; null oder leer setzt auf die Vereinszeit zurück.</summary>
 public record UpdateTimeZoneRequest(string? TimeZone);

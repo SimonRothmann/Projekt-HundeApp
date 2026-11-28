@@ -504,6 +504,25 @@ Wer es später doch will, beginnt beim Backend allein (ohne Katalog-Abhängigkei
 und lässt `deploy-*.sh` das Image zum Commit ziehen und nur bei Fehlen wie heute
 bauen.
 
+## Vorschau-Schalter
+
+Dogity 2.0 ("Vereinsleben") entsteht in vielen Paketen auf master. Damit Prod
+dazwischen unverändert bleibt, hängt alles Neue an der Einstellung
+`Vorschau:Vereinsleben` (Umgebungsvariable `Vorschau__Vereinsleben`, Standard
+`false`):
+
+- **Test** schaltet ihn in `docker-compose.yml` an, **Prod** nicht (das Prod-
+  Backend bekommt die Variable nicht). Lokal schaltet ihn das Startprofil
+  `http` in `backend/src/Dogity.Api/Properties/launchSettings.json` an.
+- Aus: Neue Endpunkte antworten mit 404 (Attribut `[VorschauVereinsleben]`),
+  `GET /api/system/features` meldet `vorschauVereinsleben: false`, und das
+  Frontend blendet die neuen Einstiege aus.
+- **Migrationen nur additiv** (neue Spalte nullable oder mit Vorgabe, neue
+  Tabelle): Sie laufen bei jedem Deploy auch auf Prod, ohne dass dort etwas
+  zu sehen wäre.
+- Beim Release 2.0 den Schalter für Prod einschalten oder samt Attribut und
+  Frontend-Abfragen entfernen.
+
 ## Wartung
 
 Dogity ist bei jedem Deploy rund 22 Sekunden nicht erreichbar. Wird eine

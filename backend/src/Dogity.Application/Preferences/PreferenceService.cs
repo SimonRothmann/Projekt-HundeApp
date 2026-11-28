@@ -42,7 +42,28 @@ public class PreferenceService(IApplicationDbContext db) : IPreferenceService
                 eintrag.StepLengthCm,
                 eintrag.ReminderTrainingNotes,
                 eintrag.ColorSafe,
-                eintrag.TimeZone));
+                eintrag.TimeZone,
+                Leiste.Lesen(eintrag.BottomNavItems)));
+    }
+
+    public async Task<Result> UpdateBottomNavAsync(Guid userId, UpdateBottomNavRequest request, CancellationToken ct = default)
+    {
+        IReadOnlyList<string>? gewaehlt = null;
+        if (request.Items is not null)
+        {
+            // Anders als bei den Modulen wird Unbekanntes abgelehnt: Die Liste ist fest und gehört zu dieser Fassung.
+            if (request.Items.Any(k => !Leiste.Waehlbar.Contains(k)))
+                return Result.Failure("Unbekannter Eintrag der Leiste.");
+            gewaehlt = Leiste.Waehlbar.Where(request.Items.Contains).ToList();
+            if (gewaehlt.Count > Leiste.MaxWaehlbar)
+                return Result.Failure("Die Leiste hat höchstens sechs Einträge.");
+        }
+
+        var eintrag = await LadenOderAnlegenAsync(userId, ct);
+        eintrag.BottomNavItems = Leiste.Speichern(gewaehlt);
+        eintrag.UpdatedAt = DateTimeOffset.UtcNow;
+        await db.SaveChangesAsync(ct);
+        return Result.Success();
     }
 
     public async Task<Result> UpdateModulesAsync(Guid userId, UpdateModulesRequest request, CancellationToken ct = default)
