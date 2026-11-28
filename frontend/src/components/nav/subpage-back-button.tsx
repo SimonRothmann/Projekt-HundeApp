@@ -14,6 +14,7 @@ const ROOT_PATHS = new Set([
   "/dogs",
   "/sports",
   "/clubs",
+  "/verein",
   "/stats",
   "/profile",
   "/trainer",
