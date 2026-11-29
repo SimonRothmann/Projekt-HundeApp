@@ -80,6 +80,12 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
             .AsNoTracking()
             .ToListAsync(ct);
 
+        var vereinstermine = await db.ClubEventResponses
+            .Where(r => r.UserId == userId)
+            .Select(r => new { Verein = r.Event!.Club!.Name, r.Event.Title, r.Event.StartsAt, r.IsAttending, r.RespondedAt })
+            .AsNoTracking()
+            .ToListAsync(ct);
+
         var ziele = await db.Goals.Where(g => hundeIds.Contains(g.DogId)).AsNoTracking().ToListAsync(ct);
         var zielIds = ziele.Select(z => z.Id).ToList();
         var plaene = await db.TrainingPlans.Where(p => zielIds.Contains(p.GoalId)).AsNoTracking().ToListAsync(ct);
@@ -455,6 +461,10 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
                 .ToList(),
             rhythmen
                 .Select(r => new TrainingsrhythmusExportDto(r.DogId, Wochentage(r.Days), r.Hour))
+                .ToList(),
+            vereinstermine
+                .OrderByDescending(v => v.StartsAt)
+                .Select(v => new VereinsterminZusageExportDto(v.Verein, v.Title, v.StartsAt, v.IsAttending, v.RespondedAt))
                 .ToList());
 
         return Result<AccountExportDto>.Success(export);
@@ -584,6 +594,8 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
             .Where(t => t.UserId == userId).ToListAsync(ct);
         var terminzusagen = await db.GroupTrainingSessionResponses.IgnoreQueryFilters()
             .Where(r => r.UserId == userId).ToListAsync(ct);
+        var vereinstermineAntworten = await db.ClubEventResponses.IgnoreQueryFilters()
+            .Where(r => r.UserId == userId).ToListAsync(ct);
         var vereinsanfragen = await db.ClubRegistrations.IgnoreQueryFilters()
             .Where(r => r.RequestedByUserId == userId).ToListAsync(ct);
 
@@ -631,6 +643,9 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
         foreach (var s in await db.GroupTrainingSessions.IgnoreQueryFilters()
                      .Where(s => s.CreatedByUserId == userId).ToListAsync(ct))
             s.CreatedByUserId = null;
+        foreach (var x in await db.ClubEvents.IgnoreQueryFilters()
+                     .Where(x => x.CreatedByUserId == userId).ToListAsync(ct))
+            x.CreatedByUserId = null;
         foreach (var x in await db.ClubExams.IgnoreQueryFilters()
                      .Where(x => x.CreatedByUserId == userId).ToListAsync(ct))
             x.CreatedByUserId = null;
@@ -724,6 +739,7 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
         db.TrainerAssignments.RemoveRange(zuweisungen);
         db.GroupTrainingSessionTrainers.RemoveRange(termintrainer);
         db.GroupTrainingSessionResponses.RemoveRange(terminzusagen);
+        db.ClubEventResponses.RemoveRange(vereinstermineAntworten);
         db.GroupTrainers.RemoveRange(gruppentrainer);
         db.GroupMembers.RemoveRange(gruppenmitglied);
         db.ClubTrainers.RemoveRange(vereinstrainer);

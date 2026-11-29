@@ -33,6 +33,14 @@ public static class Vereinszeit
     public static DateTimeOffset TagesBeginn(DateOnly tag) =>
         new(TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(tag.ToDateTime(TimeOnly.MinValue), DateTimeKind.Unspecified), Zone), TimeSpan.Zero);
 
+    /// <summary>Der Zeitpunkt zu einer Wanduhrzeit an einem Tag in Vereinszeit (eine Uhrzeit in der Umstellungslücke rückt eine Stunde vor).</summary>
+    public static DateTimeOffset Zeitpunkt(DateOnly tag, TimeOnly uhr)
+    {
+        var lokal = DateTime.SpecifyKind(tag.ToDateTime(uhr), DateTimeKind.Unspecified);
+        if (Zone.IsInvalidTime(lokal)) lokal = lokal.AddHours(1);
+        return new(TimeZoneInfo.ConvertTimeToUtc(lokal, Zone), TimeSpan.Zero);
+    }
+
     /// <summary>Heute in der Vereinszeit.</summary>
     public static DateOnly Heute() => Tag(DateTimeOffset.UtcNow);
 }

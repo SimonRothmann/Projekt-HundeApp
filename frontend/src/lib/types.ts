@@ -2015,3 +2015,34 @@ export type WartungshinweisAdmin = {
   aktiv: boolean;
   geaendertAm: string | null;
 };
+
+// Vereinskalender (ClubCalendarEntryDto): nur Eckdaten, nach Zeit sortiert.
+export type KalenderArt = "gruppentermin" | "vereinstermin" | "pruefung" | "arbeitseinsatz";
+
+export type KalenderEintrag = {
+  art: KalenderArt;
+  id: string;
+  /** Beim Prüfungstag leer - die Oberfläche benennt ihn. */
+  titel: string | null;
+  /** Der Tag in Vereinszeit, "JJJJ-MM-TT". */
+  date: string;
+  /** Beginn; leer bei ganztägigen Einträgen. */
+  startsAt: string | null;
+  durationMinutes: number | null;
+  ganztags: boolean;
+  ort: string | null;
+  notiz: string | null;
+  abgesagt: boolean;
+  groupId: string | null;
+  groupName: string | null;
+  /** Eigene Zu-/Absage (Gruppen- und Vereinstermin): true = kommt, false = kann nicht, null = offen. */
+  myResponse: boolean | null;
+  /** Nur Vereinstermin und nur für die Verwaltung. */
+  zusagen: number | null;
+  absagen: number | null;
+  kannVerwalten: boolean;
+  /** Ob man zu- oder absagen kann - beim Gruppentermin nur als Gruppenmitglied, nicht als Leitung. */
+  kannAntworten: boolean;
+  ordnungen: PruefungOrdnung[] | null;
+  meldeschluss: string | null;
+};

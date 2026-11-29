@@ -86,6 +86,12 @@ public static class Textlaengen
     public const int ArbeitseinsatzTitel = 100;
     /// <summary>ClubWorkEvent.Note: Notiz zu einem Arbeitseinsatz.</summary>
     public const int ArbeitseinsatzNotiz = 500;
+    /// <summary>ClubEvent.Title: Titel eines Vereinstermins.</summary>
+    public const int VereinsterminTitel = 100;
+    /// <summary>ClubEvent.Location: Ort eines Vereinstermins (wie beim Gruppentermin).</summary>
+    public const int VereinsterminOrt = 200;
+    /// <summary>ClubEvent.Notes: Notiz zu einem Vereinstermin (wie beim Gruppentermin).</summary>
+    public const int VereinsterminNotiz = 2000;
     /// <summary>ClubWorkGuest.FirstName und LastName: Vor- und Nachname einer Helfer:in ohne Konto.</summary>
     public const int ArbeitseinsatzGastName = 100;
     /// <summary>Wartungshinweis.Text: eigener Text des Banners.</summary>

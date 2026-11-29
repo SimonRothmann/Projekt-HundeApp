@@ -73,6 +73,8 @@ public static partial class Uebersetzung
         ["{name} hat für {gruppe} am {datum} abgesagt."] = "{name} can't make it to {gruppe} on {datum}.",
         ["Ein Mitglied hat für {gruppe} am {datum} abgesagt."] = "A member can't make it to {gruppe} on {datum}.",
         ["Das Training {gruppe} am {datum} fällt aus."] = "The {gruppe} training on {datum} is cancelled.",
+        // Vereinskalender (ClubCalendarService)
+        ["Der Vereinstermin {titel} am {datum} fällt aus."] = "The club event {titel} on {datum} is cancelled.",
 
         // Hund (DogService)
         ["{name} lädt dich ein, {hund} gemeinsam zu verwalten."] = "{name} invites you to manage {hund} together.",

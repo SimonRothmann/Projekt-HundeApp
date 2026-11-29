@@ -72,6 +72,9 @@ public static class ClubRollen
     /// <summary>Rollen, die Arbeitseinsätze anlegen, ändern, löschen und abhaken (Entscheidung des Betreibers: die Verwaltung).</summary>
     public const ClubRole Arbeitseinsaetze = ClubRole.Verwaltung;
 
+    /// <summary>Rollen, die vereinsweite Termine (Versammlung, Fest) anlegen, ändern, absagen und löschen: die Verwaltung.</summary>
+    public const ClubRole Vereinstermine = ClubRole.Verwaltung;
+
     /// <summary>
     /// Rollen, die Arbeitseinsätze und ihre Auswertung mit Namen lesen dürfen. Der Vorstand liest nur: Dank und
     /// Ehrungen für Mithelfende sind Vorstandssache, eingetragen wird bei der Verwaltung.

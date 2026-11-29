@@ -1,8 +1,9 @@
-import { heuteIso } from "@/lib/kalendertag";
+import { heuteIso, plusTage } from "@/lib/kalendertag";
 import type { GroupTrainingSession } from "@/lib/types";
 
 /**
- * Ein Gruppentraining als Kalendereintrag (iCalendar, RFC 5545).
+ * Ein Termin des Vereins als Kalendereintrag (iCalendar, RFC 5545): Gruppentraining, Vereinstermin,
+ * Prüfungstag, Arbeitseinsatz - mit Uhrzeit oder ganztägig.
  *
  * Bewusst von Hand gebaut statt mit einer Bibliothek: Gebraucht wird genau ein
  * Termin ohne Wiederholung, ohne Zeitzonenbeschreibung (Start und Ende in UTC)
@@ -12,20 +13,36 @@ import type { GroupTrainingSession } from "@/lib/types";
  * Kalender stehen, bis man ihn selbst ändert.
  *
  * Die Datei enthält keine Personendaten - weder Namen der Trainer:innen noch
- * die Zu- und Absagen -, nur Gruppe, Zeit, Ort und Dauer.
+ * die Zu- und Absagen -, nur Titel, Zeit, Ort und Dauer.
  */
 
 export type KalenderTermin = {
-  /** Wird zur Kennung "{id}@dogity": derselbe Termin ersetzt sich beim erneuten Import. */
+  /**
+   * Wird zur Kennung "{id}@dogity": derselbe Termin ersetzt sich beim erneuten Import. Gruppentermine
+   * tragen ihre nackte Kennung (so bleiben bereits importierte Einträge dieselben), die übrigen Arten
+   * "{art}-{id}" - eine Prüfung und ein Gruppentermin können so nie dieselbe Kennung haben.
+   */
   id: string;
-  /** Start als ISO-Zeitpunkt. */
-  startsAt: string;
-  durationMinutes: number;
   /** "{Gruppe}: Gruppentraining" - bereits übersetzt vom Aufrufer. */
   titel: string;
   ort: string | null;
   beschreibung: string;
-};
+  /** Dateiname vor dem Datum ("Vereinstermin-2026-12-05.ics"), nur sichere Zeichen; Vorgabe "Gruppentraining". */
+  dateiPraefix?: string;
+} & (
+  | {
+      /** Start als ISO-Zeitpunkt. */
+      startsAt: string;
+      durationMinutes: number;
+      ganztagsTag?: undefined;
+    }
+  | {
+      /** Ganztägig: der Kalendertag "JJJJ-MM-TT" (Vereinszeit); die Datei nennt nur den Tag, keine Uhrzeit. */
+      ganztagsTag: string;
+      startsAt?: undefined;
+      durationMinutes?: undefined;
+    }
+);
 
 const CRLF = "\r\n";
 /** RFC 5545, 3.1: Zeilen sind höchstens 75 Oktette lang (ohne den Zeilenumbruch). */
@@ -87,8 +104,17 @@ export function icsZeitpunkt(zeit: Date): string {
  * macht den Aufruf in Tests reproduzierbar.
  */
 export function erzeugeIcs(termin: KalenderTermin, jetzt: Date = new Date()): string {
-  const start = new Date(termin.startsAt);
-  const ende = new Date(start.getTime() + Math.max(1, termin.durationMinutes) * 60_000);
+  // Ganztägig: DATE-Werte, das Ende ist exklusiv, also der Folgetag (RFC 5545, 3.6.1).
+  const zeit = termin.ganztagsTag !== undefined
+    ? [
+        `DTSTART;VALUE=DATE:${termin.ganztagsTag.replace(/-/g, "")}`,
+        `DTEND;VALUE=DATE:${plusTage(termin.ganztagsTag, 1).replace(/-/g, "")}`,
+      ]
+    : (() => {
+        const start = new Date(termin.startsAt);
+        const ende = new Date(start.getTime() + Math.max(1, termin.durationMinutes) * 60_000);
+        return [`DTSTART:${icsZeitpunkt(start)}`, `DTEND:${icsZeitpunkt(ende)}`];
+      })();
 
   const zeilen = [
     "BEGIN:VCALENDAR",
@@ -99,8 +125,7 @@ export function erzeugeIcs(termin: KalenderTermin, jetzt: Date = new Date()): st
     "BEGIN:VEVENT",
     `UID:${termin.id}@dogity`,
     `DTSTAMP:${icsZeitpunkt(jetzt)}`,
-    `DTSTART:${icsZeitpunkt(start)}`,
-    `DTEND:${icsZeitpunkt(ende)}`,
+    ...zeit,
     `SUMMARY:${maskiereIcsText(termin.titel)}`,
     ...(termin.ort ? [`LOCATION:${maskiereIcsText(termin.ort)}`] : []),
     `DESCRIPTION:${maskiereIcsText(termin.beschreibung)}`,
@@ -120,9 +145,9 @@ export function kannInKalender(termin: Pick<GroupTrainingSession, "status" | "st
  * Dateiname mit Datum, nur aus sicheren Zeichen ("Gruppentraining-2026-10-05.ics").
  * Der Tag in Ortszeit - so steht der Termin auch im Kalender.
  */
-export function icsDateiname(startsAt: string): string {
+export function icsDateiname(startsAt: string, praefix = "Gruppentraining"): string {
   const tag = heuteIso(new Date(startsAt).getTime());
-  return `Gruppentraining-${tag}.ics`;
+  return `${praefix}-${tag}.ics`;
 }
 
 export type KalenderErgebnis = "geteilt" | "geladen" | "abgebrochen";
@@ -135,7 +160,8 @@ export type KalenderErgebnis = "geteilt" | "geladen" | "abgebrochen";
  */
 export async function inKalenderUebergeben(termin: KalenderTermin): Promise<KalenderErgebnis> {
   const inhalt = erzeugeIcs(termin);
-  const name = icsDateiname(termin.startsAt);
+  const praefix = termin.dateiPraefix ?? "Gruppentraining";
+  const name = termin.ganztagsTag !== undefined ? `${praefix}-${termin.ganztagsTag}.ics` : icsDateiname(termin.startsAt, praefix);
   const datei = new File([inhalt], name, { type: "text/calendar" });
 
   if (typeof navigator !== "undefined" && typeof navigator.canShare === "function" && navigator.canShare({ files: [datei] })) {

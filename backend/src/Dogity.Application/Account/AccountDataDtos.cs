@@ -32,7 +32,8 @@ public record AccountExportDto(
     IReadOnlyList<PruefungsmeldungExportDto>? Pruefungsmeldungen = null,
     IReadOnlyList<ArbeitseinsatzExportDto>? Arbeitseinsaetze = null,
     IReadOnlyList<MerkzettelExportDto>? Merkzettel = null,
-    IReadOnlyList<TrainingsrhythmusExportDto>? Trainingsrhythmen = null);
+    IReadOnlyList<TrainingsrhythmusExportDto>? Trainingsrhythmen = null,
+    IReadOnlyList<VereinsterminZusageExportDto>? Vereinstermine = null);
 
 public record KontoExportDto(
     Guid Id,
@@ -162,6 +163,9 @@ public record PruefungsmeldungExportDto(
 /// <summary>Eine Teilnahme an einem Arbeitseinsatz des Vereins, die die Verwaltung für diese Person eingetragen hat.</summary>
 /// <param name="Minuten">Die Minuten, die zählen (die abweichenden, sonst die Dauer des Einsatzes).</param>
 public record ArbeitseinsatzExportDto(string Verein, DateOnly Datum, string Titel, int Minuten);
+
+/// <summary>Die eigene Zu- oder Absage zu einem vereinsweiten Termin (Vereinskalender).</summary>
+public record VereinsterminZusageExportDto(string Verein, string Titel, DateTimeOffset Beginn, bool Zugesagt, DateTimeOffset AntwortAm);
 
 public record TrainingExportDto(
     Guid Id,

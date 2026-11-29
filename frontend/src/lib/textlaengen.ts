@@ -82,6 +82,12 @@ export const TEXTLAENGE = {
   arbeitseinsatzNotiz: 500,
   /** ClubWorkGuest.FirstName und LastName: Vor- und Nachname einer Helfer:in ohne Konto */
   arbeitseinsatzGastName: 100,
+  /** ClubEvent.Title: Titel eines Vereinstermins */
+  vereinsterminTitel: 100,
+  /** ClubEvent.Location: Ort eines Vereinstermins */
+  vereinsterminOrt: 200,
+  /** ClubEvent.Notes: Notiz zu einem Vereinstermin */
+  vereinsterminNotiz: 2000,
   /** TrainingNote.Text: ein Eintrag auf dem Merkzettel fürs nächste Training */
   merkzettelText: 500,
   /** Wartungshinweis.Text: eigener Text des Banners */

@@ -18,7 +18,7 @@ public interface IClubService
     /// <summary>Ob die Person in irgendeinem Verein Mitglieder verwalten darf (Mitgliederverwaltung, Verwaltung) - auch ohne Trainer-Rolle.</summary>
     Task<bool> ManagesMembersAsync(Guid userId, CancellationToken ct = default);
 
-    /// <summary>Ob die Person Mitglied in mindestens einem Verein ist (Mitgliedschaft angenommen; Einladung und Anfrage zählen nicht).</summary>
+    /// <summary>Ob die Person zu mindestens einem Verein gehört: Mitgliedschaft angenommen oder eine Rolle dort (Einladung und Anfrage zählen nicht).</summary>
     Task<bool> IsMemberAnywhereAsync(Guid userId, CancellationToken ct = default);
 
     /// <summary>Alle Vereine, in denen der Nutzer irgendeine Rolle hat - samt seinen Rollen und Rechten.</summary>

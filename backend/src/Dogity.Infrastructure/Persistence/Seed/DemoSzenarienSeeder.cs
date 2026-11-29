@@ -176,6 +176,7 @@ public static class DemoSzenarienSeeder
                 ("Verein", VereinAsync),
                 // Nach "Vereinsrollen": Dort entsteht Tina.
                 ("Junghunde", JunghundeAsync),
+                ("Vereinstermine", VereinstermineAsync),
                 // Vor allem, was Lisa benachrichtigt: Die Meldung entsteht in ihrer Sprache.
                 ("Englisch", EnglischAsync),
                 ("Prüfungsziele", ZieleAsync),
@@ -334,6 +335,38 @@ public static class DemoSzenarienSeeder
                 [new SessionContentInput(FreeText: "Leinenführigkeit mit Ablenkung"), new SessionContentInput(FreeText: "Rückruf auf der Wiese")]), ct);
             if (!termin.Succeeded)
                 logger.LogWarning("Demo-Termin der Junghunde am {Tag} konnte nicht angelegt werden: {Fehler}", donnerstag, string.Join("; ", termin.Errors));
+        }
+
+        // ---------------------------------------------------------------- a2) Vereinstermine
+
+        /// <summary>
+        /// Zwei vereinsweite Termine für den Vereinskalender (Mitgliederversammlung, Fest), angelegt von der
+        /// Verwaltung über denselben Dienst wie in der App. Rollend: Ist kein künftiger Termin mehr da, kommen
+        /// beim nächsten Start zwei neue; was ein Tester löscht oder absagt, bleibt ein künftiger/abgesagter
+        /// Termin und wird nicht doppelt angelegt.
+        /// </summary>
+        private async Task VereinstermineAsync(CancellationToken ct)
+        {
+            var jetzt = DateTimeOffset.UtcNow;
+            if (await db.ClubEvents.IgnoreQueryFilters().AnyAsync(e => e.ClubId == club.Id && e.StartsAt > jetzt, ct)) return;
+
+            var heute = Vereinszeit.Heute();
+            var fest = heute.AddDays(35);
+            var festName = fest.Month switch { 11 or 12 => "Weihnachtsfeier", >= 6 and <= 8 => "Sommerfest", _ => "Vereinsfest" };
+            var dienst = services.GetRequiredService<IClubCalendarService>();
+            foreach (var (titel, tag, uhr, ort, dauer) in new[]
+            {
+                ("Mitgliederversammlung", heute.AddDays(20), new TimeOnly(19, 0), "Vereinsheim", 120),
+                (festName, fest, new TimeOnly(14, 0), "Vereinsgelände Musterstadt", 240),
+            })
+            {
+                var neu = await dienst.CreateEventAsync(trainer.Id, club.Id, new SaveClubEventRequest(titel, LokalZuUtc(tag, uhr), dauer, ort, null), ct);
+                if (!neu.Succeeded)
+                    logger.LogWarning("Demo-Vereinstermin {Titel} konnte nicht angelegt werden: {Fehler}", titel, string.Join("; ", neu.Errors));
+                // Eine Zusage von Max, damit die Verwaltung eine Zahl sieht.
+                else if (titel == "Mitgliederversammlung")
+                    await dienst.RespondAsync(max.Id, club.Id, neu.Value!.Id, true, ct);
+            }
         }
 
         // ---------------------------------------------------------------- b) Prüfungsziele

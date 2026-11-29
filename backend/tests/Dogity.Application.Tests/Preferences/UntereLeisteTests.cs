@@ -120,7 +120,7 @@ public class UntereLeisteTests
     }
 
     [Fact]
-    public async Task ClubMember_NurMitAngenommenerMitgliedschaft()
+    public async Task ClubMember_MitAngenommenerMitgliedschaftOderRolle()
     {
         var db = InMemoryDbContext.Create();
         var verein = new Club { Name = "Testverein" };
@@ -128,6 +128,8 @@ public class UntereLeisteTests
         var angenommen = Guid.NewGuid();
         var eingeladen = Guid.NewGuid();
         var angefragt = Guid.NewGuid();
+        var nurRolle = Guid.NewGuid();
+        db.ClubTrainers.Add(new ClubTrainer { ClubId = verein.Id, UserId = nurRolle, Role = ClubRole.Verwaltung });
         db.ClubMemberships.AddRange(
             new ClubMembership { ClubId = verein.Id, UserId = angenommen, Status = ClubMembershipStatus.Approved },
             new ClubMembership { ClubId = verein.Id, UserId = eingeladen, Status = ClubMembershipStatus.Invited },
@@ -136,6 +138,7 @@ public class UntereLeisteTests
         var vereine = new ClubService(db, new FakeUserLookupService(), new FakeNotificationService(), new TrainerRoleService(db, new FakeUserLookupService()));
 
         Assert.True(await vereine.IsMemberAnywhereAsync(angenommen));
+        Assert.True(await vereine.IsMemberAnywhereAsync(nurRolle));
         Assert.False(await vereine.IsMemberAnywhereAsync(eingeladen));
         Assert.False(await vereine.IsMemberAnywhereAsync(angefragt));
         Assert.False(await vereine.IsMemberAnywhereAsync(Guid.NewGuid()));

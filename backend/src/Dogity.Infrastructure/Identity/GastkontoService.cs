@@ -260,6 +260,20 @@ public class GastkontoService(
             [new SessionContentInput(FreeText: "Leinenführigkeit mit Ablenkung"), new SessionContentInput(FreeText: "Rückruf auf der Wiese")]), ct);
         if (!termin.Succeeded)
             logger.LogWarning("Gast-Termin konnte nicht angelegt werden: {Fehler}", string.Join("; ", termin.Errors));
+
+        // Zwei vereinsweite Termine für den Vereinskalender.
+        db.ClubEvents.AddRange(
+            new ClubEvent
+            {
+                ClubId = club.Id, CreatedByUserId = gast.Id, Title = "Mitgliederversammlung", Location = "Vereinsheim", DurationMinutes = 120,
+                StartsAt = Vereinszeit.TagesBeginn(Vereinszeit.Heute().AddDays(21)).AddHours(19),
+            },
+            new ClubEvent
+            {
+                ClubId = club.Id, CreatedByUserId = gast.Id, Title = "Vereinsfest", Location = "Vereinsgelände", DurationMinutes = 240,
+                StartsAt = Vereinszeit.TagesBeginn(Vereinszeit.Heute().AddDays(35)).AddHours(14),
+            });
+        await db.SaveChangesAsync(ct);
     }
 
     /// <summary>
@@ -300,6 +314,7 @@ public class GastkontoService(
 
         var gruppen = await db.Groups.IgnoreQueryFilters().Where(g => g.ClubId != null && vereine.Contains(g.ClubId.Value)).Select(g => g.Id).ToListAsync(ct);
         var gruppentermine = await db.GroupTrainingSessions.IgnoreQueryFilters().Where(s => vereine.Contains(s.ClubId)).Select(s => s.Id).ToListAsync(ct);
+        var vereinstermine = await db.ClubEvents.IgnoreQueryFilters().Where(e => vereine.Contains(e.ClubId)).Select(e => e.Id).ToListAsync(ct);
         var anmeldungen = await db.GroupRegistrations.IgnoreQueryFilters().Where(r => gruppen.Contains(r.GroupId)).Select(r => r.Id).ToListAsync(ct);
         var einheiten = await db.GroupTrainingUnits.IgnoreQueryFilters().Where(u => vereine.Contains(u.ClubId)).Select(u => u.Id).ToListAsync(ct);
         var pruefungen = await db.ClubExams.IgnoreQueryFilters().Where(e => vereine.Contains(e.ClubId)).Select(e => e.Id).ToListAsync(ct);
@@ -313,6 +328,8 @@ public class GastkontoService(
         db.GroupTrainingSessionTrainers.RemoveRange(await Laden(db.GroupTrainingSessionTrainers.IgnoreQueryFilters().Where(x => gruppentermine.Contains(x.GroupTrainingSessionId))));
         db.GroupTrainingSessionItems.RemoveRange(await Laden(db.GroupTrainingSessionItems.IgnoreQueryFilters().Where(x => gruppentermine.Contains(x.GroupTrainingSessionId))));
         db.GroupTrainingSessions.RemoveRange(await Laden(db.GroupTrainingSessions.IgnoreQueryFilters().Where(x => vereine.Contains(x.ClubId))));
+        db.ClubEventResponses.RemoveRange(await Laden(db.ClubEventResponses.IgnoreQueryFilters().Where(x => vereinstermine.Contains(x.ClubEventId))));
+        db.ClubEvents.RemoveRange(await Laden(db.ClubEvents.IgnoreQueryFilters().Where(x => vereine.Contains(x.ClubId))));
         db.GroupTrainingUnitItems.RemoveRange(await Laden(db.GroupTrainingUnitItems.IgnoreQueryFilters().Where(x => einheiten.Contains(x.GroupTrainingUnitId))));
         db.GroupTrainingUnits.RemoveRange(await Laden(db.GroupTrainingUnits.IgnoreQueryFilters().Where(x => vereine.Contains(x.ClubId))));
         db.GroupTrainingExercises.RemoveRange(await Laden(db.GroupTrainingExercises.IgnoreQueryFilters().Where(x => vereine.Contains(x.ClubId))));

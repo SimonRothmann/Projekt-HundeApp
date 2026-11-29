@@ -62,6 +62,8 @@ public interface IApplicationDbContext
     DbSet<GroupTrainingSessionItem> GroupTrainingSessionItems { get; }
     DbSet<GroupTrainingSessionTrainer> GroupTrainingSessionTrainers { get; }
     DbSet<GroupTrainingSessionResponse> GroupTrainingSessionResponses { get; }
+    DbSet<ClubEvent> ClubEvents { get; }
+    DbSet<ClubEventResponse> ClubEventResponses { get; }
     DbSet<ClubExam> ClubExams { get; }
     DbSet<ClubExamRegulation> ClubExamRegulations { get; }
     DbSet<ClubExamEntry> ClubExamEntries { get; }

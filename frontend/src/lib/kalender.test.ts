@@ -159,4 +159,43 @@ describe("icsDateiname", () => {
     // der Test hängt so nicht an der Zeitzone des Rechners.
     expect(icsDateiname("2026-10-05T12:00:00Z")).toBe("Gruppentraining-2026-10-05.ics");
   });
+
+  it("setzt einen Vorsatz vor das Datum", () => {
+    expect(icsDateiname("2026-10-05T12:00:00Z", "Vereinstermin")).toBe("Vereinstermin-2026-10-05.ics");
+  });
+});
+
+describe("erzeugeIcs: ganztägige Einträge und Kennungen je Art", () => {
+  const ganztags: KalenderTermin = {
+    id: "arbeitseinsatz-3f1c",
+    ganztagsTag: "2026-12-05",
+    titel: "Zaun streichen",
+    ort: null,
+    beschreibung: "Arbeitseinsatz mit Dogity.",
+    dateiPraefix: "Arbeitseinsatz",
+  };
+
+  it("schreibt DATE-Werte, das Ende ist der Folgetag, und keine Uhrzeit", () => {
+    const zeilen = entfaltet(erzeugeIcs(ganztags, JETZT));
+    expect(zeilen).toContain("DTSTART;VALUE=DATE:20261205");
+    expect(zeilen).toContain("DTEND;VALUE=DATE:20261206");
+    expect(zeilen.some((z) => z.startsWith("DTSTART:") || z.startsWith("DTEND:"))).toBe(false);
+  });
+
+  it("rechnet das Ende über Monats- und Jahresgrenzen", () => {
+    expect(entfaltet(erzeugeIcs({ ...ganztags, ganztagsTag: "2026-12-31" }, JETZT))).toContain("DTEND;VALUE=DATE:20270101");
+    expect(entfaltet(erzeugeIcs({ ...ganztags, ganztagsTag: "2028-02-28" }, JETZT))).toContain("DTEND;VALUE=DATE:20280229");
+  });
+
+  it("trägt die Kennung je Art: Gruppentermine behalten die nackte Kennung", () => {
+    expect(entfaltet(erzeugeIcs(termin, JETZT))).toContain(`UID:${termin.id}@dogity`);
+    expect(entfaltet(erzeugeIcs(ganztags, JETZT))).toContain("UID:arbeitseinsatz-3f1c@dogity");
+  });
+
+  it("enthält weiter nur Titel, Ort und Beschreibung", () => {
+    const ics = erzeugeIcs({ ...ganztags, ort: "Vereinsgelände" }, JETZT);
+    expect(ics).toContain("SUMMARY:Zaun streichen");
+    expect(ics).toContain("LOCATION:Vereinsgelände");
+    expect(ics.endsWith("END:VCALENDAR\r\n")).toBe(true);
+  });
 });

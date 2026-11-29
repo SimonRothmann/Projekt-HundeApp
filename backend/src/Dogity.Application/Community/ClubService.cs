@@ -30,8 +30,11 @@ public class ClubService(IApplicationDbContext db, IUserLookupService userLookup
     public Task<bool> ManagesMembersAsync(Guid userId, CancellationToken ct = default) =>
         db.CanManageMembersAnywhereAsync(userId, ct);
 
-    public Task<bool> IsMemberAnywhereAsync(Guid userId, CancellationToken ct = default) =>
-        db.ClubMemberships.AnyAsync(m => m.UserId == userId && m.Status == ClubMembershipStatus.Approved, ct);
+    // Zugehörig wie in VereinsPersonenIds: freigegebenes Mitglied oder mit einer Rolle - sonst fehlte der
+    // Verwaltung ohne Mitgliedschaft (etwa im Gastzugang) der Reiter "Verein".
+    public async Task<bool> IsMemberAnywhereAsync(Guid userId, CancellationToken ct = default) =>
+        await db.ClubTrainers.AnyAsync(t => t.UserId == userId, ct)
+        || await db.ClubMemberships.AnyAsync(m => m.UserId == userId && m.Status == ClubMembershipStatus.Approved, ct);
 
     private async Task<IReadOnlyList<ClubDto>> MeineVereineAsync(Guid userId, ClubRole mitRolle, CancellationToken ct)
     {
@@ -833,6 +836,11 @@ public class ClubService(IApplicationDbContext db, IUserLookupService userLookup
                 || (a.TrainerId == userId && clubMemberIds.Contains(a.MemberId)))
             .ToListAsync(ct);
         foreach (var a in assignments) a.DeletedAt = now;
+
+        // Zu- und Absagen zu künftigen Vereinsterminen gehen mit (vergangene bleiben als Verlauf; beim Löschen des Kontos gehen alle).
+        var kuenftigeTermine = await db.ClubEvents.Where(e => e.ClubId == clubId && e.StartsAt > now).Select(e => e.Id).ToListAsync(ct);
+        foreach (var a in await db.ClubEventResponses.Where(r => r.UserId == userId && kuenftigeTermine.Contains(r.ClubEventId)).ToListAsync(ct))
+            a.DeletedAt = now;
 
         // Wer den Verein verlässt, bleibt auf den Meldelisten der Prüfungen und bei den Arbeitseinsätzen nicht als Person stehen.
         await ClubExamAnonymisierung.MitgliedAusVereinAsync(db, clubId, userId, ct);

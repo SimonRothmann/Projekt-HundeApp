@@ -12,7 +12,6 @@ import { useSprache, useT } from "@/lib/i18n";
 import { ortsformat } from "@/lib/ortsformat";
 import { usePreferences } from "@/lib/preferences-context";
 import { naechstePruefungText } from "@/lib/pruefungen";
-import { terminUebersicht } from "@/lib/startseite";
 import { useSystemFeatures } from "@/lib/system-features";
 import { offeneAnfragen } from "@/lib/trainer-offen";
 import { MODULE, type Club, type ClubMembership, type Group, type GroupTrainingSession, type TrainerOpenCounts } from "@/lib/types";
@@ -20,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { TerminKarte } from "@/components/dashboard/termin-karte";
+import { NaechsteTermine } from "@/components/verein/naechste-termine";
 import { MeineArbeitseinsaetzeKarte } from "@/components/arbeitseinsaetze/meine-karte";
 import { Werkzeug } from "@/components/trainer/werkzeug";
 
@@ -81,9 +80,11 @@ export default function VereinPage() {
     ])
       .then(([mitgliedschaften, mineClubs, sessions]) => {
         if (!aktuell) return;
+        // Zum Verein gehört auch, wer dort nur eine Rolle hat (z. B. die Verwaltung im Gastzugang).
         const liste = mitgliedschaften
           .filter((m) => m.status === 1)
           .map((m) => ({ id: m.clubId, name: m.clubName }))
+          .concat(mineClubs.map((c) => ({ id: c.id, name: c.name })))
           .filter((v, i, alle) => alle.findIndex((x) => x.id === v.id) === i);
         const gemerkt = gemerkterVerein();
         setVereine(liste);
@@ -151,8 +152,6 @@ export default function VereinPage() {
   const mein = meine.find((c) => c.id === gewaehlt);
   const meineGruppen = (gruppen[gewaehlt] ?? []).filter((g) => g.myRelation === 2 || g.myRelation === 3);
   const leitetGruppe = meineGruppen.some((g) => g.myRelation === 3);
-  const uebersicht = terminUebersicht(termineDesVereins);
-  const hatTermine = !!(uebersicht.naechster || uebersicht.fern);
   const trainerBereich = (mein?.isTrainer || leitetGruppe) && moduleEnabled(MODULE.gruppentraining);
   const kannVerwalten = !!mein && (mein.canManage || mein.canManageMembers || mein.canAppointTrainers || mein.isTrainer);
   const anfragen = counts ? offeneAnfragen(counts) : 0;
@@ -195,12 +194,7 @@ export default function VereinPage() {
         )}
       </div>
 
-      {hatTermine && (
-        <section className="flex flex-col gap-3">
-          <SectionHeading icon={CalendarDays} title={t("Nächste Termine")} />
-          <TerminKarte sessions={termineDesVereins} />
-        </section>
-      )}
+      <NaechsteTermine clubId={gewaehlt} />
 
       {meineGruppen.length > 0 && (
         <section className="flex flex-col gap-3">

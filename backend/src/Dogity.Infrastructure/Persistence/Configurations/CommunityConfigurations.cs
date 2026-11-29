@@ -322,6 +322,43 @@ public class GroupTrainingSessionResponseConfiguration : IEntityTypeConfiguratio
     }
 }
 
+public class ClubEventConfiguration : IEntityTypeConfiguration<ClubEvent>
+{
+    public void Configure(EntityTypeBuilder<ClubEvent> builder)
+    {
+        builder.ToTable("club_events");
+        builder.Property(e => e.Title).HasMaxLength(Textlaengen.VereinsterminTitel).IsRequired();
+        builder.Property(e => e.Location).HasMaxLength(Textlaengen.VereinsterminOrt);
+        builder.Property(e => e.Notes).HasMaxLength(Textlaengen.VereinsterminNotiz);
+        builder.Property(e => e.Status).HasConversion<string>().HasMaxLength(20);
+
+        builder.HasOne(e => e.Club)
+            .WithMany()
+            .HasForeignKey(e => e.ClubId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasIndex(e => new { e.ClubId, e.StartsAt });
+    }
+}
+
+public class ClubEventResponseConfiguration : IEntityTypeConfiguration<ClubEventResponse>
+{
+    public void Configure(EntityTypeBuilder<ClubEventResponse> builder)
+    {
+        builder.ToTable("club_event_responses");
+
+        builder.HasOne(r => r.Event)
+            .WithMany(e => e.Responses)
+            .HasForeignKey(r => r.ClubEventId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // Eine Antwort je Person und Termin; der Index kennt kein DeletedAt, deshalb ändert der
+        // Dienst eine vorhandene (auch entfernte) Zeile, statt eine zweite anzulegen.
+        builder.HasIndex(r => new { r.ClubEventId, r.UserId }).IsUnique();
+        builder.HasIndex(r => r.UserId);
+    }
+}
+
 public class ClubExamConfiguration : IEntityTypeConfiguration<ClubExam>
 {
     public void Configure(EntityTypeBuilder<ClubExam> builder)

@@ -57,14 +57,17 @@ export function AntwortKnoepfe({
   termin,
   gesperrt,
   onAntwort,
+  label,
 }: {
-  termin: GroupTrainingSession;
+  termin: Pick<GroupTrainingSession, "myResponse">;
   gesperrt: boolean;
   onAntwort: (kommt: boolean) => void;
+  /** Beschriftung für Hilfstechnik; Vorgabe: das Training (Vereinstermine sagen "Termin"). */
+  label?: string;
 }) {
   const t = useT();
   return (
-    <div role="group" aria-label={t("Kommst du zum Training?")} className="flex flex-wrap gap-1.5">
+    <div role="group" aria-label={label ?? t("Kommst du zum Training?")} className="flex flex-wrap gap-1.5">
       {[
         { kommt: true, text: t("Ich komme") },
         { kommt: false, text: t("Kann nicht") },
