@@ -1,3 +1,4 @@
+using Dogity.Application.Common;
 using Dogity.Api.Controllers;
 using Dogity.Api.Hosting;
 using Dogity.Application.Account;
@@ -46,10 +47,10 @@ public class ClubCalendarTests
         db.GroupMembers.Add(new GroupMember { GroupId = gruppe.Id, UserId = mitglied, Status = GroupMemberStatus.Active });
         await db.SaveChangesAsync();
 
-        var termine = new GroupTrainingScheduleService(db, lookup, meldungen);
+        var termine = new GroupTrainingScheduleService(db, lookup, meldungen, new Vorschau(false));
         return new Szene
         {
-            Dienst = new ClubCalendarService(db, termine, meldungen),
+            Dienst = new ClubCalendarService(db, termine, meldungen, new Vorschau(false)),
             Db = db, Meldungen = meldungen, Lookup = lookup, Verein = verein,
             Verwaltung = verwaltung, Mitglied = mitglied, Gruppe = gruppe.Id,
         };
@@ -472,7 +473,7 @@ public class ClubCalendarTests
         s.Db.ClubEventResponses.Add(new ClubEventResponse { ClubEventId = vergangen.Id, UserId = s.Mitglied, IsAttending = true });
         await s.Db.SaveChangesAsync();
         await s.Dienst.RespondAsync(s.Mitglied, s.Verein.Id, kuenftig, true);
-        var vereine = new ClubService(s.Db, s.Lookup, s.Meldungen, new TrainerRoleService(s.Db, s.Lookup));
+        var vereine = new ClubService(s.Db, s.Lookup, s.Meldungen, new TrainerRoleService(s.Db, s.Lookup), new Vorschau(false));
 
         var austritt = await vereine.LeaveClubAsync(s.Mitglied, s.Verein.Id);
 

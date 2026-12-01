@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Dogity.Application.Community;
 
-public class ClubService(IApplicationDbContext db, IUserLookupService userLookup, INotificationService notifications, ITrainerRoleService trainerRoles) : IClubService
+public class ClubService(IApplicationDbContext db, IUserLookupService userLookup, INotificationService notifications, ITrainerRoleService trainerRoles, Vorschau vorschau) : IClubService
 {
     public async Task<Result<IReadOnlyList<ClubDto>>> GetClubsAsync(CancellationToken ct = default)
     {
@@ -693,7 +693,7 @@ public class ClubService(IApplicationDbContext db, IUserLookupService userLookup
                 ? Meldung.Von("Jemand möchte dem Verein \"{verein}\" beitreten.", ("verein", club.Name))
                 : Meldung.Von("{name} möchte dem Verein \"{verein}\" beitreten.", ("name", name), ("verein", club.Name));
             foreach (var trainerId in trainerIds)
-                await notifications.CreateAsync(trainerId, anfrage, "/trainer/anfragen", ct);
+                await notifications.CreateAsync(trainerId, anfrage, "/trainer/anfragen", ct, wichtig: vorschau.Vereinsleben);
         }
 
         return Result<ClubMembershipDto>.Success(new ClubMembershipDto(membership.Id, clubId, club.Name, membership.Status, membership.RequestedAt, membership.DecidedAt));

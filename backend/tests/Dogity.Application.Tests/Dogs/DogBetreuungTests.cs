@@ -1,3 +1,4 @@
+using Dogity.Application.Common;
 using Dogity.Application.Abstractions;
 using Dogity.Application.Community;
 using Dogity.Application.Dogs;
@@ -34,7 +35,7 @@ public class DogBetreuungTests
         var lookup = new FakeUserLookupService();
         var notifications = new FakeNotificationService();
         var dogs = new DogService(db, lookup, notifications);
-        var groups = new GroupService(db, lookup, new TrainerRoleService(db, lookup), notifications, TimeProvider.System);
+        var groups = new GroupService(db, lookup, new TrainerRoleService(db, lookup), notifications, new Vorschau(false), TimeProvider.System);
 
         var ownerId = Guid.NewGuid();
         var coOwnerId = Guid.NewGuid();

@@ -24,7 +24,7 @@ public interface IGroupTrainingScheduleService
     /// </summary>
     Task<Result<GroupTrainingSessionDto>> RespondAsync(Guid userId, Guid sessionId, bool attending, CancellationToken ct = default);
 
-    Task<Result<GroupTrainingSessionDto>> CreateSessionAsync(Guid userId, Guid clubId, CreateSessionRequest request, CancellationToken ct = default);
+    Task<Result<GroupTrainingSessionDto>> CreateSessionAsync(Guid userId, Guid clubId, CreateSessionRequest request, CancellationToken ct = default, bool hinweise = true);
     Task<Result<GroupTrainingSessionDto>> UpdateSessionAsync(Guid userId, Guid sessionId, UpdateSessionRequest request, CancellationToken ct = default);
     Task<Result> CancelSessionAsync(Guid userId, Guid sessionId, CancellationToken ct = default);
     Task<Result> DeleteSessionAsync(Guid userId, Guid sessionId, CancellationToken ct = default);

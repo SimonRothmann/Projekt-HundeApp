@@ -1,3 +1,4 @@
+using Dogity.Application.Common;
 using Dogity.Application.Community;
 using Dogity.Application.Planning;
 using Dogity.Application.Stats;
@@ -54,7 +55,7 @@ public class HeuteInOrtszeitTests
     {
         var db = InMemoryDbContext.Create();
         var lookup = new FakeUserLookupService();
-        var gruppen = new GroupService(db, lookup, new TrainerRoleService(db, lookup), new FakeNotificationService(), new FesteUhr(NachtUtc));
+        var gruppen = new GroupService(db, lookup, new TrainerRoleService(db, lookup), new FakeNotificationService(), new Vorschau(false), new FesteUhr(NachtUtc));
 
         var besitzer = Guid.NewGuid();
         var trainer = Guid.NewGuid();

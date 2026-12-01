@@ -1,3 +1,4 @@
+using Dogity.Application.Common;
 using Dogity.Application.Abstractions;
 using Dogity.Application.Community;
 using Dogity.Application.Tests.TestSupport;
@@ -49,8 +50,8 @@ public class BetreuungUndVereinsrollenTests
         await db.SaveChangesAsync();
         return new Welt(
             db,
-            new ClubService(db, nutzer, meldungen, rollen),
-            new GroupService(db, nutzer, rollen, meldungen, TimeProvider.System),
+            new ClubService(db, nutzer, meldungen, rollen, new Vorschau(false)),
+            new GroupService(db, nutzer, rollen, meldungen, new Vorschau(false), TimeProvider.System),
             verein, gruppe, leitung, mitglied, hund.Id);
     }
 

@@ -87,7 +87,7 @@ public class ClubExamTests
         }
         await db.SaveChangesAsync();
 
-        return new Welt(db, nutzer, meldungen, new ClubExamService(db, nutzer, meldungen, ziele, uhr), ziele,
+        return new Welt(db, nutzer, meldungen, new ClubExamService(db, nutzer, meldungen, ziele, new Vorschau(false), uhr), ziele,
             verein, leitung, mitglied, bello, emma, pruefung, ohnePunkte, uebungen);
     }
 
@@ -909,7 +909,7 @@ public class ClubExamTests
         var tag = await TagAnlegenAsync(w, Vergangen);
         var eintrag = await TeamEintragenAsync(w, tag, w.Bello);
         await ErgebnisAsync(w, tag, eintrag, ClubExamResult.Passed, 250);
-        var vereine = new ClubService(w.Db, w.Nutzer, w.Meldungen, new TrainerRoleService(w.Db, w.Nutzer));
+        var vereine = new ClubService(w.Db, w.Nutzer, w.Meldungen, new TrainerRoleService(w.Db, w.Nutzer), new Vorschau(false));
 
         var ergebnis = await vereine.LeaveClubAsync(w.Mitglied, w.Verein.Id);
 
@@ -939,7 +939,7 @@ public class ClubExamTests
         w.Nutzer.Register(anderer, "a@example.org", "Anna", "Andere");
         w.Db.ClubMemberships.Add(new ClubMembership { ClubId = w.Verein.Id, UserId = anderer, Status = ClubMembershipStatus.Approved });
         await w.Db.SaveChangesAsync();
-        var vereine = new ClubService(w.Db, w.Nutzer, w.Meldungen, new TrainerRoleService(w.Db, w.Nutzer));
+        var vereine = new ClubService(w.Db, w.Nutzer, w.Meldungen, new TrainerRoleService(w.Db, w.Nutzer), new Vorschau(false));
 
         await vereine.LeaveClubAsync(anderer, w.Verein.Id);
 
@@ -959,7 +959,7 @@ public class ClubExamTests
         w.Db.DogOwners.Add(new DogOwner { DogId = rex.Id, UserId = nurRolle });
         await w.Db.SaveChangesAsync();
         Assert.True((await w.Dienst.AddEntryAsync(w.Leitung, w.Verein.Id, tag, new(w.Pruefung.Id, nurRolle, rex.Id, null, null, null))).Succeeded);
-        var vereine = new ClubService(w.Db, w.Nutzer, w.Meldungen, new TrainerRoleService(w.Db, w.Nutzer));
+        var vereine = new ClubService(w.Db, w.Nutzer, w.Meldungen, new TrainerRoleService(w.Db, w.Nutzer), new Vorschau(false));
 
         // Mit der Mitgliedschaft gehört die Person weiter zum Verein: das Team bleibt.
         w.Db.ClubMemberships.Add(new ClubMembership { ClubId = w.Verein.Id, UserId = nurRolle, Status = ClubMembershipStatus.Approved });
@@ -1116,7 +1116,7 @@ public class ClubExamTests
         w.Nutzer.Register(person, "p@example.org", "Pia", "Person");
         w.Db.ClubTrainers.Add(new ClubTrainer { ClubId = w.Verein.Id, UserId = person, Role = rollen });
         await w.Db.SaveChangesAsync();
-        var vereine = new ClubService(w.Db, w.Nutzer, w.Meldungen, new TrainerRoleService(w.Db, w.Nutzer));
+        var vereine = new ClubService(w.Db, w.Nutzer, w.Meldungen, new TrainerRoleService(w.Db, w.Nutzer), new Vorschau(false));
 
         var club = (await vereine.GetMyClubRolesAsync(person)).Value!.Single();
 

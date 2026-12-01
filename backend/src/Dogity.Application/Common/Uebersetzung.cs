@@ -75,6 +75,22 @@ public static partial class Uebersetzung
         ["Das Training {gruppe} am {datum} fällt aus."] = "The {gruppe} training on {datum} is cancelled.",
         // Vereinskalender (ClubCalendarService)
         ["Der Vereinstermin {titel} am {datum} fällt aus."] = "The club event {titel} on {datum} is cancelled.",
+        ["Neuer Termin: {gruppe} am {datum} um {zeit}."] = "New session: {gruppe} on {datum} at {zeit}.",
+        ["{gruppe}: {anzahl} neue Termine ab {datum}."] = "{gruppe}: {anzahl} new sessions from {datum}.",
+        ["Verschoben: {gruppe} ist jetzt am {datum} um {zeit}."] = "Rescheduled: {gruppe} is now on {datum} at {zeit}.",
+        ["Neuer Ort für {gruppe} am {datum}: {ort}."] = "New location for {gruppe} on {datum}: {ort}.",
+        ["Für {gruppe} am {datum} ist kein Ort mehr eingetragen."] = "{gruppe} on {datum} no longer has a location.",
+        ["Neuer Vereinstermin: {titel} am {datum} um {zeit}."] = "New club event: {titel} on {datum} at {zeit}.",
+        ["Verschoben: {titel} ist jetzt am {datum} um {zeit}."] = "Rescheduled: {titel} is now on {datum} at {zeit}.",
+        ["Neuer Ort für {titel} am {datum}: {ort}."] = "New location for {titel} on {datum}: {ort}.",
+        ["Für {titel} am {datum} ist kein Ort mehr eingetragen."] = "{titel} on {datum} no longer has a location.",
+        ["Neuer Prüfungstag im Verein {verein} am {datum}: {ordnungen}. Meldeschluss {datum2}."] = "New exam day at the club {verein} on {datum}: {ordnungen}. Registration closes {datum2}.",
+        ["Neuer Prüfungstag im Verein {verein} am {datum}: {ordnungen}."] = "New exam day at the club {verein} on {datum}: {ordnungen}.",
+        ["Neuer Prüfungstag im Verein {verein} am {datum}. Meldeschluss {datum2}."] = "New exam day at the club {verein} on {datum}. Registration closes {datum2}.",
+        ["Neuer Prüfungstag im Verein {verein} am {datum}."] = "New exam day at the club {verein} on {datum}.",
+        ["Arbeitseinsatz im Verein {verein} am {datum}: {titel}."] = "Work day at the club {verein} on {datum}: {titel}.",
+        ["{name} möchte der Gruppe \"{gruppe}\" beitreten."] = "{name} wants to join the group \"{gruppe}\".",
+        ["Jemand möchte der Gruppe \"{gruppe}\" beitreten."] = "Someone wants to join the group \"{gruppe}\".",
 
         // Hund (DogService)
         ["{name} lädt dich ein, {hund} gemeinsam zu verwalten."] = "{name} invites you to manage {hund} together.",

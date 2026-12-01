@@ -1,3 +1,4 @@
+using Dogity.Application.Common;
 using Dogity.Application.Community;
 using Dogity.Application.Tests.TestSupport;
 using Dogity.Domain.Community;
@@ -44,7 +45,7 @@ public class TerminKannVerwaltenTests
         db.GroupTrainingSessions.AddRange(terminA, terminB);
         db.GroupTrainingSessionTrainers.Add(new GroupTrainingSessionTrainer { GroupTrainingSessionId = terminB.Id, UserId = leitungA });
         await db.SaveChangesAsync();
-        return new Welt(db, new GroupTrainingScheduleService(db, new FakeUserLookupService(), new FakeNotificationService()),
+        return new Welt(db, new GroupTrainingScheduleService(db, new FakeUserLookupService(), new FakeNotificationService(), new Vorschau(false)),
             verein, leitungA, leitungB, terminA, terminB);
     }
 

@@ -79,5 +79,11 @@ mit passenden Fokus-Labels ab (Futterhand/Spielen/Ablage/Ablenkung …).
 - **Co-Trainer-Auswahl** im UI (Backend unterstützt mehrere zuständige
   Trainer:innen; v1 weist den planenden Trainer automatisch zu). Braucht einen
   sicheren „Vereinstrainer auflisten"-Endpoint.
-- **Benachrichtigungen** bei neuem Termin (bei Absage von Terminen und Mitglieder-Absagen
-  gibt es sie seit 2026-09-30).
+- **Automatische Hinweise** bei Terminen gibt es für Absagen und Mitglieder-Absagen seit
+  2026-09-30. Neue Termine, eine Serie (ein Hinweis je Mitglied) und verschobene Termine
+  bzw. ein neuer Ort (nicht bei Änderung von Inhalt, Trainer:innen oder Kategorie; nicht an
+  Mitglieder, die abgesagt haben) melden Glocke und Push an die aktiven Gruppenmitglieder
+  mit Link auf den Vereinskalender - nie an die handelnde Person, nur für künftige Termine
+  und nur hinter dem Vorschau-Schalter Vereinsleben. Dasselbe gilt für
+  Vereinstermine, neue Prüfungstage und Arbeitseinsätze, und die Erinnerung am Vortag
+  deckt Vereinstermine mit ab. Die Seeder legen ihre Demo-Termine ohne Hinweise an.

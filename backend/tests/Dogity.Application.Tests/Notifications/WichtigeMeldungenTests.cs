@@ -1,3 +1,4 @@
+using Dogity.Application.Common;
 using Dogity.Application.Community;
 using Dogity.Application.Dogs;
 using Dogity.Application.Tests.TestSupport;
@@ -28,7 +29,7 @@ public class WichtigeMeldungenTests
         var db = InMemoryDbContext.Create();
         var nutzer = new FakeUserLookupService();
         var meldungen = new FakeNotificationService();
-        var dienst = new ClubService(db, nutzer, meldungen, new TrainerRoleService(db, nutzer));
+        var dienst = new ClubService(db, nutzer, meldungen, new TrainerRoleService(db, nutzer), new Vorschau(false));
         var verein = new Club { Name = "Nord" };
         var verwaltung = Guid.NewGuid();
         var person = Guid.NewGuid();
@@ -112,7 +113,7 @@ public class WichtigeMeldungenTests
         var db = InMemoryDbContext.Create();
         var nutzer = new FakeUserLookupService();
         var meldungen = new FakeNotificationService();
-        var dienst = new GroupService(db, nutzer, new TrainerRoleService(db, nutzer), meldungen, TimeProvider.System);
+        var dienst = new GroupService(db, nutzer, new TrainerRoleService(db, nutzer), meldungen, new Vorschau(false), TimeProvider.System);
         var trainerin = Guid.NewGuid();
         var person = Guid.NewGuid();
         nutzer.Register(trainerin, "tina@example.org", "Tina", "Trainer");

@@ -1,3 +1,4 @@
+using Dogity.Application.Common;
 using Dogity.Application.Community;
 using Dogity.Application.Dashboard;
 using Dogity.Application.Dogs;
@@ -188,8 +189,8 @@ public class PostgresAbfragenTests(PostgresDatenbank postgres) : IClassFixture<P
             new GoalService(db, uhr, new FakeNotificationService(), mastery),
             new TrainingService(db, new FakeNotificationService(), lookup, mastery, new FakeWeatherEnrichmentService(), TimeProvider.System),
             new GpsTrackService(db, new FakeWeatherEnrichmentService()),
-            new GroupService(db, lookup, new TrainerRoleService(db, lookup), new FakeNotificationService(), TimeProvider.System),
-            new ClubService(db, lookup, new FakeNotificationService(), new TrainerRoleService(db, lookup)),
+            new GroupService(db, lookup, new TrainerRoleService(db, lookup), new FakeNotificationService(), new Vorschau(false), TimeProvider.System),
+            new ClubService(db, lookup, new FakeNotificationService(), new TrainerRoleService(db, lookup), new Vorschau(false)),
             uhr);
 
         var ziel = await new GoalService(db, uhr, new FakeNotificationService(), mastery)

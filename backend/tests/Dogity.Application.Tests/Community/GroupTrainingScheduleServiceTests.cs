@@ -1,3 +1,4 @@
+using Dogity.Application.Common;
 using Dogity.Application.Community;
 using Dogity.Application.Tests.TestSupport;
 using Dogity.Domain.Community;
@@ -17,7 +18,7 @@ public class GroupTrainingScheduleServiceTests
     private static GroupTrainingScheduleService MakeService(out Dogity.Infrastructure.Persistence.ApplicationDbContext db)
     {
         db = InMemoryDbContext.Create();
-        return new GroupTrainingScheduleService(db, new FakeUserLookupService(), new FakeNotificationService());
+        return new GroupTrainingScheduleService(db, new FakeUserLookupService(), new FakeNotificationService(), new Vorschau(false));
     }
 
     private static async Task<(Guid UserId, Guid ClubId, Guid GroupId)> SetupAsync(Dogity.Infrastructure.Persistence.ApplicationDbContext db)

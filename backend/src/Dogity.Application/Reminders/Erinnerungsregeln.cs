@@ -27,9 +27,13 @@ public readonly record struct ErinnerungsSchluessel(ReminderType Typ, Guid UserI
 /// <summary>Eine Erinnerung, die jetzt zu versenden ist: Kennung, Text-Vorlage und Ziel in der App.</summary>
 public sealed record FaelligeErinnerung(ErinnerungsSchluessel Schluessel, Meldung Meldung, string Link);
 
-/// <summary>Eine Person und ein Termin des Folgetags - eine Zeile je Mitglied der Gruppe.</summary>
+/// <summary>
+/// Eine Person und ein Termin des Folgetags - eine Zeile je Mitglied der Gruppe (bei einem Vereinstermin steht
+/// in <paramref name="Gruppe"/> der Titel).
+/// </summary>
 public sealed record TerminAdressat(
-    Guid TerminId, string Gruppe, DateTimeOffset Beginn, bool Abgesagt, Guid UserId, TerminAntwort Antwort, bool Erlaubt);
+    Guid TerminId, string Gruppe, DateTimeOffset Beginn, bool Abgesagt, Guid UserId, TerminAntwort Antwort, bool Erlaubt,
+    string Link = "/dashboard");
 
 /// <summary>Eine gelegte Fährte samt dem, was für die Erinnerung nötig ist.</summary>
 /// <param name="LegeEnde">Zeit des letzten automatischen Punkts (wie legeEnde im Frontend), null ohne Punkte.</param>
@@ -174,7 +178,7 @@ public static class Erinnerungsregeln
                 ? Meldung.Von("Morgen {zeit}: {gruppe} - du hast zugesagt.", ("zeit", zeit), ("gruppe", a.Gruppe))
                 : Meldung.Von("Morgen {zeit}: {gruppe} - kommst du?", ("zeit", zeit), ("gruppe", a.Gruppe));
             // Auf der Startseite stehen die Termine mit den Knöpfen zum Zu- und Absagen.
-            ergebnis.Add(new FaelligeErinnerung(schluessel, meldung, "/dashboard"));
+            ergebnis.Add(new FaelligeErinnerung(schluessel, meldung, a.Link));
         }
         return ergebnis;
     }

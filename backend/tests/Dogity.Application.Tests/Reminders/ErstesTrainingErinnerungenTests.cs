@@ -121,7 +121,7 @@ public class ErstesTrainingErinnerungenTests
         db.Dogs.Add(hund);
         db.DogOwners.Add(new DogOwner { DogId = hund.Id, UserId = besitzerin, Role = DogOwnerRole.Owner, CreatedAt = erster ?? ErsterHund });
         await db.SaveChangesAsync();
-        return new Szene(db, meldungen, nutzer, uhr, new ErinnerungService(db, meldungen, uhr, nutzer, NullLogger<ErinnerungService>.Instance), hund, besitzerin);
+        return new Szene(db, meldungen, nutzer, uhr, new ErinnerungService(db, meldungen, uhr, nutzer, NullLogger<ErinnerungService>.Instance, new Vorschau(false)), hund, besitzerin);
     }
 
     private static async Task TrainingAsync(Szene s, Guid userId)

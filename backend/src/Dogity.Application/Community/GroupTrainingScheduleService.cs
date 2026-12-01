@@ -18,7 +18,7 @@ namespace Dogity.Application.Community;
 /// Freitext; mehrere zuständige Trainer:innen je Termin. Mitglieder können
 /// zu- oder absagen; Namen dazu sehen nur die Trainer:innen.
 /// </summary>
-public class GroupTrainingScheduleService(IApplicationDbContext db, IUserLookupService userLookup, INotificationService notifications) : IGroupTrainingScheduleService
+public class GroupTrainingScheduleService(IApplicationDbContext db, IUserLookupService userLookup, INotificationService notifications, Vorschau vorschau) : IGroupTrainingScheduleService
 {
     public async Task<Result<IReadOnlyList<GroupTrainingSessionDto>>> GetClubScheduleAsync(
         Guid userId, Guid clubId, DateOnly from, DateOnly? to, Guid? groupId, GroupTrainingCategory? category, bool mineOnly, CancellationToken ct = default)
@@ -175,7 +175,7 @@ public class GroupTrainingScheduleService(IApplicationDbContext db, IUserLookupS
             await notifications.CreateAsync(id, text, "/trainer/schedule", ct);
     }
 
-    public async Task<Result<GroupTrainingSessionDto>> CreateSessionAsync(Guid userId, Guid clubId, CreateSessionRequest request, CancellationToken ct = default)
+    public async Task<Result<GroupTrainingSessionDto>> CreateSessionAsync(Guid userId, Guid clubId, CreateSessionRequest request, CancellationToken ct = default, bool hinweise = true)
     {
         if (!await db.IsClubTrainerAsync(userId, clubId, ct))
             return Result<GroupTrainingSessionDto>.Failure("Keine Trainer-Berechtigung für diesen Verein.");
@@ -200,6 +200,8 @@ public class GroupTrainingScheduleService(IApplicationDbContext db, IUserLookupS
         db.GroupTrainingSessionItems.AddRange(BuildItems(session.Id, request.Items));
         db.GroupTrainingSessionTrainers.AddRange(BuildTrainers(session.Id, request.TrainerUserIds));
         await db.SaveChangesAsync(ct);
+        if (hinweise && vorschau.Vereinsleben && session.StartsAt > DateTimeOffset.UtcNow)
+            await HinweisAsync(clubId, session.GroupId, userId, null, HinweisArt.Neu, [session.StartsAt], ct);
         return Result<GroupTrainingSessionDto>.Success(await LoadDtoAsync(session.Id, userId, ct));
     }
 
@@ -213,6 +215,8 @@ public class GroupTrainingScheduleService(IApplicationDbContext db, IUserLookupS
         var error = await ValidateAsync(session.ClubId, session.GroupId, request.TrainerUserIds, request.Items, ct);
         if (error is not null) return Result<GroupTrainingSessionDto>.Failure(error);
 
+        var altBeginn = session.StartsAt;
+        var altOrt = session.Location;
         session.Category = request.Category;
         session.StartsAt = request.StartsAt;
         session.DurationMinutes = request.DurationMinutes < 1 ? 60 : request.DurationMinutes;
@@ -225,6 +229,13 @@ public class GroupTrainingScheduleService(IApplicationDbContext db, IUserLookupS
         db.GroupTrainingSessionItems.AddRange(BuildItems(session.Id, request.Items));
         db.GroupTrainingSessionTrainers.AddRange(BuildTrainers(session.Id, request.TrainerUserIds));
         await db.SaveChangesAsync(ct);
+
+        // Nur Beginn oder Ort sind für die Mitglieder eine Nachricht wert (Inhalt, Trainer:innen, Kategorie nicht).
+        var beginnNeu = session.StartsAt != altBeginn;
+        if (vorschau.Vereinsleben && session.Status == GroupTrainingSessionStatus.Planned
+            && (beginnNeu || session.Location != altOrt)
+            && (altBeginn > DateTimeOffset.UtcNow || session.StartsAt > DateTimeOffset.UtcNow))
+            await HinweisAsync(session.ClubId, session.GroupId, userId, session.Id, beginnNeu ? HinweisArt.Verschoben : HinweisArt.Ort, [session.StartsAt], ct, session.Location);
         return Result<GroupTrainingSessionDto>.Success(await LoadDtoAsync(session.Id, userId, ct));
     }
 
@@ -324,6 +335,11 @@ public class GroupTrainingScheduleService(IApplicationDbContext db, IUserLookupS
         }
         await db.SaveChangesAsync(ct);
 
+        // Ein Hinweis je Mitglied für die ganze Serie, nur über die künftigen Termine.
+        var kuenftig = request.Starts.Where(s => s > DateTimeOffset.UtcNow).OrderBy(s => s).ToList();
+        if (vorschau.Vereinsleben && kuenftig.Count > 0)
+            await HinweisAsync(clubId, request.GroupId, userId, null, kuenftig.Count == 1 ? HinweisArt.Neu : HinweisArt.Serie, kuenftig, ct);
+
         var sessions = await LoadSessionsQuery().Where(s => createdIds.Contains(s.Id)).OrderBy(s => s.StartsAt).AsNoTracking().ToListAsync(ct);
         return Result<IReadOnlyList<GroupTrainingSessionDto>>.Success(await MapAsync(sessions, userId, ct));
     }
@@ -357,6 +373,46 @@ public class GroupTrainingScheduleService(IApplicationDbContext db, IUserLookupS
             .OrderBy(t => t.LastName).ThenBy(t => t.FirstName)
             .ToList();
         return Result<IReadOnlyList<SessionTrainerDto>>.Success(list);
+    }
+
+    // ---- Hinweise an die Gruppe (Vorschau Vereinsleben) ----
+
+    private enum HinweisArt { Neu, Serie, Verschoben, Ort }
+
+    private static string Uhr(DateTimeOffset beginn) => Vereinszeit.Lokal(beginn).ToString("HH:mm", CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// Sagt den aktiven Mitgliedern der Gruppe Bescheid - nie der handelnden Person; mit
+    /// <paramref name="terminId"/> auch nicht denen, die für diesen Termin schon abgesagt haben.
+    /// Eine Abfrage für die Empfänger:innen, dann je Person eine Meldung.
+    /// </summary>
+    private async Task HinweisAsync(Guid clubId, Guid groupId, Guid handelnde, Guid? terminId, HinweisArt art,
+        IReadOnlyList<DateTimeOffset> beginne, CancellationToken ct, string? ort = null)
+    {
+        var empfaenger = db.GroupMembers
+            .Where(m => m.GroupId == groupId && m.Status == GroupMemberStatus.Active && m.UserId != handelnde);
+        if (terminId is { } id)
+            empfaenger = empfaenger.Where(m => !db.GroupTrainingSessionResponses
+                .Any(r => r.GroupTrainingSessionId == id && r.UserId == m.UserId && !r.IsAttending));
+        var ids = await empfaenger.Select(m => m.UserId).Distinct().ToListAsync(ct);
+        if (ids.Count == 0) return;
+
+        var gruppe = await db.Groups.Where(g => g.Id == groupId).Select(g => g.Name).FirstAsync(ct);
+        var datum = Vereinszeit.Tag(beginne[0]);
+        Meldung meldung;
+        if (art == HinweisArt.Serie)
+            meldung = Meldung.Von("{gruppe}: {anzahl} neue Termine ab {datum}.", ("gruppe", gruppe), ("anzahl", beginne.Count), ("datum", datum));
+        else if (art == HinweisArt.Neu)
+            meldung = Meldung.Von("Neuer Termin: {gruppe} am {datum} um {zeit}.", ("gruppe", gruppe), ("datum", datum), ("zeit", Uhr(beginne[0])));
+        else if (art == HinweisArt.Verschoben)
+            meldung = Meldung.Von("Verschoben: {gruppe} ist jetzt am {datum} um {zeit}.", ("gruppe", gruppe), ("datum", datum), ("zeit", Uhr(beginne[0])));
+        // Ohne Ort gibt es keinen Ort zu nennen: eigener Satz statt eines leeren Platzhalters.
+        else if (ort is null)
+            meldung = Meldung.Von("Für {gruppe} am {datum} ist kein Ort mehr eingetragen.", ("gruppe", gruppe), ("datum", datum));
+        else
+            meldung = Meldung.Von("Neuer Ort für {gruppe} am {datum}: {ort}.", ("gruppe", gruppe), ("datum", datum), ("ort", ort));
+        foreach (var userId in ids)
+            await notifications.CreateAsync(userId, meldung, $"/verein/kalender?verein={clubId}", ct);
     }
 
     // ---- Helfer ----

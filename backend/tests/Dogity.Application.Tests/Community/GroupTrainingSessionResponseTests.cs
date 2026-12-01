@@ -1,3 +1,4 @@
+using Dogity.Application.Common;
 using Dogity.Application.Community;
 using Dogity.Application.Tests.TestSupport;
 using Dogity.Domain.Community;
@@ -51,7 +52,7 @@ public class GroupTrainingSessionResponseTests
 
         return new Szene
         {
-            Dienst = new GroupTrainingScheduleService(db, lookup, meldungen),
+            Dienst = new GroupTrainingScheduleService(db, lookup, meldungen, new Vorschau(false)),
             Db = db, Meldungen = meldungen, Lookup = lookup,
             Trainer = trainer, ClubId = club.Id, GruppeId = gruppe.Id, TerminId = termin.Id,
         };

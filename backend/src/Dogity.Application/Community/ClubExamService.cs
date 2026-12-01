@@ -24,6 +24,7 @@ public class ClubExamService(
     IUserLookupService userLookup,
     INotificationService notifications,
     IGoalService goals,
+    Vorschau vorschau,
     TimeProvider timeProvider) : IClubExamService
 {
     // ---------- Lesen ----------
@@ -123,7 +124,7 @@ public class ClubExamService(
 
     // ---------- Prüfungstag ----------
 
-    public async Task<Result<ClubExamDto>> CreateAsync(Guid userId, Guid clubId, SaveClubExamRequest request, CancellationToken ct = default)
+    public async Task<Result<ClubExamDto>> CreateAsync(Guid userId, Guid clubId, SaveClubExamRequest request, CancellationToken ct = default, bool hinweise = true)
     {
         if (!await DarfAsync(userId, clubId, ct))
             return Result<ClubExamDto>.NotFound("Verein nicht gefunden.");
@@ -136,6 +137,8 @@ public class ClubExamService(
             tag.Regulations.Add(new ClubExamRegulation { ExamId = tag.Id, RegulationId = ordnungId });
         db.ClubExams.Add(tag);
         await db.SaveChangesAsync(ct);
+        if (hinweise && vorschau.Vereinsleben && tag.Date >= Vereinszeit.Tag(timeProvider.GetUtcNow()))
+            await MeldeNeuenTagAsync(tag, userId, ct);
 
         return Result<ClubExamDto>.Success(await BaueAsync(tag, ct));
     }
@@ -494,6 +497,27 @@ public class ClubExamService(
             meldung = Meldung.Von("Ergebnis der {ordnung} vom {datum} für {hund} eingetragen: nicht angetreten.",
                 ("ordnung", ordnung), ("datum", tag.Date), ("hund", hund));
         return meldung;
+    }
+
+    /// <summary>Neuer Prüfungstag (Vorschau Vereinsleben): alle Vereinsleute außer der anlegenden Person; je Fall ein ganzer Satz (siehe Meldung).</summary>
+    private async Task MeldeNeuenTagAsync(ClubExam tag, Guid userId, CancellationToken ct)
+    {
+        var verein = await db.Clubs.Where(c => c.Id == tag.ClubId).Select(c => c.Name).FirstAsync(ct);
+        var ordnungen = string.Join(", ", (await db.OrdnungenJePruefungAsync([tag.Id], ct)).GetValueOrDefault(tag.Id)?.Select(o => o.Name) ?? []);
+        Meldung meldung;
+        if (ordnungen.Length > 0 && tag.RegistrationDeadline is { } schluss)
+            meldung = Meldung.Von("Neuer Prüfungstag im Verein {verein} am {datum}: {ordnungen}. Meldeschluss {datum2}.",
+                ("verein", verein), ("datum", tag.Date), ("ordnungen", ordnungen), ("datum2", schluss));
+        else if (ordnungen.Length > 0)
+            meldung = Meldung.Von("Neuer Prüfungstag im Verein {verein} am {datum}: {ordnungen}.",
+                ("verein", verein), ("datum", tag.Date), ("ordnungen", ordnungen));
+        else if (tag.RegistrationDeadline is { } nurSchluss)
+            meldung = Meldung.Von("Neuer Prüfungstag im Verein {verein} am {datum}. Meldeschluss {datum2}.",
+                ("verein", verein), ("datum", tag.Date), ("datum2", nurSchluss));
+        else
+            meldung = Meldung.Von("Neuer Prüfungstag im Verein {verein} am {datum}.", ("verein", verein), ("datum", tag.Date));
+        foreach (var id in await db.VereinsPersonenIds(tag.ClubId).Where(id => id != userId).Distinct().ToListAsync(ct))
+            await notifications.CreateAsync(id, meldung, $"/verein/kalender?verein={tag.ClubId}", ct);
     }
 
     /// <summary>Absage des Tages (oder sein Löschen): eine Nachricht je Mitglied-Team ohne Ergebnis.</summary>

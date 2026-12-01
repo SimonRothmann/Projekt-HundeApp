@@ -1,3 +1,4 @@
+using Dogity.Application.Common;
 using Dogity.Application.Community;
 using Dogity.Application.Tests.TestSupport;
 using Dogity.Domain.Community;
@@ -19,7 +20,7 @@ public class TerminlistenVereinszeitTests
     private static async Task<(AnmeldeAufbau Aufbau, GroupTrainingScheduleService Termine, Guid TerminId)> AufbauenAsync()
     {
         var a = await AnmeldeAufbau.ErzeugeAsync();
-        var termine = new GroupTrainingScheduleService(a.Db, new FakeUserLookupService(), a.Meldungen);
+        var termine = new GroupTrainingScheduleService(a.Db, new FakeUserLookupService(), a.Meldungen, new Vorschau(false));
         // 00:30 Uhr Ortszeit - in UTC der Vortag.
         var termin = new GroupTrainingSession
         {

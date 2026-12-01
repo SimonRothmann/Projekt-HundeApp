@@ -1,3 +1,4 @@
+using Dogity.Application.Common;
 using Dogity.Application.Community;
 using Dogity.Application.Tests.TestSupport;
 using Dogity.Domain.Community;
@@ -24,7 +25,7 @@ public class ClubInviteServiceTests
     {
         var db = InMemoryDbContext.Create();
         var lookup = new FakeUserLookupService();
-        var vereine = new ClubService(db, lookup, new FakeNotificationService(), new TrainerRoleService(db, lookup));
+        var vereine = new ClubService(db, lookup, new FakeNotificationService(), new TrainerRoleService(db, lookup), new Vorschau(false));
         var verein = new Club { Name = "Hundesportverein Nord" };
         var verwaltung = Guid.NewGuid();
         var mitgliederverwaltung = Guid.NewGuid();

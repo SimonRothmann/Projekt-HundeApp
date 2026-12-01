@@ -332,7 +332,7 @@ public static class DemoSzenarienSeeder
             var termin = await services.GetRequiredService<IGroupTrainingScheduleService>().CreateSessionAsync(tina.Id, club.Id, new CreateSessionRequest(
                 vorhanden.Id, GroupTrainingCategory.YoungDog, LokalZuUtc(donnerstag, new TimeOnly(18, 30)), 60,
                 null, null, [tina.Id],
-                [new SessionContentInput(FreeText: "Leinenführigkeit mit Ablenkung"), new SessionContentInput(FreeText: "Rückruf auf der Wiese")]), ct);
+                [new SessionContentInput(FreeText: "Leinenführigkeit mit Ablenkung"), new SessionContentInput(FreeText: "Rückruf auf der Wiese")]), ct, hinweise: false);
             if (!termin.Succeeded)
                 logger.LogWarning("Demo-Termin der Junghunde am {Tag} konnte nicht angelegt werden: {Fehler}", donnerstag, string.Join("; ", termin.Errors));
         }
@@ -360,7 +360,7 @@ public static class DemoSzenarienSeeder
                 (festName, fest, new TimeOnly(14, 0), "Vereinsgelände Musterstadt", 240),
             })
             {
-                var neu = await dienst.CreateEventAsync(trainer.Id, club.Id, new SaveClubEventRequest(titel, LokalZuUtc(tag, uhr), dauer, ort, null), ct);
+                var neu = await dienst.CreateEventAsync(trainer.Id, club.Id, new SaveClubEventRequest(titel, LokalZuUtc(tag, uhr), dauer, ort, null), ct, hinweise: false);
                 if (!neu.Succeeded)
                     logger.LogWarning("Demo-Vereinstermin {Titel} konnte nicht angelegt werden: {Fehler}", titel, string.Join("; ", neu.Errors));
                 // Eine Zusage von Max, damit die Verwaltung eine Zahl sieht.
@@ -716,7 +716,7 @@ public static class DemoSzenarienSeeder
                     sonderfall ? "Waldparkplatz Musterstadt" : null,
                     sonderfall ? "Heute raus aus dem Platz: Spaziergang mit Begegnungen. Bitte Futterbeutel und Kotbeutel mitbringen." : null,
                     [trainer.Id],
-                    inhalte[Math.Abs(tag.DayNumber / 7) % inhalte.Length].Select(t => new SessionContentInput(FreeText: t)).ToList()), ct);
+                    inhalte[Math.Abs(tag.DayNumber / 7) % inhalte.Length].Select(t => new SessionContentInput(FreeText: t)).ToList()), ct, hinweise: false);
                 if (!ergebnis.Succeeded)
                     logger.LogWarning("Demo-Termin am {Tag} konnte nicht angelegt werden: {Fehler}", tag, string.Join("; ", ergebnis.Errors));
             }
@@ -732,7 +732,7 @@ public static class DemoSzenarienSeeder
                     var angelegt = await termine.CreateSessionAsync(trainer.Id, club.Id, new CreateSessionRequest(
                         gruppe.Id, GroupTrainingCategory.Puppy, LokalZuUtc(donnerstag, new TimeOnly(17, 30)), 60,
                         null, "Zusatztermin Spaziergang - fällt aus.", [trainer.Id],
-                        [new SessionContentInput(FreeText: "Spaziergang im Park")]), ct);
+                        [new SessionContentInput(FreeText: "Spaziergang im Park")]), ct, hinweise: false);
                     if (angelegt.Succeeded)
                         await termine.CancelSessionAsync(trainer.Id, angelegt.Value!.Id, ct);
                 }
@@ -1402,7 +1402,7 @@ public static class DemoSzenarienSeeder
 
                 var neu = await service.CreateAsync(willi.Id, club.Id, new SaveClubExamRequest(
                     heute.AddDays(21), new TimeOnly(10, 0), "Vereinsgelände Musterstadt", "Richterin Rita Richter",
-                    heute.AddDays(14), NotizPruefungKommend, [bh.Id]), ct);
+                    heute.AddDays(14), NotizPruefungKommend, [bh.Id]), ct, hinweise: false);
                 if (!neu.Succeeded)
                 {
                     logger.LogWarning("Demo-Prüfung konnte nicht angelegt werden: {Fehler}", string.Join("; ", neu.Errors));
@@ -1435,7 +1435,7 @@ public static class DemoSzenarienSeeder
 
             var vergangen = await service.CreateAsync(willi.Id, club.Id, new SaveClubExamRequest(
                 heute.AddDays(-35), new TimeOnly(9, 30), "Vereinsgelände Musterstadt", "Richter Rudolf Richter",
-                null, NotizPruefungVergangen, [ibgh.Id]), ct);
+                null, NotizPruefungVergangen, [ibgh.Id]), ct, hinweise: false);
             if (!vergangen.Succeeded)
             {
                 logger.LogWarning("Demo-Prüfung (vergangen) konnte nicht angelegt werden: {Fehler}", string.Join("; ", vergangen.Errors));

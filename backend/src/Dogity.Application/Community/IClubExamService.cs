@@ -15,7 +15,7 @@ public interface IClubExamService
     /// <summary>Ein Prüfungstag mit Meldeliste und - bei Teams ohne Ergebnis - der Prüfungsreife (ohne Theorie).</summary>
     Task<Result<ClubExamDto>> GetAsync(Guid userId, Guid clubId, Guid examId, CancellationToken ct = default);
 
-    Task<Result<ClubExamDto>> CreateAsync(Guid userId, Guid clubId, SaveClubExamRequest request, CancellationToken ct = default);
+    Task<Result<ClubExamDto>> CreateAsync(Guid userId, Guid clubId, SaveClubExamRequest request, CancellationToken ct = default, bool hinweise = true);
     Task<Result<ClubExamDto>> UpdateAsync(Guid userId, Guid clubId, Guid examId, SaveClubExamRequest request, CancellationToken ct = default);
 
     /// <summary>Sagt den Tag ab; die Mitglied-Teams bekommen eine Nachricht. Nicht mehr möglich, sobald Ergebnisse eingetragen sind.</summary>

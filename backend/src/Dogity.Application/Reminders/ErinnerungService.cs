@@ -37,7 +37,8 @@ public class ErinnerungService(
     INotificationService notifications,
     TimeProvider time,
     IUserLookupService userLookup,
-    ILogger<ErinnerungService> logger) : IErinnerungService
+    ILogger<ErinnerungService> logger,
+    Vorschau vorschau) : IErinnerungService
 {
     /// <summary>Wie lange ein Eintrag in SentReminder gebraucht wird: länger als jede Erinnerung gültig ist.</summary>
     private static readonly TimeSpan Aufbewahrung = TimeSpan.FromDays(60);
@@ -59,6 +60,7 @@ public class ErinnerungService(
         // Jeder Abschnitt für sich: Ein Fehler bei den Fährten soll die Termine nicht mitnehmen.
         var gesendet = 0;
         gesendet += await Abschnitt("Termine", () => TermineAsync(jetzt, ct));
+        gesendet += await Abschnitt("Vereinstermine", () => VereinsTermineAsync(jetzt, ct));
         gesendet += await Abschnitt("Fährten", () => FaehrtenAsync(jetzt, ct));
         gesendet += await Abschnitt("Rückmeldungen", () => RueckmeldungenAsync(jetzt, ct));
         gesendet += await Abschnitt("Gesundheit", () => GesundheitAsync(jetzt, ct));
@@ -166,6 +168,66 @@ public class ErinnerungService(
                     termin.Id, gruppenName, termin.StartsAt, Abgesagt: false, m.UserId, antwort, erlaubt.Contains(m.UserId)));
             }
         }
+
+        var gesendet = await GesendeteAsync(ReminderType.SessionDayBefore, terminIds, [folgetag], ct);
+        return await VersendeAsync(Erinnerungsregeln.TerminErinnerungen(jetzt, adressaten, gesendet, await db.ZonenAsync(nutzerIds, ct)), ct);
+    }
+
+    /// <summary>
+    /// Wie <see cref="TermineAsync"/> für Vereinstermine (Vorschau Vereinsleben): Adressat:innen sind die Vereinsleute,
+    /// die Antwort kommt aus den Zusagen zum Vereinstermin; Regeln, Einstellung und Dubletten-Sperre sind dieselben.
+    /// </summary>
+    private async Task<int> VereinsTermineAsync(DateTimeOffset jetzt, CancellationToken ct)
+    {
+        if (!vorschau.Vereinsleben || Vereinszeit.Lokal(jetzt).Hour < Erinnerungsregeln.TerminAbStunde) return 0;
+
+        var folgetag = Vereinszeit.Tag(jetzt).AddDays(1);
+        var von = Vereinszeit.TagesBeginn(folgetag);
+        var bis = Vereinszeit.TagesBeginn(folgetag.AddDays(1));
+
+        var termine = await db.ClubEvents
+            .Where(e => e.Status == GroupTrainingSessionStatus.Planned && e.StartsAt >= von && e.StartsAt < bis)
+            .Select(e => new { e.Id, e.ClubId, e.Title, e.StartsAt })
+            .AsNoTracking()
+            .ToListAsync(ct);
+        if (termine.Count == 0) return 0;
+
+        // Dieselbe Zugehörigkeit wie ClubAccessQueries.VereinsPersonenIds, hier für alle Vereine auf einmal.
+        var vereinIds = termine.Select(t => t.ClubId).Distinct().ToList();
+        // Zwei schlichte Abfragen statt Union: läuft auf Postgres wie im Test ohne Übersetzungsfrage.
+        var personen = (await db.ClubTrainers
+                .Where(t => vereinIds.Contains(t.ClubId))
+                .Select(t => new { t.ClubId, t.UserId })
+                .ToListAsync(ct))
+            .Concat(await db.ClubMemberships
+                .Where(m => vereinIds.Contains(m.ClubId) && m.Status == ClubMembershipStatus.Approved)
+                .Select(m => new { m.ClubId, m.UserId })
+                .ToListAsync(ct))
+            .Distinct()
+            .ToList();
+
+        var terminIds = termine.Select(t => t.Id).ToList();
+        var antworten = (await db.ClubEventResponses
+                .Where(r => terminIds.Contains(r.ClubEventId))
+                .Select(r => new { r.ClubEventId, r.UserId, r.IsAttending })
+                .AsNoTracking()
+                .ToListAsync(ct))
+            .ToDictionary(r => (r.ClubEventId, r.UserId), r => r.IsAttending);
+
+        var nutzerIds = personen.Select(p => p.UserId).Distinct().ToList();
+        var erlaubt = await ErlaubtAsync(nutzerIds, ReminderType.SessionDayBefore, ct);
+
+        var adressaten = new List<TerminAdressat>();
+        foreach (var termin in termine)
+            foreach (var p in personen.Where(p => p.ClubId == termin.ClubId))
+            {
+                var antwort = antworten.TryGetValue((termin.Id, p.UserId), out var kommt)
+                    ? kommt ? TerminAntwort.Zugesagt : TerminAntwort.Abgesagt
+                    : TerminAntwort.Offen;
+                adressaten.Add(new TerminAdressat(
+                    termin.Id, termin.Title, termin.StartsAt, Abgesagt: false, p.UserId, antwort, erlaubt.Contains(p.UserId),
+                    $"/verein/kalender?verein={termin.ClubId}"));
+            }
 
         var gesendet = await GesendeteAsync(ReminderType.SessionDayBefore, terminIds, [folgetag], ct);
         return await VersendeAsync(Erinnerungsregeln.TerminErinnerungen(jetzt, adressaten, gesendet, await db.ZonenAsync(nutzerIds, ct)), ct);

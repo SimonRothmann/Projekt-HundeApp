@@ -1,4 +1,5 @@
 using System.Data.Common;
+using System.Globalization;
 using Dogity.Application.Abstractions;
 using Dogity.Application.Common;
 using Dogity.Application.Notifications;
@@ -17,7 +18,7 @@ namespace Dogity.Application.Community;
 /// Trainer-Terminliste). Wer nicht zum Verein gehört, bekommt 404. Vereinstermine pflegt nur die Verwaltung,
 /// zu- oder absagen kann jedes Mitglied; die Zahlen dazu sieht nur die Verwaltung.
 /// </summary>
-public class ClubCalendarService(IApplicationDbContext db, IGroupTrainingScheduleService gruppentermine, INotificationService notifications) : IClubCalendarService
+public class ClubCalendarService(IApplicationDbContext db, IGroupTrainingScheduleService gruppentermine, INotificationService notifications, Vorschau vorschau) : IClubCalendarService
 {
     /// <summary>Längster abfragbarer Zeitraum in Tagen (gut ein halbes Jahr).</summary>
     public const int MaxTage = 190;
@@ -100,7 +101,7 @@ public class ClubCalendarService(IApplicationDbContext db, IGroupTrainingSchedul
         return Result<IReadOnlyList<ClubCalendarEntryDto>>.Success(liste);
     }
 
-    public async Task<Result<ClubCalendarEntryDto>> CreateEventAsync(Guid userId, Guid clubId, SaveClubEventRequest request, CancellationToken ct = default)
+    public async Task<Result<ClubCalendarEntryDto>> CreateEventAsync(Guid userId, Guid clubId, SaveClubEventRequest request, CancellationToken ct = default, bool hinweise = true)
     {
         if (!await db.CanManageClubEventsAsync(userId, clubId, ct))
             return Result<ClubCalendarEntryDto>.NotFound("Verein nicht gefunden.");
@@ -111,6 +112,9 @@ public class ClubCalendarService(IApplicationDbContext db, IGroupTrainingSchedul
         Uebernimm(termin, request);
         db.ClubEvents.Add(termin);
         await db.SaveChangesAsync(ct);
+        if (hinweise && vorschau.Vereinsleben)
+            await HinweisAsync(clubId, termin.Id, userId, Meldung.Von("Neuer Vereinstermin: {titel} am {datum} um {zeit}.",
+                ("titel", termin.Title), ("datum", Vereinszeit.Tag(termin.StartsAt)), ("zeit", Uhr(termin.StartsAt))), ct);
         return Result<ClubCalendarEntryDto>.Success(await LadeAsync(termin.Id, userId, ct));
     }
 
@@ -122,9 +126,27 @@ public class ClubCalendarService(IApplicationDbContext db, IGroupTrainingSchedul
         var fehler = Pruefe(request, pruefeBeginn: request.StartsAt != termin.StartsAt);
         if (fehler is not null) return Result<ClubCalendarEntryDto>.Failure(fehler);
 
+        var altBeginn = termin.StartsAt;
+        var altOrt = termin.Location;
         Uebernimm(termin, request);
         termin.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(ct);
+
+        // Nur Beginn oder Ort sind für die Vereinsleute eine Nachricht wert (Titel, Dauer, Notiz nicht).
+        var beginnNeu = termin.StartsAt != altBeginn;
+        if (vorschau.Vereinsleben && termin.Status == GroupTrainingSessionStatus.Planned
+            && (beginnNeu || termin.Location != altOrt)
+            && (altBeginn > DateTimeOffset.UtcNow || termin.StartsAt > DateTimeOffset.UtcNow))
+        {
+            var datum = Vereinszeit.Tag(termin.StartsAt);
+            // Ohne Ort gibt es keinen Ort zu nennen: eigener Satz statt eines leeren Platzhalters.
+            var meldung = beginnNeu
+                ? Meldung.Von("Verschoben: {titel} ist jetzt am {datum} um {zeit}.", ("titel", termin.Title), ("datum", datum), ("zeit", Uhr(termin.StartsAt)))
+                : termin.Location is null
+                    ? Meldung.Von("Für {titel} am {datum} ist kein Ort mehr eingetragen.", ("titel", termin.Title), ("datum", datum))
+                    : Meldung.Von("Neuer Ort für {titel} am {datum}: {ort}.", ("titel", termin.Title), ("datum", datum), ("ort", termin.Location));
+            await HinweisAsync(clubId, termin.Id, userId, meldung, ct, ohneAbsager: true);
+        }
         return Result<ClubCalendarEntryDto>.Success(await LadeAsync(termin.Id, userId, ct));
     }
 
@@ -207,6 +229,21 @@ public class ClubCalendarService(IApplicationDbContext db, IGroupTrainingSchedul
     }
 
     // ---- Helfer ----
+
+    private static string Uhr(DateTimeOffset beginn) => Vereinszeit.Lokal(beginn).ToString("HH:mm", CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// Sagt den Vereinsleuten Bescheid (Vorschau Vereinsleben) - nie der handelnden Person, bei einer Änderung auch nicht
+    /// denen, die abgesagt haben. Eine Abfrage für die Empfänger:innen, dann je Person eine Meldung.
+    /// </summary>
+    private async Task HinweisAsync(Guid clubId, Guid eventId, Guid handelnde, Meldung meldung, CancellationToken ct, bool ohneAbsager = false)
+    {
+        var empfaenger = db.VereinsPersonenIds(clubId).Where(id => id != handelnde);
+        if (ohneAbsager)
+            empfaenger = empfaenger.Where(id => !db.ClubEventResponses.Any(r => r.ClubEventId == eventId && r.UserId == id && !r.IsAttending));
+        foreach (var id in await empfaenger.Distinct().ToListAsync(ct))
+            await notifications.CreateAsync(id, meldung, $"/verein/kalender?verein={clubId}", ct);
+    }
 
     private static void Aktualisiere(ClubEventResponse antwort, bool attending, DateTimeOffset jetzt)
     {

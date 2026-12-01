@@ -1,3 +1,4 @@
+using Dogity.Application.Common;
 using Dogity.Application.Abstractions;
 using Dogity.Application.Community;
 using Dogity.Application.Tests.TestSupport;
@@ -32,7 +33,7 @@ public class GroupInvitationTests
         var db = InMemoryDbContext.Create();
         var lookup = new FakeUserLookupService();
         var notifications = new FakeNotificationService();
-        var service = new GroupService(db, lookup, new TrainerRoleService(db, lookup), notifications, TimeProvider.System);
+        var service = new GroupService(db, lookup, new TrainerRoleService(db, lookup), notifications, new Vorschau(false), TimeProvider.System);
         return new Umgebung(db, lookup, notifications, service);
     }
 

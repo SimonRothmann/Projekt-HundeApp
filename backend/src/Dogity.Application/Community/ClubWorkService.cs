@@ -1,6 +1,7 @@
 using System.Data.Common;
 using Dogity.Application.Abstractions;
 using Dogity.Application.Common;
+using Dogity.Application.Notifications;
 using Dogity.Domain.Community;
 using Microsoft.EntityFrameworkCore;
 using static Dogity.Application.Common.SqlStates;
@@ -13,7 +14,7 @@ namespace Dogity.Application.Community;
 /// Es gibt kein Soll, keine Selbsteintragung und keine Bestätigung - und bewusst keine Benachrichtigung
 /// beim Abhaken: Transparenz entsteht über die eigene Ansicht, nicht über Lärm.
 /// </summary>
-public class ClubWorkService(IApplicationDbContext db, IUserLookupService userLookup, TimeProvider timeProvider) : IClubWorkService
+public class ClubWorkService(IApplicationDbContext db, IUserLookupService userLookup, INotificationService notifications, Vorschau vorschau, TimeProvider timeProvider) : IClubWorkService
 {
     /// <summary>Kürzeste und längste Dauer in Minuten - für den Einsatz wie für abweichende Minuten einer Person.</summary>
     public const int MinMinuten = 15;
@@ -181,6 +182,16 @@ public class ClubWorkService(IApplicationDbContext db, IUserLookupService userLo
         Uebernimm(einsatz, request);
         db.ClubWorkEvents.Add(einsatz);
         await db.SaveChangesAsync(ct);
+
+        // Angekündigt wird nur, was noch bevorsteht (nachgetragene Einsätze von früher nicht).
+        if (vorschau.Vereinsleben && einsatz.Date >= Heute())
+        {
+            var verein = await db.Clubs.Where(c => c.Id == clubId).Select(c => c.Name).FirstAsync(ct);
+            var meldung = Meldung.Von("Arbeitseinsatz im Verein {verein} am {datum}: {titel}.",
+                ("verein", verein), ("datum", einsatz.Date), ("titel", einsatz.Title));
+            foreach (var id in await db.VereinsPersonenIds(clubId).Where(id => id != userId).Distinct().ToListAsync(ct))
+                await notifications.CreateAsync(id, meldung, $"/verein/kalender?verein={clubId}", ct);
+        }
 
         return Result<ClubWorkEventDto>.Success(await BaueAsync(einsatz, ct));
     }

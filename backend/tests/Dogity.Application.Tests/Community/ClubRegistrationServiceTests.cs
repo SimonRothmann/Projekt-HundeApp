@@ -34,7 +34,7 @@ public class ClubRegistrationServiceTests
         lookup.Rollen["ADMIN"] = [admin];
         var rollen = new TrainerRoleService(db, lookup);
         return new Welt(db, meldungen, new ClubRegistrationService(db, lookup, meldungen, rollen),
-            new ClubService(db, lookup, meldungen, rollen), antragsteller, admin);
+            new ClubService(db, lookup, meldungen, rollen, new Vorschau(false)), antragsteller, admin);
     }
 
     private static async Task<Guid> AntragAsync(Welt w, string name)

@@ -1,3 +1,4 @@
+using Dogity.Application.Common;
 using System.Reflection;
 using Dogity.Application.Community;
 using Dogity.Application.Dashboard;
@@ -43,8 +44,8 @@ public class DashboardServiceTests
             new GoalService(db, uhr, new FakeNotificationService(), mastery),
             new TrainingService(db, new FakeNotificationService(), nutzer, mastery, new FakeWeatherEnrichmentService(), TimeProvider.System),
             new GpsTrackService(db, new FakeWeatherEnrichmentService()),
-            new GroupService(db, nutzer, new TrainerRoleService(db, nutzer), new FakeNotificationService(), TimeProvider.System),
-            new ClubService(db, nutzer, new FakeNotificationService(), new TrainerRoleService(db, nutzer)),
+            new GroupService(db, nutzer, new TrainerRoleService(db, nutzer), new FakeNotificationService(), new Vorschau(false), TimeProvider.System),
+            new ClubService(db, nutzer, new FakeNotificationService(), new TrainerRoleService(db, nutzer), new Vorschau(false)),
             uhr);
         return (dienst, db);
     }
@@ -286,8 +287,8 @@ public class DashboardServiceTests
         }
         var dienst = new DashboardService(
             new DogService(db, nutzer, new FakeNotificationService()), preferences, goals, trainings, tracks,
-            new GroupService(db, nutzer, new TrainerRoleService(db, nutzer), new FakeNotificationService(), TimeProvider.System),
-            new ClubService(db, nutzer, new FakeNotificationService(), new TrainerRoleService(db, nutzer)),
+            new GroupService(db, nutzer, new TrainerRoleService(db, nutzer), new FakeNotificationService(), new Vorschau(false), TimeProvider.System),
+            new ClubService(db, nutzer, new FakeNotificationService(), new TrainerRoleService(db, nutzer), new Vorschau(false)),
             new FesteUhr());
         var ich = Guid.NewGuid();
         var hund = Hund(db, ich, "Bello");

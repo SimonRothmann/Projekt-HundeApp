@@ -257,7 +257,7 @@ public class GastkontoService(
         var start = Vereinszeit.TagesBeginn(Vereinszeit.Heute().AddDays(3)).AddHours(18.5);
         var termin = await termine.CreateSessionAsync(gast.Id, club.Id, new CreateSessionRequest(
             gruppe.Value!.Id, GroupTrainingCategory.YoungDog, start, 60, "Vereinsgelände", null, [gast.Id],
-            [new SessionContentInput(FreeText: "Leinenführigkeit mit Ablenkung"), new SessionContentInput(FreeText: "Rückruf auf der Wiese")]), ct);
+            [new SessionContentInput(FreeText: "Leinenführigkeit mit Ablenkung"), new SessionContentInput(FreeText: "Rückruf auf der Wiese")]), ct, hinweise: false);
         if (!termin.Succeeded)
             logger.LogWarning("Gast-Termin konnte nicht angelegt werden: {Fehler}", string.Join("; ", termin.Errors));
 

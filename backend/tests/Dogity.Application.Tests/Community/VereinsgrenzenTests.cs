@@ -99,12 +99,12 @@ public class VereinsgrenzenTests
         db.GpsTracks.Add(new GpsTrack { TrainingSessionId = training.Id });
         await db.SaveChangesAsync();
 
-        var vereine = new ClubService(db, nutzer, meldungen, rollen);
+        var vereine = new ClubService(db, nutzer, meldungen, rollen, new Vorschau(false));
         return new Welt(
             db, nutzer, meldungen, vereine,
             new ClubInviteService(db, vereine),
-            new GroupService(db, nutzer, rollen, meldungen, TimeProvider.System),
-            new GroupTrainingScheduleService(db, nutzer, meldungen),
+            new GroupService(db, nutzer, rollen, meldungen, new Vorschau(false), TimeProvider.System),
+            new GroupTrainingScheduleService(db, nutzer, meldungen, new Vorschau(false)),
             new GroupTrainingService(db),
             new GroupRegistrationService(db, meldungen),
             new DogService(db, nutzer, meldungen),

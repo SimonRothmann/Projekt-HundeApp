@@ -1,3 +1,4 @@
+using Dogity.Application.Common;
 using Dogity.Application.Abstractions;
 using Dogity.Application.Community;
 using Dogity.Application.Tests.TestSupport;
@@ -69,7 +70,7 @@ public class VereinsrollenErreichbarkeitTests
     public async Task ManagesMembers_Folgt_Dem_Recht_Mitglieder_Verwalten(ClubRole rollen, bool erwartet)
     {
         var (db, _, person) = await PersonMitRolleAsync(rollen);
-        var vereine = new ClubService(db, new FakeUserLookupService(), new FakeNotificationService(), new TrainerRoleService(db, new FakeUserLookupService()));
+        var vereine = new ClubService(db, new FakeUserLookupService(), new FakeNotificationService(), new TrainerRoleService(db, new FakeUserLookupService()), new Vorschau(false));
 
         Assert.Equal(erwartet, await vereine.ManagesMembersAsync(person));
     }
@@ -78,7 +79,7 @@ public class VereinsrollenErreichbarkeitTests
     public async Task ManagesMembers_Ohne_Rolle_Oder_Nach_Entzug_Ist_Falsch()
     {
         var (db, verein, person) = await PersonMitRolleAsync(ClubRole.Mitgliederverwaltung);
-        var vereine = new ClubService(db, new FakeUserLookupService(), new FakeNotificationService(), new TrainerRoleService(db, new FakeUserLookupService()));
+        var vereine = new ClubService(db, new FakeUserLookupService(), new FakeNotificationService(), new TrainerRoleService(db, new FakeUserLookupService()), new Vorschau(false));
 
         Assert.False(await vereine.ManagesMembersAsync(Guid.NewGuid()));
 
@@ -106,7 +107,7 @@ public class VereinsrollenErreichbarkeitTests
             new ClubTrainer { ClubId = verein.Id, UserId = training, Role = ClubRole.Training },
             new ClubTrainer { ClubId = verein.Id, UserId = vorstand, Role = ClubRole.Vorstand });
         await db.SaveChangesAsync();
-        var vereine = new ClubService(db, nutzer, meldungen, new TrainerRoleService(db, nutzer));
+        var vereine = new ClubService(db, nutzer, meldungen, new TrainerRoleService(db, nutzer), new Vorschau(false));
 
         var antwort = await vereine.RequestJoinAsync(Guid.NewGuid(), verein.Id);
 

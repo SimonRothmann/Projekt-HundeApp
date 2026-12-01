@@ -65,6 +65,7 @@ public class GastzugangTests
         services.AddScoped<IUserLookupService, UserLookupService>();
         services.AddScoped<IRefreshTokenService, FakeRefreshTokenService>();
         services.AddApplication();
+        services.AddSingleton(new Dogity.Application.Common.Vorschau(false));
         // Nach AddApplication, damit die Uhr des Tests gilt.
         services.AddSingleton<TimeProvider>(uhr);
         services.AddScoped<IWeatherEnrichmentService, FakeWeatherEnrichmentService>();

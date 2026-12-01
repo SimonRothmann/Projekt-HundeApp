@@ -52,7 +52,7 @@ public class ClubWorkTests
             new ClubMembership { ClubId = verein.Id, UserId = max, Status = ClubMembershipStatus.Approved },
             new ClubMembership { ClubId = verein.Id, UserId = anna, Status = ClubMembershipStatus.Approved });
         await db.SaveChangesAsync();
-        return new Welt(db, nutzer, new FakeNotificationService(), new ClubWorkService(db, nutzer, new FesteUhr()), verein, verwaltung, max, anna);
+        return new Welt(db, nutzer, new FakeNotificationService(), new ClubWorkService(db, nutzer, new FakeNotificationService(), new Vorschau(false), new FesteUhr()), verein, verwaltung, max, anna);
     }
 
     private static SaveClubWorkEventRequest Einsatz(DateOnly? datum = null, string titel = "Platzpflege", int minuten = 120, string? notiz = null) =>
@@ -74,7 +74,7 @@ public class ClubWorkTests
     private static async Task<Guid> TeilnahmeAsync(Welt w, Guid einsatz, Guid person) =>
         (await w.Db.ClubWorkParticipations.AsNoTracking().SingleAsync(p => p.ClubWorkEventId == einsatz && p.UserId == person)).Id;
 
-    private static ClubService Vereine(Welt w) => new(w.Db, w.Nutzer, w.Meldungen, new TrainerRoleService(w.Db, w.Nutzer));
+    private static ClubService Vereine(Welt w) => new(w.Db, w.Nutzer, w.Meldungen, new TrainerRoleService(w.Db, w.Nutzer), new Vorschau(false));
 
     // ------------------------------------------------------------ Rechte
 
@@ -1171,7 +1171,7 @@ public class ClubWorkTests
             andere.ClubWorkParticipations.Add(new ClubWorkParticipation { ClubWorkEventId = einsatz.Id, GuestId = erster.Id });
             await andere.SaveChangesAsync();
         });
-        var dienst = new ClubWorkService(db, new FakeUserLookupService(), new FesteUhr());
+        var dienst = new ClubWorkService(db, new FakeUserLookupService(), new FakeNotificationService(), new Vorschau(false), new FesteUhr());
 
         var ergebnis = await dienst.AddParticipantsAsync(verwaltung, verein.Id, einsatz.Id, new AddClubWorkParticipantsRequest(null, [erster.Id, zweiter.Id]));
 

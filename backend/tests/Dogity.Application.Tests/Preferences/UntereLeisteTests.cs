@@ -135,7 +135,7 @@ public class UntereLeisteTests
             new ClubMembership { ClubId = verein.Id, UserId = eingeladen, Status = ClubMembershipStatus.Invited },
             new ClubMembership { ClubId = verein.Id, UserId = angefragt, Status = ClubMembershipStatus.Pending });
         await db.SaveChangesAsync();
-        var vereine = new ClubService(db, new FakeUserLookupService(), new FakeNotificationService(), new TrainerRoleService(db, new FakeUserLookupService()));
+        var vereine = new ClubService(db, new FakeUserLookupService(), new FakeNotificationService(), new TrainerRoleService(db, new FakeUserLookupService()), new Vorschau(false));
 
         Assert.True(await vereine.IsMemberAnywhereAsync(angenommen));
         Assert.True(await vereine.IsMemberAnywhereAsync(nurRolle));

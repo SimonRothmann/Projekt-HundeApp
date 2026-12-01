@@ -1,3 +1,4 @@
+using Dogity.Application.Common;
 using Dogity.Application.Community;
 using Dogity.Application.Tests.TestSupport;
 using Dogity.Domain.Community;
@@ -12,7 +13,7 @@ namespace Dogity.Application.Tests.Community;
 public class GroupTrainingSessionRegistrationCountTests
 {
     private static GroupTrainingScheduleService Dienst(AnmeldeAufbau a) =>
-        new(a.Db, new FakeUserLookupService(), new FakeNotificationService());
+        new(a.Db, new FakeUserLookupService(), new FakeNotificationService(), new Vorschau(false));
 
     private static async Task<GroupTrainingSession> TerminAnlegenAsync(AnmeldeAufbau a, Group gruppe)
     {

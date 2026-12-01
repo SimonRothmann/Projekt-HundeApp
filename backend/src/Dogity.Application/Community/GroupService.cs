@@ -14,7 +14,7 @@ namespace Dogity.Application.Community;
 /// eines Mitglieds eintragen - das gewährt anschließend Zugriff auf
 /// Training/Ziele dieses Hundes (siehe <see cref="DogAccessQueries"/>).
 /// </summary>
-public class GroupService(IApplicationDbContext db, IUserLookupService userLookup, ITrainerRoleService trainerRoles, INotificationService notifications, TimeProvider timeProvider) : IGroupService
+public class GroupService(IApplicationDbContext db, IUserLookupService userLookup, ITrainerRoleService trainerRoles, INotificationService notifications, Vorschau vorschau, TimeProvider timeProvider) : IGroupService
 {
     public async Task<Result<IReadOnlyList<GroupDto>>> GetMyGroupsAsync(Guid trainerId, CancellationToken ct = default)
     {
@@ -833,6 +833,29 @@ public class GroupService(IApplicationDbContext db, IUserLookupService userLooku
         }
 
         await db.SaveChangesAsync(ct);
+
+        // Wer die Gruppe leitet oder mit-betreut, erfährt von der Anfrage (Glocke, Push und Mail), statt
+        // zufällig auf der Anfragen-Seite nachzuschauen.
+        if (vorschau.Vereinsleben)
+        {
+            var betreuung = await db.GroupTrainers
+                .Where(t => t.GroupId == groupId && t.Status == GroupTrainerStatus.Active)
+                .Select(t => t.UserId).ToListAsync(ct);
+            betreuung.Add(group.TrainerId);
+            var empfaenger = betreuung.Where(id => id != userId).Distinct().ToList();
+            if (empfaenger.Count > 0)
+            {
+                var anfragende = await userLookup.FindByIdsAsync([userId], ct);
+                var name = anfragende.TryGetValue(userId, out var info) && !string.IsNullOrWhiteSpace(info.FirstName)
+                    ? $"{info.FirstName} {info.LastName}".Trim()
+                    : null;
+                var anfrage = name is null
+                    ? Meldung.Von("Jemand möchte der Gruppe \"{gruppe}\" beitreten.", ("gruppe", group.Name))
+                    : Meldung.Von("{name} möchte der Gruppe \"{gruppe}\" beitreten.", ("name", name), ("gruppe", group.Name));
+                foreach (var id in empfaenger)
+                    await notifications.CreateAsync(id, anfrage, "/trainer/anfragen", ct, wichtig: true);
+            }
+        }
         return Result.Success();
     }
 

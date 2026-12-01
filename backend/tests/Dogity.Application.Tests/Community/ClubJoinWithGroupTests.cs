@@ -1,3 +1,4 @@
+using Dogity.Application.Common;
 using Dogity.Application.Community;
 using Dogity.Application.Tests.TestSupport;
 using Dogity.Domain.Community;
@@ -31,8 +32,8 @@ public class ClubJoinWithGroupTests
         var db = InMemoryDbContext.Create();
         var lookup = new FakeUserLookupService();
         var notifications = new FakeNotificationService();
-        var vereine = new ClubService(db, lookup, notifications, new TrainerRoleService(db, lookup));
-        var gruppen = new GroupService(db, lookup, new TrainerRoleService(db, lookup), notifications, TimeProvider.System);
+        var vereine = new ClubService(db, lookup, notifications, new TrainerRoleService(db, lookup), new Vorschau(false));
+        var gruppen = new GroupService(db, lookup, new TrainerRoleService(db, lookup), notifications, new Vorschau(false), TimeProvider.System);
 
         var trainer = Guid.NewGuid();
         var anfragender = Guid.NewGuid();

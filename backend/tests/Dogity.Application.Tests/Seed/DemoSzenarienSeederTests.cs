@@ -50,6 +50,7 @@ public class DemoSzenarienSeederTests
         services.AddScoped<KontoStatus>();
         services.AddScoped<IUserLookupService, UserLookupService>();
         services.AddApplication();
+        services.AddSingleton(new Dogity.Application.Common.Vorschau(false));
         // Nach AddApplication, damit sie die echte Anreicherung ersetzt: kein Netz im Test.
         services.AddScoped<IWeatherEnrichmentService, FakeWeatherEnrichmentService>();
         // Was NotificationService zum Einreihen von Mail und Push braucht (sonst in

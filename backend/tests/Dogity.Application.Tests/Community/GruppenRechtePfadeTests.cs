@@ -1,3 +1,4 @@
+using Dogity.Application.Common;
 using Dogity.Application.Community;
 using Dogity.Application.Tests.TestSupport;
 using Dogity.Domain.Community;
@@ -44,8 +45,8 @@ public class GruppenRechtePfadeTests
         await db.SaveChangesAsync();
         return new Welt(
             db,
-            new GroupTrainingScheduleService(db, nutzer, meldungen),
-            new GroupService(db, nutzer, new TrainerRoleService(db, nutzer), meldungen, TimeProvider.System),
+            new GroupTrainingScheduleService(db, nutzer, meldungen, new Vorschau(false)),
+            new GroupService(db, nutzer, new TrainerRoleService(db, nutzer), meldungen, new Vorschau(false), TimeProvider.System),
             verein, gruppe, leitung, termin.Id);
     }
 

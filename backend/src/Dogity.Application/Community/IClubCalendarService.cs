@@ -12,7 +12,7 @@ public interface IClubCalendarService
     Task<Result<IReadOnlyList<ClubCalendarEntryDto>>> GetAsync(Guid userId, Guid clubId, DateOnly? from, DateOnly? to, CancellationToken ct = default);
 
     /// <summary>Vereinstermin anlegen, ändern, absagen, löschen: nur die Verwaltung. Die Absage meldet es den Zusager:innen.</summary>
-    Task<Result<ClubCalendarEntryDto>> CreateEventAsync(Guid userId, Guid clubId, SaveClubEventRequest request, CancellationToken ct = default);
+    Task<Result<ClubCalendarEntryDto>> CreateEventAsync(Guid userId, Guid clubId, SaveClubEventRequest request, CancellationToken ct = default, bool hinweise = true);
     Task<Result<ClubCalendarEntryDto>> UpdateEventAsync(Guid userId, Guid clubId, Guid eventId, SaveClubEventRequest request, CancellationToken ct = default);
     Task<Result> CancelEventAsync(Guid userId, Guid clubId, Guid eventId, CancellationToken ct = default);
     Task<Result> DeleteEventAsync(Guid userId, Guid clubId, Guid eventId, CancellationToken ct = default);

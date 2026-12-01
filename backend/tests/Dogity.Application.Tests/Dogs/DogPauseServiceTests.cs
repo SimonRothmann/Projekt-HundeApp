@@ -272,7 +272,7 @@ public class DogPauseServiceTests
     {
         var a = await AufbauAsync();
         var lookup = new FakeUserLookupService();
-        var gruppen = new GroupService(a.Db, lookup, new TrainerRoleService(a.Db, lookup), new FakeNotificationService(), new FesteUhr(Jetzt));
+        var gruppen = new GroupService(a.Db, lookup, new TrainerRoleService(a.Db, lookup), new FakeNotificationService(), new Vorschau(false), new FesteUhr(Jetzt));
         var gruppe = new Group { TrainerId = a.TrainerId, Name = "Dienstagsgruppe" };
         a.Db.Groups.Add(gruppe);
         a.Db.GroupMembers.Add(new GroupMember { GroupId = gruppe.Id, UserId = a.OwnerId });

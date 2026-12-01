@@ -1,3 +1,4 @@
+using Dogity.Application.Common;
 using System.Text.Json;
 using Dogity.Application.Abstractions;
 using Dogity.Application.Community;
@@ -41,10 +42,10 @@ public class ClubOverviewTests
         await db.SaveChangesAsync();
         return new Welt(
             db, nutzer,
-            new ClubService(db, nutzer, meldungen, rollen),
+            new ClubService(db, nutzer, meldungen, rollen, new Vorschau(false)),
             new ClubOverviewService(db, nutzer, TimeProvider.System),
-            new GroupService(db, nutzer, rollen, meldungen, TimeProvider.System),
-            new GroupTrainingScheduleService(db, nutzer, meldungen),
+            new GroupService(db, nutzer, rollen, meldungen, new Vorschau(false), TimeProvider.System),
+            new GroupTrainingScheduleService(db, nutzer, meldungen, new Vorschau(false)),
             verein, leitung);
     }
 
