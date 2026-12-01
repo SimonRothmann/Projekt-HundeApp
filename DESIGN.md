@@ -284,7 +284,13 @@ Grau wirkte fremd.
 - `rounded-xl` für Karte, Segment-Umschalter und eine Liste als Karte
 - `rounded-full` für Chip, Badge, Avatar und Punkt
 
-Ineinander liegende Formen werden nach innen kleiner, nie größer.
+Ineinander liegende Formen werden nach innen kleiner, nie größer. Rechnung:
+Radius innen = Radius außen − Rand − Abstand (gemeinsamer Mittelpunkt), aber
+nie unter dem halben Radius außen; ist der Abstand mindestens so groß wie der
+Radius außen, hat das innere Element seinen eigenen Radius. Beispiele:
+Segment-Umschalter `rounded-xl` + `p-1` → Segment `rounded-lg`; Auswahlliste
+`rounded-lg` + Rand + `p-1` → Zeile `rounded-sm`; Karte mit 16 px Abstand →
+Knopf `rounded-md`.
 
 ## Bausteine
 

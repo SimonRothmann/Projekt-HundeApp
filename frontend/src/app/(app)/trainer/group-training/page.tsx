@@ -339,7 +339,7 @@ export default function GroupTrainingPage() {
                   EINE Altersklasse - klare Trennung, wenig Scrollen. Klebt beim
                   Scrollen unter dem Header, damit ein Wechsel jederzeit geht. */}
               <div className="sticky top-14 z-20 -mx-4 border-b border-border/60 bg-background/85 px-4 py-2 backdrop-blur md:top-0 md:-mx-8 md:px-8">
-                <div className="flex gap-1 rounded-lg bg-muted p-1">
+                <div className="flex gap-1 rounded-xl bg-muted p-1">
                   {CATS.map((cat) => {
                     const count = library.exercises.filter((e) => e.category === cat).length + library.units.filter((u) => u.category === cat).length;
                     const active = activeCat === cat;
@@ -350,7 +350,7 @@ export default function GroupTrainingPage() {
                         onClick={() => setActiveCat(cat)}
                         aria-pressed={active}
                         className={cn(
-                          "flex flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-2 text-sm font-medium transition-colors",
+                          "flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-sm font-medium transition-colors",
                           active ? "bg-background text-foreground shadow-[var(--shadow-sm)]" : "text-muted-foreground hover:text-foreground",
                         )}
                       >
