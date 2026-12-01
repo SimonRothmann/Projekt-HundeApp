@@ -36,7 +36,7 @@
     "@types/node": "^26.6.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@versatiles/style": "6.3.1",
+    "@versatiles/style": "9.1.3",
     "eslint": "^10.13.0",
     "eslint-config-next": "16.4.6",
     "fake-indexeddb": "^6.2.6",
