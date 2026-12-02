@@ -267,6 +267,7 @@ public class GroupTrainingSessionConfiguration : IEntityTypeConfiguration<GroupT
 
         builder.HasIndex(s => new { s.ClubId, s.StartsAt });
         builder.HasIndex(s => new { s.GroupId, s.StartsAt });
+        builder.HasIndex(s => s.SeriesId);
     }
 }
 

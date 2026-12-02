@@ -711,6 +711,22 @@ export type GroupTrainingSession = {
   // Wie viele als anwesend abgehakt sind (Vorschau Vereinsleben). null = hier keine Anwesenheit (kein Recht,
   // abgesagt, außerhalb des Zeitfensters, Schalter aus) - dann gibt es keinen Knopf.
   presentCount?: number | null;
+  // Serie (Vorschau Vereinsleben): gemeinsame Id der Termine aus einem Zug (null = Einzeltermin, ältere Serie oder
+  // Schalter aus) und wie viele geplante Termine der Serie noch danach kommen.
+  seriesId?: string | null;
+  seriesFollowingCount?: number;
+};
+
+/** Gruppenplan (Vorschau Vereinsleben): Spiegel von GroupPlanDto. Nur lesen. */
+export type GroupPlanItem = { name: string; focus: string | null };
+export type GroupPlanSession = { id: string; startsAt: string; status: GroupTrainingSessionStatus; items: GroupPlanItem[] };
+export type GroupPlanWeek = { monday: string; isoWeek: number; current: boolean; sessions: GroupPlanSession[] };
+export type GroupPlan = {
+  groupId: string;
+  groupName: string;
+  weeks: GroupPlanWeek[];
+  focusCounts: { focus: string; count: number }[];
+  longAgo: { exerciseId: string; title: string; focus: string | null; lastUsed: string | null }[];
 };
 
 /** Ein Gruppenmitglied in der Anwesenheitsliste: Zu-/Absage (null = offen) und ob abgehakt. */

@@ -1,3 +1,4 @@
+using Dogity.Api.Hosting;
 using Dogity.Application.Community;
 using Dogity.Domain.Community;
 using Microsoft.AspNetCore.Mvc;
@@ -59,9 +60,10 @@ public class GroupTrainingScheduleController(IGroupTrainingScheduleService servi
 
     /// <summary>Mix-Generator: liefert einen Baustein-Entwurf für die Kategorie.</summary>
     [HttpGet("clubs/{clubId:guid}/generate-content")]
-    public async Task<ActionResult<IReadOnlyList<GroupTrainingExerciseDto>>> GenerateContent(Guid clubId, [FromQuery] GroupTrainingCategory category, CancellationToken ct)
+    public async Task<ActionResult<IReadOnlyList<GroupTrainingExerciseDto>>> GenerateContent(
+        Guid clubId, [FromQuery] GroupTrainingCategory category, [FromQuery] Guid? groupId, [FromQuery] DateTimeOffset? startsAt, CancellationToken ct)
     {
-        var result = await service.GenerateContentAsync(CurrentUserId, clubId, category, ct);
+        var result = await service.GenerateContentAsync(CurrentUserId, clubId, category, ct, groupId, startsAt);
         return FromResult(result);
     }
 
@@ -93,4 +95,16 @@ public class GroupTrainingScheduleController(IGroupTrainingScheduleService servi
         var result = await service.DeleteSessionAsync(CurrentUserId, id, ct);
         return FromResult(result);
     }
+
+    /// <summary>Serie ab einem Termin verlegen (Vereinsleben, hinter dem Vorschau-Schalter).</summary>
+    [VorschauVereinsleben]
+    [HttpPut("series/{seriesId:guid}")]
+    public async Task<IActionResult> UpdateSeries(Guid seriesId, UpdateSeriesRequest request, CancellationToken ct) =>
+        FromResult(await service.UpdateSeriesAsync(CurrentUserId, seriesId, request, ct));
+
+    /// <summary>Serie ab einem Termin absagen (Vereinsleben, hinter dem Vorschau-Schalter).</summary>
+    [VorschauVereinsleben]
+    [HttpPost("series/{seriesId:guid}/cancel")]
+    public async Task<IActionResult> CancelSeries(Guid seriesId, CancelSeriesRequest request, CancellationToken ct) =>
+        FromResult(await service.CancelSeriesAsync(CurrentUserId, seriesId, request, ct));
 }

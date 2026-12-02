@@ -26,3 +26,28 @@ export function serieStandardEnde(von: string): string {
 export function wochentagVon(iso: string): number | null {
   return tag(iso)?.getUTCDay() ?? null;
 }
+
+/** Die Werte eines Serientermins, die sich für die ganze Serie ändern lassen (Uhrzeit "HH:mm", Dauer, Ort). */
+export type SerienWerte = { time: string; durationMinutes: number; location: string };
+
+/** Was an der Serie geändert werden soll; location "" = Ort entfernen. Ein nicht gesetztes Feld bleibt, wie es ist. */
+export type SerienAenderung = { startTime?: string; durationMinutes?: number; location?: string };
+
+/** Nur das, was sich gegenüber dem Termin geändert hat; null, wenn nichts. */
+export function serienAenderung(alt: SerienWerte, neu: SerienWerte): SerienAenderung | null {
+  const aenderung: SerienAenderung = {};
+  if (neu.time !== alt.time) aenderung.startTime = neu.time;
+  if (neu.durationMinutes !== alt.durationMinutes) aenderung.durationMinutes = neu.durationMinutes;
+  if (neu.location.trim() !== alt.location.trim()) aenderung.location = neu.location.trim();
+  return Object.keys(aenderung).length > 0 ? aenderung : null;
+}
+
+/**
+ * Die Uhrzeit "HH:mm" in Vereinszeit zu einer Eingabe in der Zeit des Geräts: Der Server legt die Serie nach der
+ * Wanduhr in Deutschland fest, das Eingabefeld zeigt die Uhr des Geräts.
+ */
+export function vereinszeitUhr(datum: string, uhr: string): string {
+  const d = new Date(`${datum}T${uhr}`);
+  if (Number.isNaN(d.getTime())) return uhr;
+  return new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d);
+}

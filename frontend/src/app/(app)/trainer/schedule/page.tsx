@@ -25,6 +25,8 @@ import { cn } from "@/lib/utils";
 import { SessionCounts } from "@/components/schedule/session-counts";
 import { Zuklappbar } from "@/components/ui/zuklappbar";
 import { AnwesenheitSheet } from "@/components/schedule/anwesenheit-sheet";
+import { SerieAbsagenSheet, SerienUmfang, type SerienUmfangWert } from "@/components/schedule/serien-umfang";
+import Link from "next/link";
 
 import { einladbareGruppen } from "@/lib/beitrittsfreigabe";
 import { useRueckfrage } from "@/components/ui/rueckfrage";
@@ -33,7 +35,7 @@ import { uebersetzbar } from "@/lib/i18n/sprachen";
 import { ortsformat } from "@/lib/ortsformat";
 import { heuteIso, plusTage } from "@/lib/kalendertag";
 import { useVorschauVereinsleben } from "@/lib/system-features";
-import { serieStandardEnde, wochentagVon } from "@/lib/termin-serie";
+import { serieStandardEnde, serienAenderung, vereinszeitUhr, wochentagVon } from "@/lib/termin-serie";
 const CATS: GroupTrainingCategory[] = [0, 1, 2];
 const categoryLabel: Record<GroupTrainingCategory, string> = { 0: uebersetzbar("Welpen"), 1: uebersetzbar("Junghunde"), 2: uebersetzbar("Basis") };
 const categoryVariant: Record<GroupTrainingCategory, "default" | "secondary" | "outline"> = { 0: "default", 1: "secondary", 2: "outline" };
@@ -63,6 +65,10 @@ type Form = {
   content: ContentDraft[];
   trainerIds: string[];
   autoContent: boolean; // Serie: pro Termin einen frischen Mix generieren
+  // Beim Bearbeiten eines Serientermins (Vorschau Vereinsleben): Id, wie viele folgen, die Werte beim Öffnen und
+  // wofür eine Änderung von Uhrzeit, Dauer oder Ort gilt.
+  serie: { id: string; folgende: number; zeit: string; dauer: number; ort: string } | null;
+  umfang: SerienUmfangWert;
 };
 
 const emptyForm = (): Form => ({
@@ -83,6 +89,8 @@ const emptyForm = (): Form => ({
   content: [],
   trainerIds: [],
   autoContent: false,
+  serie: null,
+  umfang: "einzeln",
 });
 
 export default function SchedulePage() {
@@ -117,6 +125,8 @@ export default function SchedulePage() {
   const [anwesenheitTermin, setAnwesenheitTermin] = useState<GroupTrainingSession | null>(null);
   const [anwesenheitOffen, setAnwesenheitOffen] = useState(false);
   const [generating, setGenerating] = useState(false);
+  // Serientermin, den die Trainer:in absagen will (Wahl: nur dieser / dieser und alle folgenden).
+  const [serieAbsagen, setSerieAbsagen] = useState<GroupTrainingSession | null>(null);
 
   const exercisesById = useMemo(() => {
     const m = new Map<string, GroupTrainingExercise>();
@@ -227,6 +237,10 @@ export default function SchedulePage() {
       content: s.items.map((i) => (i.exerciseId ? exDraft(i.exerciseId) : textDraft(i.freeText ?? ""))),
       trainerIds: s.trainers.map((trainer) => trainer.userId),
       autoContent: false,
+      serie: vorschau && s.seriesId && (s.seriesFollowingCount ?? 0) > 0
+        ? { id: s.seriesId, folgende: s.seriesFollowingCount ?? 0, zeit: d.toTimeString().slice(0, 5), dauer: s.durationMinutes, ort: s.location ?? "" }
+        : null,
+      umfang: "einzeln",
     });
     if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -273,7 +287,7 @@ export default function SchedulePage() {
     if (!form) return;
     setGenerating(true);
     try {
-      const picked = await api.get<GroupTrainingExercise[]>(`/api/group-training/schedule/clubs/${clubId}/generate-content?category=${form.category}`);
+      const picked = await api.get<GroupTrainingExercise[]>(`/api/group-training/schedule/clubs/${clubId}/generate-content?${new URLSearchParams({ category: String(form.category), ...(form.groupId ? { groupId: form.groupId, startsAt: startsAtFuerVorschlag(form) } : {}) })}`);
       if (picked.length === 0) {
         toast.info(t("Keine passenden Bausteine in der Bibliothek – lege welche an oder übernimm den Starter-Katalog."));
       }
@@ -307,6 +321,19 @@ export default function SchedulePage() {
     try {
       if (form.mode === "single") {
         const startsAt = new Date(`${form.date}T${form.time}`).toISOString();
+        // "Dieser und alle folgenden": Die Serie ändert Uhrzeit, Dauer und Ort samt EINEM Hinweis - danach speichert der
+        // Termin sich selbst mit denselben Werten, damit er keinen zweiten Hinweis auslöst.
+        const aenderung = form.editingId && form.serie && form.umfang === "folgende"
+          ? serienAenderung({ time: form.serie.zeit, durationMinutes: form.serie.dauer, location: form.serie.ort }, { time: form.time, durationMinutes: duration, location: form.location })
+          : null;
+        if (aenderung && form.serie && form.editingId) {
+          await api.put(`/api/group-training/schedule/series/${form.serie.id}`, {
+            fromSessionId: form.editingId,
+            startTime: aenderung.startTime ? vereinszeitUhr(form.date, aenderung.startTime) : null,
+            durationMinutes: aenderung.durationMinutes ?? null,
+            location: aenderung.location ?? null,
+          });
+        }
         const body = { groupId: form.groupId, category: form.category, startsAt, durationMinutes: duration, location: form.location.trim() || null, notes: form.notes.trim() || null, trainerUserIds, items };
         if (form.editingId) await api.put(`/api/group-training/schedule/sessions/${form.editingId}`, body);
         else await api.post(`/api/group-training/schedule/clubs/${clubId}/sessions`, body);
@@ -336,7 +363,23 @@ export default function SchedulePage() {
     }
   }
 
+  async function cancelSerie(s: GroupTrainingSession, umfang: SerienUmfangWert) {
+    try {
+      if (umfang === "folgende" && s.seriesId) await api.post(`/api/group-training/schedule/series/${s.seriesId}/cancel`, { fromSessionId: s.id });
+      else await api.post(`/api/group-training/schedule/sessions/${s.id}/cancel`);
+      toast.success(umfang === "folgende" ? t("Termine abgesagt.") : t("Termin abgesagt."));
+      await loadSchedule();
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : t("Absagen fehlgeschlagen."));
+    }
+  }
+
   async function cancelSession(s: GroupTrainingSession) {
+    // Serientermin mit Folgeterminen (Vorschau): erst die Wahl, ob nur dieser oder auch die folgenden.
+    if (vorschau && s.seriesId && (s.seriesFollowingCount ?? 0) > 0) {
+      setSerieAbsagen(s);
+      return;
+    }
     if (!(await rueckfrage({ titel: t("Termin am {datum} absagen?", { datum: fmtDate(s.startsAt) }), text: t("Mitglieder sehen die Absage."), bestaetigen: t("Absagen") }))) return;
     try {
       await api.post(`/api/group-training/schedule/sessions/${s.id}/cancel`);
@@ -404,6 +447,9 @@ export default function SchedulePage() {
               )}
             </div>
           </div>
+          {s.seriesId && s.status === 0 && (
+            <p className="text-xs text-muted-foreground">{(s.seriesFollowingCount ?? 0) > 0 ? t("Serie · {n} weitere", { n: s.seriesFollowingCount ?? 0 }) : t("Serie · letzter Termin")}</p>
+          )}
           {s.location && <p className="flex items-center gap-1 text-xs text-muted-foreground"><MapPin className="size-3" />{s.location}</p>}
           {s.status === 0 && <SessionCounts termin={s} />}
           {s.presentCount != null && (
@@ -605,6 +651,12 @@ export default function SchedulePage() {
                 </div>
                 )}
 
+                {form.editingId && form.serie && serienAenderung({ time: form.serie.zeit, durationMinutes: form.serie.dauer, location: form.serie.ort }, { time: form.time, durationMinutes: Number(form.durationMinutes) || 60, location: form.location }) && (
+                  <div className="border-t pt-3">
+                    <SerienUmfang wert={form.umfang} onChange={(umfang) => patch({ umfang })} name="serie-aendern" />
+                  </div>
+                )}
+
                 {/* Feste Leiste unten: Speichern bleibt im Daumenbereich, auch wenn das Formular lang wird. Auf dem Handy über der unteren Navigation (~4,5 rem hoch plus Safe-Area), am Desktop am Rand. */}
                 <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 -mx-3 -mb-3 flex gap-2 rounded-b-xl border-t bg-card px-3 py-2 md:bottom-0">
                   <Button type="button" disabled={saving || (form.mode === "series" && !form.editingId && serieTermine === 0)} onClick={submit}>{saving ? t("Speichert…") : form.editingId ? t("Speichern") : form.mode === "series" ? t("Serie anlegen") : t("Anlegen")}</Button>
@@ -630,6 +682,10 @@ export default function SchedulePage() {
               </div>
               <label className="flex items-center gap-1.5 pb-1.5 text-sm"><input type="checkbox" className="size-4 accent-primary" checked={mineOnly} onChange={(e) => setMineOnly(e.target.checked)} />{t("Nur meine")}</label>
             </div>
+          )}
+
+          {vorschau && filterGroup && (
+            <Link href={`/trainer/${filterGroup}/plan`} className="min-h-9 self-start py-1 text-sm text-primary-text underline-offset-4 hover:underline coarse:min-h-11">{t("Gruppenplan ansehen")}</Link>
           )}
 
           {/* Agenda */}
@@ -670,6 +726,16 @@ export default function SchedulePage() {
           )}
         </>
       )}
+      {serieAbsagen && (
+        <SerieAbsagenSheet
+          key={serieAbsagen.id}
+          termin={serieAbsagen}
+          datum={fmtDate(serieAbsagen.startsAt)}
+          open
+          onOpenChange={(o) => { if (!o) setSerieAbsagen(null); }}
+          onBestaetigt={(umfang) => cancelSerie(serieAbsagen, umfang)}
+        />
+      )}
       {anwesenheitTermin && (
         <AnwesenheitSheet
           termin={anwesenheitTermin}
@@ -696,4 +762,10 @@ function seriesDates(form: Form): string[] {
     d.setDate(d.getDate() + 7);
   }
   return out;
+}
+
+// Beginn für den Vorschlag-Generator: Einzeltermin = Datum + Uhrzeit, Serie = ihr erster Tag.
+function startsAtFuerVorschlag(form: Form): string {
+  const d = new Date(`${form.mode === "single" ? form.date : form.fromDate}T${form.time}`);
+  return (Number.isNaN(d.getTime()) ? new Date() : d).toISOString();
 }

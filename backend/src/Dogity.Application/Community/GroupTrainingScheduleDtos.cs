@@ -56,7 +56,13 @@ public record GroupTrainingSessionDto(
     /// nur gefüllt, wo der Aufrufer die Anwesenheit setzen darf (Namen sehen, Termin geplant, im Zeitfenster
     /// von GroupTrainingAttendanceService.ImFenster); sonst null, dann zeigt die Oberfläche keinen Knopf.
     /// </summary>
-    int? PresentCount = null);
+    int? PresentCount = null,
+    /// <summary>
+    /// Gemeinsame Id der Serie, aus der der Termin stammt (Vereinsleben, hinter dem Vorschau-Schalter; sonst null),
+    /// und wie viele geplante Termine derselben Serie noch danach kommen.
+    /// </summary>
+    Guid? SeriesId = null,
+    int SeriesFollowingCount = 0);
 
 /// <summary>Antwort eines Mitglieds auf einen Termin ("Ich komme" / "Kann nicht").</summary>
 public record RespondToSessionRequest(bool Attending);
@@ -100,3 +106,13 @@ public record GenerateSeriesRequest(
     // true = pro Termin einen frischen Mix aus der Bibliothek generieren
     // (abwechslungsreiche Serie); dann werden Items ignoriert.
     bool AutoGenerateContent = false);
+
+/// <summary>
+/// Serie ab einem Termin ändern (Vereinsleben VL6): <paramref name="StartTime"/> "HH:mm" in Vereinszeit,
+/// <paramref name="DurationMinutes"/> und <paramref name="Location"/> - null = unverändert, leerer Ort =
+/// Ort entfernen. Inhalte, Trainer:innen und Zu-/Absagen bleiben, wie sie sind.
+/// </summary>
+public record UpdateSeriesRequest(Guid FromSessionId, string? StartTime = null, int? DurationMinutes = null, string? Location = null);
+
+/// <summary>Serie ab einem Termin absagen (Vereinsleben VL6).</summary>
+public record CancelSeriesRequest(Guid FromSessionId);

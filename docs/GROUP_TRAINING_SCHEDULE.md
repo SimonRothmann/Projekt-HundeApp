@@ -36,6 +36,27 @@ Browser) in konkrete Zeitpunkte um und postet sie; der Server materialisiert
 **eigenständige** Einzeltermine (danach einzeln editier-/absagbar) – bewusst
 **keine** abstrakte Wiederholungsregel mit Ausnahmen-Handling.
 
+### Serie als Ganzes (Vereinsleben VL6, hinter dem Vorschau-Schalter)
+
+Alle Termine eines Zugs tragen dieselbe `SeriesId` (ältere Serien nicht – keine
+Rückwirkung). Die Serie bleibt eine Menge Einzeltermine; die Id erlaubt nur zwei
+Sammelaktionen ab einem Termin (inklusive), jeweils nur für **geplante, noch nicht
+begonnene** Termine, nur für wer die Gruppe planen darf, sonst 404:
+
+- `PUT series/{seriesId}` `{ fromSessionId, startTime?, durationMinutes?, location? }` –
+  neue Uhrzeit „HH:mm" in Vereinszeit bei gleichem Datum (auch über die
+  Zeitumstellung), Dauer, Ort (leerer Text = Ort entfernen, `null` = unverändert).
+  Inhalte, Trainer:innen, Zu-/Absagen bleiben.
+- `POST series/{seriesId}/cancel` `{ fromSessionId }`.
+
+Statt eines Hinweises je Termin geht **ein** Hinweis je aktivem Gruppenmitglied
+(nicht an die handelnde Person; bei der Absage auch nicht an Personen, die alle
+betroffenen Termine schon abgesagt hatten) mit Link auf den Vereinskalender. Nur die
+Dauer zu ändern löst nichts aus. Die Termin-DTOs tragen `seriesId` und
+`seriesFollowingCount` (nur mit Schalter). Im Formular wählt die Trainer:in bei
+geänderter Uhrzeit/Dauer/Ort „Nur dieser Termin" (Standard) oder „Dieser und alle
+folgenden"; beim Absagen gibt es dieselbe Wahl.
+
 ## Mix-Generator (Inhalt)
 
 `GroupTrainingMixGenerator` komponiert einen Inhalts-Entwurf aus den Bausteinen
@@ -45,6 +66,12 @@ des Vereins nach Kategorie:
   Spielen zum Abschluss.
 - **Junghunde/Basis**: **Leinenführigkeit** zuerst + Zusatz aus **Ablenkung /
   Ablage / Hinterhand** (wechselnd).
+
+**Abwechslung (VL6, auch ohne Schalter):** Bausteine, die dieselbe Gruppe in den 28 Tagen
+vor dem Termin oder in geplanten Terminen der 14 Tage danach hatte, werden bei jeder
+Auswahl erst genommen, wenn es keinen anderen Treffer gibt (Slots und Kategorie-Regeln
+unverändert). Bei einer Serie mit Mix zählen die schon erzeugten Termine mit;
+`generate-content` bekommt dafür optional `groupId` und `startsAt`.
 
 Auswahl nach **Fokus** (mit Fallback-Priorität); fehlt ein Fokus im Pool, wird
 der Slot übersprungen. Ergebnis ist immer ein **editierbarer Entwurf** – der
@@ -64,12 +91,19 @@ mit passenden Fokus-Labels ab (Futterhand/Spielen/Ablage/Ablenkung …).
   Absage eines Termins alle, die zugesagt hatten.
 - `POST clubs/{clubId}/sessions` · `PUT sessions/{id}` · `POST sessions/{id}/cancel` · `DELETE sessions/{id}`.
 - `POST clubs/{clubId}/series` – Serie materialisieren.
-- `GET clubs/{clubId}/generate-content?category` – Mix-Generator-Entwurf.
+- `GET clubs/{clubId}/generate-content?category[&groupId&startsAt]` – Mix-Generator-Entwurf.
+- `GET groups/{groupId}/plan` (VL6, Schalter) – Gruppenplan: 9 Wochen (4 davor, laufende, 4 danach,
+  Mo–So Vereinszeit) mit Terminen und Inhalten, `focusCounts` der letzten 4 Wochen,
+  `longAgo` (bis 10 Bausteine der Kategorie der Gruppe, seit 6 Wochen nicht vorgekommen).
+  Kategorie der Gruppe = die ihres letzten (sonst nächsten) geplanten Termins.
+- `PUT series/{seriesId}` · `POST series/{seriesId}/cancel` – siehe „Serie als Ganzes".
 
 ## Frontend
 
 - Trainer: `/trainer/schedule` (Agenda + Filter, Termin/Serie anlegen/bearbeiten,
   Inhalt generieren/aus Bibliothek/manuell, Ort, Absage/Löschen).
+- Trainer:innen (Schalter): Gruppenplan `/trainer/{groupId}/plan` (nur lesen), verlinkt von der
+  Gruppenseite und von `/trainer/schedule`, wenn nach einer Gruppe gefiltert ist.
 - Mitglieder: „Nächste Gruppentrainings"-Sektion auf dem Dashboard mit „Ich komme" /
   „Kann nicht" und „Zum Kalender" (iCalendar-Datei aus `lib/kalender.ts`, ohne Personendaten).
 - Trainer:innen: Karte „Nächster Termin" mit Zählung oben auf `/trainer` (unter „Zu erledigen", falls etwas offen ist).

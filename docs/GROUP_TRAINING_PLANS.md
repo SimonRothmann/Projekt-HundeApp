@@ -1,5 +1,8 @@
 # Gruppentrainings-Pläne — Feature-Brief
 
+> **Ersetzt durch Bibliothek + Gruppenplan (VL6)** – siehe `docs/GROUP_TRAINING_LIBRARY.md`
+> und `docs/GROUP_TRAINING_SCHEDULE.md`.
+
 > ⚠️ **ÜBERHOLT (2026-07-29).** Dieses Modell (geseedete Welpen-/Junghunde-
 > Vorlagen zum „in Gruppe kopieren") wurde nach einem Grilling-Interview
 > verworfen und durch die **Vereins-Trainingsbibliothek** ersetzt — siehe

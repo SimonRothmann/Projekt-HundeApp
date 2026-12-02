@@ -6,6 +6,7 @@ import { Settings } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { ANSICHT_PARAMETER, waehleAnsicht, type GruppenAnsicht } from "@/lib/gruppen-ansicht";
 import { useGroupDetail } from "@/lib/use-group-detail";
+import { useVorschauVereinsleben } from "@/lib/system-features";
 import { GruppeNichtGeladen } from "@/components/trainer/gruppe-nicht-geladen";
 import { useGroupRegistrations } from "@/lib/use-group-registrations";
 import { cn } from "@/lib/utils";
@@ -34,6 +35,7 @@ export default function TrainerGroupPage() {
   const suchparameter = useSearchParams();
   const { detail, laden, fehlgeschlagen, ladefehler, nochmal } = useGroupDetail(groupId);
   const anmeldungen = useGroupRegistrations(groupId);
+  const vorschau = useVorschauVereinsleben();
 
   if (detail === null) {
     return <GruppeNichtGeladen fehlgeschlagen={fehlgeschlagen} ladefehler={ladefehler} onNochmal={nochmal} />;
@@ -78,6 +80,10 @@ export default function TrainerGroupPage() {
           <Settings className="size-5" />
         </Link>
       </div>
+
+      {vorschau && (
+        <Link href={`/trainer/${groupId}/plan`} className="min-h-9 self-start py-1 text-sm text-primary-text underline-offset-4 hover:underline coarse:min-h-11">{t("Gruppenplan ansehen")}</Link>
+      )}
 
       {liste !== null && (
         <GroupViewSwitch ansicht={ansicht} mitglieder={mitglieder} anmeldungen={liste.length} onChange={wechseln} />

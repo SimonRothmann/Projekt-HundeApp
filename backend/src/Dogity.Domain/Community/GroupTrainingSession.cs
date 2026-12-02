@@ -37,6 +37,13 @@ public class GroupTrainingSession : Entity
     public GroupTrainingSessionStatus Status { get; set; } = GroupTrainingSessionStatus.Planned;
     public Guid? CreatedByUserId { get; set; }
 
+    /// <summary>
+    /// Gemeinsame Id der Termine, die in einem Zug als Serie erzeugt wurden (Vereinsleben VL6); null bei
+    /// Einzelterminen und bei Serien aus der Zeit davor. Die Serie bleibt eine Menge eigenständiger Termine -
+    /// die Id erlaubt nur, sie gemeinsam zu verlegen oder abzusagen.
+    /// </summary>
+    public Guid? SeriesId { get; set; }
+
     /// <summary>Inhalt = geordnete Bausteine und/oder Freitext-Positionen.</summary>
     public ICollection<GroupTrainingSessionItem> Items { get; set; } = new List<GroupTrainingSessionItem>();
 

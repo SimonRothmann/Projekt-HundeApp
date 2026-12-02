@@ -313,6 +313,11 @@ public class GroupTrainingScheduleService(IApplicationDbContext db, IUserLookupS
             : new List<GroupTrainingExercise>();
 
         var createdIds = new List<Guid>();
+        var serienId = Guid.NewGuid();
+        // Abwechslung: was die Gruppe rund um die Serie geübt hat/übt - und beim Erzeugen kommt jeder Termin dazu.
+        var verlauf = request.AutoGenerateContent
+            ? await GeuebteBausteineAsync(request.GroupId, request.Starts.Min().AddDays(-KuerzlichTageDavor), request.Starts.Max().AddDays(KuerzlichTageDanach), ct)
+            : [];
         foreach (var start in request.Starts.OrderBy(s => s))
         {
             var session = new GroupTrainingSession
@@ -324,15 +329,22 @@ public class GroupTrainingScheduleService(IApplicationDbContext db, IUserLookupS
                 DurationMinutes = duration,
                 Location = Texte.NullIfBlank(request.Location),
                 Status = GroupTrainingSessionStatus.Planned,
-                CreatedByUserId = userId
+                CreatedByUserId = userId,
+                SeriesId = serienId
             };
             db.GroupTrainingSessions.Add(session);
 
-            var items = request.AutoGenerateContent
-                ? GroupTrainingMixGenerator.Generate(request.Category, pool, Random.Shared)
+            List<GroupTrainingSessionItem> items;
+            if (request.AutoGenerateContent)
+            {
+                var gewaehlt = GroupTrainingMixGenerator.Generate(request.Category, pool, Random.Shared, KuerzlichGenutzt(verlauf, start));
+                verlauf.AddRange(gewaehlt.Select(e => (start, e.Id)));
+                items = gewaehlt
                     .Select((e, idx) => new GroupTrainingSessionItem { GroupTrainingSessionId = session.Id, GroupTrainingExerciseId = e.Id, SortOrder = idx })
-                    .ToList()
-                : BuildItems(session.Id, request.Items);
+                    .ToList();
+            }
+            else
+                items = BuildItems(session.Id, request.Items);
             db.GroupTrainingSessionItems.AddRange(items);
             db.GroupTrainingSessionTrainers.AddRange(BuildTrainers(session.Id, request.TrainerUserIds));
             createdIds.Add(session.Id);
@@ -348,17 +360,25 @@ public class GroupTrainingScheduleService(IApplicationDbContext db, IUserLookupS
         return Result<IReadOnlyList<GroupTrainingSessionDto>>.Success(await MapAsync(sessions, userId, ct));
     }
 
-    public async Task<Result<IReadOnlyList<GroupTrainingExerciseDto>>> GenerateContentAsync(Guid userId, Guid clubId, GroupTrainingCategory category, CancellationToken ct = default)
+    public async Task<Result<IReadOnlyList<GroupTrainingExerciseDto>>> GenerateContentAsync(Guid userId, Guid clubId, GroupTrainingCategory category, CancellationToken ct = default, Guid? groupId = null, DateTimeOffset? startsAt = null)
     {
         if (!await db.IsClubTrainerAsync(userId, clubId, ct))
             return Result<IReadOnlyList<GroupTrainingExerciseDto>>.Failure("Keine Trainer-Berechtigung für diesen Verein.");
+
+        // Abwechslung nur, wenn die Gruppe zum Verein gehört und der/die Aufrufer:in sie planen darf - sonst wie ohne Gruppe.
+        IReadOnlySet<Guid>? kuerzlich = null;
+        if (groupId is { } gid && await db.Groups.AnyAsync(g => g.Id == gid && g.ClubId == clubId, ct) && await KannGruppeTerminierenAsync(userId, gid, ct))
+        {
+            var beginn = startsAt ?? DateTimeOffset.UtcNow;
+            kuerzlich = KuerzlichGenutzt(await GeuebteBausteineAsync(gid, beginn.AddDays(-KuerzlichTageDavor), beginn.AddDays(KuerzlichTageDanach), ct), beginn);
+        }
 
         var pool = await db.GroupTrainingExercises
             .Where(e => e.ClubId == clubId && e.Category == category)
             .AsNoTracking()
             .ToListAsync(ct);
 
-        var picked = GroupTrainingMixGenerator.Generate(category, pool, Random.Shared);
+        var picked = GroupTrainingMixGenerator.Generate(category, pool, Random.Shared, kuerzlich);
         return Result<IReadOnlyList<GroupTrainingExerciseDto>>.Success(picked.Select(ToExerciseDto).ToList());
     }
 
@@ -378,6 +398,161 @@ public class GroupTrainingScheduleService(IApplicationDbContext db, IUserLookupS
             .ToList();
         return Result<IReadOnlyList<SessionTrainerDto>>.Success(list);
     }
+
+    // ---- Serie als Ganzes (Vereinsleben VL6) ----
+
+    public async Task<Result> UpdateSeriesAsync(Guid userId, Guid seriesId, UpdateSeriesRequest request, CancellationToken ct = default)
+    {
+        if (!vorschau.Vereinsleben) return Result.NotFound("Serie nicht gefunden.");
+        var betroffene = await LadeSerieAbAsync(userId, seriesId, request.FromSessionId, ct);
+        if (betroffene is null) return Result.NotFound("Serie nicht gefunden.");
+
+        TimeOnly? uhr = null;
+        if (request.StartTime is not null)
+        {
+            if (!TimeOnly.TryParseExact(request.StartTime, "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var u))
+                return Result.Failure("Die Uhrzeit ist ungültig.");
+            uhr = u;
+        }
+        if (request.DurationMinutes is < 1) return Result.Failure("Die Dauer muss mindestens eine Minute betragen.");
+        var ortGesendet = request.Location is not null;
+        var ort = Texte.NullIfBlank(request.Location);
+        // 200 = Textlaengen.VereinsterminOrt (der Satz steht als Literal, damit die Übersetzungsprüfung ihn findet).
+        if (ort is { Length: > Textlaengen.VereinsterminOrt })
+            return Result.Failure("Der Ort darf höchstens 200 Zeichen lang sein.");
+        if (betroffene.Count == 0) return Result.Success();
+
+        var zeitNeu = false;
+        var ortNeu = false;
+        var jetzt = DateTimeOffset.UtcNow;
+        foreach (var s in betroffene)
+        {
+            // Dasselbe Datum, neue Wanduhrzeit in Vereinszeit - so stimmt sie auch über die Zeitumstellung.
+            var beginn = uhr is { } u ? Vereinszeit.Zeitpunkt(Vereinszeit.Tag(s.StartsAt), u) : s.StartsAt;
+            if (beginn != s.StartsAt) { s.StartsAt = beginn; zeitNeu = true; }
+            if (ortGesendet && s.Location != ort) { s.Location = ort; ortNeu = true; }
+            if (request.DurationMinutes is { } dauer) s.DurationMinutes = dauer;
+            s.UpdatedAt = jetzt;
+        }
+        await db.SaveChangesAsync(ct);
+
+        // Nur Uhrzeit oder Ort sind den Mitgliedern eine Nachricht wert - und zwar eine für die ganze Serie.
+        if (!zeitNeu && !ortNeu) return Result.Success();
+        var erster = betroffene.OrderBy(s => s.StartsAt).First();
+        var anzahl = betroffene.Count;
+        var datum = Vereinszeit.Tag(erster.StartsAt);
+        var zeit = Uhr(erster.StartsAt);
+        // Bei genau einem Termin die Sätze der Einzeltermine (kein "1 Termine").
+        var gruppe = await GruppenNameAsync(erster.GroupId, ct);
+        Meldung meldung;
+        if (zeitNeu && anzahl == 1)
+            meldung = Meldung.Von("Verschoben: {gruppe} ist jetzt am {datum} um {zeit}.", ("gruppe", gruppe), ("datum", datum), ("zeit", zeit));
+        else if (zeitNeu)
+            meldung = Meldung.Von("{gruppe}: {anzahl} Termine ab {datum} jetzt um {zeit}.", ("gruppe", gruppe), ("anzahl", anzahl), ("datum", datum), ("zeit", zeit));
+        else if (ort is null && anzahl == 1)
+            meldung = Meldung.Von("Für {gruppe} am {datum} ist kein Ort mehr eingetragen.", ("gruppe", gruppe), ("datum", datum));
+        else if (ort is null)
+            meldung = Meldung.Von("{gruppe}: ab {datum} ist für {anzahl} Termine kein Ort mehr eingetragen.", ("gruppe", gruppe), ("datum", datum), ("anzahl", anzahl));
+        else if (anzahl == 1)
+            meldung = Meldung.Von("Neuer Ort für {gruppe} am {datum}: {ort}.", ("gruppe", gruppe), ("datum", datum), ("ort", ort));
+        else
+            meldung = Meldung.Von("{gruppe}: {anzahl} Termine ab {datum} an neuem Ort: {ort}.", ("gruppe", gruppe), ("anzahl", anzahl), ("datum", datum), ("ort", ort));
+        await SerienHinweisAsync(erster.ClubId, erster.GroupId, userId, [], meldung, ct);
+        return Result.Success();
+    }
+
+    public async Task<Result> CancelSeriesAsync(Guid userId, Guid seriesId, CancelSeriesRequest request, CancellationToken ct = default)
+    {
+        if (!vorschau.Vereinsleben) return Result.NotFound("Serie nicht gefunden.");
+        var betroffene = await LadeSerieAbAsync(userId, seriesId, request.FromSessionId, ct);
+        if (betroffene is null) return Result.NotFound("Serie nicht gefunden.");
+        if (betroffene.Count == 0) return Result.Success();
+
+        var jetzt = DateTimeOffset.UtcNow;
+        foreach (var s in betroffene)
+        {
+            s.Status = GroupTrainingSessionStatus.Cancelled;
+            s.UpdatedAt = jetzt;
+        }
+        await db.SaveChangesAsync(ct);
+
+        var erster = betroffene.OrderBy(s => s.StartsAt).First();
+        var anzahl = betroffene.Count;
+        var datum = Vereinszeit.Tag(erster.StartsAt);
+        var gruppe = await GruppenNameAsync(erster.GroupId, ct);
+        Meldung meldung;
+        if (anzahl == 1)
+            meldung = Meldung.Von("Das Training {gruppe} am {datum} fällt aus.", ("gruppe", gruppe), ("datum", datum));
+        else
+            meldung = Meldung.Von("{gruppe}: {anzahl} Termine ab {datum} fallen aus.", ("gruppe", gruppe), ("anzahl", anzahl), ("datum", datum));
+        // Wer alle betroffenen Termine schon abgesagt hatte, plante ohnehin nicht mit ihnen.
+        await SerienHinweisAsync(erster.ClubId, erster.GroupId, userId, betroffene.Select(s => s.Id).ToList(), meldung, ct);
+        return Result.Success();
+    }
+
+    /// <summary>
+    /// Die geplanten, noch nicht begonnenen Termine der Serie ab dem Beginn des Starttermins (inklusive), getrackt.
+    /// null, wenn es die Serie/den Termin nicht gibt oder die Gruppe nicht geplant werden darf - dieselbe Antwort.
+    /// </summary>
+    private async Task<List<GroupTrainingSession>?> LadeSerieAbAsync(Guid userId, Guid seriesId, Guid fromSessionId, CancellationToken ct)
+    {
+        var von = await db.GroupTrainingSessions.AsNoTracking().FirstOrDefaultAsync(s => s.Id == fromSessionId && s.SeriesId == seriesId, ct);
+        if (von is null || !await KannTerminVerwaltenAsync(userId, von, ct)) return null;
+        var jetzt = DateTimeOffset.UtcNow;
+        return await db.GroupTrainingSessions
+            .Where(s => s.SeriesId == seriesId && s.Status == GroupTrainingSessionStatus.Planned && s.StartsAt >= von.StartsAt && s.StartsAt > jetzt)
+            .ToListAsync(ct);
+    }
+
+    private Task<string> GruppenNameAsync(Guid groupId, CancellationToken ct) =>
+        db.Groups.Where(g => g.Id == groupId).Select(g => g.Name).FirstAsync(ct);
+
+    /// <summary>
+    /// EIN Hinweis je aktivem Gruppenmitglied für eine Änderung an mehreren Terminen - nie an die handelnde
+    /// Person; mit <paramref name="terminIds"/> auch nicht an Personen, die für ALLE diese Termine abgesagt haben.
+    /// </summary>
+    private async Task SerienHinweisAsync(Guid clubId, Guid groupId, Guid handelnde, IReadOnlyList<Guid> terminIds, Meldung meldung, CancellationToken ct)
+    {
+        var ids = await db.GroupMembers
+            .Where(m => m.GroupId == groupId && m.Status == GroupMemberStatus.Active && m.UserId != handelnde)
+            .Select(m => m.UserId).Distinct().ToListAsync(ct);
+        if (terminIds.Count > 0 && ids.Count > 0)
+        {
+            var abgesagt = (await db.GroupTrainingSessionResponses
+                .Where(r => terminIds.Contains(r.GroupTrainingSessionId) && !r.IsAttending)
+                .Select(r => new { r.UserId, r.GroupTrainingSessionId })
+                .ToListAsync(ct))
+                .GroupBy(r => r.UserId)
+                .Where(g => g.Select(r => r.GroupTrainingSessionId).Distinct().Count() == terminIds.Count)
+                .Select(g => g.Key)
+                .ToHashSet();
+            ids.RemoveAll(abgesagt.Contains);
+        }
+        if (ids.Count == 0) return;
+
+        foreach (var id in ids)
+            await notifications.CreateAsync(id, meldung, $"/verein/kalender?verein={clubId}", ct);
+    }
+
+    // ---- Abwechslung im Mix-Generator (VL6) ----
+
+    private const int KuerzlichTageDavor = 28;
+    private const int KuerzlichTageDanach = 14;
+
+    /// <summary>Bausteine (mit Beginn) der geplanten Termine einer Gruppe im Zeitraum.</summary>
+    private async Task<List<(DateTimeOffset Beginn, Guid BausteinId)>> GeuebteBausteineAsync(Guid groupId, DateTimeOffset von, DateTimeOffset bis, CancellationToken ct) =>
+        (await db.GroupTrainingSessions
+            .Where(s => s.GroupId == groupId && s.Status == GroupTrainingSessionStatus.Planned && s.StartsAt >= von && s.StartsAt <= bis)
+            .SelectMany(s => s.Items.Where(i => i.GroupTrainingExerciseId != null).Select(i => new { s.StartsAt, Id = i.GroupTrainingExerciseId!.Value }))
+            .AsNoTracking()
+            .ToListAsync(ct))
+        .Select(x => (x.StartsAt, x.Id))
+        .ToList();
+
+    /// <summary>Was die Gruppe in den 28 Tagen vor und den 14 Tagen nach <paramref name="beginn"/> geübt hat.</summary>
+    private static HashSet<Guid> KuerzlichGenutzt(IEnumerable<(DateTimeOffset Beginn, Guid BausteinId)> verlauf, DateTimeOffset beginn) =>
+        verlauf.Where(v => v.Beginn >= beginn.AddDays(-KuerzlichTageDavor) && v.Beginn <= beginn.AddDays(KuerzlichTageDanach))
+            .Select(v => v.BausteinId).ToHashSet();
 
     // ---- Hinweise an die Gruppe (Vorschau Vereinsleben) ----
 
@@ -573,6 +748,19 @@ public class GroupTrainingScheduleService(IApplicationDbContext db, IUserLookupS
                 .GroupBy(a => a.GroupTrainingSessionId)
                 .ToDictionary(g => g.Key, g => g.Select(a => a.UserId).ToList());
 
+        // Serie (Vereinsleben): wie viele geplante Termine derselben Serie nach dem jeweiligen folgen.
+        var serienIds = vorschau.Vereinsleben
+            ? sessions.Where(s => s.SeriesId is not null).Select(s => s.SeriesId!.Value).Distinct().ToList()
+            : [];
+        var serienBeginne = serienIds.Count == 0
+            ? Enumerable.Empty<(Guid SeriesId, DateTimeOffset StartsAt)>().ToLookup(x => x.SeriesId, x => x.StartsAt)
+            : (await db.GroupTrainingSessions
+                .Where(s => s.SeriesId != null && serienIds.Contains(s.SeriesId.Value) && s.Status == GroupTrainingSessionStatus.Planned)
+                .Select(s => new { SeriesId = s.SeriesId!.Value, s.StartsAt })
+                .AsNoTracking()
+                .ToListAsync(ct))
+                .ToLookup(x => x.SeriesId, x => x.StartsAt);
+
         var lookupIds = sessions.SelectMany(s => s.Trainers.Select(t => t.UserId)).ToList();
         foreach (var s in sessions.Where(SiehtNamen))
         {
@@ -608,13 +796,15 @@ public class GroupTrainingScheduleService(IApplicationDbContext db, IUserLookupS
             int? anwesend = anwesenheitIds.Contains(s.Id)
                 ? anwesende.GetValueOrDefault(s.Id)?.Count(aktive.Contains) ?? 0
                 : null;
-            return ToDto(s, names, meine, zusagen, absagen, offen, liste, anmeldungen.GetValueOrDefault(s.GroupId), KannVerwalten(s), anwesend);
+            var serie = vorschau.Vereinsleben ? s.SeriesId : null;
+            var folgende = serie is { } sid ? serienBeginne[sid].Count(b => b > s.StartsAt) : 0;
+            return ToDto(s, names, meine, zusagen, absagen, offen, liste, anmeldungen.GetValueOrDefault(s.GroupId), KannVerwalten(s), anwesend, serie, folgende);
         }).ToList();
     }
 
     private static GroupTrainingSessionDto ToDto(
         GroupTrainingSession s, IReadOnlyDictionary<Guid, UserLookupResult> names,
-        bool? myResponse, int attending, int declining, int open, IReadOnlyList<SessionResponseDto> responses, int registrations, bool kannVerwalten, int? present = null)
+        bool? myResponse, int attending, int declining, int open, IReadOnlyList<SessionResponseDto> responses, int registrations, bool kannVerwalten, int? present = null, Guid? seriesId = null, int seriesFollowing = 0)
     {
         var items = s.Items
             .OrderBy(i => i.SortOrder)
@@ -634,7 +824,7 @@ public class GroupTrainingScheduleService(IApplicationDbContext db, IUserLookupS
             s.StartsAt, s.DurationMinutes, s.Location, s.Notes, s.Status,
             items.Sum(i => i.Exercise?.DurationMinutes ?? 0),
             items, trainers,
-            myResponse, attending, declining, open, responses, registrations, kannVerwalten, present);
+            myResponse, attending, declining, open, responses, registrations, kannVerwalten, present, seriesId, seriesFollowing);
     }
 
     private static GroupTrainingExerciseDto ToExerciseDto(GroupTrainingExercise e) =>

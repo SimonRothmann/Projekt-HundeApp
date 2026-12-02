@@ -81,6 +81,11 @@ public static partial class Uebersetzung
         ["{gruppe}: {anzahl} neue Termine ab {datum}."] = "{gruppe}: {anzahl} new sessions from {datum}.",
         ["Verschoben: {gruppe} ist jetzt am {datum} um {zeit}."] = "Rescheduled: {gruppe} is now on {datum} at {zeit}.",
         ["Neuer Ort für {gruppe} am {datum}: {ort}."] = "New location for {gruppe} on {datum}: {ort}.",
+        // Serie als Ganzes (GroupTrainingScheduleService, VL6)
+        ["{gruppe}: {anzahl} Termine ab {datum} jetzt um {zeit}."] = "{gruppe}: {anzahl} sessions from {datum} now at {zeit}.",
+        ["{gruppe}: {anzahl} Termine ab {datum} an neuem Ort: {ort}."] = "{gruppe}: {anzahl} sessions from {datum} at a new location: {ort}.",
+        ["{gruppe}: ab {datum} ist für {anzahl} Termine kein Ort mehr eingetragen."] = "{gruppe}: from {datum}, no location is set for {anzahl} sessions.",
+        ["{gruppe}: {anzahl} Termine ab {datum} fallen aus."] = "{gruppe}: {anzahl} sessions from {datum} are cancelled.",
         ["Für {gruppe} am {datum} ist kein Ort mehr eingetragen."] = "{gruppe} on {datum} no longer has a location.",
         ["Neuer Vereinstermin: {titel} am {datum} um {zeit}."] = "New club event: {titel} on {datum} at {zeit}.",
         ["Verschoben: {titel} ist jetzt am {datum} um {zeit}."] = "Rescheduled: {titel} is now on {datum} at {zeit}.",

@@ -36,10 +36,21 @@ public interface IGroupTrainingScheduleService
     /// Komponiert einen Inhalts-Entwurf für einen Termin der angegebenen
     /// Kategorie aus den Bausteinen des Vereins (Mix-Generator). Liefert die
     /// gewählten Bausteine in Reihenfolge; das Frontend übernimmt sie in den
-    /// Termin und lässt sie frei anpassen.
+    /// Termin und lässt sie frei anpassen. Mit <paramref name="groupId"/> (und dem geplanten Beginn) bevorzugt
+    /// der Entwurf Bausteine, die die Gruppe zuletzt nicht geübt hat - nur, wenn der/die Aufrufer:in die Termine
+    /// der Gruppe planen darf.
     /// </summary>
-    Task<Result<IReadOnlyList<GroupTrainingExerciseDto>>> GenerateContentAsync(Guid userId, Guid clubId, GroupTrainingCategory category, CancellationToken ct = default);
+    Task<Result<IReadOnlyList<GroupTrainingExerciseDto>>> GenerateContentAsync(Guid userId, Guid clubId, GroupTrainingCategory category, CancellationToken ct = default, Guid? groupId = null, DateTimeOffset? startsAt = null);
 
     /// <summary>Vereinstrainer:innen für die Co-Trainer-Zuweisung (nur für ClubTrainer).</summary>
     Task<Result<IReadOnlyList<SessionTrainerDto>>> GetClubTrainersAsync(Guid userId, Guid clubId, CancellationToken ct = default);
+
+    /// <summary>
+    /// Vereinsleben VL6: ändert Uhrzeit, Dauer und/oder Ort aller geplanten, noch nicht begonnenen Termine der
+    /// Serie ab einem Termin (inklusive). Ein Hinweis je Gruppenmitglied statt eines je Termin.
+    /// </summary>
+    Task<Result> UpdateSeriesAsync(Guid userId, Guid seriesId, UpdateSeriesRequest request, CancellationToken ct = default);
+
+    /// <summary>Vereinsleben VL6: sagt alle geplanten, noch nicht begonnenen Termine der Serie ab einem Termin ab.</summary>
+    Task<Result> CancelSeriesAsync(Guid userId, Guid seriesId, CancelSeriesRequest request, CancellationToken ct = default);
 }
