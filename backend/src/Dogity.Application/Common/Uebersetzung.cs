@@ -86,6 +86,9 @@ public static partial class Uebersetzung
         ["Verschoben: {titel} ist jetzt am {datum} um {zeit}."] = "Rescheduled: {titel} is now on {datum} at {zeit}.",
         ["Neuer Ort für {titel} am {datum}: {ort}."] = "New location for {titel} on {datum}: {ort}.",
         ["Für {titel} am {datum} ist kein Ort mehr eingetragen."] = "{titel} on {datum} no longer has a location.",
+        // Kurs-Einladung (KursEinladungService)
+        ["{name} hat die Einladung angenommen und ist jetzt in der Gruppe \"{gruppe}\"."] = "{name} accepted the invitation and is now in the group \"{gruppe}\".",
+        ["Jemand hat die Einladung angenommen und ist jetzt in der Gruppe \"{gruppe}\"."] = "Someone accepted the invitation and is now in the group \"{gruppe}\".",
         // Mitteilungen (ClubAnnouncementService)
         ["Neue Mitteilung von {verein}: {titel}"] = "New announcement from {verein}: {titel}",
         ["Neue Mitteilung für {gruppe}: {titel}"] = "New announcement for {gruppe}: {titel}",

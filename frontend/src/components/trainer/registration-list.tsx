@@ -1,13 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRightLeft, CheckCircle2, CircleDashed, FileUp, Pencil, Phone, Plus, QrCode as QrIcon, Trash2, TrendingUp } from "lucide-react";
+import { ArrowRightLeft, CheckCircle2, CircleDashed, FileUp, Pencil, Phone, Plus, QrCode as QrIcon, Send, Trash2, TrendingUp, UserCheck } from "lucide-react";
 import { toast } from "sonner";
 import { telefonLink } from "@/lib/anmeldung";
 import { api, ApiError } from "@/lib/api";
 import { formatDogAge } from "@/lib/dog-age";
 import { useRueckfrage } from "@/components/ui/rueckfrage";
-import { useT } from "@/lib/i18n";
+import { useSprache, useT } from "@/lib/i18n";
+import { ortsformat } from "@/lib/ortsformat";
+import { useVorschauVereinsleben } from "@/lib/system-features";
 import type { GroupRegistration } from "@/lib/types";
 import { Chip } from "@/components/ui/chip";
 import { Badge } from "@/components/ui/badge";
@@ -33,6 +35,7 @@ export function RegistrationList({
   onUebernehmen,
   onImport,
   onLink,
+  onEinladen,
 }: {
   groupId: string;
   registrierungen: GroupRegistration[];
@@ -45,8 +48,12 @@ export function RegistrationList({
   onImport: () => void;
   /** Öffnet Anmeldelink und QR-Code. */
   onLink: () => void;
+  /** Öffnet den persönlichen Link zur App (nur bei eingeschalteter Vorschau "Vereinsleben"). */
+  onEinladen: (r: GroupRegistration) => void;
 }) {
   const t = useT();
+  const ort = ortsformat(useSprache());
+  const vereinsleben = useVorschauVereinsleben();
   const rueckfrage = useRueckfrage();
   const [filter, setFilter] = useState<Filter>("alle");
   const [beschaeftigt, setBeschaeftigt] = useState<string | null>(null);
@@ -170,6 +177,7 @@ export function RegistrationList({
                       label={t("Menü für {name}", { name: r.dogName })}
                       aktionen={[
                         { label: t("Bearbeiten"), icon: Pencil, onSelect: () => onBearbeiten(r) },
+                        ...(vereinsleben && !r.hasAccount ? [{ label: t("Zur App einladen"), icon: Send, onSelect: () => onEinladen(r) }] : []),
                         { label: t("In andere Gruppe übernehmen"), icon: ArrowRightLeft, onSelect: () => onUebernehmen(r) },
                         { label: t("Löschen"), icon: Trash2, onSelect: () => void loeschen(r), destruktiv: true },
                       ]}
@@ -192,6 +200,17 @@ export function RegistrationList({
                       </Badge>
                     </button>
                     <span className="text-sm text-muted-foreground">{t("{n}× da", { n: r.attendanceCount })}</span>
+                    {r.hasAccount && (
+                      <Badge variant="outline" className="h-6 gap-1 border-erfolg/40 bg-erfolg/10 px-2.5 text-xs text-erfolg-text">
+                        <UserCheck />
+                        {t("hat ein Konto")}
+                      </Badge>
+                    )}
+                    {r.inviteExpiresAt && !r.hasAccount && (
+                      <span className="text-xs text-muted-foreground">
+                        {t("Einladung offen bis {datum}", { datum: new Date(r.inviteExpiresAt).toLocaleDateString(ort, { day: "2-digit", month: "2-digit" }) })}
+                      </span>
+                    )}
                     {r.growsOut && (
                       <Badge variant="outline" className="h-6 gap-1 border-warnung/40 bg-warnung/10 px-2.5 text-xs text-warnung-text">
                         <TrendingUp />

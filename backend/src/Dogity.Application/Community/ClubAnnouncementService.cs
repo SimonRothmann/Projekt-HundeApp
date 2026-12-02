@@ -21,7 +21,9 @@ public class ClubAnnouncementService(IApplicationDbContext db, IUserLookupServic
 
     public async Task<Result<IReadOnlyList<ClubAnnouncementDto>>> GetAsync(Guid userId, Guid clubId, CancellationToken ct = default)
     {
-        if (!await db.GehoertZumVereinAsync(userId, clubId, ct))
+        // Kursteilnehmende ohne Vereinsmitgliedschaft lesen nur die Mitteilungen ihrer Gruppen, keine vereinsweiten.
+        var imVerein = await db.GehoertZumVereinAsync(userId, clubId, ct);
+        if (!imVerein && !await db.IstGruppenMitgliedImVereinAsync(userId, clubId, ct))
             return Result<IReadOnlyList<ClubAnnouncementDto>>.NotFound("Verein nicht gefunden.");
 
         // Gruppen, deren Mitteilungen die Person liest: als aktives Mitglied oder weil sie dort schreiben darf.
@@ -35,7 +37,7 @@ public class ClubAnnouncementService(IApplicationDbContext db, IUserLookupServic
         var grenze = DateTimeOffset.UtcNow.AddDays(-SichtbarTage);
         var liste = await db.ClubAnnouncements
             .Where(a => a.ClubId == clubId && a.CreatedAt >= grenze
-                && (a.GroupId == null || gruppenIds.Contains(a.GroupId.Value)))
+                && ((imVerein && a.GroupId == null) || (a.GroupId != null && gruppenIds.Contains(a.GroupId.Value))))
             .Include(a => a.Group)
             .OrderByDescending(a => a.CreatedAt)
             .AsNoTracking().ToListAsync(ct);

@@ -35,7 +35,8 @@ public record AccountExportDto(
     IReadOnlyList<TrainingsrhythmusExportDto>? Trainingsrhythmen = null,
     IReadOnlyList<VereinsterminZusageExportDto>? Vereinstermine = null,
     IReadOnlyList<MitteilungExportDto>? Mitteilungen = null,
-    IReadOnlyList<GruppenanwesenheitExportDto>? Gruppenanwesenheit = null);
+    IReadOnlyList<GruppenanwesenheitExportDto>? Gruppenanwesenheit = null,
+    IReadOnlyList<KursanmeldungExportDto>? Kursanmeldungen = null);
 
 public record KontoExportDto(
     Guid Id,
@@ -172,6 +173,9 @@ public record MitteilungExportDto(string Verein, string? Gruppe, string Titel, s
 
 /// <summary>Als anwesend abgehakt im Gruppentraining; <paramref name="Uebernommen"/>: als Training ins Tagebuch übernommen.</summary>
 public record GruppenanwesenheitExportDto(string Gruppe, DateTimeOffset Beginn, bool Uebernommen);
+
+/// <summary>Eine Kursanmeldung, die die Person über den persönlichen Link mit ihrem Konto verknüpft hat (ohne Telefon und Notiz).</summary>
+public record KursanmeldungExportDto(string? Verein, string Gruppe, DateTimeOffset Angemeldet, string Rufname);
 
 public record VereinsterminZusageExportDto(string Verein, string Titel, DateTimeOffset Beginn, bool Zugesagt, DateTimeOffset AntwortAm);
 

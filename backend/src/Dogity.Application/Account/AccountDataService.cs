@@ -32,10 +32,11 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
         var stammdaten = (await userLookup.FindByIdsAsync([userId], ct)).GetValueOrDefault(userId);
         if (stammdaten is null) return Result<AccountExportDto>.NotFound("Konto nicht gefunden.");
 
-        // Bewusst NICHT enthalten: die Anmeldungen zu Gruppen (GroupRegistration).
-        // Eine Trainer:in verwaltet sie, ist aber nicht die Betroffene - Namen
+        // Bewusst NICHT enthalten: die Anmeldungen zu Gruppen (GroupRegistration),
+        // die diese Person verwaltet. Eine Trainer:in verwaltet sie, ist aber nicht die Betroffene - Namen
         // und Telefonnummern der Kursteilnehmenden sind fremde Daten und gehören
-        // nicht in ihre Auskunft nach Art. 15/20 DSGVO.
+        // nicht in ihre Auskunft nach Art. 15/20 DSGVO. Nur die Anmeldungen, die die Person selbst über den
+        // Einladungslink mit ihrem Konto verknüpft hat (LinkedUserId), stehen in ihrer Auskunft - ohne Telefon und Notiz.
 
         // Hunde, an denen dieser Mensch beteiligt ist - auch die geteilten.
         var besitz = await db.DogOwners
@@ -95,6 +96,13 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
         var anwesenheiten = await db.GroupTrainingAttendances
             .Where(a => a.UserId == userId)
             .Select(a => new { Gruppe = a.Session!.Group!.Name, a.Session.StartsAt, Uebernommen = a.TrainingSessionId != null })
+            .AsNoTracking()
+            .ToListAsync(ct);
+
+        var kursanmeldungen = await db.GroupRegistrations
+            .Where(r => r.LinkedUserId == userId)
+            .OrderByDescending(r => r.RegisteredAt)
+            .Select(r => new { Verein = db.Clubs.Where(c => c.Id == r.Group!.ClubId).Select(c => c.Name).FirstOrDefault(), Gruppe = r.Group!.Name, r.RegisteredAt, r.DogName })
             .AsNoTracking()
             .ToListAsync(ct);
 
@@ -484,6 +492,9 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
             anwesenheiten
                 .OrderByDescending(a => a.StartsAt)
                 .Select(a => new GruppenanwesenheitExportDto(a.Gruppe, a.StartsAt, a.Uebernommen))
+                .ToList(),
+            kursanmeldungen
+                .Select(k => new KursanmeldungExportDto(k.Verein, k.Gruppe, k.RegisteredAt, k.DogName))
                 .ToList());
 
         return Result<AccountExportDto>.Success(export);
@@ -722,6 +733,10 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
         foreach (var a in await db.GroupTrainingAttendances.IgnoreQueryFilters()
                      .Where(a => a.MarkedByUserId == userId).ToListAsync(ct))
             a.MarkedByUserId = null;
+        // Ebenso die Verknüpfung einer Kursanmeldung mit diesem Konto: Die Anmeldung gehört dem Verein.
+        foreach (var r in await db.GroupRegistrations.IgnoreQueryFilters()
+                     .Where(r => r.LinkedUserId == userId).ToListAsync(ct))
+            r.LinkedUserId = null;
 
         // Die Meldelisten der Prüfungen: Das Ergebnis bleibt für die Vereinszahlen, die Person und ihre Hunde
         // nicht (auch die der Hunde, die mit ihr gehen). Vor dem Löschen der Ziele und Hunde.

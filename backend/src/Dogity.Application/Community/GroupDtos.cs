@@ -80,7 +80,9 @@ public record MyGroupMembershipDto(
     bool IsInvitation,
     DateTimeOffset Since,
     /// <summary>Eine Einladung als Trainer:in statt als Mitglied.</summary>
-    bool AsTrainer = false);
+    bool AsTrainer = false,
+    /// <summary>Der Verein der Gruppe (null = vereinsfrei) - die Vereinsseite zeigt Kursteilnehmenden darüber ihren Verein.</summary>
+    Guid? ClubId = null);
 
 public record CreateGroupRequest(string Name, string? Description, Guid? ClubId = null);
 

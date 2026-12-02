@@ -807,6 +807,8 @@ export type MyGroupMembership = {
   since: string;
   /** Einladung als Trainer:in statt als Mitglied. */
   asTrainer: boolean;
+  /** Der Verein der Gruppe; null = vereinsfrei. */
+  clubId: string | null;
 };
 
 export type MemberDog = {
@@ -1003,6 +1005,25 @@ export type GroupRegistration = {
   attendanceCount: number;
   /** Laut Wurftag über dem Höchstalter der Gruppe oder in 14 Tagen so weit. */
   growsOut: boolean;
+  /** Die Person hat den persönlichen Link angenommen (Konto verknüpft). */
+  hasAccount: boolean;
+  /** Bis wann der persönliche Link gilt; null = kein offener Link. */
+  inviteExpiresAt: string | null;
+};
+
+/** Persönlicher Link einer Anmeldung (POST /api/group-registrations/{id}/invite). */
+export type KursEinladung = { pfad: string; gueltigBis: string };
+
+/** Was die öffentliche Seite /kurs/{code} erfährt (GET /api/group-registrations/invites/{code}). */
+export type KursEinladungVorschau = { clubName: string | null; groupName: string; dogName: string };
+
+/** Ergebnis des Annehmens; der Hund ist die Vorbelegung für "Hund anlegen" (ohne Telefon und Notiz). */
+export type KursEinladungAngenommen = {
+  groupId: string;
+  groupName: string;
+  clubName: string | null;
+  hund: { name: string; breed: string; birthDate: string };
+  hatHundGleichenNamens: boolean;
 };
 
 /** Ein Tag mit Termin der Gruppe, für die Tagesauswahl der Anwesenheit. */

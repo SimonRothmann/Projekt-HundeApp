@@ -467,6 +467,7 @@ public class GroupService(IApplicationDbContext db, IUserLookupService userLooku
                 GroupName = m.Group!.Name,
                 m.Group.TrainerId,
                 ClubName = db.Clubs.Where(c => c.Id == m.Group.ClubId).Select(c => c.Name).FirstOrDefault(),
+                m.Group.ClubId,
             })
             .AsNoTracking()
             .ToListAsync(ct);
@@ -493,7 +494,7 @@ public class GroupService(IApplicationDbContext db, IUserLookupService userLooku
         var dtos = rows
             .Select(r => new MyGroupMembershipDto(
                 r.GroupId, r.GroupName, r.ClubName, TrainerDisplayName(lookup, r.TrainerId),
-                r.Status == GroupMemberStatus.Invited, r.JoinedAt))
+                r.Status == GroupMemberStatus.Invited, r.JoinedAt, ClubId: r.ClubId))
             .Concat(trainerEinladungen.Select(r => new MyGroupMembershipDto(
                 r.GroupId, r.GroupName, r.ClubName, TrainerDisplayName(lookup, r.TrainerId),
                 IsInvitation: true, r.Since, AsTrainer: true)))
@@ -730,7 +731,9 @@ public class GroupService(IApplicationDbContext db, IUserLookupService userLooku
         // Jede Rolle im Verein genügt, um seine Gruppen zu sehen (auch Vorstand).
         var clubRoles = await db.GetClubRolesAsync(userId, clubId, ct);
 
-        if (!isClubMember && clubRoles == 0)
+        // Wer nur über eine Gruppe im Verein ist (Kursteilnehmende), sieht ausschließlich die eigenen Gruppen.
+        var nurUeberGruppe = !isClubMember && clubRoles == 0;
+        if (nurUeberGruppe && !await db.IstGruppenMitgliedImVereinAsync(userId, clubId, ct))
             return Result<IReadOnlyList<GroupDto>>.NotFound("Keine Berechtigung für diesen Verein.");
 
         // Trainer:in einer Gruppe: die eine Definition (GruppenIdsDerTrainerin),
@@ -741,7 +744,8 @@ public class GroupService(IApplicationDbContext db, IUserLookupService userLooku
             .ToListAsync(ct)).ToHashSet();
 
         var rows = await db.Groups
-            .Where(g => g.ClubId == clubId)
+            .Where(g => g.ClubId == clubId
+                && (!nurUeberGruppe || g.Members.Any(m => m.UserId == userId && m.Status == GroupMemberStatus.Active)))
             .Select(g => new
             {
                 g.Id,

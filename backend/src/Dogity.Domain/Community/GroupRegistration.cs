@@ -24,8 +24,11 @@ public enum GroupRegistrationSource
 /// Bewusst KEIN <see cref="GroupMember"/>: Wer sich anmeldet, hat kein
 /// Dogity-Konto und braucht keines. Die Zeile gehört dem Verein und ist nur
 /// für dessen Trainer:innen sichtbar (siehe GroupRegistrationService). Eine
-/// Verknüpfung zu einem Konto gibt es absichtlich nicht - sie würde Fremden
-/// den Weg zu Daten von Menschen öffnen, die der App nie zugestimmt haben.
+/// Verknüpfung zu einem Konto (<see cref="LinkedUserId"/>) entsteht nur durch die
+/// Person selbst: über einen geheimen, einmaligen Link, den die Trainer:in ihr
+/// gibt (<see cref="InviteCode"/>). Die Anmeldedaten (Telefon, Notiz, bezahlt,
+/// Anwesenheit) werden dadurch für die Person NICHT sichtbar - es entsteht nur
+/// ihre Gruppenmitgliedschaft.
 ///
 /// Die Daten sind die des früheren Google-Formulars (Vorname, Nachname,
 /// Rufname und Rasse des Hundes, Wurftag, Telefon), dazu die Abhak-Felder der
@@ -67,6 +70,17 @@ public class GroupRegistration : Entity
 
     /// <summary>Notiz nur für Trainer:innen - die Angemeldeten sehen sie nie.</summary>
     public string? Notes { get; set; }
+
+    /// <summary>
+    /// Geheimer Code des persönlichen Einladungslinks (/kurs/{code}); null = keine offene Einladung.
+    /// Wie Club.InviteCode erzeugt, aber nur 14 Tage gültig und einmal verwendbar.
+    /// </summary>
+    public string? InviteCode { get; set; }
+
+    public DateTimeOffset? InviteExpiresAt { get; set; }
+
+    /// <summary>Das Konto, das die Einladung angenommen hat; wird bei dessen Löschung auf null gesetzt.</summary>
+    public Guid? LinkedUserId { get; set; }
 
     public ICollection<GroupRegistrationAttendance> Attendances { get; set; } = new List<GroupRegistrationAttendance>();
 }

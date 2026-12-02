@@ -10,6 +10,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { RegistrationAttendance } from "@/components/trainer/registration-attendance";
 import { RegistrationEditSheet } from "@/components/trainer/registration-edit-sheet";
 import { RegistrationFormSheet } from "@/components/trainer/registration-form-sheet";
+import { RegistrationInviteSheet } from "@/components/trainer/registration-invite-sheet";
 import { RegistrationImportSheet } from "@/components/trainer/registration-import-sheet";
 import { RegistrationList } from "@/components/trainer/registration-list";
 import { RegistrationTransferSheet } from "@/components/trainer/registration-transfer-sheet";
@@ -52,6 +53,7 @@ export function GroupRegistrationsSection({
   const [uebernehmen, setUebernehmen] = useState<GroupRegistration | null>(null);
   const [importOffen, setImportOffen] = useState(false);
   const [linkOffen, setLinkOffen] = useState(false);
+  const [einladen, setEinladen] = useState<GroupRegistration | null>(null);
 
   return (
     <>
@@ -92,6 +94,7 @@ export function GroupRegistrationsSection({
             onUebernehmen={setUebernehmen}
             onImport={() => setImportOffen(true)}
             onLink={() => setLinkOffen(true)}
+            onEinladen={setEinladen}
           />
         </>
       )}
@@ -102,6 +105,15 @@ export function GroupRegistrationsSection({
         offen={bearbeiten.offen}
         onOffenChange={(offen) => setBearbeiten((b) => ({ ...b, offen }))}
         onGespeichert={laden}
+      />
+      <RegistrationInviteSheet
+        registrierung={einladen}
+        groupName={groupName}
+        onOffenChange={(offen) => !offen && setEinladen(null)}
+        onErzeugt={(id, gueltigBis) => {
+          const zeile = liste.find((r) => r.id === id);
+          if (zeile) ersetzen(id, { ...zeile, inviteExpiresAt: gueltigBis });
+        }}
       />
       <RegistrationTransferSheet
         groupId={groupId}

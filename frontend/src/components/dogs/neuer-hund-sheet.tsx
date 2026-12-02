@@ -13,6 +13,7 @@ import { pruefeErstenHund } from "@/lib/erststart";
 import { formatDogAge } from "@/lib/dog-age";
 import { TEXTLAENGE } from "@/lib/textlaengen";
 import { useT } from "@/lib/i18n";
+import type { HundVorbelegung } from "@/lib/kurs";
 import { useTastatur } from "@/lib/use-tastatur";
 import type { Dog, DogGender } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -27,10 +28,16 @@ export function NeuerHundSheet({
   open,
   onOpenChange,
   onAngelegt,
+  vorbelegung,
+  onSpaeter,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onAngelegt: (hund: Dog) => void | Promise<void>;
+  /** Vorgabe aus einer Kursanmeldung: Das Formular ist nur ausgefüllt, gespeichert wird erst mit "Speichern". */
+  vorbelegung?: HundVorbelegung | null;
+  /** "Später" beim vorbelegten Formular (die Seite geht dann weiter, etwa zur Startseite). */
+  onSpaeter?: () => void;
 }) {
   const t = useT();
   // Ob schon etwas im Fenster steht, das beim Schließen verloren ginge (siehe MerkenSheet).
@@ -55,7 +62,7 @@ export function NeuerHundSheet({
         // Bei offener Tastatur (iPhone): über die Tastatur rücken und auf den sichtbaren Bereich schrumpfen.
         style={tastatur.hoehe !== null ? { bottom: tastatur.unten, maxHeight: tastatur.hoehe - 8 } : undefined}
       >
-        <NeuerHundInhalt onEntwurf={meldeEntwurf} onClose={() => onOpenChange(false)} onAngelegt={onAngelegt} />
+        <NeuerHundInhalt onEntwurf={meldeEntwurf} onClose={() => onOpenChange(false)} onAngelegt={onAngelegt} vorbelegung={vorbelegung ?? null} onSpaeter={onSpaeter} />
         <SheetDescription className="sr-only">{t("Lege einen neuen Hund an.")}</SheetDescription>
       </SheetContent>
     </Sheet>
@@ -66,19 +73,23 @@ function NeuerHundInhalt({
   onEntwurf,
   onClose,
   onAngelegt,
+  vorbelegung,
+  onSpaeter,
 }: {
   onEntwurf: (vorhanden: boolean) => void;
   onClose: () => void;
   onAngelegt: (hund: Dog) => void | Promise<void>;
+  vorbelegung: HundVorbelegung | null;
+  onSpaeter?: () => void;
 }) {
   const t = useT();
-  const [name, setName] = useState("");
-  const [breed, setBreed] = useState("");
+  const [name, setName] = useState(vorbelegung?.name ?? "");
+  const [breed, setBreed] = useState(vorbelegung?.rasse ?? "");
   // Ohne Vorbelegung: Das Backend nimmt bei fehlender Angabe "Rüde" - eine
   // Hündin würde sonst unbemerkt falsch angelegt. Gespeichert wird erst nach
   // einer Auswahl.
   const [gender, setGender] = useState<DogGender | null>(null);
-  const [birthday, setBirthday] = useState("");
+  const [birthday, setBirthday] = useState(vorbelegung?.geboren ?? "");
   const [versucht, setVersucht] = useState(false);
   const [speichert, setSpeichert] = useState(false);
 
@@ -174,6 +185,19 @@ function NeuerHundInhalt({
         <Button type="submit" className="h-12 w-full text-base font-semibold" disabled={speichert}>
           {speichert ? t("Wird gespeichert…") : t("Speichern")}
         </Button>
+        {vorbelegung && (
+          <Button
+            type="button"
+            variant="ghost"
+            className="mt-1 h-11 w-full"
+            onClick={() => {
+              onClose();
+              onSpaeter?.();
+            }}
+          >
+            {t("Später")}
+          </Button>
+        )}
       </div>
     </form>
   );

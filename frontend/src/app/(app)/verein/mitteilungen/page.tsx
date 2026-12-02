@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { useSprache, useT } from "@/lib/i18n";
+import { ladeVereineUeberGruppen } from "@/lib/kurs";
 import { ortsformat } from "@/lib/ortsformat";
 import { useSystemFeatures } from "@/lib/system-features";
 import type { Club, ClubMembership, Mitteilung, MitteilungsZiele } from "@/lib/types";
@@ -45,7 +46,8 @@ export default function VereinMitteilungenPage() {
     try {
       const [mitteilungen, z] = await Promise.all([
         api.get<Mitteilung[]>(`/api/clubs/${clubId}/announcements`),
-        api.get<MitteilungsZiele>(`/api/clubs/${clubId}/announcements/targets`),
+        // Kursteilnehmende ohne Vereinsmitgliedschaft dürfen nirgends schreiben: Der Server antwortet 404.
+        api.get<MitteilungsZiele>(`/api/clubs/${clubId}/announcements/targets`).catch(() => ({ canWriteClub: false, groups: [] }) as MitteilungsZiele),
       ]);
       setListe(mitteilungen);
       setZiele(z);
@@ -62,13 +64,18 @@ export default function VereinMitteilungenPage() {
   useEffect(() => {
     if (!freigegeben) return;
     let aktuell = true;
-    Promise.all([api.get<ClubMembership[]>("/api/clubs/my-memberships"), api.get<Club[]>("/api/clubs/mine").catch(() => [] as Club[])])
-      .then(([mitgliedschaften, meine]) => {
+    Promise.all([
+      api.get<ClubMembership[]>("/api/clubs/my-memberships"),
+      api.get<Club[]>("/api/clubs/mine").catch(() => [] as Club[]),
+      ladeVereineUeberGruppen(),
+    ])
+      .then(([mitgliedschaften, meine, ueberGruppen]) => {
         if (!aktuell) return;
         const vereine = mitgliedschaften
           .filter((m) => m.status === 1)
           .map((m) => ({ id: m.clubId, name: m.clubName }))
-          .concat(meine.map((c) => ({ id: c.id, name: c.name })));
+          .concat(meine.map((c) => ({ id: c.id, name: c.name })))
+          .concat(ueberGruppen);
         const suche = new URLSearchParams(window.location.search);
         const gewaehlt = vereine.find((v) => v.id === suche.get("verein")) ?? vereine[0];
         if (!gewaehlt) {

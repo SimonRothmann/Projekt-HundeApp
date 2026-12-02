@@ -34,7 +34,9 @@ public class ClubService(IApplicationDbContext db, IUserLookupService userLookup
     // Verwaltung ohne Mitgliedschaft (etwa im Gastzugang) der Reiter "Verein".
     public async Task<bool> IsMemberAnywhereAsync(Guid userId, CancellationToken ct = default) =>
         await db.ClubTrainers.AnyAsync(t => t.UserId == userId, ct)
-        || await db.ClubMemberships.AnyAsync(m => m.UserId == userId && m.Status == ClubMembershipStatus.Approved, ct);
+        || await db.ClubMemberships.AnyAsync(m => m.UserId == userId && m.Status == ClubMembershipStatus.Approved, ct)
+        // Kursteilnehmende: nur über eine Gruppe im Verein (Reiter "Verein", eingeschränkt).
+        || await db.GroupMembers.AnyAsync(m => m.UserId == userId && m.Status == GroupMemberStatus.Active && m.Group!.ClubId != null, ct);
 
     private async Task<IReadOnlyList<ClubDto>> MeineVereineAsync(Guid userId, ClubRole mitRolle, CancellationToken ct)
     {

@@ -58,6 +58,7 @@ public static class DependencyInjection
         services.AddScoped<IClubWorkRetention, ClubWorkRetention>();
         services.AddScoped<IGroupRegistrationService, GroupRegistrationService>();
         services.AddScoped<IGroupRegistrationFormService, GroupRegistrationFormService>();
+        services.AddScoped<IKursEinladungService, KursEinladungService>();
         services.AddScoped<IGroupRegistrationRetention, GroupRegistrationRetention>();
         services.AddScoped<ICommunityOrphanCleanup, CommunityOrphanCleanup>();
         services.AddScoped<IAdminService, AdminService>();

@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { ChevronRight, CirclePause, Dog as DogIcon, Plus, TriangleAlert } from "lucide-react";
 import { DogAvatar } from "@/components/dogs/dog-avatar";
 import { HundEinladungen } from "@/components/dogs/hund-einladungen";
+import { hundVorbelegung, type HundVorbelegung } from "@/lib/kurs";
 import { NeuerHundSheet } from "@/components/dogs/neuer-hund-sheet";
 import { direktZumHund, hundeseiteVomReiter, leseZuletztHund } from "@/lib/hundeliste";
 import { formatDogAge } from "@/lib/dog-age";
@@ -37,6 +38,8 @@ export default function DogsPage() {
   // Offline ohne zwischengespeicherte Hundeseite: dann ist die Liste das Bessere.
   const [bleibt, setBleibt] = useState(false);
   const [neuerHundOffen, setNeuerHundOffen] = useState(false);
+  // Aus einer angenommenen Kurs-Einladung: das Formular öffnet vorausgefüllt (siehe lib/kurs.ts).
+  const [vorbelegung, setVorbelegung] = useState<HundVorbelegung | null>(null);
   const router = useRouter();
   const t = useT();
   const sprache = useSprache();
@@ -78,7 +81,14 @@ export default function DogsPage() {
     // Initialer Datenabruf beim Mount (externe Quelle: REST API).
     // eslint-disable-next-line react-hooks/set-state-in-effect
     loadDogs();
-    setListe(new URLSearchParams(window.location.search).has("liste"));
+    const vorgabe = hundVorbelegung(window.location.search);
+    // Mit Vorgabe bleibt man hier (keine Weiterleitung zu einem vorhandenen Hund) und öffnet das Formular.
+    setListe(vorgabe !== null || new URLSearchParams(window.location.search).has("liste"));
+    if (vorgabe) {
+      setVorbelegung(vorgabe);
+      setNeuerHundOffen(true);
+      window.history.replaceState(null, "", "/dogs?liste=1");
+    }
   }, []);
 
   // Archivierte Hunde (z.B. verstorben) getrennt vom aktiven Bestand anzeigen -
@@ -150,7 +160,12 @@ export default function DogsPage() {
 
       <NeuerHundSheet
         open={neuerHundOffen}
-        onOpenChange={setNeuerHundOffen}
+        onOpenChange={(offen) => {
+          setNeuerHundOffen(offen);
+          if (!offen) setVorbelegung(null);
+        }}
+        vorbelegung={vorbelegung}
+        onSpaeter={() => router.replace("/dashboard")}
         onAngelegt={(hund) => {
           toast.success(t("{name} ist angelegt.", { name: hund.name }));
           router.push(hundeseiteVomReiter(hund.id));

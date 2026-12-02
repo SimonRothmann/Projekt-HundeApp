@@ -37,6 +37,7 @@ public class AnonymeEndpunkteTests
         ["ClubsController.GetInvitePreview"] = "invite",
         ["GroupRegistrationsController.GetForm"] = "invite",
         ["GroupRegistrationsController.Submit"] = "anmeldung",
+        ["KursEinladungenController.GetPreview"] = "invite",
         ["SachkundeController.StartExam"] = "pruefung",
         ["SachkundeController.SubmitExam"] = "pruefung",
         ["EmailAbmeldungController.Setze"] = "abmeldung",

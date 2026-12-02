@@ -31,6 +31,7 @@ function RegisterForm() {
   // Kürzel einer Prüfungsordnung von der öffentlichen Seite. Was nicht passt,
   // wird ignoriert - nichts davon wird je Teil einer Weiterleitung.
   const einladung = einladungscodeAus(suchparameter.get("einladung"));
+  const kurs = einladungscodeAus(suchparameter.get("kurs"));
   const pruefungsordnung = poSlugAus(suchparameter.get("po"));
   // Vom Knopf "Eigenes Konto anlegen" im Gast-Banner: Der Server zählt solche Registrierungen (nur eine Zahl).
   const vonGast = suchparameter.get("von") === "gast";
@@ -56,6 +57,10 @@ function RegisterForm() {
       if (pruefungsordnung) merkeStartPo(pruefungsordnung);
       // Die Anfrage an den Verein hält das neue Konto nicht auf, wenn sie
       // scheitert - der Fehler wird gemeldet, dann geht es normal weiter.
+      if (kurs) {
+        router.push(`/kurs/${encodeURIComponent(kurs)}`);
+        return;
+      }
       if (einladung && (await beitrittMitMeldung(einladung, t))) {
         router.push("/clubs");
         return;
@@ -144,7 +149,13 @@ function RegisterForm() {
       <p className="mt-4 text-center text-sm text-muted-foreground">
         {t("Bereits ein Konto?")}{" "}
         <Link
-          href={einladung ? `/login?einladung=${encodeURIComponent(einladung)}` : "/login"}
+          href={
+            einladung
+              ? `/login?einladung=${encodeURIComponent(einladung)}`
+              : kurs
+                ? `/login?kurs=${encodeURIComponent(kurs)}`
+                : "/login"
+          }
           className="text-primary-text underline-offset-4 hover:underline"
         >
           {t("Anmelden")}

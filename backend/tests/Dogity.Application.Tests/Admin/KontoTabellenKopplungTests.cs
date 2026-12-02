@@ -41,7 +41,7 @@ public class KontoTabellenKopplungTests
     private static readonly string[] Geleert =
     [
         "ClubMembership.DecidedByUserId", "ClubRegistration.DecidedByUserId", "DogOwner.InvitedByUserId",
-        "DogPause.CreatedByUserId", "DogHealthRecord.CreatedByUserId", "TrainingNote.UserId", "GroupRegistration.PaidByUserId",
+        "DogPause.CreatedByUserId", "DogHealthRecord.CreatedByUserId", "TrainingNote.UserId", "GroupRegistration.PaidByUserId", "GroupRegistration.LinkedUserId",
         "GroupRegistrationAttendance.MarkedByUserId", "GroupTrainingAttendance.MarkedByUserId", "GroupTrainingExercise.CreatedByUserId",
         "GroupTrainingSession.CreatedByUserId", "ClubEvent.CreatedByUserId", "ClubAnnouncement.CreatedByUserId", "GroupTrainingUnit.CreatedByUserId", "QuizQuestion.EditedByUserId",
         // Prüfungen des Vereins: Der Prüfungstag und das Ergebnis gehören dem Verein; beim Mitglied-Team lösen

@@ -39,6 +39,8 @@ public record GroupRegistrationRequest(
 
 /// <param name="Source">Numerisch wie alle Aufzählungen der API: 0 = Formular, 1 = Import, 2 = von Hand, 3 = aus anderer Gruppe übernommen.</param>
 /// <param name="GrowsOut">Der Hund ist laut Wurftag über dem Höchstalter der Gruppe oder wird es in den nächsten 14 Tagen.</param>
+/// <param name="HasAccount">Die Person hat die Einladung angenommen (Konto verknüpft). Das Konto selbst bleibt unsichtbar.</param>
+/// <param name="InviteExpiresAt">Bis wann der persönliche Link gilt - nur wenn er offen und nicht abgelaufen ist.</param>
 public record GroupRegistrationDto(
     Guid Id,
     string FirstName,
@@ -52,7 +54,9 @@ public record GroupRegistrationDto(
     DateTimeOffset? PaidAt,
     string? Notes,
     int AttendanceCount,
-    bool GrowsOut);
+    bool GrowsOut,
+    bool HasAccount = false,
+    DateTimeOffset? InviteExpiresAt = null);
 
 /// <summary>Eine Gruppe des Vereins, in die sich eine Anmeldung übernehmen lässt.</summary>
 public record RegistrationTransferTargetDto(Guid Id, string Name);

@@ -194,6 +194,14 @@ public static class ClubAccessQueries
                 .Where(m => m.ClubId == clubId && m.Status == ClubMembershipStatus.Approved)
                 .Select(m => m.UserId));
 
+    /// <summary>
+    /// Wer nur über eine Gruppe im Verein ist (Kursteilnehmende, die einen Einladungslink angenommen haben): aktives
+    /// Mitglied einer Gruppe des Vereins. Gehört damit NICHT zum Verein (<see cref="VereinsPersonenIds"/>), sieht aber
+    /// seine Gruppe und deren Mitteilungen.
+    /// </summary>
+    public static Task<bool> IstGruppenMitgliedImVereinAsync(this IApplicationDbContext db, Guid userId, Guid clubId, CancellationToken ct = default) =>
+        db.GroupMembers.AnyAsync(m => m.UserId == userId && m.Status == GroupMemberStatus.Active && m.Group!.ClubId == clubId, ct);
+
     public static Task<bool> GehoertZumVereinAsync(this IApplicationDbContext db, Guid userId, Guid clubId, CancellationToken ct = default) =>
         db.VereinsPersonenIds(clubId).AnyAsync(id => id == userId, ct);
 

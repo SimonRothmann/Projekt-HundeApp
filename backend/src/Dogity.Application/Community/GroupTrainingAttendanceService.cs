@@ -177,7 +177,7 @@ public class GroupTrainingAttendanceService(
         if (session.Status != GroupTrainingSessionStatus.Planned)
             return Result<GroupTrainingSession>.Failure("Dieser Termin ist abgesagt.");
         if (!ImFenster(session, DateTimeOffset.UtcNow))
-            return Result<GroupTrainingSession>.Failure($"Die Anwesenheit lässt sich ab dem Tag des Termins und bis {FensterTage} Tage danach eintragen.");
+            return Result<GroupTrainingSession>.Failure("Die Anwesenheit lässt sich ab dem Tag des Termins und bis 30 Tage danach eintragen.");
         return Result<GroupTrainingSession>.Success(session);
     }
 

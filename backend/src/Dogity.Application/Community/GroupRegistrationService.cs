@@ -452,5 +452,7 @@ public class GroupRegistrationService(IApplicationDbContext db, INotificationSer
     private static GroupRegistrationDto ToDto(GroupRegistration r, int anwesenheiten, int? hoechstalterWochen) =>
         new(r.Id, r.FirstName, r.LastName, r.DogName, r.DogBreed, r.DogBirthDate, r.Phone, r.Source,
             r.RegisteredAt, r.PaidAt, r.Notes, anwesenheiten,
-            GroupRegistrationRules.WaechstHeraus(r.DogBirthDate, hoechstalterWochen, Vereinszeit.Heute()));
+            GroupRegistrationRules.WaechstHeraus(r.DogBirthDate, hoechstalterWochen, Vereinszeit.Heute()),
+            r.LinkedUserId is not null,
+            r.InviteCode is not null && r.InviteExpiresAt > DateTimeOffset.UtcNow ? r.InviteExpiresAt : null);
 }

@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { heuteIso } from "@/lib/kalendertag";
+import { ladeVereineUeberGruppen } from "@/lib/kurs";
 import { useSprache, useT } from "@/lib/i18n";
 import { ortsformat } from "@/lib/ortsformat";
 import { usePreferences } from "@/lib/preferences-context";
@@ -63,6 +64,8 @@ export default function VereinPage() {
   const [gewaehlt, setGewaehlt] = useState<string | null>(null);
   const [gruppen, setGruppen] = useState<Record<string, Group[]>>({});
   const [ladefehler, setLadefehler] = useState(false);
+  // Vereine, in denen die Person nur über eine Gruppe ist (Kursteilnehmende): kein Kalender, keine Werkzeuge.
+  const [nurGruppe, setNurGruppe] = useState<Set<string>>(new Set());
 
   const freigegeben = features?.vorschauVereinsleben === true && clubMember === true;
   const weg = (features !== null && !features.vorschauVereinsleben) || clubMember === false;
@@ -78,17 +81,27 @@ export default function VereinPage() {
       api.get<ClubMembership[]>("/api/clubs/my-memberships"),
       api.get<Club[]>("/api/clubs/mine").catch(() => [] as Club[]),
       api.get<GroupTrainingSession[]>(`/api/group-training/schedule/mine?from=${heuteIso()}`).catch(() => [] as GroupTrainingSession[]),
+      ladeVereineUeberGruppen(),
     ])
-      .then(([mitgliedschaften, mineClubs, sessions]) => {
+      .then(([mitgliedschaften, mineClubs, sessions, ueberGruppen]) => {
         if (!aktuell) return;
         // Zum Verein gehört auch, wer dort nur eine Rolle hat (z. B. die Verwaltung im Gastzugang).
         const liste = mitgliedschaften
           .filter((m) => m.status === 1)
           .map((m) => ({ id: m.clubId, name: m.clubName }))
           .concat(mineClubs.map((c) => ({ id: c.id, name: c.name })))
+          // Kursteilnehmende: nur über ihre Gruppe im Verein (eingeschränkte Ansicht, siehe nurGruppe).
+          .concat(ueberGruppen)
           .filter((v, i, alle) => alle.findIndex((x) => x.id === v.id) === i);
         const gemerkt = gemerkterVerein();
         setVereine(liste);
+        setNurGruppe(
+          new Set(
+            liste
+              .filter((v) => !mitgliedschaften.some((m) => m.status === 1 && m.clubId === v.id) && !mineClubs.some((c) => c.id === v.id))
+              .map((v) => v.id),
+          ),
+        );
         setMeine(mineClubs);
         setTermine(sessions);
         setGewaehlt(liste.find((v) => v.id === gemerkt)?.id ?? liste[0]?.id ?? null);
@@ -195,7 +208,7 @@ export default function VereinPage() {
         )}
       </div>
 
-      <NaechsteTermine clubId={gewaehlt} />
+      {!nurGruppe.has(gewaehlt) && <NaechsteTermine clubId={gewaehlt} />}
 
       <Neuigkeiten clubId={gewaehlt} vereinsname={verein.name} />
 
@@ -216,7 +229,7 @@ export default function VereinPage() {
         </section>
       )}
 
-      <MeineArbeitseinsaetzeKarte clubId={gewaehlt} />
+      {!nurGruppe.has(gewaehlt) && <MeineArbeitseinsaetzeKarte clubId={gewaehlt} />}
 
       {mein?.nextExam && (
         <section className="flex flex-col gap-3">

@@ -50,7 +50,10 @@ function LoginForm() {
   // Ein Einladungscode aus dem QR-Code des Vereins (/v/{code}). Nur in der
   // erwarteten Form, sonst wird er ignoriert - er landet nie in einer Adresse
   // oder einem Sprung, nur in genau einem API-Aufruf.
-  const einladung = einladungscodeAus(useSearchParams().get("einladung"));
+  const suchparameter = useSearchParams();
+  const einladung = einladungscodeAus(suchparameter.get("einladung"));
+  // Der persönliche Link einer Kursanmeldung (/kurs/{code}): Nach der Anmeldung geht es dorthin zurück.
+  const kurs = einladungscodeAus(suchparameter.get("kurs"));
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -75,6 +78,10 @@ function LoginForm() {
    * hält die Anmeldung aber nicht auf - das Konto steht ja.
    */
   async function weiter() {
+    if (kurs) {
+      router.push(`/kurs/${encodeURIComponent(kurs)}`);
+      return;
+    }
     if (einladung && (await beitrittMitMeldung(einladung, t))) {
       router.push("/clubs");
       return;
@@ -125,7 +132,13 @@ function LoginForm() {
       <p className="mt-4 text-center text-sm text-muted-foreground">
         {t("Noch kein Konto?")}{" "}
         <Link
-          href={einladung ? `/register?einladung=${encodeURIComponent(einladung)}` : "/register"}
+          href={
+            einladung
+              ? `/register?einladung=${encodeURIComponent(einladung)}`
+              : kurs
+                ? `/register?kurs=${encodeURIComponent(kurs)}`
+                : "/register"
+          }
           className="text-primary-text underline-offset-4 hover:underline"
         >
           {t("Registrieren")}

@@ -65,6 +65,12 @@ public class GroupRegistrationConfiguration : IEntityTypeConfiguration<GroupRegi
             .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasIndex(r => r.GroupId);
+
+        // Wie Club.InviteCode: nur über gesetzte Codes eindeutig.
+        builder.Property(r => r.InviteCode).HasMaxLength(32);
+        builder.HasIndex(r => r.InviteCode)
+            .IsUnique()
+            .HasFilter("\"InviteCode\" IS NOT NULL AND \"InviteCode\" <> ''");
     }
 }
 
