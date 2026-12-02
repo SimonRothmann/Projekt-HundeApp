@@ -64,7 +64,12 @@ describe("kannAntwortenAufEintrag / kannEintragInKalender", () => {
     expect(kannAntwortenAufEintrag(eintrag({ abgesagt: true }), jetzt)).toBe(false);
     expect(kannAntwortenAufEintrag(eintrag({ startsAt: "2026-11-30T10:00:00Z" }), jetzt)).toBe(false);
     expect(kannAntwortenAufEintrag(eintrag({ art: "pruefung" }), jetzt)).toBe(false);
-    expect(kannAntwortenAufEintrag(eintrag({ art: "arbeitseinsatz", startsAt: null, ganztags: true }), jetzt)).toBe(false);
+    // Arbeitseinsatz: ohne Vorschau sagt der Server kannAntworten=false; mit ihr bis zum Ende seines Tages.
+    const einsatz = eintrag({ art: "arbeitseinsatz", startsAt: null, ganztags: true, date: "2026-12-01" });
+    expect(kannAntwortenAufEintrag({ ...einsatz, kannAntworten: false }, jetzt)).toBe(false);
+    expect(kannAntwortenAufEintrag(einsatz, jetzt)).toBe(true);
+    expect(kannAntwortenAufEintrag({ ...einsatz, date: "2026-11-30" }, jetzt)).toBe(false);
+    expect(kannAntwortenAufEintrag({ ...einsatz, abgesagt: true }, jetzt)).toBe(false);
   });
 
   it("Kalender: ganztägige Einträge bis zum Ende ihres Tages, abgesagte nie", () => {

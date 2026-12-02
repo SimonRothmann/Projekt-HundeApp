@@ -81,6 +81,12 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
             .AsNoTracking()
             .ToListAsync(ct);
 
+        var arbeitszusagen = await db.ClubWorkSignups
+            .Where(s => s.UserId == userId)
+            .Select(s => new { Verein = s.Event!.Club!.Name, s.Event.Title, s.Event.Date, s.IsComing, s.RespondedAt })
+            .AsNoTracking()
+            .ToListAsync(ct);
+
         var vereinstermine = await db.ClubEventResponses
             .Where(r => r.UserId == userId)
             .Select(r => new { Verein = r.Event!.Club!.Name, r.Event.Title, r.Event.StartsAt, r.IsAttending, r.RespondedAt })
@@ -495,6 +501,10 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
                 .ToList(),
             kursanmeldungen
                 .Select(k => new KursanmeldungExportDto(k.Verein, k.Gruppe, k.RegisteredAt, k.DogName))
+                .ToList(),
+            arbeitszusagen
+                .OrderByDescending(a => a.Date)
+                .Select(a => new ArbeitszusageExportDto(a.Verein, a.Title, a.Date, a.IsComing, a.RespondedAt))
                 .ToList());
 
         return Result<AccountExportDto>.Success(export);
@@ -626,6 +636,8 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
             .Where(r => r.UserId == userId).ToListAsync(ct);
         var vereinstermineAntworten = await db.ClubEventResponses.IgnoreQueryFilters()
             .Where(r => r.UserId == userId).ToListAsync(ct);
+        var arbeitszusagen = await db.ClubWorkSignups.IgnoreQueryFilters()
+            .Where(s => s.UserId == userId).ToListAsync(ct);
         var anwesenheiten = await db.GroupTrainingAttendances.IgnoreQueryFilters()
             .Where(a => a.UserId == userId).ToListAsync(ct);
         var vereinsanfragen = await db.ClubRegistrations.IgnoreQueryFilters()
@@ -782,6 +794,7 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
         db.GroupTrainingSessionTrainers.RemoveRange(termintrainer);
         db.GroupTrainingSessionResponses.RemoveRange(terminzusagen);
         db.ClubEventResponses.RemoveRange(vereinstermineAntworten);
+        db.ClubWorkSignups.RemoveRange(arbeitszusagen);
         db.GroupTrainingAttendances.RemoveRange(anwesenheiten);
         db.GroupTrainers.RemoveRange(gruppentrainer);
         db.GroupMembers.RemoveRange(gruppenmitglied);

@@ -26,6 +26,12 @@ public class Club : Entity
     /// </summary>
     public DateTimeOffset? GuestUntil { get; set; }
 
+    /// <summary>
+    /// Soll an Arbeitsstunden je Mitglied und Jahr (1-200); null = kein Soll (Standard). Freiwillig je Verein
+    /// (Vorschau Vereinsleben): Es steuert nur die Anzeige "x von y Stunden", nichts wird erzwungen.
+    /// </summary>
+    public int? WorkHoursTargetPerYear { get; set; }
+
     public ICollection<Group> Groups { get; set; } = new List<Group>();
     public ICollection<ClubTrainer> Trainers { get; set; } = new List<ClubTrainer>();
     public ICollection<ClubMembership> Memberships { get; set; } = new List<ClubMembership>();

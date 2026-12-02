@@ -1,3 +1,4 @@
+using Dogity.Api.Hosting;
 using Dogity.Application.Community;
 using Microsoft.AspNetCore.Mvc;
 
@@ -53,6 +54,29 @@ public class ClubWorkEventsController(IClubWorkService service) : ApiControllerB
     [HttpGet("api/clubs/{clubId:guid}/work-events/mine")]
     public async Task<ActionResult<ClubMyWorkDto>> GetMine(Guid clubId, CancellationToken ct) =>
         FromResult(await service.GetMineAsync(CurrentUserId, clubId, ct));
+
+    /// <summary>Das Soll je Mitglied und Jahr in Stunden (Vorschau Vereinsleben); leer löscht es.</summary>
+    [VorschauVereinsleben]
+    [HttpPut("api/clubs/{clubId:guid}/work-events/target")]
+    public async Task<ActionResult> SetTarget(Guid clubId, SetClubWorkTargetRequest request, CancellationToken ct) =>
+        FromResult(await service.SetTargetAsync(CurrentUserId, clubId, request, ct));
+
+    /// <summary>"Ich helfe mit" / "Kann nicht" - Planung, keine Leistung (Vorschau Vereinsleben).</summary>
+    [VorschauVereinsleben]
+    [HttpPut("api/clubs/{clubId:guid}/work-events/{eventId:guid}/signup")]
+    public async Task<ActionResult<ClubCalendarEntryDto>> Signup(Guid clubId, Guid eventId, ClubWorkSignupRequest request, CancellationToken ct) =>
+        FromResult(await service.RespondAsync(CurrentUserId, clubId, eventId, request.IsComing, ct));
+
+    [VorschauVereinsleben]
+    [HttpDelete("api/clubs/{clubId:guid}/work-events/{eventId:guid}/signup")]
+    public async Task<ActionResult<ClubCalendarEntryDto>> WithdrawSignup(Guid clubId, Guid eventId, CancellationToken ct) =>
+        FromResult(await service.WithdrawAsync(CurrentUserId, clubId, eventId, ct));
+
+    /// <summary>Hakt alle Zusager:innen ab, die noch nicht abgehakt sind (Vorschau Vereinsleben).</summary>
+    [VorschauVereinsleben]
+    [HttpPost("api/clubs/{clubId:guid}/work-events/{eventId:guid}/participations/from-signups")]
+    public async Task<ActionResult> AddFromSignups(Guid clubId, Guid eventId, CancellationToken ct) =>
+        FromResult(await service.AddFromSignupsAsync(CurrentUserId, clubId, eventId, ct));
 
     [HttpGet("api/clubs/{clubId:guid}/work-events/{eventId:guid}")]
     public async Task<ActionResult<ClubWorkEventDto>> Get(Guid clubId, Guid eventId, CancellationToken ct) =>

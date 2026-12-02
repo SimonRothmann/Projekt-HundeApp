@@ -9,6 +9,7 @@ import { api, ApiError } from "@/lib/api";
 import { dauerText, stundenText } from "@/lib/arbeitseinsaetze";
 import { useSprache, useT } from "@/lib/i18n";
 import { datumLang } from "@/lib/pruefungen";
+import { useVorschauVereinsleben } from "@/lib/system-features";
 import type { ArbeitseinsatzListe, Club } from "@/lib/types";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,7 @@ import { Chip } from "@/components/ui/chip";
 import { SegmentUmschalter } from "@/components/ui/segment-umschalter";
 import { Auswertung } from "@/components/arbeitseinsaetze/auswertung";
 import { EinsatzSheet } from "@/components/arbeitseinsaetze/einsatz-sheet";
+import { SollEinstellung } from "@/components/arbeitseinsaetze/soll-einstellung";
 
 type Ansicht = "einsaetze" | "auswertung";
 
@@ -33,6 +35,9 @@ export default function ArbeitseinsaetzePage() {
   const [ansicht, setAnsicht] = useState<Ansicht>("einsaetze");
   const [liste, setListe] = useState<ArbeitseinsatzListe[] | null>(null);
   const [neu, setNeu] = useState(false);
+  const vereinsleben = useVorschauVereinsleben();
+  // Ändert sich das Soll, lädt die Auswertung neu (anderer key).
+  const [sollStand, setSollStand] = useState(0);
 
   useEffect(() => {
     // Initialer Datenabruf bei Mount (externe Quelle: REST API).
@@ -121,6 +126,10 @@ export default function ArbeitseinsaetzePage() {
         </div>
       )}
 
+      {vereinsleben && verein.canManageWork && (
+        <SollEinstellung key={verein.id} clubId={verein.id} onGeaendert={() => setSollStand((n) => n + 1)} />
+      )}
+
       <SegmentUmschalter
         ariaLabel={t("Ansicht")}
         wert={ansicht}
@@ -134,7 +143,7 @@ export default function ArbeitseinsaetzePage() {
 
       {ansicht === "auswertung" ? (
         <div role="tabpanel" aria-labelledby="arbeit-ansicht-auswertung">
-          <Auswertung key={verein.id} clubId={verein.id} />
+          <Auswertung key={`${verein.id}-${sollStand}`} clubId={verein.id} />
         </div>
       ) : (
         <div role="tabpanel" aria-labelledby="arbeit-ansicht-einsaetze">

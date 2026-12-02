@@ -58,18 +58,21 @@ export function AntwortKnoepfe({
   gesperrt,
   onAntwort,
   label,
+  jaText,
 }: {
   termin: Pick<GroupTrainingSession, "myResponse">;
   gesperrt: boolean;
   onAntwort: (kommt: boolean) => void;
   /** Beschriftung für Hilfstechnik; Vorgabe: das Training (Vereinstermine sagen "Termin"). */
   label?: string;
+  /** Text des Zusage-Knopfs; Vorgabe "Ich komme" (der Arbeitseinsatz sagt "Ich helfe mit"). */
+  jaText?: string;
 }) {
   const t = useT();
   return (
     <div role="group" aria-label={label ?? t("Kommst du zum Training?")} className="flex flex-wrap gap-1.5">
       {[
-        { kommt: true, text: t("Ich komme") },
+        { kommt: true, text: jaText ?? t("Ich komme") },
         { kommt: false, text: t("Kann nicht") },
       ].map((wahl) => {
         const aktiv = termin.myResponse === wahl.kommt;

@@ -74,6 +74,8 @@ export function KalenderListe({
     try {
       if (e.art === "gruppentermin") {
         await api.put(`/api/group-training/schedule/sessions/${e.id}/response`, { attending: kommt });
+      } else if (e.art === "arbeitseinsatz") {
+        onAktualisiert(await api.put<KalenderEintrag>(`/api/clubs/${clubId}/work-events/${e.id}/signup`, { isComing: kommt }));
       } else {
         onAktualisiert(await api.put<KalenderEintrag>(`/api/clubs/${clubId}/vereinstermine/${e.id}/response`, { attending: kommt }));
       }
@@ -137,6 +139,12 @@ export function KalenderListe({
   );
 }
 
+/** Beschriftung der Antwortknöpfe für Hilfstechnik; beim Gruppentraining gilt die Vorgabe. */
+function antwortLabel(t: (s: string) => string, e: KalenderEintrag): string | undefined {
+  if (e.art === "gruppentermin") return undefined;
+  return e.art === "arbeitseinsatz" ? t("Hilfst du beim Arbeitseinsatz?") : t("Kommst du zum Termin?");
+}
+
 /** "18:30" bzw. "ganztägig" - die Zeit eines Eintrags in Vereinszeit. */
 function zeitText(t: (s: string) => string, e: KalenderEintrag): string {
   if (!e.startsAt) return t("ganztägig");
@@ -195,7 +203,8 @@ function Zeile({
             termin={e}
             gesperrt={gesperrt}
             onAntwort={onAntwort}
-            label={e.art === "gruppentermin" ? undefined : t("Kommst du zum Termin?")}
+            label={antwortLabel(t, e)}
+            jaText={e.art === "arbeitseinsatz" ? t("Ich helfe mit") : undefined}
           />
         </div>
       )}
@@ -292,10 +301,11 @@ function Details({
             termin={e}
             gesperrt={gesperrt}
             onAntwort={onAntwort}
-            label={e.art === "gruppentermin" ? undefined : t("Kommst du zum Termin?")}
+            label={antwortLabel(t, e)}
+            jaText={e.art === "arbeitseinsatz" ? t("Ich helfe mit") : undefined}
           />
         )}
-        {verwaltbar && e.zusagen !== null && (
+        {(verwaltbar || e.art === "arbeitseinsatz") && e.zusagen !== null && (
           <p className="text-muted-foreground">
             {t("Zugesagt: {zusagen} · Abgesagt: {absagen}", { zusagen: e.zusagen, absagen: e.absagen ?? 0 })}
           </p>

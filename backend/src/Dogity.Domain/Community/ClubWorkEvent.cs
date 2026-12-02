@@ -5,8 +5,9 @@ namespace Dogity.Domain.Community;
 /// <summary>
 /// Ein Arbeitseinsatz des Vereins (Platzpflege, Aufbau Prüfungstag, Vereinsheim ...): Die Verwaltung
 /// trägt ihn ein und hakt ab, wer geholfen hat (<see cref="Participations"/>) - damit sich später
-/// zeigen lässt, wer wie oft und wie lange mitgeholfen hat (Dank, Ehrungen, Planung). Es gibt kein
-/// Soll, keine Selbsteintragung und keine Bestätigung (siehe docs/BERECHTIGUNGEN.md).
+/// zeigen lässt, wer wie oft und wie lange mitgeholfen hat (Dank, Ehrungen, Planung). Es gibt keine
+/// Bestätigung (siehe docs/BERECHTIGUNGEN.md); ein Soll und Zusagen (<see cref="Signups"/>) gibt es nur
+/// freiwillig hinter dem Vorschau-Schalter Vereinsleben.
 ///
 /// Aufbewahrt werden Einsätze bis zum Beginn des drittletzten Kalenderjahres; danach löscht ein
 /// täglicher Lauf sie samt Teilnahmen endgültig (<c>ClubWorkRetention</c>).
@@ -26,6 +27,27 @@ public class ClubWorkEvent : Entity
     public Guid? CreatedByUserId { get; set; }
 
     public ICollection<ClubWorkParticipation> Participations { get; set; } = new List<ClubWorkParticipation>();
+
+    /// <summary>Zu- und Absagen der Vereinsleute (Planung, keine Leistung).</summary>
+    public ICollection<ClubWorkSignup> Signups { get; set; } = new List<ClubWorkSignup>();
+}
+
+/// <summary>
+/// Die Zusage ("Ich helfe mit") oder Absage ("Kann nicht") einer Person zu einem <see cref="ClubWorkEvent"/>. Je
+/// (Einsatz, Person) genau eine Zeile. Es ist Planung: Gezählt wird weiter nur, was die Verwaltung abhakt
+/// (<see cref="ClubWorkParticipation"/>). Wer zurückzieht oder den Verein verlässt, wird endgültig gelöscht.
+/// </summary>
+public class ClubWorkSignup : Entity
+{
+    public Guid ClubWorkEventId { get; set; }
+    public ClubWorkEvent? Event { get; set; }
+
+    public Guid UserId { get; set; }
+
+    /// <summary>true = "Ich helfe mit", false = "Kann nicht".</summary>
+    public bool IsComing { get; set; }
+
+    public DateTimeOffset RespondedAt { get; set; } = DateTimeOffset.UtcNow;
 }
 
 /// <summary>

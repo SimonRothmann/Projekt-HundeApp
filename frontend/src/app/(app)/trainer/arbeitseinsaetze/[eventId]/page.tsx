@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Pencil, Timer, Trash2, UserMinus, UserPlus, Users } from "lucide-react";
+import { ListChecks, Pencil, Timer, Trash2, UserMinus, UserPlus, Users } from "lucide-react";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
 import { abhakbar, dauerText, helferName } from "@/lib/arbeitseinsaetze";
@@ -10,6 +10,7 @@ import { useRueckfrage } from "@/components/ui/rueckfrage";
 import { useSprache, useT } from "@/lib/i18n";
 import { vereinszeitTag } from "@/lib/kalendertag";
 import { datumLang } from "@/lib/pruefungen";
+import { useVorschauVereinsleben } from "@/lib/system-features";
 import type { Arbeitseinsatz, ArbeitseinsatzHelfer, Club } from "@/lib/types";
 import { AktionenMenue } from "@/components/ui/aktionen-menue";
 import { Badge } from "@/components/ui/badge";
@@ -40,6 +41,7 @@ export default function ArbeitseinsatzDetailPage() {
   const [gaesteOffen, setGaesteOffen] = useState(false);
   const [minutenFuer, setMinutenFuer] = useState<ArbeitseinsatzHelfer | null>(null);
   const [laeuft, setLaeuft] = useState(false);
+  const vereinsleben = useVorschauVereinsleben();
 
   useEffect(() => {
     // Initial aus der Adresse gelesen (kein Next-Hook, damit die Seite ohne Suspense auskommt).
@@ -93,6 +95,22 @@ export default function ArbeitseinsatzDetailPage() {
 
   const basis = `/api/clubs/${vereinId}/work-events/${einsatz.id}`;
   const kannAbhaken = abhakbar(einsatz.date, vereinszeitTag());
+  // Zusagen (Vorschau Vereinsleben) und wer von ihnen noch nicht abgehakt ist.
+  const zusagen = vereinsleben ? (einsatz.coming ?? []) : [];
+  const offeneZusagen = zusagen.filter((z) => !einsatz.participants.some((p) => p.userId === z.userId));
+
+  async function zusagenAbhaken() {
+    setLaeuft(true);
+    try {
+      await api.post(`${basis}/participations/from-signups`);
+      toast.success(t("Zusagen abgehakt."));
+      await laden();
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : t("Die Zusagen konnten nicht abgehakt werden."));
+    } finally {
+      setLaeuft(false);
+    }
+  }
 
   async function austragen(helfer: ArbeitseinsatzHelfer) {
     if (!(await rueckfrage({ titel: t("{name} austragen?", { name: helferName(t, helfer) }), bestaetigen: t("Austragen") }))) return;
@@ -137,6 +155,12 @@ export default function ArbeitseinsatzDetailPage() {
             <UserPlus className="size-4" />
             {t("Helfer:innen hinzufügen")}
           </Button>
+          {offeneZusagen.length > 0 && kannAbhaken && (
+            <Button variant="ghost" onClick={zusagenAbhaken} disabled={laeuft} className="text-primary-text coarse:min-h-11">
+              <ListChecks className="size-4" />
+              {t("Zusagen abhaken")}
+            </Button>
+          )}
           <Button variant="ghost" onClick={() => setBearbeiten(true)} disabled={laeuft} className="text-primary-text coarse:min-h-11">
             <Pencil className="size-4" />
             {t("Bearbeiten")}
@@ -156,6 +180,30 @@ export default function ArbeitseinsatzDetailPage() {
       )}
       {darfAendern && !kannAbhaken && (
         <p className="text-sm text-muted-foreground">{t("Abhaken kannst du erst ab dem Tag des Einsatzes.")}</p>
+      )}
+
+      {vereinsleben && (
+        <section className="flex min-w-0 flex-col gap-3">
+          <h2 className="font-heading text-lg font-semibold tracking-tight">
+            {t("Zugesagt")} <span className="text-sm font-normal text-muted-foreground">({einsatz.comingCount ?? 0})</span>
+          </h2>
+          {zusagen.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{t("Noch niemand hat zugesagt.")}</p>
+          ) : (
+            <Card>
+              <CardContent>
+                <ul className="flex flex-col divide-y">
+                  {zusagen.map((z) => (
+                    <li key={z.userId} className="py-3 font-medium [overflow-wrap:anywhere]">
+                      {helferName(t, z)}
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
+          )}
+          <p className="text-sm text-muted-foreground">{t("Kann nicht: {n}", { n: einsatz.notComingCount ?? 0 })}</p>
+        </section>
       )}
 
       <section className="flex min-w-0 flex-col gap-3">

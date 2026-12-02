@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { MAX_HUNDEALTER_JAHRE, TELEFON_MIN_ZEICHEN, TELEFON_MIN_ZIFFERN } from "./anmeldung";
 import { MAX_IMPORT_ZEILEN } from "./anmeldung-csv";
-import { MAX_MINUTEN, MAX_TAGE_VORAUS, MIN_MINUTEN } from "./arbeitseinsaetze";
+import { MAX_MINUTEN, MAX_SOLL_STUNDEN, MAX_TAGE_VORAUS, MAX_TAGE_VORAUS_VEREINSLEBEN, MIN_MINUTEN, MIN_SOLL_STUNDEN } from "./arbeitseinsaetze";
 import { DAUER_MAX } from "./eintragen";
 import { ALLE_TAGE, ERSTE_STUNDE, GESUNDHEIT_VORLAUF_TAGE, LETZTE_STUNDE, VORGABE_STUNDE, VORGABE_TAGE } from "./erinnerungen";
 import { ABLAUF_FRIST_STUNDEN, ABLAUF_FRIST_STUNDEN_SCHWEISS, ABLAUF_FRIST_STUNDEN_TRAIL, FAEHRTEN_SPORTARTEN } from "./faehrte";
@@ -155,6 +155,9 @@ describe("Frontend und Backend meinen dieselben Zahlen", () => {
     expect(MIN_MINUTEN).toBe(zahl(datei, "MinMinuten"));
     expect(MAX_MINUTEN).toBe(zahl(datei, "MaxMinuten"));
     expect(MAX_TAGE_VORAUS).toBe(zahl(datei, "MaxTageVoraus"));
+    expect(MAX_TAGE_VORAUS_VEREINSLEBEN).toBe(zahl(datei, "MaxTageVorausVereinsleben"));
+    expect(MIN_SOLL_STUNDEN).toBe(zahl(datei, "MinSollStunden"));
+    expect(MAX_SOLL_STUNDEN).toBe(zahl(datei, "MaxSollStunden"));
   });
 
   it("Gruppenanmeldung: Hundealter, Telefon, Import (GroupRegistrationRules)", () => {

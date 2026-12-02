@@ -530,6 +530,24 @@ public class ClubWorkParticipationConfiguration : IEntityTypeConfiguration<ClubW
     }
 }
 
+public class ClubWorkSignupConfiguration : IEntityTypeConfiguration<ClubWorkSignup>
+{
+    public void Configure(EntityTypeBuilder<ClubWorkSignup> builder)
+    {
+        builder.ToTable("club_work_signups");
+
+        builder.HasOne(s => s.Event)
+            .WithMany(e => e.Signups)
+            .HasForeignKey(s => s.ClubWorkEventId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // Eine Antwort je Person und Einsatz; der Index kennt kein DeletedAt, deshalb ändert der
+        // Dienst eine vorhandene (auch entfernte) Zeile, statt eine zweite anzulegen.
+        builder.HasIndex(s => new { s.ClubWorkEventId, s.UserId }).IsUnique();
+        builder.HasIndex(s => s.UserId);
+    }
+}
+
 public class ClubWorkGuestConfiguration : IEntityTypeConfiguration<ClubWorkGuest>
 {
     public void Configure(EntityTypeBuilder<ClubWorkGuest> builder)

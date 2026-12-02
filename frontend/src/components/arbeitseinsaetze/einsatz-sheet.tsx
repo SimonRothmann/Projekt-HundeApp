@@ -3,9 +3,19 @@
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
-import { MAX_MINUTEN, MIN_MINUTEN, minutenAusEingabe, pruefeEinsatz, spaetesterTag, STANDARD_MINUTEN } from "@/lib/arbeitseinsaetze";
+import {
+  MAX_MINUTEN,
+  MAX_TAGE_VORAUS,
+  MAX_TAGE_VORAUS_VEREINSLEBEN,
+  MIN_MINUTEN,
+  minutenAusEingabe,
+  pruefeEinsatz,
+  spaetesterTag,
+  STANDARD_MINUTEN,
+} from "@/lib/arbeitseinsaetze";
 import { useT } from "@/lib/i18n";
 import { vereinszeitTag } from "@/lib/kalendertag";
+import { useVorschauVereinsleben } from "@/lib/system-features";
 import { TEXTLAENGE } from "@/lib/textlaengen";
 import type { Arbeitseinsatz } from "@/lib/types";
 import { Button } from "@/components/ui/button";
@@ -49,13 +59,16 @@ export function EinsatzSheet({
 function Formular({ clubId, einsatz, onGespeichert }: { clubId: string; einsatz?: Arbeitseinsatz; onGespeichert: (gespeichert: Arbeitseinsatz) => void }) {
   const t = useT();
   const heute = vereinszeitTag();
+  // Mit Vorschau Vereinsleben lassen sich Einsätze bis zu 180 Tage vorher anlegen (Frühjahrsputz, Prüfungsaufbau).
+  const vereinsleben = useVorschauVereinsleben();
+  const maxTage = vereinsleben ? MAX_TAGE_VORAUS_VEREINSLEBEN : MAX_TAGE_VORAUS;
   const [datum, setDatum] = useState(einsatz?.date ?? heute);
   const [titel, setTitel] = useState(einsatz?.title ?? "");
   const [minuten, setMinuten] = useState(String(einsatz?.durationMinutes ?? STANDARD_MINUTEN));
   const [notiz, setNotiz] = useState(einsatz?.note ?? "");
   const [speichert, setSpeichert] = useState(false);
 
-  const fehler = pruefeEinsatz(t, { datum, titel, minuten }, heute);
+  const fehler = pruefeEinsatz(t, { datum, titel, minuten }, heute, maxTage);
 
   async function speichern(e: FormEvent) {
     e.preventDefault();
@@ -97,7 +110,7 @@ function Formular({ clubId, einsatz, onGespeichert }: { clubId: string; einsatz?
             type="date"
             required
             value={datum}
-            max={spaetesterTag(heute)}
+            max={spaetesterTag(heute, maxTage)}
             onChange={(e) => setDatum(e.target.value)}
             className="min-w-0"
           />
@@ -116,10 +129,15 @@ function Formular({ clubId, einsatz, onGespeichert }: { clubId: string; einsatz?
         </div>
       </div>
       <p className="text-xs text-muted-foreground">
-        {t("Die Dauer gilt für alle Helfer:innen; bei einzelnen lässt sie sich ändern ({min} bis {max} Minuten). Vorab anlegen kannst du bis zu 30 Tage, abhaken erst ab dem Tag des Einsatzes.", {
-          min: MIN_MINUTEN,
-          max: MAX_MINUTEN,
-        })}
+        {vereinsleben
+          ? t("Die Dauer gilt für alle Helfer:innen; bei einzelnen lässt sie sich ändern ({min} bis {max} Minuten). Vorab anlegen kannst du bis zu 180 Tage, abhaken erst ab dem Tag des Einsatzes.", {
+              min: MIN_MINUTEN,
+              max: MAX_MINUTEN,
+            })
+          : t("Die Dauer gilt für alle Helfer:innen; bei einzelnen lässt sie sich ändern ({min} bis {max} Minuten). Vorab anlegen kannst du bis zu 30 Tage, abhaken erst ab dem Tag des Einsatzes.", {
+              min: MIN_MINUTEN,
+              max: MAX_MINUTEN,
+            })}
       </p>
       <div className="flex min-w-0 flex-col gap-2">
         <Label htmlFor="einsatz-notiz">{t("Notiz")}</Label>

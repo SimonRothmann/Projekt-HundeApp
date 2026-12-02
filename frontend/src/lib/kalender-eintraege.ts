@@ -43,8 +43,12 @@ export function nachMonaten(eintraege: readonly KalenderEintrag[]): { monat: str
   return gruppen;
 }
 
-/** Ob man zu diesem Eintrag zu- oder absagen kann: Gruppen- und Vereinstermin, der Server erlaubt es, geplant, noch nicht begonnen. */
+/**
+ * Ob man zu diesem Eintrag zu- oder absagen kann: Gruppen- und Vereinstermin, der Server erlaubt es, geplant, noch nicht
+ * begonnen - und der ganztägige Arbeitseinsatz bis zum Ende seines Tages.
+ */
 export function kannAntwortenAufEintrag(e: KalenderEintrag, jetzt: number = Date.now()): boolean {
+  if (e.art === "arbeitseinsatz") return e.kannAntworten && !e.abgesagt && e.date >= vereinszeitTag(jetzt);
   return (
     (e.art === "gruppentermin" || e.art === "vereinstermin") &&
     e.kannAntworten &&

@@ -13,6 +13,9 @@ import {
   minutenAusEingabe,
   pruefeEinsatz,
   pruefeMinuten,
+  pruefeSoll,
+  sollAusEingabe,
+  sollProzent,
   spaetesterTag,
   stundenText,
   stundenZahl,
@@ -136,6 +139,42 @@ describe("Personen ohne Konto", () => {
     const csv = auswertungAlsCsv(t, a, "de");
     expect(csv).toContain("\r\nKarl Opa (ohne Konto);1;2\r\n");
     expect(csv).toContain("\r\nErna (ohne Konto);1;1\r\n");
+  });
+});
+
+describe("Soll und Vorlauf (VL9)", () => {
+  it("erlaubt mit Vorschau 180 Tage Vorlauf", () => {
+    const gut = { datum: "2027-04-18", titel: "Frühjahrsputz", minuten: "120" };
+    expect(pruefeEinsatz(t, gut, "2026-10-20", 180)).toBeNull();
+    expect(pruefeEinsatz(t, { ...gut, datum: "2027-04-19" }, "2026-10-20", 180)).toBe("Ein Arbeitseinsatz lässt sich höchstens 180 Tage im Voraus anlegen.");
+    expect(spaetesterTag("2026-10-20", 180)).toBe("2027-04-18");
+  });
+
+  it("prüft das Soll: leer ist erlaubt, sonst ganze Stunden von 1 bis 200", () => {
+    expect(sollAusEingabe(" 12 ")).toBe(12);
+    expect(sollAusEingabe("1,5")).toBeNull();
+    expect(pruefeSoll(t, "")).toBeNull();
+    expect(pruefeSoll(t, "1")).toBeNull();
+    expect(pruefeSoll(t, "200")).toBeNull();
+    expect(pruefeSoll(t, "0")).toContain("zwischen 1 und 200");
+    expect(pruefeSoll(t, "201")).toContain("zwischen 1 und 200");
+    expect(pruefeSoll(t, "abc")).toContain("zwischen 1 und 200");
+  });
+
+  it("rechnet den Fortschritt in Prozent und deckelt bei 100", () => {
+    expect(sollProzent(0, 10)).toBe(0);
+    expect(sollProzent(300, 10)).toBe(50);
+    expect(sollProzent(900, 10)).toBe(100);
+  });
+
+  it("hängt die CSV-Spalte 'Soll (h)' nur bei gesetztem Soll an", () => {
+    const a: ArbeitseinsatzAuswertung = {
+      year: 2026, years: [2026], eventCount: 1, participationCount: 1, totalMinutes: 60,
+      rows: [{ firstName: "Anna", lastName: "Abel", eventCount: 1, minutes: 60, met: false }],
+      former: null, targetHours: 5,
+    };
+    expect(auswertungAlsCsv(t, a, "de")).toBe("\ufeffName;Einsätze;Stunden;Soll (h)\r\nAnna Abel;1;1;5\r\nGesamt;1;1;\r\n");
+    expect(auswertungAlsCsv(t, { ...a, targetHours: null }, "de")).not.toContain("Soll");
   });
 });
 

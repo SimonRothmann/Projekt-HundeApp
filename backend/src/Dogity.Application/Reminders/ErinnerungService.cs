@@ -61,6 +61,7 @@ public class ErinnerungService(
         var gesendet = 0;
         gesendet += await Abschnitt("Termine", () => TermineAsync(jetzt, ct));
         gesendet += await Abschnitt("Vereinstermine", () => VereinsTermineAsync(jetzt, ct));
+        gesendet += await Abschnitt("Arbeitseinsätze", () => ArbeitseinsaetzeAsync(jetzt, ct));
         gesendet += await Abschnitt("Fährten", () => FaehrtenAsync(jetzt, ct));
         gesendet += await Abschnitt("Rückmeldungen", () => RueckmeldungenAsync(jetzt, ct));
         gesendet += await Abschnitt("Gesundheit", () => GesundheitAsync(jetzt, ct));
@@ -231,6 +232,42 @@ public class ErinnerungService(
 
         var gesendet = await GesendeteAsync(ReminderType.SessionDayBefore, terminIds, [folgetag], ct);
         return await VersendeAsync(Erinnerungsregeln.TerminErinnerungen(jetzt, adressaten, gesendet, await db.ZonenAsync(nutzerIds, ct)), ct);
+    }
+
+    /// <summary>
+    /// Arbeitseinsätze am Folgetag (Vorschau Vereinsleben): Es erinnert nur, wer zugesagt hat - dieselbe Einstellung
+    /// "Termin am Vortag" und dieselbe Dubletten-Sperre wie bei den Terminen.
+    /// </summary>
+    private async Task<int> ArbeitseinsaetzeAsync(DateTimeOffset jetzt, CancellationToken ct)
+    {
+        if (!vorschau.Vereinsleben || Vereinszeit.Lokal(jetzt).Hour < Erinnerungsregeln.TerminAbStunde) return 0;
+
+        var folgetag = Vereinszeit.Tag(jetzt).AddDays(1);
+        var einsaetze = await db.ClubWorkEvents
+            .Where(e => e.Date == folgetag)
+            .Select(e => new { e.Id, e.ClubId, e.Title })
+            .AsNoTracking()
+            .ToListAsync(ct);
+        if (einsaetze.Count == 0) return 0;
+
+        var einsatzIds = einsaetze.Select(e => e.Id).ToList();
+        var zusagen = await db.ClubWorkSignups
+            .Where(s => einsatzIds.Contains(s.ClubWorkEventId) && s.IsComing)
+            .Select(s => new { s.ClubWorkEventId, s.UserId })
+            .AsNoTracking()
+            .ToListAsync(ct);
+        if (zusagen.Count == 0) return 0;
+
+        var nutzerIds = zusagen.Select(z => z.UserId).Distinct().ToList();
+        var erlaubt = await ErlaubtAsync(nutzerIds, ReminderType.SessionDayBefore, ct);
+        var adressaten = zusagen.Select(z =>
+        {
+            var einsatz = einsaetze.First(e => e.Id == z.ClubWorkEventId);
+            return new EinsatzAdressat(einsatz.Id, einsatz.Title, folgetag, z.UserId, erlaubt.Contains(z.UserId), $"/verein/kalender?verein={einsatz.ClubId}");
+        }).ToList();
+
+        var gesendet = await GesendeteAsync(ReminderType.SessionDayBefore, einsatzIds, [folgetag], ct);
+        return await VersendeAsync(Erinnerungsregeln.ArbeitseinsatzErinnerungen(jetzt, adressaten, gesendet, await db.ZonenAsync(nutzerIds, ct)), ct);
     }
 
     // ---- b) Fährte noch nicht abgelaufen ----

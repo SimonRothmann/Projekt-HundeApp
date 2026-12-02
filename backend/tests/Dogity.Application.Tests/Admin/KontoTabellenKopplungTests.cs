@@ -31,7 +31,7 @@ public class KontoTabellenKopplungTests
     private static readonly string[] Geloescht =
     [
         "ClubMembership.UserId", "ClubRegistration.RequestedByUserId", "ClubTrainer.UserId", "Group.TrainerId",
-        "GroupMember.UserId", "GroupTrainer.UserId", "GroupTrainingSessionResponse.UserId", "ClubEventResponse.UserId", "GroupTrainingAttendance.UserId", "GroupTrainingSessionTrainer.UserId",
+        "GroupMember.UserId", "GroupTrainer.UserId", "GroupTrainingSessionResponse.UserId", "ClubEventResponse.UserId", "ClubWorkSignup.UserId", "GroupTrainingAttendance.UserId", "GroupTrainingSessionTrainer.UserId",
         "TrainerAssignment.MemberId", "TrainerAssignment.TrainerId", "DogOwner.UserId", "QuizExamAttempt.UserId",
         "QuizMastery.UserId", "Notification.UserId", "PushSubscription.UserId", "SentReminder.UserId",
         "UserPreference.UserId", "TrainingSession.UserId",
@@ -93,6 +93,7 @@ public class KontoTabellenKopplungTests
         ["GroupTrainer.UserId"] = (db, id, vorhanden) => db.GroupTrainers.Add(new GroupTrainer { GroupId = Guid.NewGuid(), UserId = id }),
         ["GroupTrainingSessionResponse.UserId"] = (db, id, vorhanden) => db.GroupTrainingSessionResponses.Add(new GroupTrainingSessionResponse { GroupTrainingSessionId = Guid.NewGuid(), UserId = id }),
         ["ClubEventResponse.UserId"] = (db, id, vorhanden) => db.ClubEventResponses.Add(new ClubEventResponse { ClubEventId = Guid.NewGuid(), UserId = id }),
+        ["ClubWorkSignup.UserId"] = (db, id, vorhanden) => db.ClubWorkSignups.Add(new ClubWorkSignup { ClubWorkEventId = Guid.NewGuid(), UserId = id }),
         ["GroupTrainingAttendance.UserId"] = (db, id, vorhanden) => db.GroupTrainingAttendances.Add(new GroupTrainingAttendance { GroupTrainingSessionId = Guid.NewGuid(), UserId = id }),
         ["GroupTrainingSessionTrainer.UserId"] = (db, id, vorhanden) => db.GroupTrainingSessionTrainers.Add(new GroupTrainingSessionTrainer { GroupTrainingSessionId = Guid.NewGuid(), UserId = id }),
         ["TrainerAssignment.MemberId"] = (db, id, vorhanden) => db.TrainerAssignments.Add(new TrainerAssignment { TrainerId = vorhanden, MemberId = id, DogId = Guid.NewGuid() }),

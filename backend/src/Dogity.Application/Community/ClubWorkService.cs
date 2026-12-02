@@ -11,8 +11,12 @@ namespace Dogity.Application.Community;
 /// <summary>
 /// Arbeitseinsätze des Vereins: Die Verwaltung trägt einen Einsatz ein und hakt ab, wer geholfen hat;
 /// Verwaltung und Vorstand lesen die Jahresauswertung mit Namen, jedes Mitglied seine eigenen Einsätze.
-/// Es gibt kein Soll, keine Selbsteintragung und keine Bestätigung - und bewusst keine Benachrichtigung
-/// beim Abhaken: Transparenz entsteht über die eigene Ansicht, nicht über Lärm.
+/// Es gibt keine Bestätigung - und bewusst keine Benachrichtigung beim Abhaken: Transparenz entsteht über die
+/// eigene Ansicht, nicht über Lärm.
+///
+/// Vorschau Vereinsleben (VL9): Der Verein kann ein Soll je Mitglied und Jahr setzen, und die Vereinsleute können
+/// zu- oder absagen. Beides ist freiwillig bzw. Planung - gezählt wird weiter nur, was die Verwaltung abhakt.
+/// Ohne den Schalter verhält sich alles wie vorher.
 /// </summary>
 public class ClubWorkService(IApplicationDbContext db, IUserLookupService userLookup, INotificationService notifications, Vorschau vorschau, TimeProvider timeProvider) : IClubWorkService
 {
@@ -22,6 +26,13 @@ public class ClubWorkService(IApplicationDbContext db, IUserLookupService userLo
 
     /// <summary>So weit im Voraus darf ein Einsatz liegen (anlegen ja, abhaken erst am Tag selbst).</summary>
     public const int MaxTageVoraus = 30;
+
+    /// <summary>Mit Vorschau Vereinsleben: Frühjahrsputz und Prüfungsaufbau werden lange vorher geplant.</summary>
+    public const int MaxTageVorausVereinsleben = 180;
+
+    /// <summary>Grenzen des Solls in Stunden je Mitglied und Jahr.</summary>
+    public const int MinSollStunden = 1;
+    public const int MaxSollStunden = 200;
 
     // ---------- Lesen ----------
 
@@ -125,13 +136,30 @@ public class ClubWorkService(IApplicationDbContext db, IUserLookupService userLo
         var bekannt = teilnahmen.Where(p => Bekannt(p.UserId)).ToList();
         var ehemalige = teilnahmen.Where(p => !Bekannt(p.UserId) && !BekannterGast(p.GuestId)).ToList();
 
+        // Soll (Vorschau Vereinsleben): erfüllt ab so vielen Minuten; wer noch nichts geleistet hat, steht mit 0 in der Liste.
+        var soll = vorschau.Vereinsleben
+            ? await db.Clubs.Where(c => c.Id == clubId).Select(c => c.WorkHoursTargetPerYear).FirstOrDefaultAsync(ct)
+            : null;
+        bool? Erfuellt(int minuten) => soll is { } stunden ? minuten >= stunden * 60 : null;
+        var ohneTeilnahme = new List<ClubWorkSummaryRowDto>();
+        if (soll is not null)
+        {
+            var dabei = bekannt.Select(p => p.UserId!.Value).Distinct().ToList();
+            var fehlende = await db.VereinsPersonenIds(clubId).Where(id => !dabei.Contains(id)).Distinct().ToListAsync(ct);
+            var fehlendeNamen = await userLookup.FindByIdsAsync(fehlende, ct);
+            ohneTeilnahme = fehlende.Where(fehlendeNamen.ContainsKey)
+                .Select(id => new ClubWorkSummaryRowDto(fehlendeNamen[id].FirstName, fehlendeNamen[id].LastName, 0, 0, Met: false))
+                .ToList();
+        }
+
         var zeilen = bekannt
             .GroupBy(p => p.UserId!.Value)
-            .Select(g => new ClubWorkSummaryRowDto(namen[g.Key].FirstName, namen[g.Key].LastName, g.Count(), g.Sum(p => p.Minuten)))
+            .Select(g => new ClubWorkSummaryRowDto(namen[g.Key].FirstName, namen[g.Key].LastName, g.Count(), g.Sum(p => p.Minuten), Met: Erfuellt(g.Sum(p => p.Minuten))))
             .Concat(teilnahmen
                 .Where(p => BekannterGast(p.GuestId))
                 .GroupBy(p => p.GuestId!.Value)
-                .Select(g => new ClubWorkSummaryRowDto(gaeste[g.Key].FirstName, gaeste[g.Key].LastName ?? "", g.Count(), g.Sum(p => p.Minuten), Guest: true)))
+                .Select(g => new ClubWorkSummaryRowDto(gaeste[g.Key].FirstName, gaeste[g.Key].LastName ?? "", g.Count(), g.Sum(p => p.Minuten), Guest: true, Met: Erfuellt(g.Sum(p => p.Minuten)))))
+            .Concat(ohneTeilnahme)
             .OrderByDescending(z => z.Minutes)
             .ThenBy(z => z.LastName, StringComparer.CurrentCultureIgnoreCase)
             .ThenBy(z => z.FirstName, StringComparer.CurrentCultureIgnoreCase)
@@ -145,7 +173,8 @@ public class ClubWorkService(IApplicationDbContext db, IUserLookupService userLo
             teilnahmen.Sum(p => p.Minuten),
             zeilen,
             // Einsätze, nicht Teilnahmen: Zwei Ehemalige beim selben Einsatz sind ein Einsatz.
-            ehemalige.Count == 0 ? null : new ClubWorkSummaryRowDto("", "", ehemalige.Select(p => p.ClubWorkEventId).Distinct().Count(), ehemalige.Sum(p => p.Minuten))));
+            ehemalige.Count == 0 ? null : new ClubWorkSummaryRowDto("", "", ehemalige.Select(p => p.ClubWorkEventId).Distinct().Count(), ehemalige.Sum(p => p.Minuten)),
+            soll));
     }
 
     public async Task<Result<ClubMyWorkDto>> GetMineAsync(Guid userId, Guid clubId, CancellationToken ct = default)
@@ -166,7 +195,10 @@ public class ClubWorkService(IApplicationDbContext db, IUserLookupService userLo
             .OrderByDescending(z => z.Date)
             .Select(z => new ClubMyWorkItemDto(z.Id, z.Date, z.Title, z.Minuten))
             .ToList();
-        return Result<ClubMyWorkDto>.Success(new ClubMyWorkDto(jahr, imJahr.Count, imJahr.Sum(z => z.Minuten), eintraege));
+        var soll = vorschau.Vereinsleben
+            ? await db.Clubs.Where(c => c.Id == clubId).Select(c => c.WorkHoursTargetPerYear).FirstOrDefaultAsync(ct)
+            : null;
+        return Result<ClubMyWorkDto>.Success(new ClubMyWorkDto(jahr, imJahr.Count, imJahr.Sum(z => z.Minuten), eintraege, soll));
     }
 
     // ---------- Einsatz ----------
@@ -222,8 +254,18 @@ public class ClubWorkService(IApplicationDbContext db, IUserLookupService userLo
         // Die Teilnahmen sind Angaben zu Personen: Sie gehen endgültig mit, nicht erst im Papierkorb der Tabelle.
         db.ClubWorkParticipations.RemoveRange(
             await db.ClubWorkParticipations.IgnoreQueryFilters().Where(p => p.ClubWorkEventId == einsatz.Id).ToListAsync(ct));
+        // Wer zugesagt hat, plant mit dem Einsatz und erfährt, dass er ausfällt (nur ein künftiger; die Zusagen selbst gehen endgültig mit).
+        var zusager = vorschau.Vereinsleben && einsatz.Date >= Heute()
+            ? await db.ClubWorkSignups.Where(s => s.ClubWorkEventId == einsatz.Id && s.IsComing && s.UserId != userId).Select(s => s.UserId).ToListAsync(ct)
+            : [];
+        db.ClubWorkSignups.RemoveRange(
+            await db.ClubWorkSignups.IgnoreQueryFilters().Where(s => s.ClubWorkEventId == einsatz.Id).ToListAsync(ct));
         einsatz.DeletedAt = timeProvider.GetUtcNow();
         await db.SaveChangesAsync(ct);
+
+        var meldung = Meldung.Von("Der Arbeitseinsatz {titel} am {datum} fällt aus.", ("titel", einsatz.Title), ("datum", einsatz.Date));
+        foreach (var id in zusager)
+            await notifications.CreateAsync(id, meldung, $"/verein/kalender?verein={clubId}", ct);
         return Result.Success();
     }
 
@@ -396,6 +438,121 @@ public class ClubWorkService(IApplicationDbContext db, IUserLookupService userLo
         return Result.Success();
     }
 
+    // ---------- Soll und Zusagen (Vorschau Vereinsleben) ----------
+
+    public async Task<Result> SetTargetAsync(Guid userId, Guid clubId, SetClubWorkTargetRequest request, CancellationToken ct = default)
+    {
+        if (!await db.CanManageWorkEventsAsync(userId, clubId, ct)) return Result.NotFound("Verein nicht gefunden.");
+        if (request.Hours is < MinSollStunden or > MaxSollStunden)
+            return Result.Failure($"Das Soll muss zwischen {MinSollStunden} und {MaxSollStunden} Stunden liegen.");
+
+        var verein = await db.Clubs.FirstOrDefaultAsync(c => c.Id == clubId, ct);
+        if (verein is null) return Result.NotFound("Verein nicht gefunden.");
+        verein.WorkHoursTargetPerYear = request.Hours;
+        verein.UpdatedAt = timeProvider.GetUtcNow();
+        await db.SaveChangesAsync(ct);
+        return Result.Success();
+    }
+
+    public async Task<Result<ClubCalendarEntryDto>> RespondAsync(Guid userId, Guid clubId, Guid eventId, bool coming, CancellationToken ct = default)
+    {
+        var (einsatz, fehler) = await FuerZusageAsync(userId, clubId, eventId, ct);
+        if (einsatz is null) return fehler!;
+
+        var jetzt = timeProvider.GetUtcNow();
+        var antwort = await db.ClubWorkSignups.FirstOrDefaultAsync(s => s.ClubWorkEventId == eventId && s.UserId == userId, ct);
+        if (antwort is null)
+        {
+            var neu = new ClubWorkSignup { ClubWorkEventId = eventId, UserId = userId, IsComing = coming, RespondedAt = jetzt };
+            db.ClubWorkSignups.Add(neu);
+            try
+            {
+                await db.SaveChangesAsync(ct);
+            }
+            catch (Exception ex) when (IstGleichzeitigerKonflikt(ex))
+            {
+                // Zwei erste Antworten laufen gleichzeitig ein: die andere war schneller - wir ändern deren Zeile.
+                db.ClubWorkSignups.Remove(neu);
+                var vorhanden = await db.ClubWorkSignups.FirstOrDefaultAsync(s => s.ClubWorkEventId == eventId && s.UserId == userId, ct);
+                if (vorhanden is null) throw;
+                Aktualisiere(vorhanden, coming, jetzt);
+                await db.SaveChangesAsync(ct);
+            }
+        }
+        else
+        {
+            Aktualisiere(antwort, coming, jetzt);
+            await db.SaveChangesAsync(ct);
+        }
+        return Result<ClubCalendarEntryDto>.Success(await KalenderEintragAsync(einsatz, userId, ct));
+    }
+
+    public async Task<Result<ClubCalendarEntryDto>> WithdrawAsync(Guid userId, Guid clubId, Guid eventId, CancellationToken ct = default)
+    {
+        var (einsatz, fehler) = await FuerZusageAsync(userId, clubId, eventId, ct);
+        if (einsatz is null) return fehler!;
+
+        // Endgültig: Die Zusage ist eine Angabe zu einer Person und nur Planung.
+        db.ClubWorkSignups.RemoveRange(await db.ClubWorkSignups.Where(s => s.ClubWorkEventId == eventId && s.UserId == userId).ToListAsync(ct));
+        await db.SaveChangesAsync(ct);
+        return Result<ClubCalendarEntryDto>.Success(await KalenderEintragAsync(einsatz, userId, ct));
+    }
+
+    public async Task<Result> AddFromSignupsAsync(Guid userId, Guid clubId, Guid eventId, CancellationToken ct = default)
+    {
+        var einsatz = await LadeAsync(userId, clubId, eventId, schreiben: true, ct);
+        if (einsatz is null) return Result.NotFound("Arbeitseinsatz nicht gefunden.");
+        if (einsatz.Date > Heute()) return Result.Failure("Helfer:innen lassen sich erst ab dem Tag des Einsatzes abhaken.");
+
+        // Wer inzwischen nicht mehr zum Verein gehört, wird nicht mehr abgehakt (seine Zusage geht beim Austritt ohnehin weg).
+        var zusager = await db.ClubWorkSignups.Where(s => s.ClubWorkEventId == einsatz.Id && s.IsComing).Select(s => s.UserId).ToListAsync(ct);
+        var imVerein = await db.VereinsPersonenIds(clubId).Where(id => zusager.Contains(id)).Distinct().ToListAsync(ct);
+        // Wer schon abgehakt ist, überspringt AddParticipantsAsync.
+        return imVerein.Count == 0
+            ? Result.Success()
+            : await AddParticipantsAsync(userId, clubId, eventId, new AddClubWorkParticipantsRequest(imVerein), ct);
+    }
+
+    /// <summary>Der Einsatz, wenn die Person zu- oder absagen darf (Vereinsperson, Einsatz ab heute) - sonst der Fehler.</summary>
+    private async Task<(ClubWorkEvent?, Result<ClubCalendarEntryDto>?)> FuerZusageAsync(Guid userId, Guid clubId, Guid eventId, CancellationToken ct)
+    {
+        var einsatz = await db.ClubWorkEvents.AsNoTracking().FirstOrDefaultAsync(e => e.Id == eventId && e.ClubId == clubId, ct);
+        if (einsatz is null || !await db.VereinsPersonenIds(clubId).AnyAsync(id => id == userId, ct))
+            return (null, Result<ClubCalendarEntryDto>.NotFound("Arbeitseinsatz nicht gefunden."));
+        if (einsatz.Date < Heute())
+            return (null, Result<ClubCalendarEntryDto>.Failure("Der Arbeitseinsatz liegt in der Vergangenheit."));
+        return (einsatz, null);
+    }
+
+    private static void Aktualisiere(ClubWorkSignup antwort, bool coming, DateTimeOffset jetzt)
+    {
+        antwort.IsComing = coming;
+        antwort.RespondedAt = jetzt;
+        antwort.UpdatedAt = jetzt;
+    }
+
+    private async Task<ClubCalendarEntryDto> KalenderEintragAsync(ClubWorkEvent einsatz, Guid userId, CancellationToken ct)
+    {
+        var zusagen = (await db.ClubWorkSignups
+                .Where(s => s.ClubWorkEventId == einsatz.Id)
+                .Select(s => new { s.UserId, s.IsComing })
+                .AsNoTracking().ToListAsync(ct))
+            .Select(s => (s.UserId, s.IsComing)).ToList();
+        return ZuKalenderEintrag(einsatz, userId, zusagen, Heute());
+    }
+
+    /// <summary>
+    /// Der Einsatz als Eintrag im Vereinskalender. Mit <paramref name="zusagen"/> (Vorschau Vereinsleben) tragen sie die
+    /// Zahlen, die eigene Antwort und - solange der Einsatz nicht vorbei ist - die Antwortknöpfe; ohne (null) bleibt es
+    /// bei den Eckdaten wie vor VL9.
+    /// </summary>
+    public static ClubCalendarEntryDto ZuKalenderEintrag(ClubWorkEvent e, Guid userId, IReadOnlyList<(Guid UserId, bool IsComing)>? zusagen, DateOnly heute) =>
+        new(KalenderArt.Arbeitseinsatz, e.Id, e.Title, e.Date, null, null, true, null, e.Note, false,
+            MyResponse: zusagen?.Where(z => z.UserId == userId).Select(z => (bool?)z.IsComing).FirstOrDefault(),
+            Zusagen: zusagen?.Count(z => z.IsComing),
+            Absagen: zusagen?.Count(z => !z.IsComing),
+            KannAntworten: zusagen is not null && e.Date >= heute);
+
     // ---------- Hilfen ----------
 
     /// <summary>
@@ -459,8 +616,9 @@ public class ClubWorkService(IApplicationDbContext db, IUserLookupService userLo
     {
         if (request.Date == default) return "Bitte das Datum des Einsatzes angeben.";
         var heute = Heute();
-        if (request.Date > heute.AddDays(MaxTageVoraus))
-            return $"Ein Arbeitseinsatz lässt sich höchstens {MaxTageVoraus} Tage im Voraus anlegen.";
+        var maxTage = vorschau.Vereinsleben ? MaxTageVorausVereinsleben : MaxTageVoraus;
+        if (request.Date > heute.AddDays(maxTage))
+            return $"Ein Arbeitseinsatz lässt sich höchstens {maxTage} Tage im Voraus anlegen.";
         // Ältere Einsätze löschte der tägliche Lauf gleich wieder.
         var aeltestes = ClubWorkRetention.Grenze(heute).Year;
         if (request.Date < ClubWorkRetention.Grenze(heute))
@@ -512,7 +670,24 @@ public class ClubWorkService(IApplicationDbContext db, IUserLookupService userLo
             .ThenBy(h => h.FirstName, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
 
+        if (!vorschau.Vereinsleben)
+            return new ClubWorkEventDto(
+                einsatz.Id, einsatz.ClubId, vereinsName, einsatz.Date, einsatz.Title, einsatz.Note, einsatz.DurationMinutes, helfer);
+
+        // Zusagen: Namen nur der Zusager:innen (wer diese Ansicht sieht, darf sie lesen), von den Absagen nur die Zahl.
+        var zusagen = await db.ClubWorkSignups
+            .Where(s => s.ClubWorkEventId == einsatz.Id)
+            .Select(s => new { s.UserId, s.IsComing })
+            .AsNoTracking().ToListAsync(ct);
+        var kommen = zusagen.Where(z => z.IsComing).Select(z => z.UserId).ToList();
+        var kommenNamen = await userLookup.FindByIdsAsync(kommen, ct);
+        var kommende = kommen.Where(kommenNamen.ContainsKey)
+            .Select(id => new ClubWorkComingDto(id, kommenNamen[id].FirstName, kommenNamen[id].LastName))
+            .OrderBy(k => k.LastName, StringComparer.CurrentCultureIgnoreCase)
+            .ThenBy(k => k.FirstName, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
         return new ClubWorkEventDto(
-            einsatz.Id, einsatz.ClubId, vereinsName, einsatz.Date, einsatz.Title, einsatz.Note, einsatz.DurationMinutes, helfer);
+            einsatz.Id, einsatz.ClubId, vereinsName, einsatz.Date, einsatz.Title, einsatz.Note, einsatz.DurationMinutes, helfer,
+            kommen.Count, zusagen.Count(z => !z.IsComing), kommende);
     }
 }

@@ -18,6 +18,13 @@ export const MAX_MINUTEN = 720;
 /** So weit im Voraus darf ein Einsatz liegen (ClubWorkService.MaxTageVoraus). */
 export const MAX_TAGE_VORAUS = 30;
 
+/** Mit Vorschau Vereinsleben darf er bis zu 180 Tage vorher angelegt werden (ClubWorkService.MaxTageVorausVereinsleben). */
+export const MAX_TAGE_VORAUS_VEREINSLEBEN = 180;
+
+/** Soll in Stunden je Mitglied und Jahr (ClubWorkService.MinSollStunden/MaxSollStunden). */
+export const MIN_SOLL_STUNDEN = 1;
+export const MAX_SOLL_STUNDEN = 200;
+
 /** Vorgabe im Formular: zwei Stunden. */
 export const STANDARD_MINUTEN = 120;
 
@@ -57,18 +64,38 @@ export type EinsatzEingabe = { datum: string; titel: string; minuten: string };
  * Fehlermeldung zu Datum, Titel und Dauer eines Einsatzes, sonst null. Die Längen der Texte hält
  * maxLength am Eingabefeld; ältere Einsätze, als der Verein aufbewahrt, lehnt der Server mit eigener Meldung ab.
  */
-export function pruefeEinsatz(t: Uebersetzer, e: EinsatzEingabe, heute: string): string | null {
+export function pruefeEinsatz(t: Uebersetzer, e: EinsatzEingabe, heute: string, maxTage: number = MAX_TAGE_VORAUS): string | null {
   if (!e.datum) return t("Bitte das Datum des Einsatzes angeben.");
-  if (tageBis(e.datum, heute) > MAX_TAGE_VORAUS) {
-    return t("Ein Arbeitseinsatz lässt sich höchstens {MaxTageVoraus} Tage im Voraus anlegen.", { MaxTageVoraus: MAX_TAGE_VORAUS });
+  if (tageBis(e.datum, heute) > maxTage) {
+    return t("Ein Arbeitseinsatz lässt sich höchstens {MaxTageVoraus} Tage im Voraus anlegen.", { MaxTageVoraus: maxTage });
   }
   if (!e.titel.trim()) return t("Bitte einen Titel angeben.");
   return pruefeMinuten(t, minutenAusEingabe(e.minuten));
 }
 
-/** Der späteste Tag, den das Datumsfeld zulässt (heute + 30 Tage). */
-export function spaetesterTag(heute: string): string {
-  return plusTage(heute, MAX_TAGE_VORAUS);
+/** Der späteste Tag, den das Datumsfeld zulässt (heute + 30 Tage, mit Vorschau Vereinsleben 180). */
+export function spaetesterTag(heute: string, maxTage: number = MAX_TAGE_VORAUS): string {
+  return plusTage(heute, maxTage);
+}
+
+/** Ganze Stunden aus der Eingabe des Solls; null bei allem anderen (leer, Dezimalzahl, Text). */
+export function sollAusEingabe(text: string): number | null {
+  const bereinigt = text.trim();
+  return /^\d{1,3}$/.test(bereinigt) ? Number(bereinigt) : null;
+}
+
+/** Fehlermeldung zum Soll; leer ist erlaubt (kein Soll). */
+export function pruefeSoll(t: Uebersetzer, text: string): string | null {
+  if (!text.trim()) return null;
+  const stunden = sollAusEingabe(text);
+  return stunden === null || stunden < MIN_SOLL_STUNDEN || stunden > MAX_SOLL_STUNDEN
+    ? t("Das Soll muss zwischen {min} und {max} Stunden liegen.", { min: MIN_SOLL_STUNDEN, max: MAX_SOLL_STUNDEN })
+    : null;
+}
+
+/** Wie weit die Person ist: Anteil des Solls in Prozent, bei 100 gedeckelt (wer mehr leistet, hat es erfüllt). */
+export function sollProzent(minuten: number, sollStunden: number): number {
+  return Math.min(100, Math.round((minuten / (sollStunden * 60)) * 100));
 }
 
 /** Ob der Einsatz schon stattfindet oder stattgefunden hat - erst dann lassen sich Helfer:innen abhaken. */
@@ -119,7 +146,7 @@ export function csvFeld(wert: string): string {
 }
 
 /**
- * Die Jahresauswertung als CSV (Name; Einsätze; Stunden): Semikolon als Trenner und Komma als
+ * Die Jahresauswertung als CSV (Name; Einsätze; Stunden und, mit Soll, "Soll (h)"): Semikolon als Trenner und Komma als
  * Dezimalzeichen, wie ein deutsches Excel es erwartet; im englischen Gebietsschema der Punkt.
  * Personen ohne Dogity-Konto tragen "(ohne Konto)" hinter dem Namen.
  * Dazu die Sammelzeile der Ehemaligen und eine Zeile "Gesamt" (Einsätze des Jahres, Stunden aller Helfer:innen).
@@ -128,15 +155,19 @@ export function csvFeld(wert: string): string {
 export function auswertungAlsCsv(t: Uebersetzer, a: ArbeitseinsatzAuswertung, sprache: Sprache): string {
   const stunden = (minuten: number) =>
     stundenZahl(minuten).toLocaleString(ortsformat(sprache), { maximumFractionDigits: 2, useGrouping: false });
+  // Die Spalte "Soll (h)" gibt es nur, wenn der Verein ein Soll gesetzt hat.
+  const soll = a.targetHours ?? null;
+  const mitSoll = (zeile: string[], wert: string) => (soll === null ? zeile : [...zeile, wert]);
   const zeilen = [
-    [t("Name"), t("Einsätze"), t("Stunden")],
-    ...a.rows.map((r) => [
-      `${`${r.firstName} ${r.lastName}`.trim()}${r.guest ? ` (${t("ohne Konto")})` : ""}`,
-      String(r.eventCount),
-      stunden(r.minutes),
-    ]),
-    ...(a.former ? [[t("Ehemalige Mitglieder"), String(a.former.eventCount), stunden(a.former.minutes)]] : []),
-    [t("Gesamt"), String(a.eventCount), stunden(a.totalMinutes)],
+    mitSoll([t("Name"), t("Einsätze"), t("Stunden")], t("Soll (h)")),
+    ...a.rows.map((r) =>
+      mitSoll(
+        [`${`${r.firstName} ${r.lastName}`.trim()}${r.guest ? ` (${t("ohne Konto")})` : ""}`, String(r.eventCount), stunden(r.minutes)],
+        String(soll),
+      ),
+    ),
+    ...(a.former ? [mitSoll([t("Ehemalige Mitglieder"), String(a.former.eventCount), stunden(a.former.minutes)], "")] : []),
+    mitSoll([t("Gesamt"), String(a.eventCount), stunden(a.totalMinutes)], ""),
   ];
   return "﻿" + zeilen.map((z) => z.map(csvFeld).join(";")).join("\r\n") + "\r\n";
 }

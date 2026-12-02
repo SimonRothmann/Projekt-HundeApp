@@ -36,7 +36,8 @@ public record AccountExportDto(
     IReadOnlyList<VereinsterminZusageExportDto>? Vereinstermine = null,
     IReadOnlyList<MitteilungExportDto>? Mitteilungen = null,
     IReadOnlyList<GruppenanwesenheitExportDto>? Gruppenanwesenheit = null,
-    IReadOnlyList<KursanmeldungExportDto>? Kursanmeldungen = null);
+    IReadOnlyList<KursanmeldungExportDto>? Kursanmeldungen = null,
+    IReadOnlyList<ArbeitszusageExportDto>? Arbeitszusagen = null);
 
 public record KontoExportDto(
     Guid Id,
@@ -176,6 +177,9 @@ public record GruppenanwesenheitExportDto(string Gruppe, DateTimeOffset Beginn, 
 
 /// <summary>Eine Kursanmeldung, die die Person über den persönlichen Link mit ihrem Konto verknüpft hat (ohne Telefon und Notiz).</summary>
 public record KursanmeldungExportDto(string? Verein, string Gruppe, DateTimeOffset Angemeldet, string Rufname);
+
+/// <summary>Eine Zu- oder Absage zu einem Arbeitseinsatz (reine Planung, nicht die abgehakten Stunden).</summary>
+public record ArbeitszusageExportDto(string Verein, string Titel, DateOnly Datum, bool Zugesagt, DateTimeOffset AntwortAm);
 
 public record VereinsterminZusageExportDto(string Verein, string Titel, DateTimeOffset Beginn, bool Zugesagt, DateTimeOffset AntwortAm);
 

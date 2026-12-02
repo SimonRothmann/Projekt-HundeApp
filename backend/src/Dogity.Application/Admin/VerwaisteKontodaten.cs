@@ -73,6 +73,7 @@ internal static class VerwaisteKontodaten
         await Sammeln(db.GroupTrainingSessionTrainers.IgnoreQueryFilters().Select(t => t.UserId));
         await Sammeln(db.GroupTrainingSessionResponses.IgnoreQueryFilters().Select(r => r.UserId));
         await Sammeln(db.ClubEventResponses.IgnoreQueryFilters().Select(r => r.UserId));
+        await Sammeln(db.ClubWorkSignups.IgnoreQueryFilters().Select(s => s.UserId));
         await Sammeln(db.GroupTrainingAttendances.IgnoreQueryFilters().Select(a => a.UserId));
 
         var verwaist = verwiesen.Where(id => id != aufrufer && !konten.Contains(id)).ToList();
@@ -161,6 +162,7 @@ internal static class VerwaisteKontodaten
             + await db.GroupTrainingSessionTrainers.IgnoreQueryFilters().CountAsync(t => verwaist.Contains(t.UserId), ct)
             + await db.GroupTrainingSessionResponses.IgnoreQueryFilters().CountAsync(r => verwaist.Contains(r.UserId), ct)
             + await db.ClubEventResponses.IgnoreQueryFilters().CountAsync(r => verwaist.Contains(r.UserId), ct)
+            + await db.ClubWorkSignups.IgnoreQueryFilters().CountAsync(s => verwaist.Contains(s.UserId), ct)
             + await db.GroupTrainingAttendances.IgnoreQueryFilters().CountAsync(a => verwaist.Contains(a.UserId), ct);
 
         return new OrphanedDataDto(verwaist.Count, trainings, hunde.Count, ziele, benachrichtigungen, sonstige);

@@ -77,6 +77,7 @@ public static partial class Uebersetzung
         ["{gruppe} am {datum}: Training ins Tagebuch übernehmen?"] = "{gruppe} on {datum}: add the session to your diary?",
         // Vereinskalender (ClubCalendarService)
         ["Der Vereinstermin {titel} am {datum} fällt aus."] = "The club event {titel} on {datum} is cancelled.",
+        ["Der Arbeitseinsatz {titel} am {datum} fällt aus."] = "The work day {titel} on {datum} is cancelled.",
         ["Neuer Termin: {gruppe} am {datum} um {zeit}."] = "New session: {gruppe} on {datum} at {zeit}.",
         ["{gruppe}: {anzahl} neue Termine ab {datum}."] = "{gruppe}: {anzahl} new sessions from {datum}.",
         ["Verschoben: {gruppe} ist jetzt am {datum} um {zeit}."] = "Rescheduled: {gruppe} is now on {datum} at {zeit}.",
@@ -130,6 +131,7 @@ public static partial class Uebersetzung
         // Erinnerungen (ErinnerungService, Regeln in Erinnerungsregeln)
         ["Morgen {zeit}: {gruppe} - du hast zugesagt."] = "Tomorrow {zeit}: {gruppe} - you have confirmed.",
         ["Morgen {zeit}: {gruppe} - kommst du?"] = "Tomorrow {zeit}: {gruppe} - are you coming?",
+        ["Morgen: Arbeitseinsatz {titel}."] = "Tomorrow: work day {titel}.",
         ["Die Fährte von {hund} ist noch nicht abgelaufen. Du kannst sie noch bis {datum}, {zeit} Uhr ablaufen."] = "The track for {hund} has not been walked yet. You can still walk it until {zeit} on {datum}.",
         ["Die Schweißfährte von {hund} hat ihre Stehzeit erreicht. Du kannst sie noch bis {datum}, {zeit} Uhr arbeiten."] = "The blood track for {hund} has reached its standing time. You can still work it until {zeit} on {datum}.",
         ["Die Schweißfährte von {hund} kann nur noch bis {datum}, {zeit} Uhr gearbeitet werden."] = "The blood track for {hund} can only be worked until {zeit} on {datum}.",

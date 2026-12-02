@@ -104,6 +104,9 @@ namespace Dogity.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int?>("WorkHoursTargetPerYear")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("InviteCode")
@@ -681,6 +684,43 @@ namespace Dogity.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("club_work_participations", (string)null);
+                });
+
+            modelBuilder.Entity("Dogity.Domain.Community.ClubWorkSignup", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ClubWorkEventId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsComing")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset>("RespondedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("ClubWorkEventId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("club_work_signups", (string)null);
                 });
 
             modelBuilder.Entity("Dogity.Domain.Community.Group", b =>
@@ -3792,6 +3832,17 @@ namespace Dogity.Infrastructure.Persistence.Migrations
                     b.Navigation("Guest");
                 });
 
+            modelBuilder.Entity("Dogity.Domain.Community.ClubWorkSignup", b =>
+                {
+                    b.HasOne("Dogity.Domain.Community.ClubWorkEvent", "Event")
+                        .WithMany("Signups")
+                        .HasForeignKey("ClubWorkEventId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Event");
+                });
+
             modelBuilder.Entity("Dogity.Domain.Community.Group", b =>
                 {
                     b.HasOne("Dogity.Domain.Community.Club", "Club")
@@ -4404,6 +4455,8 @@ namespace Dogity.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Dogity.Domain.Community.ClubWorkEvent", b =>
                 {
                     b.Navigation("Participations");
+
+                    b.Navigation("Signups");
                 });
 
             modelBuilder.Entity("Dogity.Domain.Community.Group", b =>

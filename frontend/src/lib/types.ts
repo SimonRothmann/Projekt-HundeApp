@@ -2046,6 +2046,9 @@ export type ArbeitseinsatzHelfer = {
   guest: boolean;
 };
 
+/** Eine Person, die zu einem Arbeitseinsatz zugesagt hat ("Ich helfe mit"). */
+export type ArbeitseinsatzZusage = { userId: string; firstName: string; lastName: string };
+
 export type Arbeitseinsatz = {
   id: string;
   clubId: string;
@@ -2055,6 +2058,10 @@ export type Arbeitseinsatz = {
   note: string | null;
   durationMinutes: number;
   participants: ArbeitseinsatzHelfer[];
+  /** Zusagen und Absagen (Vorschau Vereinsleben): Zahlen; die Namen nur der Zusagen, ohne Schalter `null`. */
+  comingCount?: number;
+  notComingCount?: number;
+  coming?: ArbeitseinsatzZusage[] | null;
 };
 
 export type ArbeitseinsatzKandidat = { userId: string; firstName: string; lastName: string };
@@ -2063,7 +2070,15 @@ export type ArbeitseinsatzKandidat = { userId: string; firstName: string; lastNa
 export type ArbeitseinsatzGast = { id: string; firstName: string; lastName: string };
 
 /** Eine Zeile der Jahresauswertung; in der Sammelzeile der Ehemaligen sind die Namen leer, `guest`: ohne Dogity-Konto. */
-export type ArbeitseinsatzZeile = { firstName: string; lastName: string; eventCount: number; minutes: number; guest?: boolean };
+export type ArbeitseinsatzZeile = {
+  firstName: string;
+  lastName: string;
+  eventCount: number;
+  minutes: number;
+  guest?: boolean;
+  /** Soll erfüllt; `null`/fehlt, wenn der Verein kein Soll gesetzt hat. */
+  met?: boolean | null;
+};
 
 export type ArbeitseinsatzAuswertung = {
   year: number;
@@ -2074,11 +2089,20 @@ export type ArbeitseinsatzAuswertung = {
   totalMinutes: number;
   rows: ArbeitseinsatzZeile[];
   former: ArbeitseinsatzZeile | null;
+  /** Soll in Stunden je Mitglied und Jahr (Vorschau Vereinsleben); `null` = kein Soll. */
+  targetHours?: number | null;
 };
 
 export type MeinArbeitseinsatz = { id: string; date: string; title: string; minutes: number };
 
-export type MeineArbeitseinsaetze = { year: number; yearEventCount: number; yearMinutes: number; items: MeinArbeitseinsatz[] };
+export type MeineArbeitseinsaetze = {
+  year: number;
+  yearEventCount: number;
+  yearMinutes: number;
+  items: MeinArbeitseinsatz[];
+  /** Soll des Vereins in Stunden (Vorschau Vereinsleben); `null` = keins. */
+  targetHours?: number | null;
+};
 
 /** Antwort von GET /api/wartungshinweis; die Schnittstelle liefert 204, solange nichts anzuzeigen ist. */
 export type Wartungshinweis = {
@@ -2142,7 +2166,7 @@ export type KalenderEintrag = {
   groupName: string | null;
   /** Eigene Zu-/Absage (Gruppen- und Vereinstermin): true = kommt, false = kann nicht, null = offen. */
   myResponse: boolean | null;
-  /** Nur Vereinstermin und nur für die Verwaltung. */
+  /** Vereinstermin: nur für die Verwaltung; Arbeitseinsatz: für alle Vereinsleute (nur Zahlen). */
   zusagen: number | null;
   absagen: number | null;
   kannVerwalten: boolean;

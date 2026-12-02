@@ -844,6 +844,11 @@ public class ClubService(IApplicationDbContext db, IUserLookupService userLookup
         foreach (var a in await db.ClubEventResponses.Where(r => r.UserId == userId && kuenftigeTermine.Contains(r.ClubEventId)).ToListAsync(ct))
             a.DeletedAt = now;
 
+        // Zu- und Absagen zu Arbeitseinsätzen sind reine Planung und gehen alle mit (endgültig, wie die Teilnahmen unten gelöst werden).
+        db.ClubWorkSignups.RemoveRange(await db.ClubWorkSignups.IgnoreQueryFilters()
+            .Where(s => s.UserId == userId && db.ClubWorkEvents.IgnoreQueryFilters().Any(e => e.Id == s.ClubWorkEventId && e.ClubId == clubId))
+            .ToListAsync(ct));
+
         // Wer den Verein verlässt, bleibt auf den Meldelisten der Prüfungen und bei den Arbeitseinsätzen nicht als Person stehen.
         await ClubExamAnonymisierung.MitgliedAusVereinAsync(db, clubId, userId, ct);
         await ClubWorkAnonymisierung.MitgliedAusVereinAsync(db, clubId, userId, ct);

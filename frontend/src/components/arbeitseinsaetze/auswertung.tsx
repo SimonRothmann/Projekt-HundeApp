@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download } from "lucide-react";
+import { Check, Download } from "lucide-react";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
 import { auswertungAlsCsv, csvDateiname, helferName, stundenText } from "@/lib/arbeitseinsaetze";
@@ -73,7 +73,7 @@ export function Auswertung({ clubId }: { clubId: string }) {
         </div>
       )}
 
-      {daten.rows.length === 0 && !daten.former ? (
+      {daten.rows.length === 0 && !daten.former && daten.targetHours == null ? (
         <Card>
           <CardContent className="py-8 text-center text-muted-foreground">
             {t("Für {jahr} ist noch niemand abgehakt.", { jahr: daten.year })}
@@ -84,7 +84,7 @@ export function Auswertung({ clubId }: { clubId: string }) {
           <CardContent>
             <ul className="flex flex-col divide-y">
               {daten.rows.map((r, i) => (
-                <Zeile key={i} name={helferName(t, r)} ohneKonto={r.guest} einsaetze={r.eventCount} minuten={r.minutes} sprache={sprache} />
+                <Zeile key={i} name={helferName(t, r)} ohneKonto={r.guest} einsaetze={r.eventCount} minuten={r.minutes} sprache={sprache} soll={daten.targetHours ?? null} erfuellt={r.met === true} />
               ))}
               {daten.former && <Zeile name={t("Ehemalige Mitglieder")} einsaetze={daten.former.eventCount} minuten={daten.former.minutes} sprache={sprache} gedaempft />}
             </ul>
@@ -109,7 +109,7 @@ export function Auswertung({ clubId }: { clubId: string }) {
   );
 }
 
-function Zeile({ name, ohneKonto, einsaetze, minuten, sprache, gedaempft }: { name: string; ohneKonto?: boolean; einsaetze: number; minuten: number; sprache: ReturnType<typeof useSprache>; gedaempft?: boolean }) {
+function Zeile({ name, ohneKonto, einsaetze, minuten, sprache, gedaempft, soll = null, erfuellt }: { name: string; ohneKonto?: boolean; einsaetze: number; minuten: number; sprache: ReturnType<typeof useSprache>; gedaempft?: boolean; soll?: number | null; erfuellt?: boolean }) {
   const t = useT();
   return (
     <li className="flex min-w-0 items-center gap-3 py-3 coarse:min-h-14">
@@ -118,8 +118,16 @@ function Zeile({ name, ohneKonto, einsaetze, minuten, sprache, gedaempft }: { na
         {ohneKonto && <span className="ml-2 text-xs font-normal text-muted-foreground">{t("ohne Konto")}</span>}
       </span>
       <span className="shrink-0 text-right text-sm tabular-nums">
-        <span className="block font-medium">{stundenText(minuten, sprache)}</span>
-        <span className="block text-xs text-muted-foreground">
+        <span className="block font-medium">
+          {soll === null ? stundenText(minuten, sprache) : t("{x} von {y} h", { x: stundenText(minuten, sprache).replace(/ h$/, ""), y: soll })}
+        </span>
+        <span className="flex items-center justify-end gap-1 text-xs text-muted-foreground">
+          {erfuellt && (
+            <span className="flex items-center gap-0.5 text-erfolg-text">
+              <Check className="size-3.5" aria-hidden />
+              {t("erfüllt")}
+            </span>
+          )}
           {einsaetze === 1 ? t("1 Einsatz") : t("{n} Einsätze", { n: einsaetze })}
         </span>
       </span>

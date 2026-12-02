@@ -35,6 +35,9 @@ public sealed record TerminAdressat(
     Guid TerminId, string Gruppe, DateTimeOffset Beginn, bool Abgesagt, Guid UserId, TerminAntwort Antwort, bool Erlaubt,
     string Link = "/dashboard");
 
+/// <summary>Eine Person, die zu einem Arbeitseinsatz des Folgetags zugesagt hat (Vorschau Vereinsleben).</summary>
+public sealed record EinsatzAdressat(Guid EinsatzId, string Titel, DateOnly Tag, Guid UserId, bool Erlaubt, string Link);
+
 /// <summary>Eine gelegte Fährte samt dem, was für die Erinnerung nötig ist.</summary>
 /// <param name="LegeEnde">Zeit des letzten automatischen Punkts (wie legeEnde im Frontend), null ohne Punkte.</param>
 /// <param name="Abgelaufen">Ob schon ein Ablauf gespeichert ist.</param>
@@ -179,6 +182,32 @@ public static class Erinnerungsregeln
                 : Meldung.Von("Morgen {zeit}: {gruppe} - kommst du?", ("zeit", zeit), ("gruppe", a.Gruppe));
             // Auf der Startseite stehen die Termine mit den Knöpfen zum Zu- und Absagen.
             ergebnis.Add(new FaelligeErinnerung(schluessel, meldung, a.Link));
+        }
+        return ergebnis;
+    }
+
+    /// <summary>
+    /// Arbeitseinsatz am Folgetag (ganztägig, in Vereinszeit): Es erinnert nur, wer zugesagt hat - wer offen oder
+    /// abgesagt ist, bekommt nichts. Sonst wie <see cref="TerminErinnerungen"/>: ab 18 Uhr Vereinszeit, im Versandfenster der
+    /// Person, einmal je Person, Einsatz und Tag (verschiebt sich der Einsatz, kommt vor dem neuen Tag erneut eine).
+    /// </summary>
+    public static IReadOnlyList<FaelligeErinnerung> ArbeitseinsatzErinnerungen(
+        DateTimeOffset jetzt, IEnumerable<EinsatzAdressat> adressaten, IReadOnlySet<ErinnerungsSchluessel> gesendet,
+        Func<Guid, TimeZoneInfo>? zoneVon = null)
+    {
+        if (Vereinszeit.Lokal(jetzt).Hour < TerminAbStunde) return [];
+
+        var folgetag = Vereinszeit.Tag(jetzt).AddDays(1);
+        var ergebnis = new List<FaelligeErinnerung>();
+        var schonDabei = new HashSet<ErinnerungsSchluessel>();
+
+        foreach (var a in adressaten)
+        {
+            if (!a.Erlaubt || a.Tag != folgetag || !ImVersandfenster(jetzt, ZoneDer(zoneVon, a.UserId))) continue;
+
+            var schluessel = new ErinnerungsSchluessel(ReminderType.SessionDayBefore, a.UserId, a.EinsatzId, folgetag);
+            if (gesendet.Contains(schluessel) || !schonDabei.Add(schluessel)) continue;
+            ergebnis.Add(new FaelligeErinnerung(schluessel, Meldung.Von("Morgen: Arbeitseinsatz {titel}.", ("titel", a.Titel)), a.Link));
         }
         return ergebnis;
     }

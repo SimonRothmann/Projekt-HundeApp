@@ -58,4 +58,18 @@ public interface IClubWorkService
 
     /// <summary>Die eigenen Einsätze der anfragenden Person - für jedes Mitglied des Vereins.</summary>
     Task<Result<ClubMyWorkDto>> GetMineAsync(Guid userId, Guid clubId, CancellationToken ct = default);
+
+    // ---- Vorschau Vereinsleben (VL9): Soll und Zusagen; das Tor setzt der Controller ----
+
+    /// <summary>Setzt das Soll je Mitglied und Jahr in Stunden (1-200); null löscht es. Nur Verwaltung.</summary>
+    Task<Result> SetTargetAsync(Guid userId, Guid clubId, SetClubWorkTargetRequest request, CancellationToken ct = default);
+
+    /// <summary>"Ich helfe mit" / "Kann nicht" - Planung, keine Leistung. Nur Vereinspersonen, nur für Einsätze ab heute.</summary>
+    Task<Result<ClubCalendarEntryDto>> RespondAsync(Guid userId, Guid clubId, Guid eventId, bool coming, CancellationToken ct = default);
+
+    /// <summary>Zieht die eigene Zu- oder Absage zurück.</summary>
+    Task<Result<ClubCalendarEntryDto>> WithdrawAsync(Guid userId, Guid clubId, Guid eventId, CancellationToken ct = default);
+
+    /// <summary>Hakt alle Zusager:innen ab, die noch nicht abgehakt sind (wie beim einzelnen Abhaken: erst ab dem Tag des Einsatzes). Nur Verwaltung.</summary>
+    Task<Result> AddFromSignupsAsync(Guid userId, Guid clubId, Guid eventId, CancellationToken ct = default);
 }

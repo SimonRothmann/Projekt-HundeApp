@@ -91,8 +91,18 @@ public class ClubCalendarService(IApplicationDbContext db, IGroupTrainingSchedul
         var einsaetze = await db.ClubWorkEvents
             .Where(e => e.ClubId == clubId && e.Date >= von && e.Date <= bis)
             .AsNoTracking().ToListAsync(ct);
-        eintraege.AddRange(einsaetze.Select(e => new ClubCalendarEntryDto(
-            KalenderArt.Arbeitseinsatz, e.Id, e.Title, e.Date, null, null, true, null, e.Note, false)));
+        // Mit Vorschau Vereinsleben tragen sie die Zusagen (die Zahlen sieht jede Person des Vereins, Namen nur die Verwaltung im Einsatz selbst).
+        var einsatzIds = einsaetze.Select(e => e.Id).ToList();
+        var zusagen = !vorschau.Vereinsleben || einsatzIds.Count == 0
+            ? []
+            : await db.ClubWorkSignups
+                .Where(s => einsatzIds.Contains(s.ClubWorkEventId))
+                .Select(s => new { s.ClubWorkEventId, s.UserId, s.IsComing })
+                .AsNoTracking().ToListAsync(ct);
+        var heute = Vereinszeit.Heute();
+        eintraege.AddRange(einsaetze.Select(e => ClubWorkService.ZuKalenderEintrag(e, userId,
+            vorschau.Vereinsleben ? zusagen.Where(s => s.ClubWorkEventId == e.Id).Select(s => (s.UserId, s.IsComing)).ToList() : null,
+            heute)));
 
         // Nach Tag, dann Uhrzeit (ganztägige vor Terminen mit Uhrzeit), dann Titel.
         IReadOnlyList<ClubCalendarEntryDto> liste = eintraege
