@@ -92,6 +92,11 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
             .Select(a => new { Verein = a.Club!.Name, Gruppe = a.Group == null ? null : a.Group.Name, a.Title, a.Body, a.IsImportant, a.CreatedAt })
             .AsNoTracking()
             .ToListAsync(ct);
+        var anwesenheiten = await db.GroupTrainingAttendances
+            .Where(a => a.UserId == userId)
+            .Select(a => new { Gruppe = a.Session!.Group!.Name, a.Session.StartsAt, Uebernommen = a.TrainingSessionId != null })
+            .AsNoTracking()
+            .ToListAsync(ct);
 
         var ziele = await db.Goals.Where(g => hundeIds.Contains(g.DogId)).AsNoTracking().ToListAsync(ct);
         var zielIds = ziele.Select(z => z.Id).ToList();
@@ -475,6 +480,10 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
                 .ToList(),
             mitteilungen
                 .Select(m => new MitteilungExportDto(m.Verein, m.Gruppe, m.Title, m.Body, m.IsImportant, m.CreatedAt))
+                .ToList(),
+            anwesenheiten
+                .OrderByDescending(a => a.StartsAt)
+                .Select(a => new GruppenanwesenheitExportDto(a.Gruppe, a.StartsAt, a.Uebernommen))
                 .ToList());
 
         return Result<AccountExportDto>.Success(export);
@@ -606,6 +615,8 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
             .Where(r => r.UserId == userId).ToListAsync(ct);
         var vereinstermineAntworten = await db.ClubEventResponses.IgnoreQueryFilters()
             .Where(r => r.UserId == userId).ToListAsync(ct);
+        var anwesenheiten = await db.GroupTrainingAttendances.IgnoreQueryFilters()
+            .Where(a => a.UserId == userId).ToListAsync(ct);
         var vereinsanfragen = await db.ClubRegistrations.IgnoreQueryFilters()
             .Where(r => r.RequestedByUserId == userId).ToListAsync(ct);
 
@@ -708,6 +719,9 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
         foreach (var a in await db.GroupRegistrationAttendances.IgnoreQueryFilters()
                      .Where(a => a.MarkedByUserId == userId).ToListAsync(ct))
             a.MarkedByUserId = null;
+        foreach (var a in await db.GroupTrainingAttendances.IgnoreQueryFilters()
+                     .Where(a => a.MarkedByUserId == userId).ToListAsync(ct))
+            a.MarkedByUserId = null;
 
         // Die Meldelisten der Prüfungen: Das Ergebnis bleibt für die Vereinszahlen, die Person und ihre Hunde
         // nicht (auch die der Hunde, die mit ihr gehen). Vor dem Löschen der Ziele und Hunde.
@@ -753,6 +767,7 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
         db.GroupTrainingSessionTrainers.RemoveRange(termintrainer);
         db.GroupTrainingSessionResponses.RemoveRange(terminzusagen);
         db.ClubEventResponses.RemoveRange(vereinstermineAntworten);
+        db.GroupTrainingAttendances.RemoveRange(anwesenheiten);
         db.GroupTrainers.RemoveRange(gruppentrainer);
         db.GroupMembers.RemoveRange(gruppenmitglied);
         db.ClubTrainers.RemoveRange(vereinstrainer);

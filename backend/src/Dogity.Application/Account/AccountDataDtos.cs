@@ -34,7 +34,8 @@ public record AccountExportDto(
     IReadOnlyList<MerkzettelExportDto>? Merkzettel = null,
     IReadOnlyList<TrainingsrhythmusExportDto>? Trainingsrhythmen = null,
     IReadOnlyList<VereinsterminZusageExportDto>? Vereinstermine = null,
-    IReadOnlyList<MitteilungExportDto>? Mitteilungen = null);
+    IReadOnlyList<MitteilungExportDto>? Mitteilungen = null,
+    IReadOnlyList<GruppenanwesenheitExportDto>? Gruppenanwesenheit = null);
 
 public record KontoExportDto(
     Guid Id,
@@ -168,6 +169,9 @@ public record ArbeitseinsatzExportDto(string Verein, DateOnly Datum, string Tite
 /// <summary>Die eigene Zu- oder Absage zu einem vereinsweiten Termin (Vereinskalender).</summary>
 /// <summary>Eine Mitteilung, die die Person an Verein oder Gruppe geschrieben hat (<c>Gruppe</c> leer = ganzer Verein).</summary>
 public record MitteilungExportDto(string Verein, string? Gruppe, string Titel, string Text, bool Wichtig, DateTimeOffset Datum);
+
+/// <summary>Als anwesend abgehakt im Gruppentraining; <paramref name="Uebernommen"/>: als Training ins Tagebuch übernommen.</summary>
+public record GruppenanwesenheitExportDto(string Gruppe, DateTimeOffset Beginn, bool Uebernommen);
 
 public record VereinsterminZusageExportDto(string Verein, string Titel, DateTimeOffset Beginn, bool Zugesagt, DateTimeOffset AntwortAm);
 

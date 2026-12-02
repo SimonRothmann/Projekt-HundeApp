@@ -558,6 +558,21 @@ public class GroupTrainingScheduleService(IApplicationDbContext db, IUserLookupS
 
         var responsesBySession = responses.ToLookup(r => r.GroupTrainingSessionId);
 
+        // Anwesenheit (Vereinsleben): nur dort zählen, wo der Knopf erscheint - wer die Namen sehen darf, im Zeitfenster.
+        var jetzt = DateTimeOffset.UtcNow;
+        var anwesenheitIds = vorschau.Vereinsleben
+            ? sessions.Where(s => SiehtNamen(s) && GroupTrainingAttendanceService.ImFenster(s, jetzt)).Select(s => s.Id).ToList()
+            : [];
+        var anwesende = anwesenheitIds.Count == 0
+            ? new Dictionary<Guid, List<Guid>>()
+            : (await db.GroupTrainingAttendances
+                .Where(a => anwesenheitIds.Contains(a.GroupTrainingSessionId))
+                .Select(a => new { a.GroupTrainingSessionId, a.UserId })
+                .AsNoTracking()
+                .ToListAsync(ct))
+                .GroupBy(a => a.GroupTrainingSessionId)
+                .ToDictionary(g => g.Key, g => g.Select(a => a.UserId).ToList());
+
         var lookupIds = sessions.SelectMany(s => s.Trainers.Select(t => t.UserId)).ToList();
         foreach (var s in sessions.Where(SiehtNamen))
         {
@@ -589,13 +604,17 @@ public class GroupTrainingScheduleService(IApplicationDbContext db, IUserLookupS
             // "Offen" ergäbe mit Zu- und Absagen die Mitgliederzahl der Gruppe -
             // die ist Sache der Trainer:innen, Mitglieder bekommen 0.
             var offen = SiehtNamen(s) ? Math.Max(0, aktive.Count - gezaehlt.Count) : 0;
-            return ToDto(s, names, meine, zusagen, absagen, offen, liste, anmeldungen.GetValueOrDefault(s.GroupId), KannVerwalten(s));
+            // Wie bei den Zu-/Absagen zählt nur, wer noch aktives Mitglied ist.
+            int? anwesend = anwesenheitIds.Contains(s.Id)
+                ? anwesende.GetValueOrDefault(s.Id)?.Count(aktive.Contains) ?? 0
+                : null;
+            return ToDto(s, names, meine, zusagen, absagen, offen, liste, anmeldungen.GetValueOrDefault(s.GroupId), KannVerwalten(s), anwesend);
         }).ToList();
     }
 
     private static GroupTrainingSessionDto ToDto(
         GroupTrainingSession s, IReadOnlyDictionary<Guid, UserLookupResult> names,
-        bool? myResponse, int attending, int declining, int open, IReadOnlyList<SessionResponseDto> responses, int registrations, bool kannVerwalten)
+        bool? myResponse, int attending, int declining, int open, IReadOnlyList<SessionResponseDto> responses, int registrations, bool kannVerwalten, int? present = null)
     {
         var items = s.Items
             .OrderBy(i => i.SortOrder)
@@ -615,7 +634,7 @@ public class GroupTrainingScheduleService(IApplicationDbContext db, IUserLookupS
             s.StartsAt, s.DurationMinutes, s.Location, s.Notes, s.Status,
             items.Sum(i => i.Exercise?.DurationMinutes ?? 0),
             items, trainers,
-            myResponse, attending, declining, open, responses, registrations, kannVerwalten);
+            myResponse, attending, declining, open, responses, registrations, kannVerwalten, present);
     }
 
     private static GroupTrainingExerciseDto ToExerciseDto(GroupTrainingExercise e) =>

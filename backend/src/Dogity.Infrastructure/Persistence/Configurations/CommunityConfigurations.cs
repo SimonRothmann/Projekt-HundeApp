@@ -322,6 +322,24 @@ public class GroupTrainingSessionResponseConfiguration : IEntityTypeConfiguratio
     }
 }
 
+public class GroupTrainingAttendanceConfiguration : IEntityTypeConfiguration<GroupTrainingAttendance>
+{
+    public void Configure(EntityTypeBuilder<GroupTrainingAttendance> builder)
+    {
+        builder.ToTable("group_training_attendances");
+
+        builder.HasOne(a => a.Session)
+            .WithMany()
+            .HasForeignKey(a => a.GroupTrainingSessionId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // Eine Anwesenheit je Person und Termin. Wie bei den Zu-/Absagen kennt der Index kein DeletedAt:
+        // Der Service belebt eine entfernte Zeile wieder (SoftDeleteRevival), statt eine zweite anzulegen.
+        builder.HasIndex(a => new { a.GroupTrainingSessionId, a.UserId }).IsUnique();
+        builder.HasIndex(a => a.UserId);
+    }
+}
+
 public class ClubEventConfiguration : IEntityTypeConfiguration<ClubEvent>
 {
     public void Configure(EntityTypeBuilder<ClubEvent> builder)

@@ -50,7 +50,13 @@ public record GroupTrainingSessionDto(
     /// Die Terminliste zeigt auch Termine fremder Gruppen, in die jemand als Termin-Trainer:in
     /// eingetragen ist; für die gibt es die Knöpfe nicht, der Server antwortete 404.
     /// </summary>
-    bool KannVerwalten = false);
+    bool KannVerwalten = false,
+    /// <summary>
+    /// Wie viele aktive Mitglieder als anwesend abgehakt sind (Vereinsleben, hinter dem Vorschau-Schalter) -
+    /// nur gefüllt, wo der Aufrufer die Anwesenheit setzen darf (Namen sehen, Termin geplant, im Zeitfenster
+    /// von GroupTrainingAttendanceService.ImFenster); sonst null, dann zeigt die Oberfläche keinen Knopf.
+    /// </summary>
+    int? PresentCount = null);
 
 /// <summary>Antwort eines Mitglieds auf einen Termin ("Ich komme" / "Kann nicht").</summary>
 public record RespondToSessionRequest(bool Attending);

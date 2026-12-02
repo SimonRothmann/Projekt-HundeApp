@@ -23,13 +23,16 @@ import { Ban, ChevronDown, ChevronUp, Clock, MapPin, Pencil, Plus, Sparkles, Tra
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { SessionCounts } from "@/components/schedule/session-counts";
+import { Zuklappbar } from "@/components/ui/zuklappbar";
+import { AnwesenheitSheet } from "@/components/schedule/anwesenheit-sheet";
 
 import { einladbareGruppen } from "@/lib/beitrittsfreigabe";
 import { useRueckfrage } from "@/components/ui/rueckfrage";
 import { useSprache, useT } from "@/lib/i18n";
 import { uebersetzbar } from "@/lib/i18n/sprachen";
 import { ortsformat } from "@/lib/ortsformat";
-import { heuteIso } from "@/lib/kalendertag";
+import { heuteIso, plusTage } from "@/lib/kalendertag";
+import { useVorschauVereinsleben } from "@/lib/system-features";
 import { serieStandardEnde, wochentagVon } from "@/lib/termin-serie";
 const CATS: GroupTrainingCategory[] = [0, 1, 2];
 const categoryLabel: Record<GroupTrainingCategory, string> = { 0: uebersetzbar("Welpen"), 1: uebersetzbar("Junghunde"), 2: uebersetzbar("Basis") };
@@ -91,6 +94,7 @@ export default function SchedulePage() {
   // 4.10.2026 ist ein Sonntag - so folgt der Wochentag (0 = Sonntag) der Sprache.
   const wochentagName = (tag: number) => new Date(2026, 9, 4 + tag).toLocaleDateString(ort, { weekday: "long" });
   const { user } = useAuth();
+  const vorschau = useVorschauVereinsleben();
   const [clubs, setClubs] = useState<Club[] | null>(null);
   const [clubId, setClubId] = useState("");
   const [groups, setGroups] = useState<Group[]>([]);
@@ -109,6 +113,9 @@ export default function SchedulePage() {
   const [addBausteinId, setAddBausteinId] = useState("");
   const [addFreeText, setAddFreeText] = useState("");
   const [saving, setSaving] = useState(false);
+  // Anwesenheit (Vereinsleben): der Termin, dessen Liste offen ist.
+  const [anwesenheitTermin, setAnwesenheitTermin] = useState<GroupTrainingSession | null>(null);
+  const [anwesenheitOffen, setAnwesenheitOffen] = useState(false);
   const [generating, setGenerating] = useState(false);
 
   const exercisesById = useMemo(() => {
@@ -119,12 +126,15 @@ export default function SchedulePage() {
 
   const loadSchedule = useCallback(async () => {
     if (!clubId) return;
-    const params = new URLSearchParams({ from: heuteIso() });
+    // Mit der Vorschau Vereinsleben reicht die Liste 30 Tage zurück: So lange lässt sich die Anwesenheit noch setzen.
+    const params = new URLSearchParams({ from: vorschau ? plusTage(heuteIso(), -30) : heuteIso() });
     if (filterGroup) params.set("groupId", filterGroup);
     if (mineOnly) params.set("mineOnly", "true");
     try {
       const liste = await api.get<GroupTrainingSession[]>(`/api/group-training/schedule/clubs/${clubId}?${params}`);
-      setSessions(liste);
+      // Vergangene Termine bleiben nur, wenn die Anwesenheit noch geht.
+      const tagesbeginn = new Date(`${heuteIso()}T00:00:00`).getTime();
+      setSessions(liste.filter((x) => x.presentCount != null || new Date(x.startsAt).getTime() >= tagesbeginn));
       const gesucht = oeffneTerminRef.current;
       if (gesucht) {
         oeffneTerminRef.current = null;
@@ -138,7 +148,7 @@ export default function SchedulePage() {
   // t bewusst nicht in der Liste - siehe die Effekte oben: Der
   // Uebersetzer wird nur im Fehlerfall gebraucht.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [clubId, filterGroup, mineOnly]);
+  }, [clubId, filterGroup, mineOnly, vorschau]);
 
   useEffect(() => {
     api.get<Club[]>("/api/groups/my-clubs").then((data) => {
@@ -360,6 +370,62 @@ export default function SchedulePage() {
 
   const contentLabel = (c: ContentDraft) => (c.exerciseId ? exercisesById.get(c.exerciseId)?.title ?? t("(Baustein)") : c.freeText ?? "");
 
+
+  // Kommende Termine wie vor VL5; vergangene nur mit Anwesenheit (Vorschau Vereinsleben), neueste zuerst.
+  const tagesbeginn = new Date(`${heuteIso()}T00:00:00`).getTime();
+  const kommende = (sessions ?? []).filter((x) => new Date(x.startsAt).getTime() >= tagesbeginn);
+  const vergangene = (sessions ?? [])
+    .filter((x) => new Date(x.startsAt).getTime() < tagesbeginn && x.presentCount != null)
+    .sort((x, y) => y.startsAt.localeCompare(x.startsAt));
+  const [vergangeneOffen, setVergangeneOffen] = useState(false);
+
+  // Eine Terminzeile; vergangene (nur mit Anwesenheit) stehen im eingeklappten Abschnitt unter der Liste.
+  const terminZeile = (s: GroupTrainingSession, vergangen = false) => (
+        <li key={s.id} className="flex flex-col gap-2 px-4 py-3">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0 flex-1">
+              <p className={cn("text-sm font-medium", s.status === 1 && "text-muted-foreground line-through")}>{fmtDate(s.startsAt)} · {fmtTime(s.startsAt)} <span className="text-muted-foreground">({t("{n} Min.", { n: s.durationMinutes })})</span></p>
+              <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">{s.groupName}</p>
+            </div>
+            <div className="flex shrink-0 flex-wrap items-center justify-end gap-1">
+              <Badge variant={categoryVariant[s.category]}>{t(categoryLabel[s.category])}</Badge>
+              {s.status === 1 && <Badge variant="destructive">{t("Abgesagt")}</Badge>}
+              {/* Termine fremder Gruppen (als Termin-Trainer:in eingetragen) bleiben ohne Menü: der Server ließe sie nicht zu. */}
+              {s.kannVerwalten && (
+                <AktionenMenue
+                  label={t("Aktionen für {name}", { name: `${fmtDate(s.startsAt)} ${fmtTime(s.startsAt)}` })}
+                  className="coarse:size-11"
+                  aktionen={[
+                    { label: t("Bearbeiten"), icon: Pencil, onSelect: () => openEdit(s) },
+                    ...(s.status === 0 ? [{ label: t("Absagen"), icon: Ban, onSelect: () => cancelSession(s), destruktiv: true }] : []),
+                    { label: t("Löschen"), icon: Trash2, onSelect: () => deleteSession(s), destruktiv: true },
+                  ]}
+                />
+              )}
+            </div>
+          </div>
+          {s.location && <p className="flex items-center gap-1 text-xs text-muted-foreground"><MapPin className="size-3" />{s.location}</p>}
+          {s.status === 0 && <SessionCounts termin={s} />}
+          {s.presentCount != null && (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <Button type="button" size="sm" variant="secondary" className="coarse:min-h-11" onClick={() => { setAnwesenheitTermin(s); setAnwesenheitOffen(true); }}>{t("Anwesenheit")}</Button>
+              {s.presentCount > 0 ? <span className="text-xs text-muted-foreground">{t("{n} anwesend", { n: s.presentCount })}</span> : vergangen && <span className="text-xs text-muted-foreground">{t("noch offen")}</span>}
+            </div>
+          )}
+          {s.trainers.length > 0 && <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">{t("Trainer:")} {s.trainers.map((trainer) => `${trainer.firstName} ${trainer.lastName}`.trim() || "?").join(", ")}</p>}
+          {s.items.length > 0 && (
+            <p className="flex items-center gap-1 text-xs text-muted-foreground"><Clock className="size-3" />{uebungenText(s)}</p>
+          )}
+          {s.items.length > 0 && (
+            <ol className={cn("flex flex-col gap-0.5 pl-1 text-sm", s.status === 1 && "text-muted-foreground")}>
+              {s.items.map((i, idx) => (
+                <li key={i.id} className="[overflow-wrap:anywhere]">{idx + 1}. {i.exercise ? i.exercise.title : i.freeText}{i.exercise?.focus && <span className="text-muted-foreground"> · {i.exercise.focus}</span>}</li>
+              ))}
+            </ol>
+          )}
+        </li>
+  );
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between gap-3">
@@ -572,55 +638,45 @@ export default function SchedulePage() {
               <span className="sr-only">{t("Lädt…")}</span>
               <div className="h-36 rounded-xl bg-card motion-safe:animate-pulse" />
             </div>
-          ) : sessions.length === 0 ? (
-            <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">{t("Keine kommenden Termine.")}</CardContent></Card>
           ) : (
-            // EINE Karte, je Termin eine Zeile mit Trennlinie; Bearbeiten, Absagen und Löschen im ⋯-Menü.
-            <Card className="gap-0 py-0">
-              <ul className="divide-y">
-                {sessions.map((s) => (
-                  <li key={s.id} className="flex flex-col gap-2 px-4 py-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0 flex-1">
-                        <p className={cn("text-sm font-medium", s.status === 1 && "text-muted-foreground line-through")}>{fmtDate(s.startsAt)} · {fmtTime(s.startsAt)} <span className="text-muted-foreground">({t("{n} Min.", { n: s.durationMinutes })})</span></p>
-                        <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">{s.groupName}</p>
-                      </div>
-                      <div className="flex shrink-0 flex-wrap items-center justify-end gap-1">
-                        <Badge variant={categoryVariant[s.category]}>{t(categoryLabel[s.category])}</Badge>
-                        {s.status === 1 && <Badge variant="destructive">{t("Abgesagt")}</Badge>}
-                        {/* Termine fremder Gruppen (als Termin-Trainer:in eingetragen) bleiben ohne Menü: der Server ließe sie nicht zu. */}
-                        {s.kannVerwalten && (
-                          <AktionenMenue
-                            label={t("Aktionen für {name}", { name: `${fmtDate(s.startsAt)} ${fmtTime(s.startsAt)}` })}
-                            className="coarse:size-11"
-                            aktionen={[
-                              { label: t("Bearbeiten"), icon: Pencil, onSelect: () => openEdit(s) },
-                              ...(s.status === 0 ? [{ label: t("Absagen"), icon: Ban, onSelect: () => cancelSession(s), destruktiv: true }] : []),
-                              { label: t("Löschen"), icon: Trash2, onSelect: () => deleteSession(s), destruktiv: true },
-                            ]}
-                          />
-                        )}
-                      </div>
-                    </div>
-                    {s.location && <p className="flex items-center gap-1 text-xs text-muted-foreground"><MapPin className="size-3" />{s.location}</p>}
-                    {s.status === 0 && <SessionCounts termin={s} />}
-                    {s.trainers.length > 0 && <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">{t("Trainer:")} {s.trainers.map((trainer) => `${trainer.firstName} ${trainer.lastName}`.trim() || "?").join(", ")}</p>}
-                    {s.items.length > 0 && (
-                      <p className="flex items-center gap-1 text-xs text-muted-foreground"><Clock className="size-3" />{uebungenText(s)}</p>
-                    )}
-                    {s.items.length > 0 && (
-                      <ol className={cn("flex flex-col gap-0.5 pl-1 text-sm", s.status === 1 && "text-muted-foreground")}>
-                        {s.items.map((i, idx) => (
-                          <li key={i.id} className="[overflow-wrap:anywhere]">{idx + 1}. {i.exercise ? i.exercise.title : i.freeText}{i.exercise?.focus && <span className="text-muted-foreground"> · {i.exercise.focus}</span>}</li>
-                        ))}
-                      </ol>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </Card>
+            <>
+              {kommende.length === 0 ? (
+                <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">{t("Keine kommenden Termine.")}</CardContent></Card>
+              ) : (
+                // EINE Karte, je Termin eine Zeile mit Trennlinie; Bearbeiten, Absagen und Löschen im ⋯-Menü.
+                <Card className="gap-0 py-0">
+                  <ul className="divide-y">{kommende.map((s) => terminZeile(s))}</ul>
+                </Card>
+              )}
+              {vergangene.length > 0 && (
+                <div>
+                  <button
+                    type="button"
+                    aria-expanded={vergangeneOffen}
+                    onClick={() => setVergangeneOffen((o) => !o)}
+                    className="flex min-h-9 w-full items-center justify-between gap-2 rounded-md px-1 text-left text-sm text-muted-foreground coarse:min-h-11"
+                  >
+                    <span className="min-w-0">{t("Vergangene Termine – Anwesenheit")}</span>
+                    <ChevronDown className={cn("size-4 shrink-0 transition-transform", vergangeneOffen && "rotate-180")} aria-hidden />
+                  </button>
+                  <Zuklappbar offen={vergangeneOffen} className="pt-2">
+                    <Card className="gap-0 py-0">
+                      <ul className="divide-y">{vergangene.map((s) => terminZeile(s, true))}</ul>
+                    </Card>
+                  </Zuklappbar>
+                </div>
+              )}
+            </>
           )}
         </>
+      )}
+      {anwesenheitTermin && (
+        <AnwesenheitSheet
+          termin={anwesenheitTermin}
+          open={anwesenheitOffen}
+          onOpenChange={setAnwesenheitOffen}
+          onSaved={(n) => setSessions((alt) => alt && alt.map((x) => (x.id === anwesenheitTermin.id ? { ...x, presentCount: n } : x)))}
+        />
       )}
     </div>
   );

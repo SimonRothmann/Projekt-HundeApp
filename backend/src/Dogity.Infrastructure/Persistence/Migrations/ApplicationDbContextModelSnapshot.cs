@@ -923,6 +923,46 @@ namespace Dogity.Infrastructure.Persistence.Migrations
                     b.ToTable("group_trainers", (string)null);
                 });
 
+            modelBuilder.Entity("Dogity.Domain.Community.GroupTrainingAttendance", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("GroupTrainingSessionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("MarkedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("TrainingSessionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("GroupTrainingSessionId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("group_training_attendances", (string)null);
+                });
+
             modelBuilder.Entity("Dogity.Domain.Community.GroupTrainingExercise", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3785,6 +3825,17 @@ namespace Dogity.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Group");
+                });
+
+            modelBuilder.Entity("Dogity.Domain.Community.GroupTrainingAttendance", b =>
+                {
+                    b.HasOne("Dogity.Domain.Community.GroupTrainingSession", "Session")
+                        .WithMany()
+                        .HasForeignKey("GroupTrainingSessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Session");
                 });
 
             modelBuilder.Entity("Dogity.Domain.Community.GroupTrainingExercise", b =>

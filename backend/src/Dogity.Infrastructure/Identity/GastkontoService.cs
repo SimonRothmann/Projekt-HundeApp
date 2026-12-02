@@ -324,6 +324,7 @@ public class GastkontoService(
             .Where(e => (e.ClubId != null && vereine.Contains(e.ClubId.Value)) || (e.SportId != null && sportarten.Contains(e.SportId.Value)))
             .Select(e => e.Id).ToListAsync(ct);
 
+        db.GroupTrainingAttendances.RemoveRange(await Laden(db.GroupTrainingAttendances.IgnoreQueryFilters().Where(x => gruppentermine.Contains(x.GroupTrainingSessionId))));
         db.GroupTrainingSessionResponses.RemoveRange(await Laden(db.GroupTrainingSessionResponses.IgnoreQueryFilters().Where(x => gruppentermine.Contains(x.GroupTrainingSessionId))));
         db.GroupTrainingSessionTrainers.RemoveRange(await Laden(db.GroupTrainingSessionTrainers.IgnoreQueryFilters().Where(x => gruppentermine.Contains(x.GroupTrainingSessionId))));
         db.GroupTrainingSessionItems.RemoveRange(await Laden(db.GroupTrainingSessionItems.IgnoreQueryFilters().Where(x => gruppentermine.Contains(x.GroupTrainingSessionId))));

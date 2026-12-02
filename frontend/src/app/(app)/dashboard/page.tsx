@@ -33,6 +33,7 @@ import { PushHinweisKarte } from "@/components/dashboard/push-hinweis-karte";
 import { EinladungenKarte } from "@/components/dashboard/einladungen-karte";
 import { FeedbackKarte } from "@/components/dashboard/feedback-karte";
 import { TerminKarte } from "@/components/dashboard/termin-karte";
+import { GruppentrainingEintragenKarte } from "@/components/dashboard/gruppentraining-eintragen-karte";
 import { ZuErledigenZeile } from "@/components/dashboard/zu-erledigen-zeile";
 import { AbgelaufeneZiele, OhneZielZeilen, PausenZeilen, ZielKarten } from "@/components/dashboard/ziel-karten";
 import { HeuteGelegtSection, type FaehrteMitHund } from "@/components/dashboard/heute-gelegt-section";
@@ -503,6 +504,9 @@ export default function DashboardPage() {
           {/* Nur mit einem Termin in den nächsten 7 Tagen - viele Vereine regeln
               Termine anders, dann bleibt hier alles leer. */}
           <TerminKarte sessions={daten.termine} />
+
+          {/* Vereinsleben: Training, bei dem die Trainer:in dich als anwesend abgehakt hat - ein Tipp trägt es ein. */}
+          <GruppentrainingEintragenKarte hunde={daten.hunde} onChanged={neuLaden} />
 
           <FeedbackKarte eintraege={daten.feedback} onChanged={neuLaden} />
 

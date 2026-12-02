@@ -708,6 +708,31 @@ export type GroupTrainingSession = {
   // Ob der Aufrufer den Termin ändern, absagen und löschen darf (Trainer-Rolle im Verein UND
   // Trainer:in der Gruppe) - die Terminliste zeigt auch Termine fremder Gruppen.
   kannVerwalten: boolean;
+  // Wie viele als anwesend abgehakt sind (Vorschau Vereinsleben). null = hier keine Anwesenheit (kein Recht,
+  // abgesagt, außerhalb des Zeitfensters, Schalter aus) - dann gibt es keinen Knopf.
+  presentCount?: number | null;
+};
+
+/** Ein Gruppenmitglied in der Anwesenheitsliste: Zu-/Absage (null = offen) und ob abgehakt. */
+export type AnwesenheitMitglied = {
+  userId: string;
+  firstName: string;
+  lastName: string;
+  attending: boolean | null;
+  present: boolean;
+};
+
+/** saved: Es wurde schon einmal gespeichert - nur dann gilt der gespeicherte Stand statt der Zusagen als Vorauswahl. */
+export type TerminAnwesenheit = { members: AnwesenheitMitglied[]; saved: boolean };
+
+/** Ein offener Vorschlag "Gruppentraining eintragen" auf der Startseite. */
+export type OffeneAnwesenheit = {
+  id: string;
+  groupName: string;
+  startsAt: string;
+  durationMinutes: number;
+  location: string | null;
+  items: string[];
 };
 
 export type ClubTrainerInfo = {

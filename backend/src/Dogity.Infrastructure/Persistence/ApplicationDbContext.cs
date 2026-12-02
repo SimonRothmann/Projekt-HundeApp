@@ -67,6 +67,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<GroupTrainingSessionItem> GroupTrainingSessionItems => Set<GroupTrainingSessionItem>();
     public DbSet<GroupTrainingSessionTrainer> GroupTrainingSessionTrainers => Set<GroupTrainingSessionTrainer>();
     public DbSet<GroupTrainingSessionResponse> GroupTrainingSessionResponses => Set<GroupTrainingSessionResponse>();
+    public DbSet<GroupTrainingAttendance> GroupTrainingAttendances => Set<GroupTrainingAttendance>();
     public DbSet<ClubExam> ClubExams => Set<ClubExam>();
     public DbSet<ClubExamRegulation> ClubExamRegulations => Set<ClubExamRegulation>();
     public DbSet<ClubExamEntry> ClubExamEntries => Set<ClubExamEntry>();
@@ -203,6 +204,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         // Wie bei GroupTrainer/DogImage: der Termin ist die erforderliche Seite
         // der Beziehung, sein Filter muss mitgezogen werden.
         builder.Entity<GroupTrainingSessionResponse>().HasQueryFilter(e => e.DeletedAt == null && e.Session!.DeletedAt == null);
+        builder.Entity<GroupTrainingAttendance>().HasQueryFilter(e => e.DeletedAt == null && e.Session!.DeletedAt == null);
         builder.Entity<ClubEvent>().HasQueryFilter(e => e.DeletedAt == null);
         builder.Entity<ClubAnnouncement>().HasQueryFilter(e => e.DeletedAt == null);
         builder.Entity<ClubEventResponse>().HasQueryFilter(e => e.DeletedAt == null && e.Event!.DeletedAt == null);
