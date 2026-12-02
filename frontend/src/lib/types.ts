@@ -582,6 +582,29 @@ export type ClubOverview = {
   membersWithoutGroup: number;
   months: ClubOverviewMonth[];
 };
+/** Der Jahresbericht für die Jahreshauptversammlung: nur Summen, Stand am Stichtag `asOf`. */
+export type ClubYearReport = {
+  clubName: string;
+  year: number;
+  /** Das Jahr, in dem der Verein in Dogity angelegt wurde - das früheste auswählbare. */
+  firstYear: number;
+  asOf: string;
+  memberCount: number;
+  groups: ClubYearGroup[];
+  examDays: number;
+  regulations: ClubYearRegulation[];
+  months: ClubOverviewMonth[];
+};
+export type ClubYearGroup = {
+  name: string;
+  memberCount: number;
+  planned: number;
+  cancelled: number;
+  attendances: number;
+  /** Neue Anmeldungen ohne Konto im Jahr. */
+  registrations: number;
+};
+export type ClubYearRegulation = { name: string; nameEn?: string | null; teams: number; passed: number; failed: number; notStarted: number };
 export type ClubOverviewMember = {
   membershipId: string;
   /** Beide leer, wenn das Konto nicht mehr existiert. */

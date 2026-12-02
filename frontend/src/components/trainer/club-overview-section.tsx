@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { LayoutDashboard } from "lucide-react";
+import Link from "next/link";
+import { FileText, LayoutDashboard } from "lucide-react";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
 import { useSprache, useT } from "@/lib/i18n";
@@ -10,7 +11,7 @@ import { ortsformat } from "@/lib/ortsformat";
 import type { ClubOverview, ClubOverviewMember } from "@/lib/types";
 import { filtereMitglieder, mitgliedName, monatsLabel } from "@/lib/vereinsuebersicht";
 import { rollenVon, ROLLEN } from "@/lib/vereinsrollen";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -74,6 +75,13 @@ export function ClubOverviewSection({ clubId }: { clubId: string }) {
         <p className="text-sm text-muted-foreground">
           {t("Nur Zahlen des Vereins und die Mitgliederliste mit Namen und Gruppen - keine Trainingsdaten, keine E-Mail-Adressen.")}
         </p>
+        <Link
+          href={`/trainer/verein/jahresbericht?verein=${clubId}`}
+          className={buttonVariants({ variant: "outline", size: "sm", className: "mt-1 self-start coarse:min-h-11" })}
+        >
+          <FileText className="size-4" aria-hidden />
+          {t("Jahresbericht")}
+        </Link>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
         {fehler ? (

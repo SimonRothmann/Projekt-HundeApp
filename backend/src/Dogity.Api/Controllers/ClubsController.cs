@@ -215,6 +215,11 @@ public class ClubsController(
     public async Task<ActionResult<ClubOverviewDto>> GetOverview(Guid id, CancellationToken ct) =>
         FromResult(await overview.GetOverviewAsync(CurrentUserId, IsAdmin, id, ct));
 
+    /// <summary>Jahresbericht für die Jahreshauptversammlung - nur Summen, für Vorstand und Verwaltung.</summary>
+    [HttpGet("{id:guid}/overview/year/{year:int}")]
+    public async Task<ActionResult<ClubYearReportDto>> GetYearReport(Guid id, int year, CancellationToken ct) =>
+        FromResult(await overview.GetYearReportAsync(CurrentUserId, IsAdmin, id, year, ct));
+
     /// <summary>Die Mitglieder mit Namen, Gruppen und Rollen für die Vereinsübersicht - ohne E-Mail-Adresse.</summary>
     [HttpGet("{id:guid}/overview/members")]
     public async Task<ActionResult<IReadOnlyList<ClubOverviewMemberDto>>> GetOverviewMembers(Guid id, CancellationToken ct) =>

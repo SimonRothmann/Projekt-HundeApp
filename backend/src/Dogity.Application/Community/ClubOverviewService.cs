@@ -73,7 +73,7 @@ public class ClubOverviewService(IApplicationDbContext db, IUserLookupService us
             rollen,
             gruppen,
             freigegebeneIds.Count(id => !gruppenJePerson.ContainsKey(id)),
-            await MonateAsync(clubId, jetzt, ct)));
+            (await MonateAsync(clubId, SechsMonate(jetzt), Monate, ct)).Monate));
     }
 
     /// <summary>
@@ -123,24 +123,35 @@ public class ClubOverviewService(IApplicationDbContext db, IUserLookupService us
         return (dtos, jePerson);
     }
 
-    /// <summary>
-    /// Termine, Zusagen, Prüfungen und Arbeitseinsätze je Kalendermonat (deutsche Zeit) für die letzten 6
-    /// Monate bis einschließlich des laufenden. Zusagen zählen nur bei nicht
-    /// abgesagten Terminen und nur von Personen, die jetzt aktives Mitglied der
-    /// Gruppe sind (wie bei der Termin-Ansicht der Trainer:innen).
-    /// </summary>
-    private async Task<List<ClubOverviewMonthDto>> MonateAsync(Guid clubId, DateTimeOffset jetzt, CancellationToken ct)
+    /// <summary>Der erste Tag des ältesten der letzten 6 Monate bis einschließlich des laufenden.</summary>
+    private static DateOnly SechsMonate(DateTimeOffset jetzt)
     {
         var laufend = Vereinszeit.Tag(jetzt);
-        var erster = new DateOnly(laufend.Year, laufend.Month, 1).AddMonths(-(Monate - 1));
+        return new DateOnly(laufend.Year, laufend.Month, 1).AddMonths(-(Monate - 1));
+    }
+
+    /// <summary>Termine, Zusagen und Abgesagte einer Gruppe im betrachteten Zeitraum (für den Jahresbericht).</summary>
+    private record GruppenTermine(int Planned, int Cancelled, int Attendances);
+
+    /// <summary>
+    /// Termine, Zusagen, Prüfungen und Arbeitseinsätze je Kalendermonat (deutsche Zeit) für
+    /// <paramref name="anzahl"/> Monate ab <paramref name="erster"/> (Übersicht: die letzten 6, Jahresbericht:
+    /// 12). Zusagen zählen nur bei nicht
+    /// abgesagten Terminen und nur von Personen, die jetzt aktives Mitglied der
+    /// Gruppe sind (wie bei der Termin-Ansicht der Trainer:innen). Dazu dieselben
+    /// Termin-Zahlen je Gruppe.
+    /// </summary>
+    private async Task<(List<ClubOverviewMonthDto> Monate, Dictionary<Guid, GruppenTermine> JeGruppe)> MonateAsync(Guid clubId, DateOnly erster, int anzahl, CancellationToken ct)
+    {
+        var ende = erster.AddMonths(anzahl);
         var von = Vereinszeit.TagesBeginn(erster);
-        var bis = Vereinszeit.TagesBeginn(new DateOnly(laufend.Year, laufend.Month, 1).AddMonths(1));
+        var bis = Vereinszeit.TagesBeginn(ende);
 
         var termine = await db.GroupTrainingSessions
             .Where(s => s.ClubId == clubId && s.StartsAt >= von && s.StartsAt < bis)
             // Gelöschte Gruppen: ihre Termine bleiben stehen, zählen aber nicht mehr.
             .Where(s => db.Groups.Any(g => g.Id == s.GroupId))
-            .Select(s => new { s.Id, s.StartsAt, s.Status })
+            .Select(s => new { s.Id, s.GroupId, s.StartsAt, s.Status })
             .AsNoTracking()
             .ToListAsync(ct);
 
@@ -156,7 +167,6 @@ public class ClubOverviewService(IApplicationDbContext db, IUserLookupService us
             .ToDictionary(x => x.SessionId, x => x.Anzahl);
 
         // Prüfungstage nach ihrem Datum (ein Kalendertag, keine Zeitzonenfrage); abgesagte zählen nicht.
-        var ende = new DateOnly(laufend.Year, laufend.Month, 1).AddMonths(1);
         var pruefungen = await db.ClubExams
             .Where(e => e.ClubId == clubId && e.Status != ClubExamStatus.Cancelled && e.Date >= erster && e.Date < ende)
             .Select(e => new { e.Id, e.Date })
@@ -183,7 +193,15 @@ public class ClubOverviewService(IApplicationDbContext db, IUserLookupService us
                 .ToListAsync(ct))
             .ToLookup(p => p.ClubWorkEventId);
 
-        return Enumerable.Range(0, Monate)
+        var jeGruppe = termine
+            .GroupBy(t => t.GroupId)
+            .ToDictionary(g => g.Key, g =>
+            {
+                var geplant = g.Where(t => t.Status == GroupTrainingSessionStatus.Planned).ToList();
+                return new GruppenTermine(geplant.Count, g.Count() - geplant.Count, geplant.Sum(t => zusagen.GetValueOrDefault(t.Id)));
+            });
+
+        var monate = Enumerable.Range(0, anzahl)
             .Select(i => erster.AddMonths(i))
             .Select(monat =>
             {
@@ -208,6 +226,99 @@ public class ClubOverviewService(IApplicationDbContext db, IUserLookupService us
                     imMonatEinsaetze.Sum(e => helfer[e.Id].Sum(h => h.Minutes ?? e.DurationMinutes)));
             })
             .ToList();
+        return (monate, jeGruppe);
+    }
+
+    public async Task<Result<ClubYearReportDto>> GetYearReportAsync(Guid callerId, bool isAdmin, Guid clubId, int year, CancellationToken ct = default)
+    {
+        if (!await DarfLesenAsync(callerId, isAdmin, clubId, ct))
+            return Result<ClubYearReportDto>.NotFound("Verein nicht gefunden.");
+
+        var verein = await db.Clubs.Where(c => c.Id == clubId).Select(c => new { c.Name, c.CreatedAt }).AsNoTracking().SingleAsync(ct);
+        var heute = Vereinszeit.Tag(timeProvider.GetUtcNow());
+        var erstesJahr = Vereinszeit.Tag(verein.CreatedAt).Year;
+        if (year < erstesJahr || year > heute.Year)
+            return Result<ClubYearReportDto>.Failure("Für dieses Jahr gibt es keinen Bericht.");
+
+        var erster = new DateOnly(year, 1, 1);
+        var stichtag = year == heute.Year ? heute : new DateOnly(year, 12, 31);
+        var stichtagEnde = Vereinszeit.TagesBeginn(stichtag.AddDays(1));
+        var von = Vereinszeit.TagesBeginn(erster);
+        var bis = Vereinszeit.TagesBeginn(erster.AddYears(1));
+
+        // Stand am Stichtag: Wer danach ausgetreten ist, zählt mit (die globalen Filter blenden sie sonst aus).
+        // Grenze: Ein Wiedereintritt überschreibt die Zeile - wer wieder eintrat, zählt erst ab dem neuen Datum.
+        var mitglieder = await db.ClubMemberships.IgnoreQueryFilters()
+            .CountAsync(m => m.ClubId == clubId && m.Status == ClubMembershipStatus.Approved
+                && (m.DecidedAt ?? m.RequestedAt) < stichtagEnde
+                && (m.DeletedAt == null || m.DeletedAt >= stichtagEnde), ct);
+
+        var gruppen = await db.Groups
+            .Where(g => g.ClubId == clubId && g.CreatedAt < stichtagEnde)
+            .Select(g => new { g.Id, g.Name })
+            .AsNoTracking()
+            .ToListAsync(ct);
+        var gruppenIds = gruppen.Select(g => g.Id).ToList();
+        var mitgliederJeGruppe = (await db.GroupMembers.IgnoreQueryFilters()
+                .Where(m => gruppenIds.Contains(m.GroupId) && m.Status == GroupMemberStatus.Active
+                    && m.JoinedAt < stichtagEnde && (m.DeletedAt == null || m.DeletedAt >= stichtagEnde))
+                .GroupBy(m => m.GroupId)
+                .Select(g => new { GroupId = g.Key, Anzahl = g.Count() })
+                .ToListAsync(ct))
+            .ToDictionary(x => x.GroupId, x => x.Anzahl);
+        var anmeldungenJeGruppe = (await db.GroupRegistrations
+                .Where(r => gruppenIds.Contains(r.GroupId) && r.RegisteredAt >= von && r.RegisteredAt < bis)
+                .GroupBy(r => r.GroupId)
+                .Select(g => new { GroupId = g.Key, Anzahl = g.Count() })
+                .ToListAsync(ct))
+            .ToDictionary(x => x.GroupId, x => x.Anzahl);
+
+        var (monate, termineJeGruppe) = await MonateAsync(clubId, erster, 12, ct);
+
+        var jeOrdnung = await db.ClubExamEntries
+            .Where(e => e.Exam!.ClubId == clubId && e.Exam.Status != ClubExamStatus.Cancelled
+                && e.Exam.Date >= erster && e.Exam.Date < erster.AddYears(1))
+            .GroupBy(e => e.RegulationId)
+            .Select(g => new
+            {
+                Id = g.Key,
+                Teams = g.Count(),
+                Passed = g.Count(e => e.Result == ClubExamResult.Passed),
+                Failed = g.Count(e => e.Result == ClubExamResult.Failed),
+                NotStarted = g.Count(e => e.Result == ClubExamResult.NotStarted),
+            })
+            .ToListAsync(ct);
+        var ordnungIds = jeOrdnung.Select(o => o.Id).ToList();
+        var ordnungen = await db.Regulations
+            .Where(r => ordnungIds.Contains(r.Id))
+            .Select(r => new { r.Id, r.Name, r.NameEn })
+            .AsNoTracking()
+            .ToDictionaryAsync(r => r.Id, ct);
+
+        return Result<ClubYearReportDto>.Success(new ClubYearReportDto(
+            verein.Name,
+            year,
+            erstesJahr,
+            stichtag,
+            mitglieder,
+            gruppen
+                .OrderBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase)
+                .Select(g =>
+                {
+                    var termine = termineJeGruppe.GetValueOrDefault(g.Id) ?? new GruppenTermine(0, 0, 0);
+                    return new ClubYearGroupDto(
+                        g.Name, mitgliederJeGruppe.GetValueOrDefault(g.Id),
+                        termine.Planned, termine.Cancelled, termine.Attendances,
+                        anmeldungenJeGruppe.GetValueOrDefault(g.Id));
+                })
+                .ToList(),
+            monate.Sum(m => m.Exams),
+            jeOrdnung
+                .Where(o => ordnungen.ContainsKey(o.Id))
+                .Select(o => new ClubYearRegulationDto(ordnungen[o.Id].Name, ordnungen[o.Id].NameEn, o.Teams, o.Passed, o.Failed, o.NotStarted))
+                .OrderBy(o => o.Name, StringComparer.CurrentCultureIgnoreCase)
+                .ToList(),
+            monate));
     }
 
     public async Task<Result<IReadOnlyList<ClubOverviewMemberDto>>> GetMembersAsync(Guid callerId, bool isAdmin, Guid clubId, CancellationToken ct = default)

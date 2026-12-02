@@ -165,6 +165,32 @@ public record ClubOverviewGroupDto(Guid Id, string Name, int MemberCount, int Tr
 public record ClubOverviewMonthDto(int Year, int Month, int Planned, int Cancelled, int Attendances, int Exams = 0, int ExamTeams = 0, int ExamsPassed = 0, int WorkEvents = 0, int WorkMinutes = 0);
 
 /// <summary>
+/// Der Jahresbericht für die Jahreshauptversammlung: nur Summen, keine Namen von Personen
+/// und keine Adressen. Mitglieder und Gruppenmitglieder gelten zum Stichtag
+/// <paramref name="AsOf"/> (31.12., im laufenden Jahr heute); Ein- und Austritte fehlen bewusst,
+/// weil Wiedereintritte und Kontolöschungen sie verfälschen.
+/// </summary>
+/// <param name="FirstYear">Das Jahr, in dem der Verein in Dogity angelegt wurde - das früheste auswählbare.</param>
+/// <param name="ExamDays">Prüfungstage des Jahres (nicht abgesagt).</param>
+/// <param name="Months">Alle 12 Monate des Jahres, Januar zuerst.</param>
+public record ClubYearReportDto(
+    string ClubName,
+    int Year,
+    int FirstYear,
+    DateOnly AsOf,
+    int MemberCount,
+    IReadOnlyList<ClubYearGroupDto> Groups,
+    int ExamDays,
+    IReadOnlyList<ClubYearRegulationDto> Regulations,
+    IReadOnlyList<ClubOverviewMonthDto> Months);
+
+/// <param name="Registrations">Neue Anmeldungen ohne Konto (Gruppenanmeldungen) im Jahr.</param>
+public record ClubYearGroupDto(string Name, int MemberCount, int Planned, int Cancelled, int Attendances, int Registrations);
+
+/// <summary>Die Teams einer Prüfungsordnung auf den Prüfungstagen des Jahres.</summary>
+public record ClubYearRegulationDto(string Name, string? NameEn, int Teams, int Passed, int Failed, int NotStarted);
+
+/// <summary>
 /// Ein Mitglied in der Vorstandsübersicht: Name, Mitglied seit, Gruppen und
 /// Rollen - bewusst ohne E-Mail-Adresse, Hunde, Trainings und Zusagen.
 /// Fehlt das Konto, bleiben die Namen leer (wie in der Mitgliederliste).
