@@ -156,7 +156,7 @@ describe("Pausen-Platzhalter neben echten Übungen", () => {
     });
 
     // Woche 12 ist die einzige und damit die laufende.
-    expect(wochenFortschritt(ziel12)).toMatchObject({ woche: 12, geplant: 1 });
+    expect(wochenFortschritt(ziel12, START)).toMatchObject({ woche: 12, geplant: 1 });
   });
 });
 
