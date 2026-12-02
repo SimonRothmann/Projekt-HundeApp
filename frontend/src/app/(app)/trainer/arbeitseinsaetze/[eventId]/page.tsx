@@ -127,8 +127,9 @@ export default function ArbeitseinsatzDetailPage() {
   }
 
   async function loeschen() {
-    // Ohne Helfer:innen gibt es nichts zu verlieren; mit ihnen fragt die Seite nach.
+    // Ohne Helfer:innen gibt es nichts zu verlieren; mit ihnen fragt die Seite nach - ebenso bei Zusagen, die einen Hinweis bekommen.
     if (einsatz!.participants.length > 0 && !(await rueckfrage({ titel: t("Den Einsatz samt abgehakter Helfer:innen löschen?"), bestaetigen: t("Löschen"), gefaehrlich: true }))) return;
+    if (einsatz!.participants.length === 0 && (einsatz!.comingCount ?? 0) > 0 && !(await rueckfrage({ titel: t("Den Einsatz löschen? Wer zugesagt hat, erfährt, dass er ausfällt."), bestaetigen: t("Löschen"), gefaehrlich: true }))) return;
     setLaeuft(true);
     try {
       await api.delete(basis);

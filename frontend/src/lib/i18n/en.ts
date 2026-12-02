@@ -3605,6 +3605,7 @@ export const EN: Record<string, string> = {
   "kein Soll": "no target",
   "Freiwillig: Leer lassen, wenn dein Verein kein Soll hat. Mitglieder sehen ihren Stand; gezählt wird nur, was du abhakst.": "Optional: leave empty if your club has no target. Members see their progress; only what you tick off counts.",
   "Zusagen abhaken": "Tick off sign-ups",
+  "Den Einsatz löschen? Wer zugesagt hat, erfährt, dass er ausfällt.": "Delete the work day? Everyone who signed up will be told it is cancelled.",
   "Zusagen abgehakt.": "Sign-ups ticked off.",
   "Die Zusagen konnten nicht abgehakt werden.": "The sign-ups could not be ticked off.",
   "Zugesagt": "Signed up",
