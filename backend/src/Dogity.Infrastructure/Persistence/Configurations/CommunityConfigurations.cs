@@ -341,6 +341,28 @@ public class ClubEventConfiguration : IEntityTypeConfiguration<ClubEvent>
     }
 }
 
+public class ClubAnnouncementConfiguration : IEntityTypeConfiguration<ClubAnnouncement>
+{
+    public void Configure(EntityTypeBuilder<ClubAnnouncement> builder)
+    {
+        builder.ToTable("club_announcements");
+        builder.Property(a => a.Title).HasMaxLength(Textlaengen.MitteilungTitel).IsRequired();
+        builder.Property(a => a.Body).HasMaxLength(Textlaengen.MitteilungText).IsRequired();
+
+        builder.HasOne(a => a.Club)
+            .WithMany()
+            .HasForeignKey(a => a.ClubId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasOne(a => a.Group)
+            .WithMany()
+            .HasForeignKey(a => a.GroupId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasIndex(a => new { a.ClubId, a.CreatedAt });
+    }
+}
+
 public class ClubEventResponseConfiguration : IEntityTypeConfiguration<ClubEventResponse>
 {
     public void Configure(EntityTypeBuilder<ClubEventResponse> builder)

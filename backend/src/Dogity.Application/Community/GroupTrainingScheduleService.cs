@@ -258,12 +258,16 @@ public class GroupTrainingScheduleService(IApplicationDbContext db, IUserLookupS
         // keine Nachricht mehr; ebenso nicht, wer nicht mehr in der Gruppe ist.
         if (session.StartsAt > jetzt)
         {
-            var zugesagt = await db.GroupTrainingSessionResponses
-                .Where(r => r.GroupTrainingSessionId == sessionId && r.IsAttending)
-                .Select(r => r.UserId)
+            // Vorschau Vereinsleben: die ganze Gruppe erfährt es, wer schon abgesagt hat nicht. Sonst nur die Zusager:innen.
+            var antworten = await db.GroupTrainingSessionResponses
+                .Where(r => r.GroupTrainingSessionId == sessionId)
+                .Select(r => new { r.UserId, r.IsAttending })
                 .ToListAsync(ct);
+            var ausgenommen = antworten.Where(r => !r.IsAttending).Select(r => r.UserId).ToList();
+            var zugesagt = antworten.Where(r => r.IsAttending).Select(r => r.UserId).ToList();
             var empfaenger = await db.GroupMembers
-                .Where(m => m.GroupId == session.GroupId && m.Status == GroupMemberStatus.Active && zugesagt.Contains(m.UserId))
+                .Where(m => m.GroupId == session.GroupId && m.Status == GroupMemberStatus.Active
+                    && (vorschau.Vereinsleben ? !ausgenommen.Contains(m.UserId) : zugesagt.Contains(m.UserId)))
                 .Select(m => m.UserId)
                 .Distinct()
                 .ToListAsync(ct);

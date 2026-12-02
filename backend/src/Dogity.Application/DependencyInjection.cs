@@ -53,6 +53,7 @@ public static class DependencyInjection
         services.AddScoped<IClubExamService, ClubExamService>();
         services.AddScoped<IClubWorkService, ClubWorkService>();
         services.AddScoped<IClubCalendarService, ClubCalendarService>();
+        services.AddScoped<IClubAnnouncementService, ClubAnnouncementService>();
         services.AddScoped<IClubWorkRetention, ClubWorkRetention>();
         services.AddScoped<IGroupRegistrationService, GroupRegistrationService>();
         services.AddScoped<IGroupRegistrationFormService, GroupRegistrationFormService>();

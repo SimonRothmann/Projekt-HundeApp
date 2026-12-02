@@ -43,7 +43,7 @@ public class KontoTabellenKopplungTests
         "ClubMembership.DecidedByUserId", "ClubRegistration.DecidedByUserId", "DogOwner.InvitedByUserId",
         "DogPause.CreatedByUserId", "DogHealthRecord.CreatedByUserId", "TrainingNote.UserId", "GroupRegistration.PaidByUserId",
         "GroupRegistrationAttendance.MarkedByUserId", "GroupTrainingExercise.CreatedByUserId",
-        "GroupTrainingSession.CreatedByUserId", "ClubEvent.CreatedByUserId", "GroupTrainingUnit.CreatedByUserId", "QuizQuestion.EditedByUserId",
+        "GroupTrainingSession.CreatedByUserId", "ClubEvent.CreatedByUserId", "ClubAnnouncement.CreatedByUserId", "GroupTrainingUnit.CreatedByUserId", "QuizQuestion.EditedByUserId",
         // Prüfungen des Vereins: Der Prüfungstag und das Ergebnis gehören dem Verein; beim Mitglied-Team lösen
         // sich Person, Hund und Ziel (ClubExamAnonymisierung) - das Ergebnis bleibt für die Vereinszahlen.
         "ClubExam.CreatedByUserId", "ClubExamEntry.ResultByUserId", "ClubExamEntry.MemberUserId",

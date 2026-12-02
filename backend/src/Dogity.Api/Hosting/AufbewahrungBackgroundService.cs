@@ -5,7 +5,7 @@ namespace Dogity.Api.Hosting;
 
 /// <summary>
 /// Entfernt jede Nacht um 03:30 Uhr Vereinszeit, was die Aufbewahrungsfristen hinter sich hat
-/// (<see cref="IAufbewahrungCleanup"/>: gelöschte GPS-Daten nach 30 Tagen, Benachrichtigungen nach 90).
+/// (<see cref="IAufbewahrungCleanup"/>: gelöschte GPS-Daten nach 30 Tagen, Benachrichtigungen nach 90, Mitteilungen nach 365).
 /// Bauart wie <see cref="PlanRegenerationBackgroundService"/> (nächster Lauf über <see cref="NaechsterLauf"/>),
 /// aber eine halbe Stunde später, damit sich beide nicht um die Datenbank streiten. Kein Lauf beim Start:
 /// Ein Deploy am Abend soll nicht auch noch aufräumen, und die Fristen sind in Tagen gerechnet.
@@ -41,8 +41,8 @@ public class AufbewahrungBackgroundService(
                 var cleanup = scope.ServiceProvider.GetRequiredService<IAufbewahrungCleanup>();
                 var ergebnis = await cleanup.CleanupAsync(timeProvider.GetUtcNow(), stoppingToken);
                 logger.LogInformation(
-                    "Aufräumen: {Faehrten} gelöschte Fährten und {Benachrichtigungen} Benachrichtigungen endgültig entfernt.",
-                    ergebnis.Faehrten, ergebnis.Benachrichtigungen);
+                    "Aufräumen: {Faehrten} gelöschte Fährten, {Benachrichtigungen} Benachrichtigungen und {Mitteilungen} Mitteilungen endgültig entfernt.",
+                    ergebnis.Faehrten, ergebnis.Benachrichtigungen, ergebnis.Mitteilungen);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {

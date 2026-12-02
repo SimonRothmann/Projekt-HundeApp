@@ -84,6 +84,9 @@ public static partial class Uebersetzung
         ["Verschoben: {titel} ist jetzt am {datum} um {zeit}."] = "Rescheduled: {titel} is now on {datum} at {zeit}.",
         ["Neuer Ort für {titel} am {datum}: {ort}."] = "New location for {titel} on {datum}: {ort}.",
         ["Für {titel} am {datum} ist kein Ort mehr eingetragen."] = "{titel} on {datum} no longer has a location.",
+        // Mitteilungen (ClubAnnouncementService)
+        ["Neue Mitteilung von {verein}: {titel}"] = "New announcement from {verein}: {titel}",
+        ["Neue Mitteilung für {gruppe}: {titel}"] = "New announcement for {gruppe}: {titel}",
         ["Neuer Prüfungstag im Verein {verein} am {datum}: {ordnungen}. Meldeschluss {datum2}."] = "New exam day at the club {verein} on {datum}: {ordnungen}. Registration closes {datum2}.",
         ["Neuer Prüfungstag im Verein {verein} am {datum}: {ordnungen}."] = "New exam day at the club {verein} on {datum}: {ordnungen}.",
         ["Neuer Prüfungstag im Verein {verein} am {datum}. Meldeschluss {datum2}."] = "New exam day at the club {verein} on {datum}. Registration closes {datum2}.",

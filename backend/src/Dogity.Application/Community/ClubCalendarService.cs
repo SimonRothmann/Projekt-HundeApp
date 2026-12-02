@@ -165,10 +165,15 @@ public class ClubCalendarService(IApplicationDbContext db, IGroupTrainingSchedul
         // Wer zugesagt hatte, plant mit dem Termin und erfährt es; ein vergangener Termin braucht keine Nachricht.
         if (termin.StartsAt > jetzt)
         {
-            var empfaenger = await db.ClubEventResponses
-                .Where(r => r.ClubEventId == eventId && r.IsAttending && r.UserId != userId)
-                .Select(r => r.UserId)
-                .ToListAsync(ct);
+            // Vorschau Vereinsleben: alle Vereinsleute außer denen, die schon abgesagt haben. Sonst nur die Zusager:innen.
+            var empfaenger = vorschau.Vereinsleben
+                ? await db.VereinsPersonenIds(clubId)
+                    .Where(id => id != userId && !db.ClubEventResponses.Any(r => r.ClubEventId == eventId && r.UserId == id && !r.IsAttending))
+                    .Distinct().ToListAsync(ct)
+                : await db.ClubEventResponses
+                    .Where(r => r.ClubEventId == eventId && r.IsAttending && r.UserId != userId)
+                    .Select(r => r.UserId)
+                    .ToListAsync(ct);
             var text = Meldung.Von("Der Vereinstermin {titel} am {datum} fällt aus.",
                 ("titel", termin.Title), ("datum", Vereinszeit.Tag(termin.StartsAt)));
             foreach (var id in empfaenger)

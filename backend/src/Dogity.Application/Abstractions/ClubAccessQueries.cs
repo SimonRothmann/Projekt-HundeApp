@@ -103,6 +103,10 @@ public static class ClubAccessQueries
     public static Task<bool> CanManageClubEventsAsync(this IApplicationDbContext db, Guid userId, Guid clubId, CancellationToken ct = default) =>
         HatRolleAsync(db, userId, clubId, ClubRollen.Vereinstermine, ct);
 
+    /// <summary>Ob jemand Mitteilungen an den ganzen Verein schreiben darf (Verwaltung).</summary>
+    public static Task<bool> CanWriteClubAnnouncementsAsync(this IApplicationDbContext db, Guid userId, Guid clubId, CancellationToken ct = default) =>
+        HatRolleAsync(db, userId, clubId, ClubRollen.Mitteilungen, ct);
+
     /// <summary>Ob jemand die Arbeitseinsätze und ihre Auswertung mit Namen lesen darf (Verwaltung, Vorstand).</summary>
     public static Task<bool> CanViewWorkEventsAsync(this IApplicationDbContext db, Guid userId, Guid clubId, CancellationToken ct = default) =>
         HatRolleAsync(db, userId, clubId, ClubRollen.ArbeitseinsaetzeLesen, ct);

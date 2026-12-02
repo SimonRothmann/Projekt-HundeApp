@@ -15,11 +15,19 @@ public static class Aufbewahrungsfristen
     /// <summary>Benachrichtigungen (Glocke), gelesen oder nicht: Tage nach dem Anlegen.</summary>
     public const int BenachrichtigungenTage = 90;
 
+    /// <summary>
+    /// Mitteilungen an Verein oder Gruppe, auch gelöschte: Tage nach dem Anlegen. Ein Vorschlag - die
+    /// Datenschutzerklärung nennt die Frist ab Dogity 2.0.
+    /// </summary>
+    public const int MitteilungenTage = 365;
+
     /// <summary>Was vor diesem Zeitpunkt gelöscht wurde, ist fällig.</summary>
     public static DateTimeOffset GrenzeGeloeschteGpsDaten(DateTimeOffset jetzt) => jetzt.AddDays(-GeloeschteGpsDatenTage);
 
     /// <summary>Was vor diesem Zeitpunkt angelegt wurde, ist fällig.</summary>
     public static DateTimeOffset GrenzeBenachrichtigungen(DateTimeOffset jetzt) => jetzt.AddDays(-BenachrichtigungenTage);
+
+    public static DateTimeOffset GrenzeMitteilungen(DateTimeOffset jetzt) => jetzt.AddDays(-MitteilungenTage);
 }
 
 /// <summary>
@@ -31,8 +39,8 @@ public interface IAufbewahrungCleanup
     Task<AufbewahrungErgebnis> CleanupAsync(DateTimeOffset? jetzt = null, CancellationToken ct = default);
 }
 
-/// <summary>Wie viele Fährten (die Punkte und Abläufe gehen mit) und Benachrichtigungen entfernt wurden.</summary>
-public record AufbewahrungErgebnis(int Faehrten, int Benachrichtigungen);
+/// <summary>Wie viele Fährten (die Punkte und Abläufe gehen mit), Benachrichtigungen und Mitteilungen entfernt wurden.</summary>
+public record AufbewahrungErgebnis(int Faehrten, int Benachrichtigungen, int Mitteilungen = 0);
 
 /// <inheritdoc />
 public class AufbewahrungCleanup(IApplicationDbContext db) : IAufbewahrungCleanup
@@ -49,7 +57,36 @@ public class AufbewahrungCleanup(IApplicationDbContext db) : IAufbewahrungCleanu
         var zeit = jetzt ?? DateTimeOffset.UtcNow;
         return new AufbewahrungErgebnis(
             await FaehrtenEntfernenAsync(Aufbewahrungsfristen.GrenzeGeloeschteGpsDaten(zeit), ct),
-            await BenachrichtigungenEntfernenAsync(Aufbewahrungsfristen.GrenzeBenachrichtigungen(zeit), ct));
+            await BenachrichtigungenEntfernenAsync(Aufbewahrungsfristen.GrenzeBenachrichtigungen(zeit), ct),
+            await MitteilungenEntfernenAsync(Aufbewahrungsfristen.GrenzeMitteilungen(zeit), ct));
+    }
+
+    private async Task<int> MitteilungenEntfernenAsync(DateTimeOffset grenze, CancellationToken ct)
+    {
+        var gesamt = 0;
+        while (true)
+        {
+            // Auch gelöschte: Die Frist läuft ab dem Anlegen.
+            var ids = await db.ClubAnnouncements.IgnoreQueryFilters()
+                .Where(a => a.CreatedAt < grenze)
+                .OrderBy(a => a.CreatedAt)
+                .Select(a => a.Id)
+                .Take(Portion)
+                .ToListAsync(ct);
+            if (ids.Count == 0) return gesamt;
+
+            var auswahl = db.ClubAnnouncements.IgnoreQueryFilters().Where(a => ids.Contains(a.Id));
+            if (db.UnterstuetztMassenbefehle)
+            {
+                await auswahl.ExecuteDeleteAsync(ct);
+            }
+            else
+            {
+                db.ClubAnnouncements.RemoveRange(await auswahl.ToListAsync(ct));
+                await db.SaveChangesAsync(ct);
+            }
+            gesamt += ids.Count;
+        }
     }
 
     private async Task<int> FaehrtenEntfernenAsync(DateTimeOffset grenze, CancellationToken ct)

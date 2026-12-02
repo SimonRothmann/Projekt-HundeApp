@@ -2016,6 +2016,26 @@ export type WartungshinweisAdmin = {
   geaendertAm: string | null;
 };
 
+// Mitteilungen an Verein oder Gruppe (ClubAnnouncementDto); groupId/groupName leer = ganzer Verein.
+export type Mitteilung = {
+  id: string;
+  title: string;
+  body: string;
+  isImportant: boolean;
+  createdAt: string;
+  groupId: string | null;
+  groupName: string | null;
+  /** Leer nach der Kontolöschung der Verfasser:in. */
+  authorName: string | null;
+  canDelete: boolean;
+};
+
+/** Wohin die Person schreiben darf (AnnouncementTargetsDto). */
+export type MitteilungsZiele = {
+  canWriteClub: boolean;
+  groups: { id: string; name: string }[];
+};
+
 // Vereinskalender (ClubCalendarEntryDto): nur Eckdaten, nach Zeit sortiert.
 export type KalenderArt = "gruppentermin" | "vereinstermin" | "pruefung" | "arbeitseinsatz";
 

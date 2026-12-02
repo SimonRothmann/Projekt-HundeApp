@@ -177,6 +177,7 @@ public static class DemoSzenarienSeeder
                 // Nach "Vereinsrollen": Dort entsteht Tina.
                 ("Junghunde", JunghundeAsync),
                 ("Vereinstermine", VereinstermineAsync),
+                ("Mitteilungen", MitteilungenAsync),
                 // Vor allem, was Lisa benachrichtigt: Die Meldung entsteht in ihrer Sprache.
                 ("Englisch", EnglischAsync),
                 ("Prüfungsziele", ZieleAsync),
@@ -367,6 +368,32 @@ public static class DemoSzenarienSeeder
                 else if (titel == "Mitgliederversammlung")
                     await dienst.RespondAsync(max.Id, club.Id, neu.Value!.Id, true, ct);
             }
+        }
+
+        // ---------------------------------------------------------------- a3) Mitteilungen
+
+        /// <summary>
+        /// Zwei Mitteilungen im Demo-Verein: eine vereinsweite der Verwaltung, eine von Tina an die Junghunde -
+        /// über denselben Dienst wie in der App, aber ohne Hinweise. Nur wenn der Verein noch keine hat (auch keine
+        /// gelöschte): Was ein Tester löscht, kommt nicht wieder; nach der Aufbewahrungsfrist beginnt es von vorn.
+        /// </summary>
+        private async Task MitteilungenAsync(CancellationToken ct)
+        {
+            if (await db.ClubAnnouncements.IgnoreQueryFilters().AnyAsync(a => a.ClubId == club.Id, ct)) return;
+
+            var dienst = services.GetRequiredService<IClubAnnouncementService>();
+            var verein = await dienst.CreateAsync(trainer.Id, club.Id, new SaveClubAnnouncementRequest(
+                null, "Platz am Samstag gesperrt", "Der Übungsplatz ist am Samstagvormittag wegen Mäharbeiten gesperrt. Das Training startet erst um 14 Uhr.", true), ct, hinweise: false);
+            if (!verein.Succeeded)
+                logger.LogWarning("Demo-Mitteilung an den Verein konnte nicht angelegt werden: {Fehler}", string.Join("; ", verein.Errors));
+
+            var tina = await userManager.FindByEmailAsync(TrainingEmail);
+            var gruppe = tina is null ? null : await db.Groups.FirstOrDefaultAsync(g => g.ClubId == club.Id && g.Name == JunghundeGruppenName, ct);
+            if (tina is null || gruppe is null) return;
+            var fuerGruppe = await dienst.CreateAsync(tina.Id, club.Id, new SaveClubAnnouncementRequest(
+                gruppe.Id, "Bitte Leckerlis mitbringen", "Am Donnerstag üben wir den Rückruf auf der Wiese - bringt bitte besonders gute Leckerlis und eine Schleppleine mit.", false), ct, hinweise: false);
+            if (!fuerGruppe.Succeeded)
+                logger.LogWarning("Demo-Mitteilung an die Junghunde konnte nicht angelegt werden: {Fehler}", string.Join("; ", fuerGruppe.Errors));
         }
 
         // ---------------------------------------------------------------- b) Prüfungsziele

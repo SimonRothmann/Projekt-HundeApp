@@ -86,6 +86,13 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
             .AsNoTracking()
             .ToListAsync(ct);
 
+        var mitteilungen = await db.ClubAnnouncements
+            .Where(a => a.CreatedByUserId == userId)
+            .OrderByDescending(a => a.CreatedAt)
+            .Select(a => new { Verein = a.Club!.Name, Gruppe = a.Group == null ? null : a.Group.Name, a.Title, a.Body, a.IsImportant, a.CreatedAt })
+            .AsNoTracking()
+            .ToListAsync(ct);
+
         var ziele = await db.Goals.Where(g => hundeIds.Contains(g.DogId)).AsNoTracking().ToListAsync(ct);
         var zielIds = ziele.Select(z => z.Id).ToList();
         var plaene = await db.TrainingPlans.Where(p => zielIds.Contains(p.GoalId)).AsNoTracking().ToListAsync(ct);
@@ -465,6 +472,9 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
             vereinstermine
                 .OrderByDescending(v => v.StartsAt)
                 .Select(v => new VereinsterminZusageExportDto(v.Verein, v.Title, v.StartsAt, v.IsAttending, v.RespondedAt))
+                .ToList(),
+            mitteilungen
+                .Select(m => new MitteilungExportDto(m.Verein, m.Gruppe, m.Title, m.Body, m.IsImportant, m.CreatedAt))
                 .ToList());
 
         return Result<AccountExportDto>.Success(export);
@@ -644,6 +654,9 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
                      .Where(s => s.CreatedByUserId == userId).ToListAsync(ct))
             s.CreatedByUserId = null;
         foreach (var x in await db.ClubEvents.IgnoreQueryFilters()
+                     .Where(x => x.CreatedByUserId == userId).ToListAsync(ct))
+            x.CreatedByUserId = null;
+        foreach (var x in await db.ClubAnnouncements.IgnoreQueryFilters()
                      .Where(x => x.CreatedByUserId == userId).ToListAsync(ct))
             x.CreatedByUserId = null;
         foreach (var x in await db.ClubExams.IgnoreQueryFilters()

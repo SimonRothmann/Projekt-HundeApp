@@ -20,6 +20,7 @@ import { Card } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { NaechsteTermine } from "@/components/verein/naechste-termine";
+import { Neuigkeiten } from "@/components/verein/neuigkeiten";
 import { MeineArbeitseinsaetzeKarte } from "@/components/arbeitseinsaetze/meine-karte";
 import { Werkzeug } from "@/components/trainer/werkzeug";
 
@@ -195,6 +196,8 @@ export default function VereinPage() {
       </div>
 
       <NaechsteTermine clubId={gewaehlt} />
+
+      <Neuigkeiten clubId={gewaehlt} vereinsname={verein.name} />
 
       {meineGruppen.length > 0 && (
         <section className="flex flex-col gap-3">
