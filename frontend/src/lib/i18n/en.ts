@@ -3557,6 +3557,7 @@ export const EN: Record<string, string> = {
   "{n} weitere Termine der Serie folgen.": "{n} more sessions of the series follow.",
   "Termine abgesagt.": "Sessions cancelled.",
   "Serie · {n} weitere": "Series · {n} more",
+  "Serie · 1 weiterer Termin": "Series · 1 more",
   "Serie · letzter Termin": "Series · last session",
   "Gruppenplan ansehen": "View group plan",
   "Gruppenplan": "Group plan",

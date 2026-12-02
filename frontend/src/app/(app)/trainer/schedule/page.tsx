@@ -448,7 +448,7 @@ export default function SchedulePage() {
             </div>
           </div>
           {s.seriesId && s.status === 0 && (
-            <p className="text-xs text-muted-foreground">{(s.seriesFollowingCount ?? 0) > 0 ? t("Serie · {n} weitere", { n: s.seriesFollowingCount ?? 0 }) : t("Serie · letzter Termin")}</p>
+            <p className="text-xs text-muted-foreground">{s.seriesFollowingCount === 1 ? t("Serie · 1 weiterer Termin") : (s.seriesFollowingCount ?? 0) > 0 ? t("Serie · {n} weitere", { n: s.seriesFollowingCount ?? 0 }) : t("Serie · letzter Termin")}</p>
           )}
           {s.location && <p className="flex items-center gap-1 text-xs text-muted-foreground"><MapPin className="size-3" />{s.location}</p>}
           {s.status === 0 && <SessionCounts termin={s} />}
