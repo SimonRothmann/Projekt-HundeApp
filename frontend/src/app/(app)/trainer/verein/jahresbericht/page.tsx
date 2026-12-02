@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import { Printer } from "lucide-react";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
@@ -11,7 +10,7 @@ import { ortsformat } from "@/lib/ortsformat";
 import { datumLang } from "@/lib/pruefungen";
 import type { ClubYearReport } from "@/lib/types";
 import { monatsLabel } from "@/lib/vereinsuebersicht";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 
 /** Bis Ende Februar fragt der Vorstand nach dem Vorjahr, danach nach dem laufenden Jahr. */
@@ -77,22 +76,14 @@ export default function JahresberichtPage() {
   const kopf = "px-1 py-1 text-right font-medium";
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-8 p-6 print:p-0">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-8">
       <div className="flex flex-col gap-3 print:hidden">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="min-w-0 text-2xl font-semibold tracking-tight [overflow-wrap:anywhere]">{t("Jahresbericht")}</h1>
-          <div className="flex flex-wrap gap-2">
-            <Link
-              href={`/trainer/verein?verein=${vereinId}`}
-              className={buttonVariants({ variant: "outline", className: "coarse:min-h-11" })}
-            >
-              {t("Zurück")}
-            </Link>
-            <Button onClick={() => window.print()} className="coarse:min-h-11">
-              <Printer className="size-4" />
-              {t("Drucken")}
-            </Button>
-          </div>
+          <Button onClick={() => window.print()} className="coarse:min-h-11">
+            <Printer className="size-4" />
+            {t("Drucken")}
+          </Button>
         </div>
         {jahre.length > 1 && (
           <div className="flex flex-wrap gap-2" role="group" aria-label={t("Jahr")}>
@@ -181,7 +172,7 @@ export default function JahresberichtPage() {
           <table className="w-full table-fixed text-sm hyphens-auto [overflow-wrap:anywhere]">
             <thead>
               <tr className="text-left text-xs text-muted-foreground">
-                <th scope="col" className="w-2/5 py-1 pr-2 font-medium">{t("Ordnung")}</th>
+                <th scope="col" className="w-1/4 py-1 pr-2 font-medium">{t("Ordnung")}</th>
                 <th scope="col" className={kopf}>{t("Teams")}</th>
                 <th scope="col" className={kopf}>{t("Bestanden")}</th>
                 <th scope="col" className={kopf}>{t("Nicht bestanden")}</th>
