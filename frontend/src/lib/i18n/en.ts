@@ -3320,9 +3320,6 @@ export const EN: Record<string, string> = {
   "Tipps, Neuerungen und Ayla": "Tips, updates and Ayla",
   "Neuigkeiten auch auf Instagram": "Updates on Instagram too",
   "Dogity ist jetzt auf Instagram: @dogityapp, mit Trainingstipps, Neuerungen und Ayla.": "Dogity is now on Instagram: @dogityapp, with training tips, updates and Ayla.",
-  // Fassung 1.12
-  "Jahresbericht für den Verein": "Annual report for the club",
-  "Für die Jahreshauptversammlung: Vorstand und Verwaltung finden in der Vereinsübersicht jetzt einen Jahresbericht zum Ausdrucken – Mitglieder, Gruppen, Termine und Prüfungen als Zahlen.": "For the annual general meeting: the board and administration now find an annual report to print in the club overview – members, groups, sessions and tests as figures.",
   "Jahresbericht": "Annual report",
   "Jahresbericht {jahr}": "Annual report {jahr}",
   "Der Jahresbericht konnte nicht geladen werden.": "The annual report could not be loaded.",

@@ -1,4 +1,6 @@
 using System.Text.Json;
+using Dogity.Api.Controllers;
+using Dogity.Api.Hosting;
 using Dogity.Application.Community;
 using Dogity.Application.Tests.TestSupport;
 using Dogity.Domain.Community;
@@ -178,5 +180,13 @@ public class ClubYearReportTests
         Assert.DoesNotContain("0123", json);
         Assert.DoesNotContain("@", json);
         Assert.DoesNotContain(w.Leitung.ToString(), json);
+    }
+
+    [Fact]
+    public void Jahresbericht_SchalterAus_DerControllerAntwortetMit404()
+    {
+        // Betreiber 2.12.: Der Jahresbericht kommt mit 2.0, nicht vorab.
+        Assert.NotEmpty(typeof(ClubsController).GetMethod(nameof(ClubsController.GetYearReport))!
+            .GetCustomAttributes(typeof(VorschauVereinslebenAttribute), inherit: true));
     }
 }

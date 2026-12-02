@@ -53,17 +53,6 @@ export const NACHTRAEGLICH_BIS = "0.9";
 
 export const VERSIONSHINWEISE: Versionshinweis[] = [
   {
-    version: "1.12",
-    datum: "2026-12-02",
-    titel: uebersetzbar("Jahresbericht für den Verein"),
-    aenderungen: [
-      {
-        art: "neu",
-        text: uebersetzbar("Für die Jahreshauptversammlung: Vorstand und Verwaltung finden in der Vereinsübersicht jetzt einen Jahresbericht zum Ausdrucken – Mitglieder, Gruppen, Termine und Prüfungen als Zahlen."),
-      },
-    ],
-  },
-  {
     version: "1.11",
     datum: "2026-11-30",
     titel: uebersetzbar("Jagd und Schweißfährte"),

@@ -1,3 +1,4 @@
+using Dogity.Api.Hosting;
 using Dogity.Application.Community;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -215,8 +216,9 @@ public class ClubsController(
     public async Task<ActionResult<ClubOverviewDto>> GetOverview(Guid id, CancellationToken ct) =>
         FromResult(await overview.GetOverviewAsync(CurrentUserId, IsAdmin, id, ct));
 
-    /// <summary>Jahresbericht für die Jahreshauptversammlung - nur Summen, für Vorstand und Verwaltung.</summary>
+    /// <summary>Jahresbericht für die Jahreshauptversammlung - nur Summen, für Vorstand und Verwaltung. Kommt mit 2.0 (Vorschau Vereinsleben).</summary>
     [HttpGet("{id:guid}/overview/year/{year:int}")]
+    [VorschauVereinsleben]
     public async Task<ActionResult<ClubYearReportDto>> GetYearReport(Guid id, int year, CancellationToken ct) =>
         FromResult(await overview.GetYearReportAsync(CurrentUserId, IsAdmin, id, year, ct));
 

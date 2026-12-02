@@ -11,6 +11,7 @@ import { ortsformat } from "@/lib/ortsformat";
 import type { ClubOverview, ClubOverviewMember } from "@/lib/types";
 import { filtereMitglieder, mitgliedName, monatsLabel } from "@/lib/vereinsuebersicht";
 import { rollenVon, ROLLEN } from "@/lib/vereinsrollen";
+import { useVorschauVereinsleben } from "@/lib/system-features";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -31,6 +32,7 @@ export function ClubOverviewSection({ clubId }: { clubId: string }) {
   const t = useT();
   const sprache = useSprache();
   const ort = ortsformat(sprache);
+  const vorschau = useVorschauVereinsleben();
   const [uebersicht, setUebersicht] = useState<ClubOverview | null>(null);
   const [mitglieder, setMitglieder] = useState<ClubOverviewMember[] | null>(null);
   const [fehler, setFehler] = useState(false);
@@ -75,13 +77,16 @@ export function ClubOverviewSection({ clubId }: { clubId: string }) {
         <p className="text-sm text-muted-foreground">
           {t("Nur Zahlen des Vereins und die Mitgliederliste mit Namen und Gruppen - keine Trainingsdaten, keine E-Mail-Adressen.")}
         </p>
-        <Link
-          href={`/trainer/verein/jahresbericht?verein=${clubId}`}
-          className={buttonVariants({ variant: "outline", size: "sm", className: "mt-1 self-start coarse:min-h-11" })}
-        >
-          <FileText className="size-4" aria-hidden />
-          {t("Jahresbericht")}
-        </Link>
+        {/* Der Jahresbericht kommt mit 2.0 (Betreiber 2.12.). */}
+        {vorschau && (
+          <Link
+            href={`/trainer/verein/jahresbericht?verein=${clubId}`}
+            className={buttonVariants({ variant: "outline", size: "sm", className: "mt-1 self-start coarse:min-h-11" })}
+          >
+            <FileText className="size-4" aria-hidden />
+            {t("Jahresbericht")}
+          </Link>
+        )}
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
         {fehler ? (
