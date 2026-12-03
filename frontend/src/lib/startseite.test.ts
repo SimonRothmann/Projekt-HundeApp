@@ -145,7 +145,7 @@ describe("zielAufteilung", () => {
     expect(ohneZiel).toEqual([]);
     expect(karten).toHaveLength(1);
     expect(karten[0].tage).toBe(94);
-    expect(karten[0].fortschritt).toEqual({ woche: 1, geplant: 3, erledigt: 1 });
+    expect(karten[0].fortschritt).toEqual({ woche: 1, geplant: 3, erledigt: 1, anteile: [1, 0, 0] });
     expect(karten[0].offen.map((i) => i.id)).toEqual(["b", "c"]);
     expect(karten[0].bh).toBe(false);
     expect(karten[0].weitereZiele).toBe(0);

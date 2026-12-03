@@ -349,6 +349,37 @@ public class GroupTrainingSessionResponseTests
     }
 
     [Fact]
+    public async Task TerminLoeschen_Geplant_BenachrichtigtWieAbsagen()
+    {
+        var s = await AufbauenAsync();
+        var anna = await MitgliedAsync(s, "Anna");
+        var carla = await MitgliedAsync(s, "Carla");
+        await s.Dienst.RespondAsync(anna, s.TerminId, true);
+        s.Meldungen.Created.Clear();
+
+        Assert.True((await s.Dienst.DeleteSessionAsync(s.Trainer, s.TerminId)).Succeeded);
+
+        var meldung = Assert.Single(s.Meldungen.Created);
+        Assert.Equal(anna, meldung.UserId);
+        Assert.EndsWith(" fällt aus.", meldung.Message);
+        Assert.DoesNotContain(s.Meldungen.Created, m => m.UserId == carla);
+    }
+
+    [Fact]
+    public async Task TerminLoeschen_SchonAbgesagt_KeinZweiterHinweis()
+    {
+        var s = await AufbauenAsync();
+        var anna = await MitgliedAsync(s, "Anna");
+        await s.Dienst.RespondAsync(anna, s.TerminId, true);
+        await s.Dienst.CancelSessionAsync(s.Trainer, s.TerminId);
+        s.Meldungen.Created.Clear();
+
+        await s.Dienst.DeleteSessionAsync(s.Trainer, s.TerminId);
+
+        Assert.Empty(s.Meldungen.Created);
+    }
+
+    [Fact]
     public async Task TerminAbsagen_ZugesagtHattenUndAusgetreten_BekommtNichts()
     {
         var s = await AufbauenAsync();

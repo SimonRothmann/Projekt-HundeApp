@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { api } from "@/lib/api";
 
 /**
@@ -31,32 +31,55 @@ function ladeFeatures(): Promise<SystemFeatures> {
   return abruf;
 }
 
-/**
- * Die Fähigkeiten des Servers; null, solange sie nicht da sind (oder der Abruf
- * scheiterte). Aufrufer verhalten sich in dem Fall wie "nichts eingerichtet" -
- * lieber eine Funktion weniger anbieten als eine versprechen, die nicht läuft.
- */
-export function useSystemFeatures(): SystemFeatures | null {
-  const [features, setFeatures] = useState<SystemFeatures | null>(null);
+// Der zuletzt bekannte Stand, auch über das Neuladen hinweg (localStorage):
+// Sonst startete jede Seite mit "nichts eingerichtet" und schaltete erst nach
+// der Antwort um - die untere Leiste sprang dann von "Trainer" auf "Verein".
+const SCHLUESSEL = "dogity_system_features";
+let bekannt: SystemFeatures | null | undefined;
+const hoerer = new Set<() => void>();
 
-  useEffect(() => {
-    let abgebrochen = false;
-    ladeFeatures()
-      .then((f) => {
-        if (!abgebrochen) setFeatures(f);
-      })
-      .catch(() => {
-        // Bleibt bei null.
-      });
-    return () => {
-      abgebrochen = true;
-    };
-  }, []);
-
-  return features;
+function stand(): SystemFeatures | null {
+  if (bekannt === undefined) {
+    try {
+      bekannt = JSON.parse(localStorage.getItem(SCHLUESSEL) ?? "null") as SystemFeatures | null;
+    } catch {
+      bekannt = null;
+    }
+  }
+  return bekannt;
 }
 
-/** Ob die Vorschau "Vereinsleben" an ist; false, solange der Server nicht geantwortet hat (dann bleibt alles wie bisher). */
+function abonniere(hoeren: () => void) {
+  hoerer.add(hoeren);
+  ladeFeatures()
+    .then((f) => {
+      bekannt = f;
+      try {
+        localStorage.setItem(SCHLUESSEL, JSON.stringify(f));
+      } catch {
+        // Ohne Speicher (privater Modus) gilt der Stand nur bis zum Neuladen.
+      }
+      hoerer.forEach((h) => h());
+    })
+    .catch(() => {
+      // Bleibt beim zuletzt bekannten Stand.
+    });
+  return () => {
+    hoerer.delete(hoeren);
+  };
+}
+
+/**
+ * Die Fähigkeiten des Servers: der zuletzt bekannte Stand, bis die Antwort da
+ * ist; null, solange nie einer kam (und beim Vorab-Rendern auf dem Server).
+ * Aufrufer verhalten sich bei null wie "nichts eingerichtet" - lieber eine
+ * Funktion weniger anbieten als eine versprechen, die nicht läuft.
+ */
+export function useSystemFeatures(): SystemFeatures | null {
+  return useSyncExternalStore(abonniere, stand, () => null);
+}
+
+/** Ob die Vorschau "Vereinsleben" an ist; false, solange kein Stand bekannt ist (dann bleibt alles wie bisher). */
 export function useVorschauVereinsleben(): boolean {
   return useSystemFeatures()?.vorschauVereinsleben === true;
 }

@@ -130,7 +130,7 @@ function KompaktKnopf({ icon: Icon, text, name, onClick }: { icon: LucideIcon; t
   );
 }
 
-/** Eine ganze Zeile als Knopf - für genau einen Hund. */
+/** Eine ganze Zeile als Knopf - für genau einen Hund. Ohne Rundung: Die Trennlinie von divide-y sitzt am Knopf selbst und bog sich sonst an den Enden hoch. */
 function Zeile({
   icon: Icon,
   titel,
@@ -149,7 +149,7 @@ function Zeile({
       type="button"
       onClick={onWaehle}
       aria-haspopup="dialog"
-      className={`group flex min-h-11 w-full min-w-0 items-center gap-3 rounded-lg text-left ${ABSTAND}`}
+      className={`group flex min-h-11 w-full min-w-0 items-center gap-3 text-left ${ABSTAND}`}
     >
       <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary-text ring-1 ring-primary/20">
         <Icon className="size-5" />

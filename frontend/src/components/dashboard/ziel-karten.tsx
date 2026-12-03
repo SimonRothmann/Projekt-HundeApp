@@ -12,7 +12,6 @@ import { ZieldatumHinweis } from "@/components/dogs/zieldatum-hinweis";
 import { pruefungsName } from "@/lib/pruefung";
 import { pausenZeile } from "@/lib/pausen";
 import type { AbgelaufenesZiel, ZielKartenEintrag } from "@/lib/startseite";
-import { cn } from "@/lib/utils";
 import { useSprache, useT } from "@/lib/i18n";
 import { planItemName } from "@/lib/trainingsplan";
 
@@ -116,11 +115,10 @@ function ZielKarte({
               })}
             </span>
             <span className="flex min-w-0 flex-1 gap-1" aria-hidden>
-              {Array.from({ length: fortschritt.geplant }, (_, i) => (
-                <span
-                  key={i}
-                  className={cn("h-1.5 min-w-0 flex-1 rounded-full", i < fortschritt.erledigt ? "bg-primary" : "bg-primary/15")}
-                />
+              {fortschritt.anteile.map((anteil, i) => (
+                <span key={i} className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-primary/15">
+                  <span className="block h-full rounded-full bg-primary" style={{ width: `${anteil * 100}%` }} />
+                </span>
               ))}
             </span>
           </div>

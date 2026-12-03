@@ -21,11 +21,11 @@ export function RechtlicheLinks({ className }: { className?: string }) {
   const t = useT();
 
   return (
-    <p className={cn("flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-muted-foreground", className)}>
-      <Link href="/impressum" className="transition-colors hover:text-foreground">
+    <p className={cn("flex flex-wrap justify-center gap-x-4 text-xs text-muted-foreground", className)}>
+      <Link href="/impressum" className="inline-flex min-h-11 items-center transition-colors hover:text-foreground">
         {t("Impressum")}
       </Link>
-      <Link href="/datenschutz" className="transition-colors hover:text-foreground">
+      <Link href="/datenschutz" className="inline-flex min-h-11 items-center transition-colors hover:text-foreground">
         {t("Datenschutz")}
       </Link>
     </p>

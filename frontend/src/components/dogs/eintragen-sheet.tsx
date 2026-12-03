@@ -217,6 +217,13 @@ function EintragenInhalt({
   const [offeneDetails, setOffeneDetails] = useState<ReadonlySet<string>>(new Set());
   const [ansicht, setAnsicht] = useState<Ansicht>("haupt");
   const [mehrOffen, setMehrOffen] = useState(false);
+  // Wenig Höhe (kleines Telefon, große Schrift): Der feste Fuß nähme fast die Hälfte
+  // ein. Dann rollen Uhrzeit, Ort, Dauer und "Mehr" mit dem Inhalt, nur "Speichern"
+  // bleibt fest. Einmal beim Öffnen gemessen: Die Tastatur verkleinert die Höhe
+  // später, und ein Umschalten mitten im Tippen nähme dem Dauer-Feld den Fokus.
+  const [wenigHoehe] = useState(
+    () => typeof window !== "undefined" && window.innerHeight / parseFloat(getComputedStyle(document.documentElement).fontSize) < 32,
+  );
   const [verfassung, setVerfassung] = useState<DogCondition | null>(null);
   const [notiz, setNotiz] = useState("");
   const [speichert, setSpeichert] = useState(false);
@@ -490,7 +497,8 @@ function EintragenInhalt({
       </SheetHeader>
       {verwerfenFrage && (
         <div role="alert" className="flex shrink-0 flex-wrap items-center gap-2 px-4 pb-2">
-          <p className="min-w-0 flex-1 text-sm font-medium">{t("Entwurf verwerfen?")}</p>
+          {/* Ohne min-w-0: Sonst schrumpft die Frage bei großer Schrift auf null und läuft in die Knöpfe; so rutschen die Knöpfe in die nächste Zeile. */}
+          <p className="flex-1 text-sm font-medium">{t("Entwurf verwerfen?")}</p>
           <Button type="button" variant="ghost" className="min-h-11" onClick={() => setVerwerfenFrage(false)} autoFocus>
             {t("Weiter bearbeiten")}
           </Button>
@@ -580,6 +588,22 @@ function EintragenInhalt({
     );
   }
 
+  const fuss = {
+    dauer,
+    dauerLaedt,
+    onDauer: setDauerWahl,
+    kontext,
+    hatOrt,
+    standortLaeuft: standort.laeuft,
+    onOrtBearbeiten: () => setAnsicht("ort"),
+    onStandort: standort.ermitteln,
+    mehrOffen,
+    onMehr: () => setMehrOffen((offen) => !offen),
+    anzahl,
+    speichert,
+    onSpeichern: speichern,
+  };
+
   return (
     <>
       {titel}
@@ -637,6 +661,7 @@ function EintragenInhalt({
               />
             </div>
           )}
+          {wenigHoehe && <EintragenFuss {...fuss} nur="kontext" />}
         </div>
 
         {/* Kein Sperren: In einer Pause ist leichtes Training oder Physio üblich. Nur ein Hinweis. */}
@@ -818,21 +843,7 @@ function EintragenInhalt({
         )}
       </div>
 
-      <EintragenFuss
-        dauer={dauer}
-        dauerLaedt={dauerLaedt}
-        onDauer={setDauerWahl}
-        kontext={kontext}
-        hatOrt={hatOrt}
-        standortLaeuft={standort.laeuft}
-        onOrtBearbeiten={() => setAnsicht("ort")}
-        onStandort={standort.ermitteln}
-        mehrOffen={mehrOffen}
-        onMehr={() => setMehrOffen((offen) => !offen)}
-        anzahl={anzahl}
-        speichert={speichert}
-        onSpeichern={speichern}
-      />
+      <EintragenFuss {...fuss} nur={wenigHoehe ? "speichern" : undefined} />
     </>
   );
 }

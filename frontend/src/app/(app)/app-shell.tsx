@@ -38,12 +38,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {/* Dekorativer Aurora-Schein oben, hinter dem Inhalt (z-0), fading zu
             transparent - kein eigener Platzbedarf, kein horizontaler Scroll. */}
         <div aria-hidden className="aurora pointer-events-none absolute inset-x-0 top-0 z-0 h-72 print:hidden" />
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-border/60 bg-background/70 px-4 py-3 backdrop-blur-md md:hidden print:hidden">
-          <div className="flex items-center gap-2">
+        {/* Bei sehr großer Schrift (200 %) passen Name, TEST-Zeichen, Glocke und
+            Theme nicht mehr in 375 px: Links wird abgeschnitten statt die Seite
+            waagrecht zu verbreitern. */}
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-border/60 bg-background/70 px-4 py-3 backdrop-blur-md md:hidden print:hidden">
+          <div className="flex min-w-0 items-center gap-2 overflow-hidden">
             <span className="text-gradient text-lg font-bold tracking-tight">Dogity</span>
             <EnvBadge />
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex shrink-0 items-center gap-1">
             <NotificationBell />
             <ThemeToggle />
           </div>

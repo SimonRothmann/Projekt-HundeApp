@@ -97,14 +97,24 @@ describe("wochenFortschritt", () => {
       item({ id: "d", weekNumber: 2, completedCount: 2, isComplete: true }),
     ]);
 
-    expect(wochenFortschritt(g, START + 8 * TAG)).toEqual({ woche: 2, geplant: 3, erledigt: 2 });
+    expect(wochenFortschritt(g, START + 8 * TAG)).toEqual({ woche: 2, geplant: 3, erledigt: 2, anteile: [1, 1, 0] });
   });
 
   it("meldet alles erledigt, wenn keine Übung mehr offen ist - dort, wo 'Diese Woche' nichts mehr zeigt", () => {
     const g = ziel([item({ id: "a", weekNumber: 1, completedCount: 2, isComplete: true })]);
 
     expect(offeneWochenziele(g, START)).toBeNull();
-    expect(wochenFortschritt(g, START)).toEqual({ woche: 1, geplant: 1, erledigt: 1 });
+    expect(wochenFortschritt(g, START)).toEqual({ woche: 1, geplant: 1, erledigt: 1, anteile: [1] });
+  });
+
+  it("zeigt nach der ersten Wiederholung einen Anteil, obwohl noch keine Übung erledigt ist", () => {
+    const g = ziel([
+      item({ id: "a", weekNumber: 1, repetitionsTarget: 3 }),
+      item({ id: "b", weekNumber: 1, repetitionsTarget: 3, completedCount: 1 }),
+      item({ id: "c", weekNumber: 1, repetitionsTarget: 2, completedCount: 5 }),
+    ]);
+
+    expect(wochenFortschritt(g, START)).toEqual({ woche: 1, geplant: 3, erledigt: 0, anteile: [1, 1 / 3, 0] });
   });
 
   it("meint dieselbe Woche wie 'Diese Woche'", () => {

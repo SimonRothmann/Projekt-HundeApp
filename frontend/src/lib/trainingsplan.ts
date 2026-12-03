@@ -325,13 +325,19 @@ export function offeneWochenziele(
 export function wochenFortschritt(
   goal: Goal,
   jetzt: number = Date.now(),
-): { woche: number; geplant: number; erledigt: number } | null {
+): { woche: number; geplant: number; erledigt: number; anteile: number[] } | null {
   const laufend = uebungenDerLaufendenWoche(goal, jetzt);
   if (!laufend || laufend.uebungen.length === 0) return null;
   return {
     woche: laufend.woche,
     geplant: laufend.uebungen.length,
     erledigt: laufend.uebungen.filter((item) => item.isComplete).length,
+    // Je Übung, wie weit sie ist (1 = erledigt), die weitesten zuerst: Der Balken
+    // wächst schon mit der ersten Wiederholung - "0/4" allein sah nach dem
+    // ersten Training aus, als hätte es nichts gezählt.
+    anteile: laufend.uebungen
+      .map((item) => (item.isComplete ? 1 : Math.min(1, item.completedCount / Math.max(1, item.repetitionsTarget))))
+      .sort((a, b) => b - a),
   };
 }
 

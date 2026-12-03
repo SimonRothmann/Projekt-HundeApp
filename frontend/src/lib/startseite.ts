@@ -82,7 +82,7 @@ export type ZielKartenEintrag = {
   /** Tage bis zur Prüfung (0 = heute); nie negativ, denn abgelaufene Ziele bekommen keine Karte. */
   tage: number;
   /** Stand der laufenden Woche; null ohne geplante Übung (Pause, leerer Plan). */
-  fortschritt: { woche: number; geplant: number; erledigt: number } | null;
+  fortschritt: { woche: number; geplant: number; erledigt: number; anteile: number[] } | null;
   /** Die noch offenen Übungen der laufenden Woche; leer, wenn alles erledigt ist. */
   offen: TrainingPlanItem[];
   /** Wie viele weitere laufende Ziele der Hund hat (die Karte zeigt nur das nächste). */

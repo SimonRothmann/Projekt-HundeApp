@@ -253,6 +253,15 @@ public class GroupTrainingScheduleService(IApplicationDbContext db, IUserLookupS
         session.UpdatedAt = jetzt;
         await db.SaveChangesAsync(ct);
 
+        await HinweisAusfallAsync(session, userId, jetzt, ct);
+        return Result.Success();
+    }
+
+    /// <summary>
+    /// "Das Training … fällt aus." - beim Absagen und beim Löschen eines geplanten Termins.
+    /// </summary>
+    private async Task HinweisAusfallAsync(GroupTrainingSession session, Guid userId, DateTimeOffset jetzt, CancellationToken ct)
+    {
         // Wer zugesagt hatte, plant mit dem Termin - und erfährt es, statt vor
         // verschlossener Tür zu stehen. Ein schon vergangener Termin braucht
         // keine Nachricht mehr; ebenso nicht, wer nicht mehr in der Gruppe ist.
@@ -260,7 +269,7 @@ public class GroupTrainingScheduleService(IApplicationDbContext db, IUserLookupS
         {
             // Vorschau Vereinsleben: die ganze Gruppe erfährt es, wer schon abgesagt hat nicht. Sonst nur die Zusager:innen.
             var antworten = await db.GroupTrainingSessionResponses
-                .Where(r => r.GroupTrainingSessionId == sessionId)
+                .Where(r => r.GroupTrainingSessionId == session.Id)
                 .Select(r => new { r.UserId, r.IsAttending })
                 .ToListAsync(ct);
             var ausgenommen = antworten.Where(r => !r.IsAttending).Select(r => r.UserId).ToList();
@@ -277,17 +286,20 @@ public class GroupTrainingScheduleService(IApplicationDbContext db, IUserLookupS
             foreach (var id in empfaenger.Where(id => id != userId))
                 await notifications.CreateAsync(id, text, "/", ct);
         }
-        return Result.Success();
     }
 
     public async Task<Result> DeleteSessionAsync(Guid userId, Guid sessionId, CancellationToken ct = default)
     {
         var session = await db.GroupTrainingSessions
-            .Include(s => s.Items).Include(s => s.Trainers)
+            .Include(s => s.Group).Include(s => s.Items).Include(s => s.Trainers)
             .FirstOrDefaultAsync(s => s.Id == sessionId, ct);
         if (session is null || !await KannTerminVerwaltenAsync(userId, session, ct))
             return Result.NotFound("Termin nicht gefunden.");
         var now = DateTimeOffset.UtcNow;
+        // Gelöscht ist für die Gruppe dasselbe wie abgesagt; ein schon abgesagter Termin hatte seinen Hinweis.
+        // Vor dem Löschen: Danach blendet der Filter die Zu- und Absagen des Termins aus.
+        if (session.Status == GroupTrainingSessionStatus.Planned)
+            await HinweisAusfallAsync(session, userId, now, ct);
         session.DeletedAt = now;
         foreach (var i in session.Items) i.DeletedAt = now;
         foreach (var t in session.Trainers) t.DeletedAt = now;
