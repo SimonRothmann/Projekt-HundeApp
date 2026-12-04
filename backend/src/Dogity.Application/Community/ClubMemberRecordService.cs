@@ -12,22 +12,46 @@ namespace Dogity.Application.Community;
 /// Familie. Die Liste führt Konten mit Mitgliedschaft und Personen ohne Konto zusammen; ein Datensatz hängt am
 /// Konto oder trägt selbst den Namen. Das Ende der Dogity-Mitgliedschaft löscht den Datensatz (siehe
 /// <see cref="ClubMemberRecordCleanup"/>) - die Verwaltung kann die Person dann als "ohne Konto" neu anlegen.
-/// Keine E-Mail-Adressen: Auch der Vorstand liest mit.
+/// Keine E-Mail-Adressen: Auch der Vorstand liest mit. Teil B: Notiz der Verwaltung, "Beitrag bezahlt" je Jahr
+/// (<see cref="ClubMemberFee"/>, nur der Haken) und der Import von CSV-Zeilen.
 /// </summary>
 public class ClubMemberRecordService(IApplicationDbContext db, IUserLookupService userLookup, TimeProvider timeProvider) : IClubMemberRecordService
 {
     // ---------- Lesen ----------
 
-    public async Task<Result<IReadOnlyList<ClubMemberListItemDto>>> GetListAsync(Guid userId, Guid clubId, CancellationToken ct = default)
+    public async Task<Result<IReadOnlyList<ClubMemberListItemDto>>> GetListAsync(Guid userId, Guid clubId, int? year = null, CancellationToken ct = default)
     {
         if (!await db.CanManageMembersAsync(userId, clubId, ct) && !await db.CanViewClubOverviewAsync(userId, clubId, ct))
             return Result<IReadOnlyList<ClubMemberListItemDto>>.NotFound("Verein nicht gefunden.");
-        return Result<IReadOnlyList<ClubMemberListItemDto>>.Success(await BaueListeAsync(clubId, ct));
+        var jahr = year ?? LaufendesJahr;
+        var jahrFehler = PruefeJahr(jahr);
+        if (jahrFehler is not null) return Result<IReadOnlyList<ClubMemberListItemDto>>.Failure(jahrFehler);
+        return Result<IReadOnlyList<ClubMemberListItemDto>>.Success(await BaueListeAsync(clubId, jahr, ct));
     }
 
-    private async Task<IReadOnlyList<ClubMemberListItemDto>> BaueListeAsync(Guid clubId, CancellationToken ct)
+    private int LaufendesJahr => Vereinszeit.Tag(timeProvider.GetUtcNow()).Year;
+
+    /// <summary>Beiträge gibt es von 2000 bis zum nächsten Jahr (im Dezember wird schon für das folgende Jahr abgerechnet).</summary>
+    private string? PruefeJahr(int jahr)
+    {
+        var bis = LaufendesJahr + 1;
+        return jahr < 2000 || jahr > bis ? $"Das Jahr muss zwischen 2000 und {bis} liegen." : null;
+    }
+
+    /// <summary>
+    /// Der Beitragsstatus: nicht aktiv (Eintritt nach dem 31.12. oder Austritt vor dem 1.1. des Jahres; ohne Daten gilt aktiv),
+    /// über das Hauptmitglied (Angehörige), sonst bezahlt oder offen.
+    /// </summary>
+    private static string Beitragsstatus(ClubMemberRecord? satz, int jahr, bool bezahlt) =>
+        satz?.JoinedOn is { } ein && ein.Year > jahr || satz?.LeftOn is { } aus && aus.Year < jahr ? ClubFeeStatus.NotActive
+        : satz?.FamilyHeadId is not null ? ClubFeeStatus.ViaFamily
+        : bezahlt ? ClubFeeStatus.Paid
+        : ClubFeeStatus.Open;
+
+    private async Task<IReadOnlyList<ClubMemberListItemDto>> BaueListeAsync(Guid clubId, int jahr, CancellationToken ct)
     {
         var heute = Vereinszeit.Tag(timeProvider.GetUtcNow());
+        var bezahlt = (await db.ClubMemberFees.Where(f => f.Year == jahr && f.Record!.ClubId == clubId).Select(f => f.RecordId).ToListAsync(ct)).ToHashSet();
         var datensaetze = await db.ClubMemberRecords.Where(r => r.ClubId == clubId).AsNoTracking().ToListAsync(ct);
         var jeKonto = datensaetze.Where(r => r.UserId is not null).ToDictionary(r => r.UserId!.Value);
         // Wer zum Verein gehört (auch nur mit Rolle, etwa die Gründer:in) - dieselbe Definition wie bei den übrigen Vereinsfunktionen.
@@ -66,7 +90,9 @@ public class ClubMemberRecordService(IApplicationDbContext db, IUserLookupServic
                     kopf,
                     kopf is { } k && namen.TryGetValue(k, out var kopfName) ? kopfName : null,
                     groesse,
-                    satz?.LeftOn is { } weg && weg < heute);
+                    satz?.LeftOn is { } weg && weg < heute,
+                    satz?.Note,
+                    Beitragsstatus(satz, jahr, satz is not null && bezahlt.Contains(satz.Id)));
             })
             // Ohne Nachnamen (ein Konto ohne Angabe) zählt der Vorname.
             .OrderBy(i => i.LastName.Length > 0 ? i.LastName : i.FirstName, StringComparer.CurrentCultureIgnoreCase)
@@ -176,6 +202,227 @@ public class ClubMemberRecordService(IApplicationDbContext db, IUserLookupServic
         return Result.Success();
     }
 
+    // ---------- Beitrag ----------
+
+    public async Task<Result<ClubMemberListItemDto>> SetFeePaidAsync(Guid userId, Guid clubId, Guid recordId, int year, CancellationToken ct = default)
+    {
+        var satz = await LadeAsync(userId, clubId, recordId, ct);
+        return satz is null ? Result<ClubMemberListItemDto>.NotFound("Person nicht gefunden.") : await BeitragAsync(userId, satz, year, bezahlt: true, ct);
+    }
+
+    public async Task<Result<ClubMemberListItemDto>> RemoveFeeAsync(Guid userId, Guid clubId, Guid recordId, int year, CancellationToken ct = default)
+    {
+        var satz = await LadeAsync(userId, clubId, recordId, ct);
+        return satz is null ? Result<ClubMemberListItemDto>.NotFound("Person nicht gefunden.") : await BeitragAsync(userId, satz, year, bezahlt: false, ct);
+    }
+
+    public async Task<Result<ClubMemberListItemDto>> SetAccountFeePaidAsync(Guid userId, Guid clubId, Guid accountUserId, int year, CancellationToken ct = default)
+    {
+        if (!await db.CanManageMembersAsync(userId, clubId, ct) || !await db.GehoertZumVereinAsync(accountUserId, clubId, ct))
+            return Result<ClubMemberListItemDto>.NotFound("Mitglied nicht gefunden.");
+        var jahrFehler = PruefeJahr(year);
+        if (jahrFehler is not null) return Result<ClubMemberListItemDto>.Failure(jahrFehler);
+
+        var satz = await db.ClubMemberRecords.FirstOrDefaultAsync(r => r.ClubId == clubId && r.UserId == accountUserId, ct);
+        if (satz is null)
+        {
+            satz = new ClubMemberRecord { ClubId = clubId, UserId = accountUserId, CreatedByUserId = userId };
+            db.ClubMemberRecords.Add(satz);
+        }
+        return await BeitragAsync(userId, satz, year, bezahlt: true, ct);
+    }
+
+    /// <summary>Setzt oder nimmt zurück; "bezahlt" gibt es nur beim Hauptmitglied bzw. bei Einzelpersonen. Der Satz darf neu sein (noch nicht gespeichert).</summary>
+    private async Task<Result<ClubMemberListItemDto>> BeitragAsync(Guid userId, ClubMemberRecord satz, int jahr, bool bezahlt, CancellationToken ct)
+    {
+        var jahrFehler = PruefeJahr(jahr);
+        if (jahrFehler is not null) return Result<ClubMemberListItemDto>.Failure(jahrFehler);
+        if (bezahlt && satz.FamilyHeadId is not null)
+            return Result<ClubMemberListItemDto>.Failure("Bei Angehörigen wird der Beitrag beim Hauptmitglied vermerkt.");
+
+        var zeile = await db.ClubMemberFees.FirstOrDefaultAsync(f => f.RecordId == satz.Id && f.Year == jahr, ct);
+        if (bezahlt && zeile is null)
+            db.ClubMemberFees.Add(new ClubMemberFee { RecordId = satz.Id, Year = jahr, PaidAt = timeProvider.GetUtcNow(), MarkedByUserId = userId });
+        else if (!bezahlt && zeile is not null)
+            db.ClubMemberFees.Remove(zeile);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (Exception ex) when (IstEindeutigerIndexVerletzt(ex))
+        {
+            return Result<ClubMemberListItemDto>.Failure("Das hat sich mit einer anderen Änderung überschnitten. Bitte versuche es noch einmal.");
+        }
+        return await ErgebnisAsync(satz.ClubId, i => i.RecordId == satz.Id, ct, jahr);
+    }
+
+    // ---------- Import ----------
+
+    public const int MaxImportZeilen = 2000;
+
+    /// <summary>
+    /// Eine Person beim Abgleich: ein vorhandener Datensatz, ein Konto ohne Datensatz oder eine im Lauf neu angelegte
+    /// Person. Gearbeitet wird auf dieser Kopie, damit die Vorschau (<c>DryRun</c>) dasselbe ergibt wie das Übernehmen und
+    /// Zeilen derselben Datei einander sehen (doppelte Nummer, zweimal derselbe Name) - gespeichert wird erst am Ende.
+    /// </summary>
+    private sealed class Person
+    {
+        public ClubMemberRecord? Satz;
+        public Guid? Konto;
+        public bool Angelegt;
+        public bool Geaendert;
+        /// <summary>Von einer früheren Zeile der Datei schon gemeint: Eine zweite Zeile mit derselben Nummer ist ein Fehler, über den Namen wird sie eine eigene Person.</summary>
+        public bool Beruehrt;
+        public string Vorname = "";
+        public string Nachname = "";
+        public string? Nummer;
+        public DateOnly? Eintritt;
+        public DateOnly? Austritt;
+
+        public bool HatDatensatz => Satz is not null || Angelegt;
+        public bool HatName(string vorname, string nachname) =>
+            string.Equals(Vorname.Trim(), vorname, StringComparison.OrdinalIgnoreCase) && string.Equals(Nachname.Trim(), nachname, StringComparison.OrdinalIgnoreCase);
+    }
+
+    public async Task<Result<ImportClubMembersResultDto>> ImportAsync(Guid userId, Guid clubId, ImportClubMembersRequest request, CancellationToken ct = default)
+    {
+        if (!await db.CanManageMembersAsync(userId, clubId, ct))
+            return Result<ImportClubMembersResultDto>.NotFound("Verein nicht gefunden.");
+        var zeilen = request.Rows ?? [];
+        if (zeilen.Count == 0) return Result<ImportClubMembersResultDto>.Failure("Die Datei enthält keine Zeilen.");
+        if (zeilen.Count > MaxImportZeilen)
+        {
+            var hoechstens = MaxImportZeilen;
+            return Result<ImportClubMembersResultDto>.Failure($"Höchstens {hoechstens} Zeilen auf einmal.");
+        }
+
+        var grenze = ClubWorkRetention.Grenze(Vereinszeit.Tag(timeProvider.GetUtcNow()));
+        var datensaetze = await db.ClubMemberRecords.Where(r => r.ClubId == clubId).ToListAsync(ct);
+        var mitglieder = await db.VereinsPersonenIds(clubId).ToListAsync(ct);
+        var konten = await userLookup.FindByIdsAsync(mitglieder, ct);
+
+        var personen = datensaetze
+            .Select(r => new Person
+            {
+                Satz = r, Konto = r.UserId, Vorname = r.FirstName ?? "", Nachname = r.LastName ?? "",
+                Nummer = r.MemberNumber, Eintritt = r.JoinedOn, Austritt = r.LeftOn,
+            })
+            .ToList();
+        // Namen der Konten kommen aus dem Konto (nicht aus dem Datensatz) und werden nie gespeichert.
+        foreach (var p in personen.Where(p => p.Konto is { } k && konten.ContainsKey(k)))
+            (p.Vorname, p.Nachname) = (konten[p.Konto!.Value].FirstName, konten[p.Konto!.Value].LastName);
+        personen.AddRange(mitglieder
+            .Where(id => konten.ContainsKey(id) && !datensaetze.Any(r => r.UserId == id))
+            .Select(id => new Person { Konto = id, Vorname = konten[id].FirstName, Nachname = konten[id].LastName }));
+
+        var ergebnisse = new List<ImportClubMemberRowResult>(zeilen.Count);
+        foreach (var zeile in zeilen)
+        {
+            var (status, meldung) = Abgleichen(zeile, personen, grenze);
+            ergebnisse.Add(new ImportClubMemberRowResult(status, meldung));
+        }
+
+        if (!request.DryRun)
+        {
+            foreach (var p in personen.Where(p => p.Geaendert || p.Angelegt))
+            {
+                var satz = p.Satz;
+                if (satz is null)
+                {
+                    satz = new ClubMemberRecord { ClubId = clubId, UserId = p.Konto, CreatedByUserId = userId };
+                    db.ClubMemberRecords.Add(satz);
+                }
+                else satz.UpdatedAt = timeProvider.GetUtcNow();
+                if (p.Konto is null)
+                {
+                    satz.FirstName = p.Vorname;
+                    satz.LastName = p.Nachname;
+                }
+                satz.MemberNumber = p.Nummer;
+                satz.JoinedOn = p.Eintritt;
+                satz.LeftOn = p.Austritt;
+            }
+            try
+            {
+                await db.SaveChangesAsync(ct);
+            }
+            catch (Exception ex) when (IstEindeutigerIndexVerletzt(ex))
+            {
+                return Result<ImportClubMembersResultDto>.Failure("Das hat sich mit einer anderen Änderung überschnitten. Bitte versuche es noch einmal.");
+            }
+        }
+
+        int Zahl(string status) => ergebnisse.Count(e => e.Status == status);
+        return Result<ImportClubMembersResultDto>.Success(new ImportClubMembersResultDto(
+            ergebnisse, Zahl(ClubImportStatus.New), Zahl(ClubImportStatus.Updated), Zahl(ClubImportStatus.Account),
+            Zahl(ClubImportStatus.Unchanged), Zahl(ClubImportStatus.Error)));
+    }
+
+    /// <summary>
+    /// Die Zeile einer Person zuordnen und, wenn sie stimmt, in der Arbeitskopie umsetzen. Reihenfolge: (1) gleiche Nummer,
+    /// (2) gleicher Name bei genau einer Person ohne Konto, (3) gleicher Name bei genau einem Konto - mit Datensatz wird
+    /// dieser ergänzt, ohne angelegt -, (4) sonst neue Person ohne Konto. Mehrdeutig ist ein Fehler. Leere Zellen lassen
+    /// den bisherigen Wert stehen.
+    /// </summary>
+    private static (string Status, string? Meldung) Abgleichen(ImportClubMemberRow zeile, List<Person> personen, DateOnly grenze)
+    {
+        static (string, string?) Fehler(string meldung) => (ClubImportStatus.Error, meldung);
+
+        var vorname = zeile.FirstName?.Trim() ?? "";
+        var nachname = zeile.LastName?.Trim() ?? "";
+        if (vorname.Length == 0) return Fehler("Der Vorname fehlt.");
+        if (nachname.Length == 0) return Fehler("Der Nachname fehlt.");
+        var zuLang = Textlaengen.ZuLang(vorname, Textlaengen.MitgliedsName, "Der Vorname")
+            ?? Textlaengen.ZuLang(nachname, Textlaengen.MitgliedsName, "Der Nachname")
+            ?? Textlaengen.ZuLang(zeile.MemberNumber, Textlaengen.Mitgliedsnummer, "Die Mitgliedsnummer");
+        if (zuLang is not null) return Fehler(zuLang);
+        var nummer = Texte.NullIfBlank(zeile.MemberNumber);
+
+        var ziel = nummer is null ? null : personen.FirstOrDefault(p => p.HatDatensatz && string.Equals(p.Nummer, nummer, StringComparison.OrdinalIgnoreCase));
+        if (ziel is { Beruehrt: true }) return Fehler("Diese Mitgliedsnummer kommt in der Datei mehrfach vor.");
+        if (ziel is null)
+        {
+            var ohneKonto = personen.Where(p => !p.Beruehrt && p.Konto is null && p.HatDatensatz && p.HatName(vorname, nachname)).ToList();
+            var mitKonto = personen.Where(p => !p.Beruehrt && p.Konto is not null && p.HatName(vorname, nachname)).ToList();
+            if (ohneKonto.Count > 1 || ohneKonto.Count == 0 && mitKonto.Count > 1)
+                return Fehler("Name mehrfach vorhanden – bitte mit Nummer.");
+            ziel = ohneKonto.Count == 1 ? ohneKonto[0] : mitKonto.Count == 1 ? mitKonto[0] : null;
+        }
+
+        var neueNummer = nummer ?? ziel?.Nummer;
+        var eintritt = zeile.JoinedOn ?? ziel?.Eintritt;
+        var austritt = zeile.LeftOn ?? ziel?.Austritt;
+        if (neueNummer is not null && personen.Any(p => p != ziel && p.HatDatensatz && string.Equals(p.Nummer, neueNummer, StringComparison.OrdinalIgnoreCase)))
+            return Fehler("Diese Mitgliedsnummer ist im Verein schon vergeben.");
+        if (eintritt is { } ein && austritt is { } aus && aus < ein)
+            return Fehler("Der Austritt darf nicht vor dem Eintritt liegen.");
+        if (ziel?.Konto is null && austritt is { } weg && weg < grenze)
+        {
+            var jahr = grenze.Year;
+            return Fehler($"Austritte vor dem Jahr {jahr} werden bei Personen ohne Konto nicht aufbewahrt.");
+        }
+
+        if (ziel is null)
+        {
+            personen.Add(new Person { Angelegt = true, Beruehrt = true, Vorname = vorname, Nachname = nachname, Nummer = neueNummer, Eintritt = eintritt, Austritt = austritt });
+            return (ClubImportStatus.New, null);
+        }
+
+        ziel.Beruehrt = true;
+        var anlegen = !ziel.HatDatensatz;
+        // Ein Konto ohne Datensatz bekommt nur dann einen, wenn die Zeile etwas mitbringt.
+        if (anlegen && neueNummer is null && eintritt is null && austritt is null) return (ClubImportStatus.Unchanged, null);
+        var gleich = !anlegen && ziel.Nummer == neueNummer && ziel.Eintritt == eintritt && ziel.Austritt == austritt
+            && (ziel.Konto is not null || (ziel.Vorname == vorname && ziel.Nachname == nachname));
+        if (gleich) return (ClubImportStatus.Unchanged, null);
+
+        if (ziel.Konto is null) (ziel.Vorname, ziel.Nachname) = (vorname, nachname);
+        (ziel.Nummer, ziel.Eintritt, ziel.Austritt) = (neueNummer, eintritt, austritt);
+        if (anlegen) ziel.Angelegt = true;
+        else ziel.Geaendert = true;
+        return (anlegen ? ClubImportStatus.Account : ClubImportStatus.Updated, null);
+    }
+
     // ---------- Hilfen ----------
 
     /// <summary>Der Datensatz des Vereins, wenn die Person schreiben darf (Mitgliederverwaltung, Verwaltung) - sonst null.</summary>
@@ -185,9 +432,9 @@ public class ClubMemberRecordService(IApplicationDbContext db, IUserLookupServic
         return await db.ClubMemberRecords.FirstOrDefaultAsync(r => r.Id == recordId && r.ClubId == clubId, ct);
     }
 
-    private async Task<Result<ClubMemberListItemDto>> ErgebnisAsync(Guid clubId, Func<ClubMemberListItemDto, bool> gesucht, CancellationToken ct)
+    private async Task<Result<ClubMemberListItemDto>> ErgebnisAsync(Guid clubId, Func<ClubMemberListItemDto, bool> gesucht, CancellationToken ct, int? jahr = null)
     {
-        var zeile = (await BaueListeAsync(clubId, ct)).FirstOrDefault(gesucht);
+        var zeile = (await BaueListeAsync(clubId, jahr ?? LaufendesJahr, ct)).FirstOrDefault(gesucht);
         return zeile is null
             ? Result<ClubMemberListItemDto>.NotFound("Person nicht gefunden.")
             : Result<ClubMemberListItemDto>.Success(zeile);
@@ -206,7 +453,8 @@ public class ClubMemberRecordService(IApplicationDbContext db, IUserLookupServic
         }
 
         var nummer = Texte.NullIfBlank(request.MemberNumber);
-        var zuLang = Textlaengen.ZuLang(nummer, Textlaengen.Mitgliedsnummer, "Die Mitgliedsnummer");
+        var zuLang = Textlaengen.ZuLang(nummer, Textlaengen.Mitgliedsnummer, "Die Mitgliedsnummer")
+            ?? Textlaengen.ZuLang(request.Note, Textlaengen.MitgliedsNotiz, "Die Notiz");
         if (zuLang is not null) return zuLang;
         if (nummer is not null)
         {
@@ -248,6 +496,7 @@ public class ClubMemberRecordService(IApplicationDbContext db, IUserLookupServic
         satz.JoinedOn = request.JoinedOn;
         satz.LeftOn = request.LeftOn;
         satz.FamilyHeadId = request.FamilyHeadId;
+        satz.Note = Texte.NullIfBlank(request.Note);
     }
 
     private static bool IstEindeutigerIndexVerletzt(Exception ex)

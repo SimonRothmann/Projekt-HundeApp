@@ -573,6 +573,7 @@ public class ClubMemberRecordConfiguration : IEntityTypeConfiguration<ClubMember
         builder.Property(r => r.FirstName).HasMaxLength(Textlaengen.MitgliedsName);
         builder.Property(r => r.LastName).HasMaxLength(Textlaengen.MitgliedsName);
         builder.Property(r => r.MemberNumber).HasMaxLength(Textlaengen.Mitgliedsnummer);
+        builder.Property(r => r.Note).HasMaxLength(Textlaengen.MitgliedsNotiz);
 
         builder.HasOne(r => r.Club)
             .WithMany()
@@ -588,6 +589,22 @@ public class ClubMemberRecordConfiguration : IEntityTypeConfiguration<ClubMember
         // Ein Datensatz je Konto und Verein; Personen ohne Konto (UserId leer) sind beliebig viele (NULL gilt nicht als gleich).
         builder.HasIndex(r => new { r.ClubId, r.UserId }).IsUnique();
         builder.HasIndex(r => r.FamilyHeadId);
+    }
+}
+
+public class ClubMemberFeeConfiguration : IEntityTypeConfiguration<ClubMemberFee>
+{
+    public void Configure(EntityTypeBuilder<ClubMemberFee> builder)
+    {
+        builder.ToTable("club_member_fees");
+
+        builder.HasOne(f => f.Record)
+            .WithMany()
+            .HasForeignKey(f => f.RecordId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // Ein Haken je Datensatz und Jahr (zurückgenommen wird endgültig, deshalb reicht ein einfacher eindeutiger Index).
+        builder.HasIndex(f => new { f.RecordId, f.Year }).IsUnique();
     }
 }
 

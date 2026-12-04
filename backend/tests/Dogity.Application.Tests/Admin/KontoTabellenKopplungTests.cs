@@ -54,6 +54,8 @@ public class KontoTabellenKopplungTests
         "ClubWorkGuest.CreatedByUserId",
         // Stammdaten der Vereinsliste (VL8): Der Datensatz einer Person ohne Konto gehört dem Verein; nur der Verweis auf die anlegende Person wird geleert.
         "ClubMemberRecord.CreatedByUserId",
+        // Der Haken "Beitrag bezahlt" (VL8 Teil B) gehört zum Datensatz; nur der Verweis auf die vermerkende Person wird geleert.
+        "ClubMemberFee.MarkedByUserId",
     ];
 
     /// <summary>Hängen an einer anderen Zeile (Einstellung) oder gehören zur Anmeldung (Identity).</summary>

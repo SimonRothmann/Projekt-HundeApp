@@ -653,11 +653,481 @@ public class ClubMemberRecordTests
         Assert.Equal("Karl Klein", max.Familie);
     }
 
+    // ------------------------------------------------------------ Teil B: Notiz
+
+    [Fact]
+    public async Task Notiz_SchreibenVerwaltungLesenAuchVorstand_LeereWirdNull()
+    {
+        var w = await AufbauenAsync();
+        var vorstand = await NurRolleAsync(w);
+        var satz = await AnlegenAsync(w, Person() with { Note = " Zahlt in Raten. " });
+        var konto = await KontoAnlegenAsync(w, w.Max, Angaben("1") with { Note = "Ehrenmitglied" });
+
+        var liste = (await w.Dienst.GetListAsync(vorstand, w.Verein.Id)).Value!;
+        Assert.Equal("Zahlt in Raten.", liste.Single(i => i.RecordId == satz).Note);
+        Assert.Equal("Ehrenmitglied", liste.Single(i => i.RecordId == konto).Note);
+
+        // Der Vorstand liest nur.
+        Assert.True((await w.Dienst.UpdateRecordAsync(vorstand, w.Verein.Id, satz, Person() with { Note = "Neu" })).IsNotFound);
+        Assert.True((await w.Dienst.SetAccountAsync(vorstand, w.Verein.Id, w.Max, Angaben() with { Note = "Neu" })).IsNotFound);
+        Assert.Equal("Zahlt in Raten.", (await w.Db.ClubMemberRecords.SingleAsync(r => r.Id == satz)).Note);
+
+        var leer = await w.Dienst.UpdateRecordAsync(w.Verwaltung, w.Verein.Id, satz, Person() with { Note = "  " });
+        Assert.Null(leer.Value!.Note);
+    }
+
+    [Fact]
+    public async Task Notiz_Hoechstens1000Zeichen()
+    {
+        var w = await AufbauenAsync();
+        Assert.True((await w.Dienst.CreateAsync(w.Verwaltung, w.Verein.Id, Person() with { Note = new string('x', 1000) })).Succeeded);
+        var zuLang = await w.Dienst.CreateAsync(w.Verwaltung, w.Verein.Id, Person("Lisa", "Lang") with { Note = new string('x', 1001) });
+        Assert.False(zuLang.Succeeded);
+        Assert.False(zuLang.IsNotFound);
+        Assert.Equal(1, await w.Db.ClubMemberRecords.CountAsync());
+    }
+
+    // ------------------------------------------------------------ Teil B: Beitrag
+
+    private static async Task<IReadOnlyList<ClubMemberListItemDto>> ListeAsync(Welt w, int jahr) =>
+        (await w.Dienst.GetListAsync(w.Verwaltung, w.Verein.Id, jahr)).Value!;
+
+    [Fact]
+    public async Task Beitrag_SetzenUndZuruecknehmen_JeJahr()
+    {
+        var w = await AufbauenAsync();
+        var satz = await AnlegenAsync(w);
+        Assert.Equal("open", (await ListeAsync(w)).Single(i => i.RecordId == satz).FeeStatus);
+
+        var bezahlt = await w.Dienst.SetFeePaidAsync(w.Verwaltung, w.Verein.Id, satz, 2026);
+        Assert.Equal("paid", bezahlt.Value!.FeeStatus);
+        // Zweimal ist dasselbe.
+        Assert.True((await w.Dienst.SetFeePaidAsync(w.Verwaltung, w.Verein.Id, satz, 2026)).Succeeded);
+        var zeile = await w.Db.ClubMemberFees.SingleAsync();
+        Assert.Equal((satz, 2026, w.Verwaltung, Jetzt), (zeile.RecordId, zeile.Year, zeile.MarkedByUserId, zeile.PaidAt));
+
+        Assert.Equal("paid", (await ListeAsync(w)).Single(i => i.RecordId == satz).FeeStatus);
+        Assert.Equal("paid", (await ListeAsync(w, 2026)).Single(i => i.RecordId == satz).FeeStatus);
+        Assert.Equal("open", (await ListeAsync(w, 2025)).Single(i => i.RecordId == satz).FeeStatus);
+
+        var offen = await w.Dienst.RemoveFeeAsync(w.Verwaltung, w.Verein.Id, satz, 2026);
+        Assert.Equal("open", offen.Value!.FeeStatus);
+        Assert.Equal(0, await w.Db.ClubMemberFees.IgnoreQueryFilters().CountAsync());
+        Assert.True((await w.Dienst.RemoveFeeAsync(w.Verwaltung, w.Verein.Id, satz, 2026)).Succeeded);
+    }
+
+    [Fact]
+    public async Task Beitrag_JahrVon2000BisNaechstesJahr()
+    {
+        var w = await AufbauenAsync();
+        var satz = await AnlegenAsync(w);
+
+        foreach (var jahr in new[] { 1999, 2028 })
+        {
+            var gesetzt = await w.Dienst.SetFeePaidAsync(w.Verwaltung, w.Verein.Id, satz, jahr);
+            Assert.False(gesetzt.Succeeded);
+            Assert.False(gesetzt.IsNotFound);
+            Assert.False((await w.Dienst.GetListAsync(w.Verwaltung, w.Verein.Id, jahr)).Succeeded);
+            Assert.False((await w.Dienst.SetAccountFeePaidAsync(w.Verwaltung, w.Verein.Id, w.Max, jahr)).Succeeded);
+        }
+        // Weder ein Haken noch ein Datensatz für das Konto ist entstanden.
+        Assert.Equal(0, await w.Db.ClubMemberFees.CountAsync());
+        Assert.Equal(1, await w.Db.ClubMemberRecords.CountAsync());
+        Assert.True((await w.Dienst.SetFeePaidAsync(w.Verwaltung, w.Verein.Id, satz, 2000)).Succeeded);
+        Assert.True((await w.Dienst.SetFeePaidAsync(w.Verwaltung, w.Verein.Id, satz, 2027)).Succeeded);
+    }
+
+    [Fact]
+    public async Task Beitrag_Familie_AngehoerigeBekommenKeinenHaken_ZeigenUeberDasHauptmitglied()
+    {
+        var w = await AufbauenAsync();
+        var kopf = await AnlegenAsync(w, Person("Karl", "Klein"));
+        var kind = await AnlegenAsync(w, Person("Kim", "Klein", kopf: kopf));
+
+        var abgelehnt = await w.Dienst.SetFeePaidAsync(w.Verwaltung, w.Verein.Id, kind, 2026);
+        Assert.False(abgelehnt.Succeeded);
+        Assert.False(abgelehnt.IsNotFound);
+        Assert.Equal(0, await w.Db.ClubMemberFees.CountAsync());
+        var status = (await ListeAsync(w)).Where(i => i.RecordId is not null).ToDictionary(i => i.DisplayName, i => i.FeeStatus);
+        Assert.Equal(("open", "viaFamily"), (status["Karl Klein"], status["Kim Klein"]));
+
+        await w.Dienst.SetFeePaidAsync(w.Verwaltung, w.Verein.Id, kopf, 2026);
+        status = (await ListeAsync(w)).Where(i => i.RecordId is not null).ToDictionary(i => i.DisplayName, i => i.FeeStatus);
+        Assert.Equal(("paid", "viaFamily"), (status["Karl Klein"], status["Kim Klein"]));
+    }
+
+    [Fact]
+    public async Task Beitrag_NichtAktiv_EintrittNachDemJahr_AustrittVorDemJahr_OhneDatenGiltAktiv()
+    {
+        var w = await AufbauenAsync();
+        var kopf = await AnlegenAsync(w, Person("Karl", "Klein"));
+        await AnlegenAsync(w, Person("Spaet", "Eintritt", ein: new DateOnly(2027, 1, 1)));
+        await AnlegenAsync(w, Person("Zum", "Jahresende", ein: new DateOnly(2026, 12, 31)));
+        await AnlegenAsync(w, Person("Frueh", "Austritt", aus: new DateOnly(2025, 12, 31)));
+        await AnlegenAsync(w, Person("Zum", "Jahresanfang", aus: new DateOnly(2026, 1, 1)));
+        // Angehörige, die im Jahr nicht dabei sind, zeigen "nicht aktiv" statt "über Familie".
+        await AnlegenAsync(w, Person("Kim", "Klein", kopf: kopf, ein: new DateOnly(2027, 3, 1)));
+
+        var status = (await ListeAsync(w)).ToDictionary(i => i.DisplayName, i => i.FeeStatus);
+
+        Assert.Equal("open", status["Karl Klein"]);
+        Assert.Equal("notActive", status["Spaet Eintritt"]);
+        Assert.Equal("open", status["Zum Jahresende"]);
+        Assert.Equal("notActive", status["Frueh Austritt"]);
+        Assert.Equal("open", status["Zum Jahresanfang"]);
+        Assert.Equal("notActive", status["Kim Klein"]);
+        // Ein Jahr später ist der spät Eingetretene dabei und der zum 1.1.2026 Ausgetretene nicht mehr.
+        var danach = (await ListeAsync(w, 2027)).ToDictionary(i => i.DisplayName, i => i.FeeStatus);
+        Assert.Equal("open", danach["Spaet Eintritt"]);
+        Assert.Equal("notActive", danach["Zum Jahresanfang"]);
+    }
+
+    [Fact]
+    public async Task Beitrag_KontoOhneDatensatz_LegtDenDatensatzAn_NurFuerMitglieder()
+    {
+        var w = await AufbauenAsync();
+        Assert.Null((await ListeAsync(w)).Single(i => i.UserId == w.Max).RecordId);
+
+        var ergebnis = await w.Dienst.SetAccountFeePaidAsync(w.Verwaltung, w.Verein.Id, w.Max, 2026);
+
+        Assert.Equal("paid", ergebnis.Value!.FeeStatus);
+        var satz = await w.Db.ClubMemberRecords.SingleAsync();
+        Assert.Equal((w.Max, null, w.Verwaltung), (satz.UserId, satz.FirstName, satz.CreatedByUserId));
+        Assert.Equal(satz.Id, (await w.Db.ClubMemberFees.SingleAsync()).RecordId);
+        Assert.Equal(satz.Id, ergebnis.Value.RecordId);
+
+        // Mit vorhandenem Datensatz wird kein zweiter angelegt.
+        Assert.True((await w.Dienst.SetAccountFeePaidAsync(w.Verwaltung, w.Verein.Id, w.Max, 2025)).Succeeded);
+        Assert.Equal(1, await w.Db.ClubMemberRecords.CountAsync());
+
+        var fremd = Guid.NewGuid();
+        w.Nutzer.Register(fremd, "fremd@example.org", "Franz", "Fremd");
+        Assert.True((await w.Dienst.SetAccountFeePaidAsync(w.Verwaltung, w.Verein.Id, fremd, 2026)).IsNotFound);
+    }
+
+    [Fact]
+    public async Task Beitrag_NurSchreibende_VorstandUndMitgliedBekommen404()
+    {
+        var w = await AufbauenAsync();
+        var vorstand = await NurRolleAsync(w);
+        var satz = await AnlegenAsync(w);
+        await w.Dienst.SetFeePaidAsync(w.Verwaltung, w.Verein.Id, satz, 2026);
+
+        foreach (var wer in new[] { vorstand, w.Anna })
+        {
+            Assert.True((await w.Dienst.SetFeePaidAsync(wer, w.Verein.Id, satz, 2025)).IsNotFound);
+            Assert.True((await w.Dienst.RemoveFeeAsync(wer, w.Verein.Id, satz, 2026)).IsNotFound);
+            Assert.True((await w.Dienst.SetAccountFeePaidAsync(wer, w.Verein.Id, w.Max, 2026)).IsNotFound);
+        }
+        Assert.Equal(2026, (await w.Db.ClubMemberFees.SingleAsync()).Year);
+        // Lesen darf der Vorstand die Zahlen.
+        Assert.Equal("paid", (await w.Dienst.GetListAsync(vorstand, w.Verein.Id)).Value!.Single(i => i.RecordId == satz).FeeStatus);
+
+        var fremderVerein = new Club { Name = "Anderer Verein" };
+        var fremdeVerwaltung = Guid.NewGuid();
+        w.Db.Clubs.Add(fremderVerein);
+        w.Db.ClubTrainers.Add(new ClubTrainer { ClubId = fremderVerein.Id, UserId = fremdeVerwaltung, Role = ClubRole.Verwaltung });
+        await w.Db.SaveChangesAsync();
+        Assert.True((await w.Dienst.SetFeePaidAsync(fremdeVerwaltung, fremderVerein.Id, satz, 2026)).IsNotFound);
+    }
+
+    [Fact]
+    public async Task Beitrag_GehtMitDemDatensatzUnter_BeiAustrittEntfernenLoeschenKontoUndAufbewahrung()
+    {
+        var w = await AufbauenAsync();
+        var maxSatz = await KontoAnlegenAsync(w, w.Max);
+        var annaSatz = await KontoAnlegenAsync(w, w.Anna);
+        var person = await AnlegenAsync(w, Person("Karl", "Klein"));
+        var alt = new ClubMemberRecord { ClubId = w.Verein.Id, FirstName = "Alt", LastName = "Austritt", LeftOn = new DateOnly(2023, 12, 31) };
+        var gast = await AnlegenAsync(w, Person("Gina", "Gast"));
+        w.Db.ClubMemberRecords.Add(alt);
+        await w.Db.SaveChangesAsync();
+        foreach (var id in new[] { maxSatz, annaSatz, person, alt.Id, gast })
+            w.Db.ClubMemberFees.Add(new ClubMemberFee { RecordId = id, Year = 2026, PaidAt = Jetzt, MarkedByUserId = w.Verwaltung });
+        await w.Db.SaveChangesAsync();
+        async Task<List<Guid>> Haken() => (await w.Db.ClubMemberFees.IgnoreQueryFilters().ToListAsync()).Select(f => f.RecordId).ToList();
+
+        Assert.True((await Vereine(w).LeaveClubAsync(w.Max, w.Verein.Id)).Succeeded);
+        Assert.DoesNotContain(maxSatz, await Haken());
+
+        Assert.True((await w.Dienst.DeleteRecordAsync(w.Verwaltung, w.Verein.Id, person)).Succeeded);
+        Assert.DoesNotContain(person, await Haken());
+
+        await new ClubWorkRetention(w.Db).CleanupAsync(Jetzt);
+        Assert.DoesNotContain(alt.Id, await Haken());
+        Assert.Equal(new[] { annaSatz, gast }.Order(), (await Haken()).Order());
+
+        // Die vermerkende Person geht: Der Haken bleibt, nur der Verweis auf sie nicht.
+        var konto = new AccountDataService(w.Db, w.Nutzer, w.Meldungen);
+        Assert.True((await konto.PurgeAsync(w.Verwaltung)).Succeeded);
+        Assert.All(await w.Db.ClubMemberFees.IgnoreQueryFilters().ToListAsync(), f => Assert.Null(f.MarkedByUserId));
+        Assert.Equal(2, await w.Db.ClubMemberFees.IgnoreQueryFilters().CountAsync());
+
+        Assert.True((await konto.PurgeAsync(w.Anna)).Succeeded);
+        Assert.Equal([gast], await Haken());
+    }
+
+    [Fact]
+    public async Task Entfernen_durchDieMitgliederverwaltung_LoeschtAuchDieBeitraege()
+    {
+        var w = await AufbauenAsync();
+        await w.Dienst.SetAccountFeePaidAsync(w.Verwaltung, w.Verein.Id, w.Max, 2026);
+
+        Assert.True((await Vereine(w).RemoveClubMemberAsync(w.Verwaltung, w.Verein.Id, w.Max)).Succeeded);
+
+        Assert.Equal(0, await w.Db.ClubMemberFees.IgnoreQueryFilters().CountAsync());
+    }
+
+    [Fact]
+    public async Task Export_EnthaeltNotizUndBezahlteJahre_NurDieEigenen()
+    {
+        var w = await AufbauenAsync();
+        var maxSatz = await KontoAnlegenAsync(w, w.Max, Angaben("0815") with { Note = "Zahlt per Lastschrift" });
+        await w.Dienst.SetFeePaidAsync(w.Verwaltung, w.Verein.Id, maxSatz, 2026);
+        await w.Dienst.SetFeePaidAsync(w.Verwaltung, w.Verein.Id, maxSatz, 2024);
+        await w.Dienst.SetAccountFeePaidAsync(w.Verwaltung, w.Verein.Id, w.Anna, 2025);
+        var konto = new AccountDataService(w.Db, w.Nutzer, w.Meldungen);
+
+        var max = (await konto.ExportAsync(w.Max)).Value!.Mitgliedsdaten!.Single();
+        var anna = (await konto.ExportAsync(w.Anna)).Value!.Mitgliedsdaten!.Single();
+
+        Assert.Equal("Zahlt per Lastschrift", max.Notiz);
+        Assert.Equal([2024, 2026], max.BeitragBezahltJahre);
+        Assert.Null(anna.Notiz);
+        Assert.Equal([2025], anna.BeitragBezahltJahre);
+    }
+
+    // ------------------------------------------------------------ Teil B: Import
+
+    private static ImportClubMemberRow Z(string nachname, string vorname, string? nummer = null, DateOnly? ein = null, DateOnly? aus = null) =>
+        new(nachname, vorname, nummer, ein, aus);
+
+    private static async Task<ImportClubMembersResultDto> ImportAsync(Welt w, bool dryRun, params ImportClubMemberRow[] zeilen)
+    {
+        var ergebnis = await w.Dienst.ImportAsync(w.Verwaltung, w.Verein.Id, new ImportClubMembersRequest(zeilen, dryRun));
+        Assert.True(ergebnis.Succeeded, string.Join(";", ergebnis.Errors));
+        return ergebnis.Value!;
+    }
+
+    private static string[] Status(ImportClubMembersResultDto e) => e.Rows.Select(r => r.Status).ToArray();
+
+    [Fact]
+    public async Task Import_NeuePerson_OhneKonto_MitSummen()
+    {
+        var w = await AufbauenAsync();
+
+        var e = await ImportAsync(w, false, Z(" Klein ", "Karl", " A-12 ", new DateOnly(2015, 5, 5), new DateOnly(2027, 12, 31)), Z("Lang", "Lisa"));
+
+        Assert.Equal(["new", "new"], Status(e));
+        Assert.Equal((2, 0, 0, 0, 0), (e.New, e.Updated, e.Account, e.Unchanged, e.Errors));
+        var karl = await w.Db.ClubMemberRecords.SingleAsync(r => r.LastName == "Klein");
+        Assert.Equal(("Karl", null, "A-12", new DateOnly(2015, 5, 5), new DateOnly(2027, 12, 31), w.Verwaltung),
+            (karl.FirstName, karl.UserId, karl.MemberNumber, karl.JoinedOn, karl.LeftOn, karl.CreatedByUserId));
+    }
+
+    [Fact]
+    public async Task Import_Abgleich1_GleicheNummer_AuchOhneGrossKleinUndBeiKonten_NamenDerKontenBleiben()
+    {
+        var w = await AufbauenAsync();
+        var karl = await AnlegenAsync(w, Person("Karl", "Klein", "A-12"));
+        var maxSatz = await KontoAnlegenAsync(w, w.Max, Angaben("7"));
+
+        var e = await ImportAsync(w, false, Z("Kleiner", "Karla", "a-12", new DateOnly(2010, 1, 1)), Z("Ganz Anders", "Name", "7", aus: new DateOnly(2027, 1, 1)));
+
+        Assert.Equal(["updated", "updated"], Status(e));
+        var satz = await w.Db.ClubMemberRecords.SingleAsync(r => r.Id == karl);
+        Assert.Equal(("Karla", "Kleiner", new DateOnly(2010, 1, 1)), (satz.FirstName, satz.LastName, satz.JoinedOn));
+        var konto = await w.Db.ClubMemberRecords.SingleAsync(r => r.Id == maxSatz);
+        Assert.Equal((null, null, new DateOnly(2027, 1, 1)), (konto.FirstName, konto.LastName, konto.LeftOn));
+        Assert.Equal(2, await w.Db.ClubMemberRecords.CountAsync());
+    }
+
+    [Fact]
+    public async Task Import_Abgleich2_GleicherNameBeiGenauEinerPersonOhneKonto_Mehrdeutig_ist_ein_Fehler()
+    {
+        var w = await AufbauenAsync();
+        var karl = await AnlegenAsync(w, Person("Karl", "Klein"));
+        await AnlegenAsync(w, Person("Lisa", "Lang"));
+        await AnlegenAsync(w, Person("Lisa", "Lang"));
+
+        var e = await ImportAsync(w, false, Z("klein ", " KARL", "9"), Z("Lang", "Lisa", "10"));
+
+        Assert.Equal(["updated", "error"], Status(e));
+        Assert.Equal("Name mehrfach vorhanden – bitte mit Nummer.", e.Rows[1].Message);
+        Assert.Equal("9", (await w.Db.ClubMemberRecords.SingleAsync(r => r.Id == karl)).MemberNumber);
+        Assert.Equal(3, await w.Db.ClubMemberRecords.CountAsync());
+        Assert.Equal((1, 0, 0, 0, 1), (e.Updated, e.New, e.Account, e.Unchanged, e.Errors));
+    }
+
+    [Fact]
+    public async Task Import_Abgleich3_GleicherNameBeiGenauEinemKonto_LegtDenDatensatzAn()
+    {
+        var w = await AufbauenAsync();
+
+        var e = await ImportAsync(w, false, Z("Mustermann", "max", "7", new DateOnly(2012, 3, 4)));
+
+        Assert.Equal(["account"], Status(e));
+        var satz = await w.Db.ClubMemberRecords.SingleAsync();
+        Assert.Equal((w.Max, null, null, "7"), (satz.UserId, satz.FirstName, satz.LastName, satz.MemberNumber));
+        // Dieselbe Datei noch einmal: nichts Neues, kein Duplikat ohne Konto.
+        var nochmal = await ImportAsync(w, false, Z("Mustermann", "Max", "7", new DateOnly(2012, 3, 4)));
+        Assert.Equal(["unchanged"], Status(nochmal));
+        var ohneNummer = await ImportAsync(w, false, Z("Mustermann", "Max", null, new DateOnly(2012, 3, 4)));
+        Assert.Equal(["unchanged"], Status(ohneNummer));
+        Assert.Equal(1, await w.Db.ClubMemberRecords.CountAsync());
+    }
+
+    [Fact]
+    public async Task Import_Abgleich3_KontoOhneAngaben_BleibtOhneDatensatz_ZweiKontenGleichenNamens_Fehler()
+    {
+        var w = await AufbauenAsync();
+
+        var leer = await ImportAsync(w, false, Z("Abel", "Anna"));
+        Assert.Equal(["unchanged"], Status(leer));
+        Assert.Equal(0, await w.Db.ClubMemberRecords.CountAsync());
+
+        var zweiter = Guid.NewGuid();
+        w.Nutzer.Register(zweiter, "max2@example.org", "Max", "Mustermann");
+        w.Db.ClubMemberships.Add(new ClubMembership { ClubId = w.Verein.Id, UserId = zweiter, Status = ClubMembershipStatus.Approved });
+        await w.Db.SaveChangesAsync();
+
+        var e = await ImportAsync(w, false, Z("Mustermann", "Max", "7"));
+        Assert.Equal(["error"], Status(e));
+        Assert.Equal(0, await w.Db.ClubMemberRecords.CountAsync());
+    }
+
+    [Fact]
+    public async Task Import_Abgleich3_NurFreigegebeneMitglieder_Eingeladene_WerdenNeuePersonenOhneKonto()
+    {
+        var w = await AufbauenAsync();
+        var eingeladen = Guid.NewGuid();
+        w.Nutzer.Register(eingeladen, "i@example.org", "Ida", "Eingeladen");
+        w.Db.ClubMemberships.Add(new ClubMembership { ClubId = w.Verein.Id, UserId = eingeladen, Status = ClubMembershipStatus.Invited });
+        await w.Db.SaveChangesAsync();
+
+        var e = await ImportAsync(w, false, Z("Eingeladen", "Ida", "3"));
+
+        Assert.Equal(["new"], Status(e));
+        Assert.Null((await w.Db.ClubMemberRecords.SingleAsync()).UserId);
+    }
+
+    [Fact]
+    public async Task Import_LeereZellen_LassenDieBisherigenWerteStehen_FamilieUndNotizBleibenErhalten()
+    {
+        var w = await AufbauenAsync();
+        var kopf = await AnlegenAsync(w, Person("Hans", "Haupt"));
+        var kind = await AnlegenAsync(w, Person("Kim", "Haupt", "5", new DateOnly(2014, 2, 2), new DateOnly(2027, 6, 30), kopf) with { Note = "Notiz" });
+
+        var e = await ImportAsync(w, false, Z("Haupt", "Kim", "5", ein: new DateOnly(2013, 1, 1)));
+
+        Assert.Equal(["updated"], Status(e));
+        var satz = await w.Db.ClubMemberRecords.SingleAsync(r => r.Id == kind);
+        Assert.Equal(("5", new DateOnly(2013, 1, 1), new DateOnly(2027, 6, 30), kopf, "Notiz"), (satz.MemberNumber, satz.JoinedOn, satz.LeftOn, satz.FamilyHeadId, satz.Note));
+
+        var gleich = await ImportAsync(w, false, Z("Haupt", "Kim", "5"));
+        Assert.Equal(["unchanged"], Status(gleich));
+    }
+
+    [Fact]
+    public async Task Import_Pruefungen_NummerDoppeltInDerDatei_UndImVerein_AustrittVorEintritt_Aufbewahrung_Namen_Laengen()
+    {
+        var w = await AufbauenAsync();
+        await AnlegenAsync(w, Person("Karl", "Klein", "1"));
+
+        var e = await ImportAsync(w, false,
+            Z("Neu", "Nina", "2"),
+            Z("Doppelt", "Dora", "2"),                       // Nummer kam eine Zeile vorher schon in der Datei vor
+            Z("Anders", "Arne", "A"),
+            Z("Nummer", "Neo", " a "),                       // gleiche Nummer wie die Zeile davor (ohne Groß/Klein)
+            Z("Zeit", "Zoe", "3", new DateOnly(2020, 1, 1), new DateOnly(2019, 1, 1)),
+            Z("Alt", "Anton", "4", aus: new DateOnly(2023, 12, 31)),
+            Z("", "Ohne"),
+            Z("Ohne", ""),
+            Z("Lang", new string('v', 101)),
+            Z("Lang", "Lena", new string('9', 21)));
+
+        Assert.Equal(["new", "error", "new", "error", "error", "error", "error", "error", "error", "error"], Status(e));
+        Assert.Equal(3, await w.Db.ClubMemberRecords.CountAsync());
+        Assert.All(e.Rows.Where(r => r.Status == "error"), r => Assert.False(string.IsNullOrWhiteSpace(r.Message)));
+    }
+
+    [Fact]
+    public async Task Import_NamensgleicheZeilenInDerDatei_WerdenEigenePersonen_ZweimalDieselbeNummerNicht()
+    {
+        var w = await AufbauenAsync();
+
+        var e = await ImportAsync(w, false, Z("Klein", "Karl", "1"), Z("Klein", "Karl", "2"), Z("Klein", "Karl", "1"));
+
+        Assert.Equal(["new", "new", "error"], Status(e));
+        Assert.Equal(2, await w.Db.ClubMemberRecords.CountAsync());
+    }
+
+    [Fact]
+    public async Task Import_DryRun_SpeichertNichts_UndSagtDasselbeWieDasUebernehmen()
+    {
+        var w = await AufbauenAsync();
+        var karl = await AnlegenAsync(w, Person("Karl", "Klein", "1"));
+        var zeilen = new[] { Z("Klein", "Karl", "1", new DateOnly(2010, 1, 1)), Z("Mustermann", "Max", "2"), Z("Neu", "Nina", "3"), Z("Neu", "Nina", "3") };
+
+        var vorschau = await ImportAsync(w, true, zeilen);
+
+        Assert.Equal(["updated", "account", "new", "error"], Status(vorschau));
+        w.Db.ChangeTracker.Clear();
+        Assert.Equal(1, await w.Db.ClubMemberRecords.CountAsync());
+        Assert.Null((await w.Db.ClubMemberRecords.SingleAsync(r => r.Id == karl)).JoinedOn);
+
+        var echt = await ImportAsync(w, false, zeilen);
+
+        Assert.Equal(Status(vorschau), Status(echt));
+        Assert.Equal(3, await w.Db.ClubMemberRecords.CountAsync());
+        Assert.Equal(new DateOnly(2010, 1, 1), (await w.Db.ClubMemberRecords.SingleAsync(r => r.Id == karl)).JoinedOn);
+    }
+
+    [Fact]
+    public async Task Import_Grenze2000Zeilen_UndLeereDatei()
+    {
+        var w = await AufbauenAsync();
+        var viele = Enumerable.Range(0, ClubMemberRecordService.MaxImportZeilen + 1).Select(i => Z("Nach" + i, "Vor")).ToArray();
+
+        var zuViele = await w.Dienst.ImportAsync(w.Verwaltung, w.Verein.Id, new ImportClubMembersRequest(viele, false));
+        Assert.False(zuViele.Succeeded);
+        Assert.False(zuViele.IsNotFound);
+        Assert.False((await w.Dienst.ImportAsync(w.Verwaltung, w.Verein.Id, new ImportClubMembersRequest([], false))).Succeeded);
+        Assert.False((await w.Dienst.ImportAsync(w.Verwaltung, w.Verein.Id, new ImportClubMembersRequest(null, false))).Succeeded);
+
+        var genau = await w.Dienst.ImportAsync(w.Verwaltung, w.Verein.Id, new ImportClubMembersRequest(viele.Take(ClubMemberRecordService.MaxImportZeilen).ToArray(), false));
+        Assert.True(genau.Succeeded);
+        Assert.Equal(ClubMemberRecordService.MaxImportZeilen, genau.Value!.New);
+        Assert.Equal(ClubMemberRecordService.MaxImportZeilen, await w.Db.ClubMemberRecords.CountAsync());
+    }
+
+    [Fact]
+    public async Task Import_NurSchreibende_VorstandMitgliedUndFremderVerein_404_AuchInDerVorschau()
+    {
+        var w = await AufbauenAsync();
+        var vorstand = await NurRolleAsync(w);
+        var fremderVerein = new Club { Name = "Anderer Verein" };
+        var fremdeVerwaltung = Guid.NewGuid();
+        w.Db.Clubs.Add(fremderVerein);
+        w.Db.ClubTrainers.Add(new ClubTrainer { ClubId = fremderVerein.Id, UserId = fremdeVerwaltung, Role = ClubRole.Verwaltung });
+        await w.Db.SaveChangesAsync();
+        var anfrage = new ImportClubMembersRequest([Z("Neu", "Nina")], false);
+
+        Assert.True((await w.Dienst.ImportAsync(vorstand, w.Verein.Id, anfrage)).IsNotFound);
+        Assert.True((await w.Dienst.ImportAsync(w.Anna, w.Verein.Id, anfrage)).IsNotFound);
+        Assert.True((await w.Dienst.ImportAsync(w.Verwaltung, fremderVerein.Id, anfrage)).IsNotFound);
+        Assert.True((await w.Dienst.ImportAsync(fremdeVerwaltung, w.Verein.Id, anfrage with { DryRun = true })).IsNotFound);
+        Assert.Equal(0, await w.Db.ClubMemberRecords.CountAsync());
+    }
+
     // ------------------------------------------------------------ Vorschau-Schalter
 
     [Fact]
     public void SchalterAus_DerControllerAntwortetMit404()
     {
         Assert.NotEmpty(typeof(ClubMemberRecordsController).GetCustomAttributes(typeof(VorschauVereinslebenAttribute), inherit: true));
+        // Die Endpunkte der Teile A und B stehen im selben Controller.
+        var methoden = typeof(ClubMemberRecordsController).GetMethods().Select(m => m.Name).ToList();
+        Assert.All(new[] { "SetFeePaid", "SetAccountFeePaid", "RemoveFee", "Import" }, name => Assert.Contains(name, methoden));
     }
 }

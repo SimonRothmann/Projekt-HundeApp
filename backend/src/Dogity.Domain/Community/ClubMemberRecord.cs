@@ -37,5 +37,8 @@ public class ClubMemberRecord : Entity
     /// <summary>Das Hauptmitglied der Familie (ein anderer Datensatz desselben Vereins); nur eine Ebene.</summary>
     public Guid? FamilyHeadId { get; set; }
 
+    /// <summary>Freie Notiz der Verwaltung (Teil B); sie lesen Mitgliederverwaltung, Verwaltung und Vorstand, die Person selbst nur im Datenexport.</summary>
+    public string? Note { get; set; }
+
     public Guid? CreatedByUserId { get; set; }
 }

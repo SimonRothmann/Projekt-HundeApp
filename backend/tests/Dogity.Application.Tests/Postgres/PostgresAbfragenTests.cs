@@ -235,6 +235,54 @@ public class PostgresAbfragenTests(PostgresDatenbank postgres) : IClassFixture<P
         db.ClubMemberRecords.Add(new Domain.Community.ClubMemberRecord { ClubId = verein.Id, FirstName = "Alt", LastName = "Austritt", LeftOn = new DateOnly(2023, 12, 31) });
         await db.SaveChangesAsync();
         await new ClubWorkRetention(db).CleanupAsync(Jetzt);
-        Assert.Equal(kind, (await db.ClubMemberRecords.SingleAsync()).Id);
+        Assert.Equal(kind, (await db.ClubMemberRecords.SingleAsync(r => r.ClubId == verein.Id)).Id);
+    }
+
+    [PostgresFact]
+    public async Task Vereinsliste_LaeuftGegenPostgres_BeitragNotizUndImport()
+    {
+        var db = postgres.NeuerKontext();
+        var verein = new Domain.Community.Club { Name = "Hundesportverein Süd" };
+        db.Clubs.Add(verein);
+        var verwaltung = Guid.NewGuid();
+        var max = Guid.NewGuid();
+        var nutzer = new FakeUserLookupService();
+        nutzer.Register(max, "max@example.org", "Max", "Mustermann");
+        db.ClubTrainers.Add(new Domain.Community.ClubTrainer { ClubId = verein.Id, UserId = verwaltung, Role = Domain.Community.ClubRole.Verwaltung });
+        db.ClubMemberships.Add(new Domain.Community.ClubMembership { ClubId = verein.Id, UserId = max, Status = Domain.Community.ClubMembershipStatus.Approved });
+        await db.SaveChangesAsync();
+        var dienst = new ClubMemberRecordService(db, nutzer, new FesteUhr());
+
+        // Import: neue Person, Konto ohne Datensatz (Stammdaten werden angelegt), Wiederholung ohne Änderung.
+        var zeilen = new[]
+        {
+            new ImportClubMemberRow("Klein", "Karl", "A-12", new DateOnly(2015, 5, 5), null),
+            new ImportClubMemberRow("Mustermann", "Max", "7", null, null),
+        };
+        var vorschau = (await dienst.ImportAsync(verwaltung, verein.Id, new ImportClubMembersRequest(zeilen, true))).Value!;
+        Assert.Equal(["new", "account"], vorschau.Rows.Select(r => r.Status));
+        db.ChangeTracker.Clear();
+        Assert.Equal(0, await db.ClubMemberRecords.CountAsync(r => r.ClubId == verein.Id));
+        var echt = (await dienst.ImportAsync(verwaltung, verein.Id, new ImportClubMembersRequest(zeilen, false))).Value!;
+        Assert.Equal(["new", "account"], echt.Rows.Select(r => r.Status));
+        db.ChangeTracker.Clear();
+        Assert.Equal(["unchanged", "unchanged"], (await dienst.ImportAsync(verwaltung, verein.Id, new ImportClubMembersRequest(zeilen, false))).Value!.Rows.Select(r => r.Status));
+        Assert.Equal(2, await db.ClubMemberRecords.CountAsync(r => r.ClubId == verein.Id));
+
+        // Beitrag und Notiz: Haken je Jahr (Fremdschlüssel, eindeutiger Index), Status aus der Liste.
+        var karl = (await dienst.GetListAsync(verwaltung, verein.Id)).Value!.Single(i => i.DisplayName == "Karl Klein").RecordId!.Value;
+        Assert.Equal("paid", (await dienst.SetFeePaidAsync(verwaltung, verein.Id, karl, 2026)).Value!.FeeStatus);
+        Assert.True((await dienst.SetFeePaidAsync(verwaltung, verein.Id, karl, 2026)).Succeeded);
+        Assert.Equal("paid", (await dienst.SetAccountFeePaidAsync(verwaltung, verein.Id, max, 2026)).Value!.FeeStatus);
+        Assert.True((await dienst.UpdateRecordAsync(verwaltung, verein.Id, karl, new SaveClubMemberRecordRequest("Karl", "Klein", "A-12", null, null, null, "Notiz"))).Succeeded);
+        var liste = (await dienst.GetListAsync(verwaltung, verein.Id, 2025)).Value!;
+        Assert.Equal(["open", "open"], liste.Select(i => i.FeeStatus));
+        Assert.Equal("Notiz", liste.Single(i => i.RecordId == karl).Note);
+        Assert.Equal(2, await db.ClubMemberFees.CountAsync(f => f.Record!.ClubId == verein.Id));
+
+        // Löschen des Datensatzes nimmt den Haken mit (explizit und über die Kaskade der DB).
+        Assert.True((await dienst.DeleteRecordAsync(verwaltung, verein.Id, karl)).Succeeded);
+        db.ChangeTracker.Clear();
+        Assert.Equal(1, await db.ClubMemberFees.CountAsync(f => f.Record!.ClubId == verein.Id));
     }
 }

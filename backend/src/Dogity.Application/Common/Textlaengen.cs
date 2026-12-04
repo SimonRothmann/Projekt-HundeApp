@@ -102,6 +102,8 @@ public static class Textlaengen
     public const int MitgliedsName = 100;
     /// <summary>ClubMemberRecord.MemberNumber: Mitgliedsnummer in der Vereinsliste (frei, z. B. "0815" oder "A-12").</summary>
     public const int Mitgliedsnummer = 20;
+    /// <summary>ClubMemberRecord.Note: Notiz der Verwaltung zu einer Person der Vereinsliste.</summary>
+    public const int MitgliedsNotiz = 1000;
     /// <summary>Wartungshinweis.Text: eigener Text des Banners.</summary>
     public const int WartungshinweisText = 300;
     /// <summary>Suchbegriff der Admin-Nutzerliste (wird nicht gespeichert).</summary>

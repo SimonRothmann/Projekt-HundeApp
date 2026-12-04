@@ -95,6 +95,7 @@ function Inhalt({
   const [ein, setEin] = useState(person?.joinedOn ?? "");
   const [aus, setAus] = useState(person?.leftOn ?? "");
   const [kopf, setKopf] = useState<string | null>(person?.familyHeadId ?? null);
+  const [notiz, setNotiz] = useState(person?.note ?? "");
   const [kopfSuche, setKopfSuche] = useState("");
   const [zuordnen, setZuordnen] = useState(false);
   const [laeuft, setLaeuft] = useState(false);
@@ -111,6 +112,7 @@ function Inhalt({
           <Zeile label={t("Eintritt")} wert={person.joinedOn ? datumMitJahr(person.joinedOn, sprache) : null} />
           <Zeile label={t("Austritt")} wert={person.leftOn ? datumMitJahr(person.leftOn, sprache) : null} />
           <Zeile label={t("Familie")} wert={person.familyHeadName ?? (person.familySize > 0 ? t("Hauptmitglied") : null)} />
+          <Zeile label={t("Notiz")} wert={person.note} />
         </dl>
       </div>
     );
@@ -135,6 +137,7 @@ function Inhalt({
         joinedOn: ein || null,
         leftOn: aus || null,
         familyHeadId: kopf,
+        note: notiz.trim() || null,
       };
       if (!person) await api.post(basis, body);
       else if (person.recordId) await api.put(`${basis}/records/${person.recordId}`, body);
@@ -275,6 +278,19 @@ function Inhalt({
           )}
         </div>
       )}
+
+      <div className="flex min-w-0 flex-col gap-2">
+        <Label htmlFor="person-notiz">{t("Notiz")}</Label>
+        <textarea
+          id="person-notiz"
+          value={notiz}
+          maxLength={TEXTLAENGE.mitgliedsNotiz}
+          placeholder={t("(optional)")}
+          onChange={(e) => setNotiz(e.target.value)}
+          className="min-h-20 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-2 text-base md:text-sm"
+        />
+        <p className="text-xs text-muted-foreground">{t("Die Notiz sehen nur Mitgliederverwaltung, Verwaltung und Vorstand.")}</p>
+      </div>
 
       <Button type="submit" disabled={laeuft || !gueltig} className="coarse:min-h-11">
         {laeuft ? t("Speichert…") : t("Speichern")}

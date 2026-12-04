@@ -182,8 +182,8 @@ public record KursanmeldungExportDto(string? Verein, string Gruppe, DateTimeOffs
 /// <summary>Eine Zu- oder Absage zu einem Arbeitseinsatz (reine Planung, nicht die abgehakten Stunden).</summary>
 public record ArbeitszusageExportDto(string Verein, string Titel, DateOnly Datum, bool Zugesagt, DateTimeOffset AntwortAm);
 
-/// <summary>Die Stammdaten der Vereinsliste (VL8) in einem Verein: Nummer, Ein- und Austritt, Familie (Name des Hauptmitglieds bzw. "Hauptmitglied").</summary>
-public record MitgliedsdatenExportDto(string Verein, string? Mitgliedsnummer, DateOnly? Eintritt, DateOnly? Austritt, string? Familie);
+/// <summary>Die Stammdaten der Vereinsliste (VL8) in einem Verein: Nummer, Ein- und Austritt, Familie (Name des Hauptmitglieds bzw. "Hauptmitglied"), Notiz der Verwaltung und die Jahre, in denen der Beitrag als bezahlt vermerkt ist.</summary>
+public record MitgliedsdatenExportDto(string Verein, string? Mitgliedsnummer, DateOnly? Eintritt, DateOnly? Austritt, string? Familie, string? Notiz = null, IReadOnlyList<int>? BeitragBezahltJahre = null);
 
 public record VereinsterminZusageExportDto(string Verein, string Titel, DateTimeOffset Beginn, bool Zugesagt, DateTimeOffset AntwortAm);
 

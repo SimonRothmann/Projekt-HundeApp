@@ -2088,6 +2088,24 @@ export type VereinsMitglied = {
   familyHeadName: string | null;
   familySize: number;
   isFormer: boolean;
+  /** Notiz der Verwaltung (Teil B); die Liste sehen ohnehin nur Mitgliederverwaltung, Verwaltung und Vorstand. */
+  note: string | null;
+  /** Der Beitrag im gewählten Jahr: bezahlt, offen, über das Hauptmitglied (Angehörige) oder nicht aktiv (Ein-/Austritt). */
+  feeStatus: BeitragsStatus;
+};
+
+export type BeitragsStatus = "paid" | "open" | "viaFamily" | "notActive";
+
+/** Eine Zeile des CSV-Imports und was der Server dazu sagt (Backend: ClubImportStatus); `account`: Angaben für ein Konto-Mitglied angelegt. */
+export type MitgliederImportStatus = "new" | "updated" | "account" | "unchanged" | "error";
+
+export type MitgliederImportErgebnis = {
+  rows: { status: MitgliederImportStatus; message: string | null }[];
+  new: number;
+  updated: number;
+  account: number;
+  unchanged: number;
+  errors: number;
 };
 
 /** Eine Zeile der Jahresauswertung; in der Sammelzeile der Ehemaligen sind die Namen leer, `guest`: ohne Dogity-Konto. */

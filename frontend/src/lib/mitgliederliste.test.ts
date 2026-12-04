@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { datumMitJahr, filtereMitgliederliste, gleichePerson, hauptmitgliedKandidaten, mitgliedZeile } from "@/lib/mitgliederliste";
+import { anzahlBeitragOffen, beitragText, datumMitJahr, filtereMitgliederliste, gleichePerson, hauptmitgliedKandidaten, mitgliederAlsCsv, mitgliedZeile } from "@/lib/mitgliederliste";
+import { uebersetze } from "@/lib/i18n";
+import { leseMitglieder } from "@/lib/mitglieder-csv";
 import { TEXTLAENGE } from "@/lib/textlaengen";
 import type { VereinsMitglied } from "@/lib/types";
 
@@ -11,7 +13,7 @@ const t = (text: string, werte?: Record<string, string | number>) =>
 function person(teil: Partial<VereinsMitglied> & { firstName: string; lastName: string }): VereinsMitglied {
   return {
     recordId: null, userId: null, displayName: `${teil.firstName} ${teil.lastName}`, hasAccount: false, memberNumber: null,
-    joinedOn: null, leftOn: null, familyHeadId: null, familyHeadName: null, familySize: 0, isFormer: false, ...teil,
+    joinedOn: null, leftOn: null, familyHeadId: null, familyHeadName: null, familySize: 0, isFormer: false, note: null, feeStatus: "open", ...teil,
   };
 }
 
@@ -74,6 +76,64 @@ describe("datumMitJahr", () => {
   });
 });
 
+describe("Beitrag offen", () => {
+  const bezahlt = { ...karl, feeStatus: "paid" as const };
+  const angehoerig = { ...kim, feeStatus: "viaFamily" as const };
+  const ausgetretenOffen = { ...alt, feeStatus: "open" as const };
+  const beitraege = [bezahlt, angehoerig, max, ausgetretenOffen];
+
+  it("filtert auf offene Beiträge im gewählten Filter und zählt sie", () => {
+    expect(filtereMitgliederliste(beitraege, "", "aktuell", true)).toEqual([max]);
+    expect(filtereMitgliederliste(beitraege, "", "alle", true)).toEqual([max, ausgetretenOffen]);
+    expect(anzahlBeitragOffen(beitraege, "aktuell")).toBe(1);
+    expect(anzahlBeitragOffen(beitraege, "ausgetreten")).toBe(1);
+  });
+
+  it("schreibt den Status als Wort", () => {
+    expect(beitragText(t, bezahlt)).toBe("bezahlt");
+    expect(beitragText(t, max)).toBe("offen");
+    expect(beitragText(t, angehoerig)).toBe("über Karl Klein");
+    expect(beitragText(t, { feeStatus: "notActive", familyHeadName: null })).toBe("nicht aktiv");
+  });
+});
+
+describe("mitgliederAlsCsv", () => {
+  it("schreibt Kopf und Zeilen mit Semikolon, ohne E-Mail und ohne Notiz", () => {
+    const zeilen = [
+      { ...karl, feeStatus: "paid" as const, note: "geheim" },
+      { ...kim, feeStatus: "viaFamily" as const },
+      { ...max, leftOn: "2027-12-31" },
+    ];
+    const csv = mitgliederAlsCsv(t, zeilen, 2026, "de");
+    expect(csv.startsWith("﻿")).toBe(true);
+    expect(csv.slice(1).split("\r\n")).toEqual([
+      "Nachname;Vorname;Mitgliedsnummer;Eintritt;Austritt;Familie;Dogity-Konto;Beitrag 2026",
+      "Klein;Karl;A-12;01.03.2010;;;nein;bezahlt",
+      "Klein;Kim;;;;Karl Klein;nein;über Familie",
+      "Mustermann;Max;;;31.12.2027;;ja;offen",
+      "",
+    ]);
+    expect(csv).not.toContain("geheim");
+  });
+
+  it("lässt sich in beiden Sprachen wieder einlesen", () => {
+    const tEn = (text: string, werte?: Record<string, string | number>) => uebersetze("en", text, werte);
+    expect(tEn("Nachname")).toBe("Last name");
+    for (const [uebersetzer, sprache] of [[t, "de"], [tEn, "en"]] as const) {
+      const gelesen = leseMitglieder(mitgliederAlsCsv(uebersetzer, [{ ...karl, leftOn: "2027-06-30" }], 2026, sprache));
+      expect(gelesen).toEqual({
+        art: "ok",
+        zeilen: [{ zeile: 2, nachname: "Klein", vorname: "Karl", nummer: "A-12", eintritt: "2010-03-01", austritt: "2027-06-30", fehler: null }],
+      });
+    }
+  });
+
+  it("schützt vor Formeln und Trennern in Namen", () => {
+    const csv = mitgliederAlsCsv(t, [{ ...max, lastName: "=Summe(A1)", firstName: 'Max; "M"' }], 2026, "de");
+    expect(csv).toContain("'=Summe(A1);\"Max; \"\"M\"\"\";");
+  });
+});
+
 describe("Frontend und Backend meinen dieselben Längen", () => {
   const quelle = readFileSync(join(process.cwd(), "..", "backend", "src", "Dogity.Application", "Common", "Textlaengen.cs"), "utf8");
   const wert = (name: string) => {
@@ -85,5 +145,6 @@ describe("Frontend und Backend meinen dieselben Längen", () => {
   it("Name und Nummer in der Vereinsliste (Textlaengen.cs)", () => {
     expect(TEXTLAENGE.mitgliedsName).toBe(wert("MitgliedsName"));
     expect(TEXTLAENGE.mitgliedsnummer).toBe(wert("Mitgliedsnummer"));
+    expect(TEXTLAENGE.mitgliedsNotiz).toBe(wert("MitgliedsNotiz"));
   });
 });

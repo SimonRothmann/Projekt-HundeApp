@@ -86,6 +86,8 @@ export const TEXTLAENGE = {
   mitgliedsName: 100,
   /** ClubMemberRecord.MemberNumber: Mitgliedsnummer in der Vereinsliste */
   mitgliedsnummer: 20,
+  /** ClubMemberRecord.Note: Notiz der Verwaltung zu einer Person der Vereinsliste */
+  mitgliedsNotiz: 1000,
   /** ClubAnnouncement.Title: Titel einer Mitteilung an Verein oder Gruppe */
   mitteilungTitel: 120,
   /** ClubAnnouncement.Body: Text einer Mitteilung an Verein oder Gruppe */

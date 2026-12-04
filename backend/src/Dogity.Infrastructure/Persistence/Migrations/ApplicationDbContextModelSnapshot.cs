@@ -417,6 +417,41 @@ namespace Dogity.Infrastructure.Persistence.Migrations
                     b.ToTable("club_exam_regulations", (string)null);
                 });
 
+            modelBuilder.Entity("Dogity.Domain.Community.ClubMemberFee", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("MarkedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("PaidAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("RecordId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RecordId", "Year")
+                        .IsUnique();
+
+                    b.ToTable("club_member_fees", (string)null);
+                });
+
             modelBuilder.Entity("Dogity.Domain.Community.ClubMemberRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -455,6 +490,10 @@ namespace Dogity.Infrastructure.Persistence.Migrations
                     b.Property<string>("MemberNumber")
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
 
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -3823,6 +3862,17 @@ namespace Dogity.Infrastructure.Persistence.Migrations
                     b.Navigation("Exam");
 
                     b.Navigation("Regulation");
+                });
+
+            modelBuilder.Entity("Dogity.Domain.Community.ClubMemberFee", b =>
+                {
+                    b.HasOne("Dogity.Domain.Community.ClubMemberRecord", "Record")
+                        .WithMany()
+                        .HasForeignKey("RecordId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Record");
                 });
 
             modelBuilder.Entity("Dogity.Domain.Community.ClubMemberRecord", b =>

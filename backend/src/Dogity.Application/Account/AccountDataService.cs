@@ -92,7 +92,8 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
             .Where(r => r.UserId == userId)
             .Select(r => new
             {
-                Verein = r.Club!.Name, r.MemberNumber, r.JoinedOn, r.LeftOn, r.FamilyHeadId,
+                Verein = r.Club!.Name, r.MemberNumber, r.JoinedOn, r.LeftOn, r.FamilyHeadId, r.Note,
+                Beitraege = db.ClubMemberFees.Where(f => f.RecordId == r.Id).Select(f => f.Year).ToList(),
                 HatAngehoerige = db.ClubMemberRecords.Any(a => a.FamilyHeadId == r.Id),
             })
             .AsNoTracking()
@@ -534,7 +535,9 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
                         ? hauptmitglieder.Where(h => h.Id == kopf)
                             .Select(h => h.UserId is { } konto && hauptKonten.TryGetValue(konto, out var k) ? $"{k.FirstName} {k.LastName}".Trim() : $"{h.FirstName} {h.LastName}".Trim())
                             .FirstOrDefault()
-                        : d.HatAngehoerige ? "Hauptmitglied" : null))
+                        : d.HatAngehoerige ? "Hauptmitglied" : null,
+                    d.Note,
+                    d.Beitraege.OrderBy(j => j).ToList()))
                 .ToList());
 
         return Result<AccountExportDto>.Success(export);
@@ -741,6 +744,9 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
         foreach (var r in await db.ClubMemberRecords.IgnoreQueryFilters()
                      .Where(r => r.CreatedByUserId == userId).ToListAsync(ct))
             r.CreatedByUserId = null;
+        foreach (var f in await db.ClubMemberFees.IgnoreQueryFilters()
+                     .Where(f => f.MarkedByUserId == userId).ToListAsync(ct))
+            f.MarkedByUserId = null;
         foreach (var q in await db.QuizQuestions.IgnoreQueryFilters()
                      .Where(q => q.EditedByUserId == userId).ToListAsync(ct))
             q.EditedByUserId = null;

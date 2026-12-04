@@ -9,7 +9,7 @@ namespace Dogity.Application.Community;
 /// endet (Austritt, Entfernen durch die Verwaltung), wenn das Konto gelöscht wird und wenn eine Person ohne Konto
 /// länger als die Aufbewahrungsfrist ausgetreten ist. Angehörige, deren Hauptmitglied wegfällt, verlieren den
 /// Verweis und bleiben als Einzelmitglieder. Die Methoden speichern nicht - der Aufrufer tut es mit seinen
-/// eigenen Änderungen.
+/// eigenen Änderungen. Die bezahlten Beitragsjahre (<see cref="ClubMemberFee"/>) gehen mit dem Datensatz.
 ///
 /// Ohne Query-Filter: Auch weich markierte Zeilen sollen nicht stehen bleiben.
 /// </summary>
@@ -54,6 +54,8 @@ public static class ClubMemberRecordCleanup
                      .Where(r => r.FamilyHeadId != null && ids.Contains(r.FamilyHeadId.Value) && !ids.Contains(r.Id))
                      .ToListAsync(ct))
             angehoerige.FamilyHeadId = null;
+        // Die Beiträge gehen mit dem Datensatz; nicht nur auf die Kaskade der DB verlassen (auch weich gelöschte Zeilen).
+        db.ClubMemberFees.RemoveRange(await db.ClubMemberFees.IgnoreQueryFilters().Where(f => ids.Contains(f.RecordId)).ToListAsync(ct));
         db.ClubMemberRecords.RemoveRange(zeilen);
     }
 }

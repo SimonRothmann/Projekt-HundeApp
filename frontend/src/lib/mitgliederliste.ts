@@ -1,4 +1,4 @@
-import { filtereKandidaten, gleicheGastPerson } from "@/lib/arbeitseinsaetze";
+import { csvFeld, filtereKandidaten, gleicheGastPerson } from "@/lib/arbeitseinsaetze";
 import type { Sprache } from "@/lib/i18n";
 import { tagAlsDatum } from "@/lib/kalendertag";
 import { ortsformat } from "@/lib/ortsformat";
@@ -14,9 +14,12 @@ type Uebersetzer = (text: string, werte?: Record<string, string | number>) => st
 
 export type Mitgliederfilter = "aktuell" | "ausgetreten" | "alle";
 
-/** Nach Filter ("Aktuell" ohne Ausgetretene, "Ausgetreten" nur die) und Suche in Name und Nummer; leer heißt: alle des Filters. */
-export function filtereMitgliederliste(liste: readonly VereinsMitglied[], suche: string, filter: Mitgliederfilter): VereinsMitglied[] {
-  const imFilter = liste.filter((m) => filter === "alle" || m.isFormer === (filter === "ausgetreten"));
+/**
+ * Nach Filter ("Aktuell" ohne Ausgetretene, "Ausgetreten" nur die) und Suche in Name und Nummer; leer heißt: alle des Filters.
+ * Mit `nurOffen` bleiben nur die, deren Beitrag im gewählten Jahr offen ist.
+ */
+export function filtereMitgliederliste(liste: readonly VereinsMitglied[], suche: string, filter: Mitgliederfilter, nurOffen = false): VereinsMitglied[] {
+  const imFilter = liste.filter((m) => (filter === "alle" || m.isFormer === (filter === "ausgetreten")) && (!nurOffen || m.feeStatus === "open"));
   const gesucht = suche.trim();
   if (!gesucht) return imFilter;
   const nachName = new Set(filtereKandidaten(imFilter, gesucht));
@@ -54,4 +57,53 @@ export function mitgliedZeile(t: Uebersetzer, m: VereinsMitglied, sprache: Sprac
   else if (m.familySize > 0) teile.push(t("Familie · {n}", { n: m.familySize }));
   if (m.leftOn) teile.push(m.isFormer ? t("ausgetreten {datum}", { datum: datumMitJahr(m.leftOn, sprache) }) : t("Austritt {datum}", { datum: datumMitJahr(m.leftOn, sprache) }));
   return teile;
+}
+
+/** Wie viele im Filter den Beitrag offen haben (die Zahl hinter dem Chip "Beitrag offen"). */
+export function anzahlBeitragOffen(liste: readonly VereinsMitglied[], filter: Mitgliederfilter): number {
+  return filtereMitgliederliste(liste, "", filter, true).length;
+}
+
+/** Der Beitragsstatus als Wort (nie nur Farbe); bei Angehörigen mit dem Namen des Hauptmitglieds. */
+export function beitragText(t: Uebersetzer, m: Pick<VereinsMitglied, "feeStatus" | "familyHeadName">): string {
+  switch (m.feeStatus) {
+    case "paid":
+      return t("bezahlt");
+    case "open":
+      return t("offen");
+    case "viaFamily":
+      return m.familyHeadName ? t("über {name}", { name: m.familyHeadName }) : t("über Familie");
+    case "notActive":
+      return t("nicht aktiv");
+  }
+}
+
+/**
+ * Die Liste als CSV (Nachname; Vorname; Mitgliedsnummer; Eintritt; Austritt; Familie; Dogity-Konto; Beitrag {Jahr}):
+ * Semikolon und Byte-Order-Mark wie bei der Auswertung der Arbeitseinsätze, damit ein deutsches Excel sie richtig öffnet.
+ * Bewusst ohne E-Mail und ohne Notiz. "Familie" ist der Name des Hauptmitglieds, bei diesem selbst leer.
+ */
+export function mitgliederAlsCsv(t: Uebersetzer, zeilen: readonly VereinsMitglied[], jahr: number, sprache: Sprache): string {
+  // Englisch als JJJJ-MM-TT: "04/12/2026" läse der Import (und manches Excel) als 12. April.
+  const datum = (iso: string | null) => (iso ? (sprache === "en" ? iso : datumMitJahr(iso, sprache)) : "");
+  const beitrag = (m: VereinsMitglied) => (m.feeStatus === "viaFamily" ? t("über Familie") : beitragText(t, m));
+  const saetze = [
+    [t("Nachname"), t("Vorname"), t("Mitgliedsnummer"), t("Eintritt"), t("Austritt"), t("Familie"), t("Dogity-Konto"), t("Beitrag {jahr}", { jahr })],
+    ...zeilen.map((m) => [
+      m.lastName,
+      m.firstName,
+      m.memberNumber ?? "",
+      datum(m.joinedOn),
+      datum(m.leftOn),
+      m.familyHeadName ?? "",
+      m.hasAccount ? t("ja") : t("nein"),
+      beitrag(m),
+    ]),
+  ];
+  return "﻿" + saetze.map((z) => z.map(csvFeld).join(";")).join("\r\n") + "\r\n";
+}
+
+/** "mitglieder-2026.csv" - ohne den Vereinsnamen, der Dateinamen mit Sonderzeichen zurückließe. */
+export function mitgliederCsvDateiname(jahr: number): string {
+  return `mitglieder-${jahr}.csv`;
 }

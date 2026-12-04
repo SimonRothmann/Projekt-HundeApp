@@ -73,6 +73,7 @@ public interface IApplicationDbContext
     DbSet<ClubWorkParticipation> ClubWorkParticipations { get; }
     DbSet<ClubWorkGuest> ClubWorkGuests { get; }
     DbSet<ClubMemberRecord> ClubMemberRecords { get; }
+    DbSet<ClubMemberFee> ClubMemberFees { get; }
     DbSet<ClubWorkSignup> ClubWorkSignups { get; }
 
     DbSet<UserPreference> UserPreferences { get; }

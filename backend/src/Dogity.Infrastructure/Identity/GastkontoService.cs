@@ -346,6 +346,7 @@ public class GastkontoService(
         db.ClubWorkParticipations.RemoveRange(await Laden(db.ClubWorkParticipations.IgnoreQueryFilters().Where(x => einsaetze.Contains(x.ClubWorkEventId))));
         db.ClubWorkEvents.RemoveRange(await Laden(db.ClubWorkEvents.IgnoreQueryFilters().Where(x => vereine.Contains(x.ClubId))));
         db.ClubWorkGuests.RemoveRange(await Laden(db.ClubWorkGuests.IgnoreQueryFilters().Where(x => vereine.Contains(x.ClubId))));
+        db.ClubMemberFees.RemoveRange(await Laden(db.ClubMemberFees.IgnoreQueryFilters().Where(x => vereine.Contains(x.Record!.ClubId))));
         db.ClubMemberRecords.RemoveRange(await Laden(db.ClubMemberRecords.IgnoreQueryFilters().Where(x => vereine.Contains(x.ClubId))));
         db.ClubMemberships.RemoveRange(await Laden(db.ClubMemberships.IgnoreQueryFilters().Where(x => vereine.Contains(x.ClubId))));
         db.ClubTrainers.RemoveRange(await Laden(db.ClubTrainers.IgnoreQueryFilters().Where(x => vereine.Contains(x.ClubId))));
