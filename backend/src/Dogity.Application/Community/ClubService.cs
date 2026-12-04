@@ -852,6 +852,8 @@ public class ClubService(IApplicationDbContext db, IUserLookupService userLookup
         // Wer den Verein verlässt, bleibt auf den Meldelisten der Prüfungen und bei den Arbeitseinsätzen nicht als Person stehen.
         await ClubExamAnonymisierung.MitgliedAusVereinAsync(db, clubId, userId, ct);
         await ClubWorkAnonymisierung.MitgliedAusVereinAsync(db, clubId, userId, ct);
+        // Die Stammdaten der Vereinsliste (VL8) enden mit der Mitgliedschaft; die Verwaltung kann die Person bei Bedarf ohne Konto neu anlegen.
+        await ClubMemberRecordCleanup.MitgliedAusVereinAsync(db, clubId, userId, ct);
 
         await db.SaveChangesAsync(ct);
         // Wer dadurch nirgends mehr Trainer:in ist, verliert das Kennzeichen.

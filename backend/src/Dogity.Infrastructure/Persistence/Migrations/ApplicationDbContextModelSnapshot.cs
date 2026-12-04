@@ -417,6 +417,61 @@ namespace Dogity.Infrastructure.Persistence.Migrations
                     b.ToTable("club_exam_regulations", (string)null);
                 });
 
+            modelBuilder.Entity("Dogity.Domain.Community.ClubMemberRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ClubId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("FamilyHeadId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("FirstName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateOnly?>("JoinedOn")
+                        .HasColumnType("date");
+
+                    b.Property<string>("LastName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateOnly?>("LeftOn")
+                        .HasColumnType("date");
+
+                    b.Property<string>("MemberNumber")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FamilyHeadId");
+
+                    b.HasIndex("ClubId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("club_member_records", (string)null);
+                });
+
             modelBuilder.Entity("Dogity.Domain.Community.ClubMembership", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3768,6 +3823,22 @@ namespace Dogity.Infrastructure.Persistence.Migrations
                     b.Navigation("Exam");
 
                     b.Navigation("Regulation");
+                });
+
+            modelBuilder.Entity("Dogity.Domain.Community.ClubMemberRecord", b =>
+                {
+                    b.HasOne("Dogity.Domain.Community.Club", "Club")
+                        .WithMany()
+                        .HasForeignKey("ClubId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Dogity.Domain.Community.ClubMemberRecord", null)
+                        .WithMany()
+                        .HasForeignKey("FamilyHeadId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Club");
                 });
 
             modelBuilder.Entity("Dogity.Domain.Community.ClubMembership", b =>

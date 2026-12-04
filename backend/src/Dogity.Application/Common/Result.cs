@@ -22,11 +22,15 @@ public class Result
     /// </summary>
     public bool IsNotFound { get; }
 
-    protected Result(bool succeeded, IReadOnlyList<string> errors, bool isNotFound = false)
+    /// <summary>Die Anfrage kollidiert mit dem, was schon da ist (HTTP 409) - etwa ein Datensatz, den es für die Person schon gibt.</summary>
+    public bool IsConflict { get; }
+
+    protected Result(bool succeeded, IReadOnlyList<string> errors, bool isNotFound = false, bool isConflict = false)
     {
         Succeeded = succeeded;
         Errors = errors;
         IsNotFound = isNotFound;
+        IsConflict = isConflict;
     }
 
     public static Result Success() => new(true, []);
@@ -36,6 +40,9 @@ public class Result
 
     /// <summary>Angefragtes Objekt existiert nicht oder ist für den Aufrufer unsichtbar (HTTP 404).</summary>
     public static Result NotFound(params string[] errors) => new(false, errors, isNotFound: true);
+
+    /// <summary>Kollidiert mit vorhandenen Daten (HTTP 409).</summary>
+    public static Result Conflict(params string[] errors) => new(false, errors, isConflict: true);
 }
 
 public sealed class Result<T> : Result

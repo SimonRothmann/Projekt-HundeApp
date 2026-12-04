@@ -565,6 +565,32 @@ public class ClubWorkGuestConfiguration : IEntityTypeConfiguration<ClubWorkGuest
     }
 }
 
+public class ClubMemberRecordConfiguration : IEntityTypeConfiguration<ClubMemberRecord>
+{
+    public void Configure(EntityTypeBuilder<ClubMemberRecord> builder)
+    {
+        builder.ToTable("club_member_records");
+        builder.Property(r => r.FirstName).HasMaxLength(Textlaengen.MitgliedsName);
+        builder.Property(r => r.LastName).HasMaxLength(Textlaengen.MitgliedsName);
+        builder.Property(r => r.MemberNumber).HasMaxLength(Textlaengen.Mitgliedsnummer);
+
+        builder.HasOne(r => r.Club)
+            .WithMany()
+            .HasForeignKey(r => r.ClubId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // Verweis auf das Hauptmitglied: Fällt dessen Datensatz weg, bleiben die Angehörigen als Einzelmitglieder.
+        builder.HasOne<ClubMemberRecord>()
+            .WithMany()
+            .HasForeignKey(r => r.FamilyHeadId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        // Ein Datensatz je Konto und Verein; Personen ohne Konto (UserId leer) sind beliebig viele (NULL gilt nicht als gleich).
+        builder.HasIndex(r => new { r.ClubId, r.UserId }).IsUnique();
+        builder.HasIndex(r => r.FamilyHeadId);
+    }
+}
+
 public class ClubRegistrationConfiguration : IEntityTypeConfiguration<ClubRegistration>
 {
     public void Configure(EntityTypeBuilder<ClubRegistration> builder)

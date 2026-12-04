@@ -78,6 +78,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<ClubWorkParticipation> ClubWorkParticipations => Set<ClubWorkParticipation>();
     public DbSet<ClubWorkGuest> ClubWorkGuests => Set<ClubWorkGuest>();
     public DbSet<ClubWorkSignup> ClubWorkSignups => Set<ClubWorkSignup>();
+    public DbSet<ClubMemberRecord> ClubMemberRecords => Set<ClubMemberRecord>();
 
     public DbSet<UserPreference> UserPreferences => Set<UserPreference>();
     public DbSet<UserDisabledModule> UserDisabledModules => Set<UserDisabledModule>();
@@ -215,6 +216,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         builder.Entity<ClubWorkEvent>().HasQueryFilter(e => e.DeletedAt == null);
         builder.Entity<ClubWorkParticipation>().HasQueryFilter(e => e.DeletedAt == null && e.Event!.DeletedAt == null);
         builder.Entity<ClubWorkGuest>().HasQueryFilter(e => e.DeletedAt == null);
+        builder.Entity<ClubMemberRecord>().HasQueryFilter(e => e.DeletedAt == null);
         builder.Entity<ClubWorkSignup>().HasQueryFilter(e => e.DeletedAt == null && e.Event!.DeletedAt == null);
         builder.Entity<GpsTrack>().HasQueryFilter(e => e.DeletedAt == null);
         builder.Entity<GpsPoint>().HasQueryFilter(e => e.DeletedAt == null);

@@ -82,6 +82,10 @@ export const TEXTLAENGE = {
   arbeitseinsatzNotiz: 500,
   /** ClubWorkGuest.FirstName und LastName: Vor- und Nachname einer Helfer:in ohne Konto */
   arbeitseinsatzGastName: 100,
+  /** ClubMemberRecord.FirstName und LastName: Vor- und Nachname einer Person ohne Konto in der Vereinsliste */
+  mitgliedsName: 100,
+  /** ClubMemberRecord.MemberNumber: Mitgliedsnummer in der Vereinsliste */
+  mitgliedsnummer: 20,
   /** ClubAnnouncement.Title: Titel einer Mitteilung an Verein oder Gruppe */
   mitteilungTitel: 120,
   /** ClubAnnouncement.Body: Text einer Mitteilung an Verein oder Gruppe */

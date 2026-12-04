@@ -11,6 +11,10 @@ namespace Dogity.Application.Community;
 /// Im selben Lauf gehen auch Helfer:innen ohne Konto (<see cref="Domain.Community.ClubWorkGuest"/>), bei denen keine
 /// Teilnahme mehr übrig ist und die älter als <see cref="GastFrist"/> sind (so lange darf eine frisch angelegte Person
 /// auf ihren ersten Haken warten).
+///
+/// Ebenfalls im Lauf (VL8): Personen ohne Konto in der Vereinsliste, deren Austritt vor derselben Grenze liegt
+/// (<see cref="ClubMemberRecordCleanup.AbgelaufeneEntfernenAsync"/>) und Datensätze von Konten, die nicht mehr zum Verein gehören
+/// (<see cref="ClubMemberRecordCleanup.AusgeschiedeneEntfernenAsync"/>).
 /// </summary>
 public interface IClubWorkRetention
 {
@@ -50,6 +54,8 @@ public class ClubWorkRetention(IApplicationDbContext db) : IClubWorkRetention
         db.ClubWorkGuests.RemoveRange(await db.ClubWorkGuests.IgnoreQueryFilters()
             .Where(g => g.CreatedAt < vor && !db.ClubWorkParticipations.IgnoreQueryFilters().Any(p => p.GuestId == g.Id))
             .ToListAsync(ct));
+        await ClubMemberRecordCleanup.AbgelaufeneEntfernenAsync(db, grenze, ct);
+        await ClubMemberRecordCleanup.AusgeschiedeneEntfernenAsync(db, ct);
         await db.SaveChangesAsync(ct);
         return einsaetze.Count;
     }

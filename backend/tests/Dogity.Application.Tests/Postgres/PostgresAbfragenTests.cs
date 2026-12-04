@@ -207,4 +207,34 @@ public class PostgresAbfragenTests(PostgresDatenbank postgres) : IClassFixture<P
         Assert.Single(eintrag.ActiveGoals);
         Assert.Single(eintrag.TracksToday);
     }
+
+    [PostgresFact]
+    public async Task Vereinsliste_LaeuftGegenPostgres_NummerFamilieUndAufbewahrung()
+    {
+        var db = postgres.NeuerKontext();
+        var verein = new Domain.Community.Club { Name = "Hundesportverein Nord" };
+        db.Clubs.Add(verein);
+        var verwaltung = Guid.NewGuid();
+        db.ClubTrainers.Add(new Domain.Community.ClubTrainer { ClubId = verein.Id, UserId = verwaltung, Role = Domain.Community.ClubRole.Verwaltung });
+        await db.SaveChangesAsync();
+        var dienst = new ClubMemberRecordService(db, new FakeUserLookupService(), new FesteUhr());
+
+        var kopf = (await dienst.CreateAsync(verwaltung, verein.Id, new SaveClubMemberRecordRequest("Karl", "Klein", "A-12", null, null, null))).Value!.RecordId!.Value;
+        var kind = (await dienst.CreateAsync(verwaltung, verein.Id, new SaveClubMemberRecordRequest("Kim", "Klein", null, null, null, kopf))).Value!.RecordId!.Value;
+        var doppelt = await dienst.CreateAsync(verwaltung, verein.Id, new SaveClubMemberRecordRequest("Lisa", "Lang", " a-12 ", null, null, null));
+        Assert.False(doppelt.Succeeded);
+
+        var liste = (await dienst.GetListAsync(verwaltung, verein.Id)).Value!;
+        Assert.Equal([("Karl Klein", 2), ("Kim Klein", 0)], liste.Select(i => (i.DisplayName, i.FamilySize)));
+
+        // Hauptmitglied weg: Der Angehörige bleibt, ohne Verweis (DB und Dienst sind sich einig).
+        Assert.True((await dienst.DeleteRecordAsync(verwaltung, verein.Id, kopf)).Succeeded);
+        db.ChangeTracker.Clear();
+        Assert.Null((await db.ClubMemberRecords.SingleAsync(r => r.Id == kind)).FamilyHeadId);
+
+        db.ClubMemberRecords.Add(new Domain.Community.ClubMemberRecord { ClubId = verein.Id, FirstName = "Alt", LastName = "Austritt", LeftOn = new DateOnly(2023, 12, 31) });
+        await db.SaveChangesAsync();
+        await new ClubWorkRetention(db).CleanupAsync(Jetzt);
+        Assert.Equal(kind, (await db.ClubMemberRecords.SingleAsync()).Id);
+    }
 }

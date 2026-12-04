@@ -2069,6 +2069,27 @@ export type ArbeitseinsatzKandidat = { userId: string; firstName: string; lastNa
 /** Eine Helfer:in ohne Dogity-Konto, von der Verwaltung angelegt; der Nachname kann leer sein. */
 export type ArbeitseinsatzGast = { id: string; firstName: string; lastName: string };
 
+/**
+ * Eine Zeile der Vereinsliste (VL8): ein Dogity-Konto mit Mitgliedschaft (`recordId` leer, solange keine Stammdaten
+ * angelegt sind) oder eine Person ohne Konto (`userId` leer). `familySize`: beim Hauptmitglied es selbst plus
+ * Angehörige, sonst 0; `familyHeadId` ist die `recordId` des Hauptmitglieds.
+ */
+export type VereinsMitglied = {
+  recordId: string | null;
+  userId: string | null;
+  firstName: string;
+  lastName: string;
+  displayName: string;
+  hasAccount: boolean;
+  memberNumber: string | null;
+  joinedOn: string | null;
+  leftOn: string | null;
+  familyHeadId: string | null;
+  familyHeadName: string | null;
+  familySize: number;
+  isFormer: boolean;
+};
+
 /** Eine Zeile der Jahresauswertung; in der Sammelzeile der Ehemaligen sind die Namen leer, `guest`: ohne Dogity-Konto. */
 export type ArbeitseinsatzZeile = {
   firstName: string;

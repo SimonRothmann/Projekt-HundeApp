@@ -31,7 +31,7 @@ public class KontoTabellenKopplungTests
     private static readonly string[] Geloescht =
     [
         "ClubMembership.UserId", "ClubRegistration.RequestedByUserId", "ClubTrainer.UserId", "Group.TrainerId",
-        "GroupMember.UserId", "GroupTrainer.UserId", "GroupTrainingSessionResponse.UserId", "ClubEventResponse.UserId", "ClubWorkSignup.UserId", "GroupTrainingAttendance.UserId", "GroupTrainingSessionTrainer.UserId",
+        "GroupMember.UserId", "GroupTrainer.UserId", "GroupTrainingSessionResponse.UserId", "ClubEventResponse.UserId", "ClubWorkSignup.UserId", "ClubMemberRecord.UserId", "GroupTrainingAttendance.UserId", "GroupTrainingSessionTrainer.UserId",
         "TrainerAssignment.MemberId", "TrainerAssignment.TrainerId", "DogOwner.UserId", "QuizExamAttempt.UserId",
         "QuizMastery.UserId", "Notification.UserId", "PushSubscription.UserId", "SentReminder.UserId",
         "UserPreference.UserId", "TrainingSession.UserId",
@@ -52,6 +52,8 @@ public class KontoTabellenKopplungTests
         "ClubWorkEvent.CreatedByUserId", "ClubWorkParticipation.UserId", "ClubWorkParticipation.RecordedByUserId",
         // Personen ohne Konto (Paket A2) gehören dem Verein; nur der Verweis auf die anlegende Verwaltungsperson wird geleert.
         "ClubWorkGuest.CreatedByUserId",
+        // Stammdaten der Vereinsliste (VL8): Der Datensatz einer Person ohne Konto gehört dem Verein; nur der Verweis auf die anlegende Person wird geleert.
+        "ClubMemberRecord.CreatedByUserId",
     ];
 
     /// <summary>Hängen an einer anderen Zeile (Einstellung) oder gehören zur Anmeldung (Identity).</summary>
@@ -94,6 +96,7 @@ public class KontoTabellenKopplungTests
         ["GroupTrainingSessionResponse.UserId"] = (db, id, vorhanden) => db.GroupTrainingSessionResponses.Add(new GroupTrainingSessionResponse { GroupTrainingSessionId = Guid.NewGuid(), UserId = id }),
         ["ClubEventResponse.UserId"] = (db, id, vorhanden) => db.ClubEventResponses.Add(new ClubEventResponse { ClubEventId = Guid.NewGuid(), UserId = id }),
         ["ClubWorkSignup.UserId"] = (db, id, vorhanden) => db.ClubWorkSignups.Add(new ClubWorkSignup { ClubWorkEventId = Guid.NewGuid(), UserId = id }),
+        ["ClubMemberRecord.UserId"] = (db, id, vorhanden) => db.ClubMemberRecords.Add(new ClubMemberRecord { ClubId = Guid.NewGuid(), UserId = id }),
         ["GroupTrainingAttendance.UserId"] = (db, id, vorhanden) => db.GroupTrainingAttendances.Add(new GroupTrainingAttendance { GroupTrainingSessionId = Guid.NewGuid(), UserId = id }),
         ["GroupTrainingSessionTrainer.UserId"] = (db, id, vorhanden) => db.GroupTrainingSessionTrainers.Add(new GroupTrainingSessionTrainer { GroupTrainingSessionId = Guid.NewGuid(), UserId = id }),
         ["TrainerAssignment.MemberId"] = (db, id, vorhanden) => db.TrainerAssignments.Add(new TrainerAssignment { TrainerId = vorhanden, MemberId = id, DogId = Guid.NewGuid() }),

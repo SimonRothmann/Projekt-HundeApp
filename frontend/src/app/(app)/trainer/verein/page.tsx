@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ChevronRight, HandHelping } from "lucide-react";
+import { ChevronRight, HandHelping, Users } from "lucide-react";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
 import { useT } from "@/lib/i18n";
+import { useVorschauVereinsleben } from "@/lib/system-features";
 import type { Club } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
@@ -33,6 +34,7 @@ import { ClubStammdatenSection } from "@/components/trainer/club-stammdaten-sect
  */
 export default function TrainerVereinPage() {
   const t = useT();
+  const vereinsleben = useVorschauVereinsleben();
   const [clubs, setClubs] = useState<Club[] | null>(null);
   const [gewaehlt, setGewaehlt] = useState("");
   // Zählen hoch, wenn die jeweils andere Liste veraltet ist (Rolle vergeben -> Mitgliederliste; Mitglied befördert -> Rollenliste).
@@ -170,6 +172,8 @@ export default function TrainerVereinPage() {
           <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
         </Link>
       )}
+      {/* Mitgliederliste mit Nummer, Eintritt und Familie (VL8, Vorschau Vereinsleben): der Vorstand findet sie unter "Übersicht". */}
+      {vereinsleben && club.canViewOverview && !club.canManageMembers && <MitgliederlisteLink clubId={club.id} />}
       {club.canManage && (
         <div id="verein-stammdaten" className="scroll-mt-20">
           <ClubStammdatenSection key={`stammdaten-${club.id}`} club={club} onGespeichert={laden} />
@@ -201,7 +205,8 @@ export default function TrainerVereinPage() {
         </div>
       )}
       {club.canManageMembers && (
-        <div id="verein-mitglieder" className="scroll-mt-20">
+        <div id="verein-mitglieder" className="flex scroll-mt-20 flex-col gap-6">
+          {vereinsleben && <MitgliederlisteLink clubId={club.id} />}
           <ClubMembersSection
             key={`mitglieder-${club.id}-${mitgliederStand}`}
             club={club}
@@ -220,5 +225,23 @@ export default function TrainerVereinPage() {
         </div>
       )}
     </div>
+  );
+}
+
+/** Die Zeile zur Mitgliederliste mit Stammdaten; Zurück führt auf diese Seite des Vereins. */
+function MitgliederlisteLink({ clubId }: { clubId: string }) {
+  const t = useT();
+  return (
+    <Link
+      href={`/trainer/verein/mitglieder?verein=${clubId}&from=${encodeURIComponent(`/trainer/verein?verein=${clubId}`)}`}
+      className="flex min-w-0 items-center gap-3 rounded-xl border bg-card px-4 py-3 transition-colors hover:bg-accent/30 coarse:min-h-14"
+    >
+      <Users className="size-5 shrink-0 text-primary-text" aria-hidden />
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-sm font-medium">{t("Mitgliederliste")}</span>
+        <span className="text-xs text-muted-foreground [overflow-wrap:anywhere]">{t("Alle Mitglieder mit Nummer, Eintritt und Familie – auch ohne Dogity")}</span>
+      </span>
+      <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+    </Link>
   );
 }

@@ -98,6 +98,10 @@ public static class Textlaengen
     public const int MitteilungText = 2000;
     /// <summary>ClubWorkGuest.FirstName und LastName: Vor- und Nachname einer Helfer:in ohne Konto.</summary>
     public const int ArbeitseinsatzGastName = 100;
+    /// <summary>ClubMemberRecord.FirstName und LastName: Vor- und Nachname einer Person ohne Konto in der Vereinsliste.</summary>
+    public const int MitgliedsName = 100;
+    /// <summary>ClubMemberRecord.MemberNumber: Mitgliedsnummer in der Vereinsliste (frei, z. B. "0815" oder "A-12").</summary>
+    public const int Mitgliedsnummer = 20;
     /// <summary>Wartungshinweis.Text: eigener Text des Banners.</summary>
     public const int WartungshinweisText = 300;
     /// <summary>Suchbegriff der Admin-Nutzerliste (wird nicht gespeichert).</summary>

@@ -399,6 +399,12 @@ public class GastzugangTests
         var db = sp.GetRequiredService<ApplicationDbContext>();
         var users = sp.GetRequiredService<UserManager<ApplicationUser>>();
         Assert.Equal(7, await users.Users.CountAsync());
+        // Stammdaten der Vereinsliste (VL8): Im Gast-Verein gehen sie mit, im echten bleiben sie.
+        var gastVereinId = (await db.Clubs.SingleAsync(c => c.GuestUntil != null)).Id;
+        db.ClubMemberRecords.AddRange(
+            new ClubMemberRecord { ClubId = gastVereinId, FirstName = "Gast", LastName = "Person" },
+            new ClubMemberRecord { ClubId = echterVerein.Id, FirstName = "Echt", LastName = "Person" });
+        await db.SaveChangesAsync();
 
         // Vor Ablauf bleibt alles.
         uhr.Jetzt += TimeSpan.FromHours(3);
@@ -428,6 +434,7 @@ public class GastzugangTests
         Assert.Equal(1, await db.Clubs.IgnoreQueryFilters().CountAsync());
         Assert.Equal(1, await db.ClubTrainers.IgnoreQueryFilters().CountAsync());
         Assert.Equal(0, await db.ClubMemberships.IgnoreQueryFilters().CountAsync());
+        Assert.Equal(echterVerein.Id, (await db.ClubMemberRecords.IgnoreQueryFilters().SingleAsync()).ClubId);
         Assert.Equal(1, await db.Groups.IgnoreQueryFilters().CountAsync());
         Assert.Equal(0, await db.GroupMembers.IgnoreQueryFilters().CountAsync());
         Assert.Equal(0, await db.GroupTrainers.IgnoreQueryFilters().CountAsync());

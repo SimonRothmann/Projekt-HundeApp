@@ -1,7 +1,7 @@
 import type { Sprache } from "@/lib/i18n";
 import { plusTage, tageBis } from "@/lib/kalendertag";
 import { ortsformat } from "@/lib/ortsformat";
-import type { ArbeitseinsatzAuswertung, ArbeitseinsatzGast } from "@/lib/types";
+import type { ArbeitseinsatzAuswertung } from "@/lib/types";
 
 /**
  * Rechnen und Prüfen rund um die Arbeitseinsätze des Vereins - als reine Funktionen, damit Liste,
@@ -123,7 +123,7 @@ function gastSchluessel(vorname: string, nachname: string): string {
 }
 
 /** Die Person ohne Konto, die schon so heißt - sonst undefined. Dann fragt die Oberfläche, ob sie die vorhandene meint. */
-export function gleicheGastPerson(liste: readonly ArbeitseinsatzGast[], vorname: string, nachname: string): ArbeitseinsatzGast | undefined {
+export function gleicheGastPerson<T extends { firstName: string; lastName: string }>(liste: readonly T[], vorname: string, nachname: string): T | undefined {
   const gesucht = gastSchluessel(vorname, nachname);
   return gesucht ? liste.find((g) => gastSchluessel(g.firstName, g.lastName) === gesucht) : undefined;
 }

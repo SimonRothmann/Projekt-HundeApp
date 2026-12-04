@@ -87,6 +87,24 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
             .AsNoTracking()
             .ToListAsync(ct);
 
+        // Die eigenen Stammdaten der Vereinsliste (VL8); bei Angehörigen der Name des Hauptmitglieds, beim Hauptmitglied "Hauptmitglied".
+        var vereinsdaten = await db.ClubMemberRecords
+            .Where(r => r.UserId == userId)
+            .Select(r => new
+            {
+                Verein = r.Club!.Name, r.MemberNumber, r.JoinedOn, r.LeftOn, r.FamilyHeadId,
+                HatAngehoerige = db.ClubMemberRecords.Any(a => a.FamilyHeadId == r.Id),
+            })
+            .AsNoTracking()
+            .ToListAsync(ct);
+        var hauptIds = vereinsdaten.Where(d => d.FamilyHeadId != null).Select(d => d.FamilyHeadId!.Value).ToList();
+        var hauptmitglieder = hauptIds.Count == 0
+            ? []
+            : await db.ClubMemberRecords.Where(r => hauptIds.Contains(r.Id))
+                .Select(r => new { r.Id, r.UserId, r.FirstName, r.LastName }).AsNoTracking().ToListAsync(ct);
+        var hauptKonten = await userLookup.FindByIdsAsync(
+            hauptmitglieder.Where(h => h.UserId != null).Select(h => h.UserId!.Value).ToList(), ct);
+
         var vereinstermine = await db.ClubEventResponses
             .Where(r => r.UserId == userId)
             .Select(r => new { Verein = r.Event!.Club!.Name, r.Event.Title, r.Event.StartsAt, r.IsAttending, r.RespondedAt })
@@ -505,6 +523,18 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
             arbeitszusagen
                 .OrderByDescending(a => a.Date)
                 .Select(a => new ArbeitszusageExportDto(a.Verein, a.Title, a.Date, a.IsComing, a.RespondedAt))
+                .ToList(),
+            vereinsdaten
+                .Select(d => new MitgliedsdatenExportDto(
+                    d.Verein,
+                    d.MemberNumber,
+                    d.JoinedOn,
+                    d.LeftOn,
+                    d.FamilyHeadId is { } kopf
+                        ? hauptmitglieder.Where(h => h.Id == kopf)
+                            .Select(h => h.UserId is { } konto && hauptKonten.TryGetValue(konto, out var k) ? $"{k.FirstName} {k.LastName}".Trim() : $"{h.FirstName} {h.LastName}".Trim())
+                            .FirstOrDefault()
+                        : d.HatAngehoerige ? "Hauptmitglied" : null))
                 .ToList());
 
         return Result<AccountExportDto>.Success(export);
@@ -708,6 +738,9 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
         foreach (var g in await db.ClubWorkGuests.IgnoreQueryFilters()
                      .Where(g => g.CreatedByUserId == userId).ToListAsync(ct))
             g.CreatedByUserId = null;
+        foreach (var r in await db.ClubMemberRecords.IgnoreQueryFilters()
+                     .Where(r => r.CreatedByUserId == userId).ToListAsync(ct))
+            r.CreatedByUserId = null;
         foreach (var q in await db.QuizQuestions.IgnoreQueryFilters()
                      .Where(q => q.EditedByUserId == userId).ToListAsync(ct))
             q.EditedByUserId = null;
@@ -756,6 +789,8 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
         await ClubExamAnonymisierung.HundeEntfernenAsync(db, alleinMeineHunde, ct);
         // Arbeitseinsätze: Die Stunden bleiben in den Summen des Vereins, die Person nicht.
         await ClubWorkAnonymisierung.MitgliederEntfernenAsync(db, [userId], ct);
+        // Stammdaten der Vereinsliste (VL8): mit dem Konto endgültig weg; Angehörige verlieren den Verweis.
+        await ClubMemberRecordCleanup.MitgliederEntfernenAsync(db, [userId], ct);
 
         // Von innen nach außen entfernen, damit kein Fremdschlüssel ins Leere
         // zeigt, während die Datenbank noch mitten im Vorgang ist.

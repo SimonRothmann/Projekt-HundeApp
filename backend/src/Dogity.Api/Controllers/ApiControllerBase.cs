@@ -38,7 +38,9 @@ public abstract class ApiControllerBase : ControllerBase
             ? NoContent()
             : result.IsNotFound
                 ? NotFound(new { errors = result.Errors })
-                : BadRequest(new { errors = result.Errors });
+                : result.IsConflict
+                    ? Conflict(new { errors = result.Errors })
+                    : BadRequest(new { errors = result.Errors });
 
     /// <summary>
     /// Wie <see cref="FromResult{T}(Result{T})"/>, aber jeder Fehlschlag ist 400 - auch ein
