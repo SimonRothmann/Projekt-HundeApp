@@ -45,6 +45,10 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+type TrainerStatus = { isTrainer: boolean; managesMembers: boolean; clubMember: boolean };
+/** Der zuletzt bekannte Rollenstand mit der Person, zu der er gehört (siehe Start in AuthProvider). */
+const STATUS_KEY = "dogity_trainer_status";
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -63,7 +67,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // neue Anmeldung. Angemeldet ist, wer seine Nutzerdaten hier hat (die Schlüssel liegen in Cookies).
     abmeldungNachholen().finally(() => {
       const storedUser = window.localStorage.getItem(USER_KEY);
-      if (storedUser) setUser(JSON.parse(storedUser));
+      if (storedUser) {
+        const gespeichert = JSON.parse(storedUser) as AuthUser;
+        setUser(gespeichert);
+        // Zuletzt bekannter Rollenstand derselben Person: Die untere Leiste steht beim Start gleich richtig,
+        // statt "Verein"/"Trainer" nach der Antwort des Servers nachzuschieben. Der Server bleibt maßgeblich.
+        try {
+          const status = JSON.parse(window.localStorage.getItem(STATUS_KEY) ?? "null") as (TrainerStatus & { userId: string }) | null;
+          if (status?.userId === gespeichert.userId) {
+            setIsTrainer(status.isTrainer);
+            setManagesMembers(status.managesMembers);
+            setClubMember(status.clubMember);
+          }
+        } catch {}
+      }
       setIsLoading(false);
     });
   }, []);
@@ -75,14 +92,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     let cancelled = false;
     let wiederholung: ReturnType<typeof setTimeout> | undefined;
+    const userId = user.userId;
     function ermittle(nochmal: boolean) {
       api
-        .get<{ isTrainer: boolean; managesMembers: boolean; clubMember: boolean }>("/api/groups/my-trainer-status")
+        .get<TrainerStatus>("/api/groups/my-trainer-status")
         .then((res) => {
           if (cancelled) return;
           setIsTrainer(res.isTrainer);
           setManagesMembers(res.managesMembers);
           setClubMember(res.clubMember);
+          try {
+            window.localStorage.setItem(STATUS_KEY, JSON.stringify({ userId, isTrainer: res.isTrainer, managesMembers: res.managesMembers, clubMember: res.clubMember }));
+          } catch {}
         })
         .catch(() => {
           // Ein Fehler heißt "unbekannt" (null), nicht "kein Trainer": Sonst
@@ -221,6 +242,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     window.localStorage.removeItem(USER_KEY);
     window.localStorage.removeItem(REFRESH_KEY);
     window.localStorage.removeItem(ZUGRIFF_BIS_KEY);
+    window.localStorage.removeItem(STATUS_KEY);
     alleSicherungenLoeschen();
     // Die gemerkte Prüfung vom Start gehört zur Person, nicht zum Gerät.
     loescheStartPo();
