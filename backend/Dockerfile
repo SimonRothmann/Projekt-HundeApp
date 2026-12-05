@@ -1,7 +1,7 @@
 # Multi-Stage-Build: SDK nur zum Bauen, Runtime-Image (deutlich kleiner,
 # kein Compiler/keine Build-Tools) für den eigentlichen Container - siehe
 # DEPLOYMENT.md "Produktion MVP / Variante A".
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 
 # Projektdateien zuerst kopieren und restaurieren, damit Docker dies cached
