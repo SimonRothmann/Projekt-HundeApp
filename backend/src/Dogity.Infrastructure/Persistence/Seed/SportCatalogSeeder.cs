@@ -412,7 +412,7 @@ public static partial class SportCatalogSeeder
             "Winkel: 7, davon 2 spitze Winkel (30-60°).\n" +
             "Gegenstände: 7 fremde Gegenstände (je 3 Punkte).\n" +
             "Fährtenalter: min. 180 Minuten - Ausarbeitungszeit: max. 45 Minuten.\n" +
-            "Besonderheit: Verleitungen 30 Minuten vor dem Ansatz.\n" +
+            "Besonderheit: 2 Verleitungen, 30 Minuten vor dem Ansatz gelegt.\n" +
             "Startvoraussetzung: bestandene FCI-IFH 2.\n" +
             "Mindestalter: 20 Monate."));
 

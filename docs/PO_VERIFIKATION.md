@@ -45,7 +45,11 @@ Gegen die FCI-PO 2025 geprüft und **korrekt**:
   leiten sich korrekt aus den IGP-Abteilungen ab
 - **IFH 1-3 und IGP-FH** — Fährtenlängen (800/1200/1800 Schritte), Schenkel,
   Winkel inkl. spitzer Winkel und Halbkreis, Gegenstände und deren Punkte
-  (3×7 / 3×5+1×6 / 7×3 = jeweils 21), Fährtenalter, Ausarbeitungszeiten
+  (3×7 / 3×5+1×6 / 7×3 = jeweils 21), Fährtenalter, Ausarbeitungszeiten;
+  Verleitungen (S. 70): in IFH 2 und 3 kreuzt eine zweite Person die Fährte
+  zweimal, also 2 Verleitungen; IGP-FH = zwei IFH-3-Fährten, also 2 je Fährte;
+  IGP 1-3 und IFH 1 ohne Verleitung (nachgetragen 09.12.2026, vorher stand die
+  Zahl nur bei IFH 2)
 - **IAD** — 20 km bei 12-15 km/h, Streckenteilung 8/7/5 km, Pausen 15/20/15 min,
   Außentemperatur höchstens 22 °C, nur Bestanden/Nicht bestanden
 - **BH** — Bestehensgrenze 42 von 60 Punkten (70 %), Mindestalter 15 Monate,

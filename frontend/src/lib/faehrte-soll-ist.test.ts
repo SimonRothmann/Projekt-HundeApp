@@ -47,11 +47,15 @@ function spur(over: Partial<GpsTrack> = {}) {
 const zeileFuer = (zeilen: ReturnType<typeof sollIst>, k: string) => zeilen.find((z) => z.schluessel === k)!;
 
 describe("Leitfaden-Werte aus dem Katalog", () => {
-  it("nennt Verleitungen nur bei IFH 2 und die Ausarbeitungszeit je Stufe", () => {
+  it("nennt Verleitungen bei IFH 2, IFH 3 und IGP-FH und die Ausarbeitungszeit je Stufe", () => {
     expect(leitfadenNachId("ifh2")).toMatchObject({ verleitungen: 2, ausarbeitungMinuten: 30 });
     expect(leitfadenNachId("igp1")).toMatchObject({ ausarbeitungMinuten: 15 });
     expect(leitfadenNachId("igp3")?.ausarbeitungMinuten).toBe(20);
-    expect(leitfadenNachId("ifh3")?.verleitungen).toBeUndefined();
+    // FCI-PO 2025 S. 70: zweite Person kreuzt die Fährte zweimal; IGP-FH = 2 x IFH 3.
+    expect(leitfadenNachId("ifh3")?.verleitungen).toBe(2);
+    expect(leitfadenNachId("igpfh")?.verleitungen).toBe(2);
+    expect(leitfadenNachId("igp3")?.verleitungen).toBeUndefined();
+    expect(leitfadenNachId("ifh1")?.verleitungen).toBeUndefined();
     expect(leitfadenNachId("ifh3")?.ausarbeitungMinuten).toBe(45);
   });
 
