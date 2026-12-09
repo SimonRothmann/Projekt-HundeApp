@@ -204,9 +204,11 @@ function abstandZurLinie(p: Koordinate, linie: readonly Koordinate[]): number {
 }
 
 /**
- * Schneidet eine Hundespur auf den Ablauf zu: Beginn ist der erste Punkt höchstens {@link ZUSCHNITT_ANSATZ_METER}
- * vom Ansatz (erster gelegter Punkt), Ende der letzte Punkt höchstens {@link ZUSCHNITT_LINIE_METER} von der
- * gelegten Linie. `legeEnde` ist das Ende des Legens: Punkte davor zählen nicht als Beginn.
+ * Schneidet eine Hundespur auf den Ablauf zu: Beginn ist der Punkt, an dem der Hund dem Ansatz (erster gelegter
+ * Punkt) am nächsten kommt, sobald er höchstens {@link ZUSCHNITT_ANSATZ_METER} davon entfernt ist. Ende ist beim
+ * letzten Besuch am Ende der Linie der Punkt, der ihm am nächsten liegt; kam der Hund nie dorthin, der letzte Punkt
+ * höchstens {@link ZUSCHNITT_LINIE_METER} von der gelegten Linie. So zählen der Weg zum Ansatz und der Rückweg
+ * nicht als Abweichung. `legeEnde` ist das Ende des Legens: Punkte davor zählen nicht als Beginn.
  */
 export function schneideZu(
   spur: readonly GpxPunkt[],
@@ -219,10 +221,23 @@ export function schneideZu(
   if (ab < 0) return { fehler: "vorLegeEnde" };
   const gefunden = spur.slice(ab).findIndex((p) => haversineMeters(p, gelegt[0]) <= ZUSCHNITT_ANSATZ_METER);
   if (gefunden < 0) return { fehler: "nieNah" };
-  const beginn = ab + gefunden;
+  const ansatz = gelegt[0];
+  const ziel = gelegt[gelegt.length - 1];
+  let beginn = ab + gefunden;
+  for (let i = beginn + 1; i < spur.length && haversineMeters(spur[i], ansatz) <= ZUSCHNITT_ANSATZ_METER; i++) {
+    if (haversineMeters(spur[i], ansatz) < haversineMeters(spur[beginn], ansatz)) beginn = i;
+  }
 
   let ende = spur.length - 1;
-  while (ende > beginn && abstandZurLinie(spur[ende], gelegt) > ZUSCHNITT_LINIE_METER) ende--;
+  while (ende > beginn && haversineMeters(spur[ende], ziel) > ZUSCHNITT_LINIE_METER) ende--;
+  if (ende > beginn) {
+    for (let i = ende - 1; i > beginn && haversineMeters(spur[i], ziel) <= ZUSCHNITT_LINIE_METER; i--) {
+      if (haversineMeters(spur[i], ziel) < haversineMeters(spur[ende], ziel)) ende = i;
+    }
+  } else {
+    ende = spur.length - 1;
+    while (ende > beginn && abstandZurLinie(spur[ende], gelegt) > ZUSCHNITT_LINIE_METER) ende--;
+  }
   if (ende <= beginn) return { fehler: "zuKurz" };
   return { punkte: spur.slice(beginn, ende + 1) };
 }

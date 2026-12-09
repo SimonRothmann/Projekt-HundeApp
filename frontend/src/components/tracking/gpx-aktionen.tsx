@@ -169,7 +169,7 @@ export function AblaufAusGpx({ track, onSaved }: { track: GpsTrack; onSaved: () 
             <input
               ref={dateiRef}
               type="file"
-              accept=".gpx,application/gpx+xml"
+              // Kein accept: iOS (und manche Android-Auswahl) kennt keinen Typ für .gpx und graut die Datei dann aus.
               className="sr-only"
               aria-label={t("GPX-Datei wählen")}
               onChange={(e) => {

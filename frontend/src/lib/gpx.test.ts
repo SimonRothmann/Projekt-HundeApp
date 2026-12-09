@@ -138,6 +138,31 @@ describe("schneideZu", () => {
     expect("punkte" in r && r.punkte[0].latitude).toBeCloseTo(48.9, 6);
   });
 
+  it("lässt Weg zum Ansatz und Weg nach dem Ende weg, auch innerhalb der 30 m", () => {
+    const spur = [
+      punkt(0, 48.9, 8.49975, 20), // ~18 m westlich vom Ansatz
+      punkt(1, 48.9, 8.49988, 21), // ~9 m
+      ...Array.from({ length: 10 }, (_, i) => punkt(i, 48.9 + i * 0.0001, 8.5, 22 + i)),
+      punkt(12, 48.9009, 8.50012, 32), // ~9 m östlich vom Ende
+      punkt(13, 48.9009, 8.50025, 33), // ~18 m
+    ];
+    const r = schneideZu(spur, gelegt, legeEnde);
+    expect("punkte" in r && r.punkte.map((p) => p.zeit.getUTCMinutes())).toEqual(Array.from({ length: 10 }, (_, i) => 22 + i));
+  });
+
+  it("endet am Ende der Linie, wenn der Rückweg an der Linie entlang führt", () => {
+    const hin = Array.from({ length: 10 }, (_, i) => punkt(i, 48.9 + i * 0.0001, 8.5, 20 + i));
+    const zurueck = Array.from({ length: 9 }, (_, i) => punkt(i, 48.9008 - i * 0.0001, 8.50005, 30 + i));
+    const r = schneideZu([...hin, ...zurueck], gelegt, legeEnde);
+    expect("punkte" in r && r.punkte.map((p) => p.zeit.getUTCMinutes())).toEqual(Array.from({ length: 10 }, (_, i) => 20 + i));
+  });
+
+  it("endet an der letzten Stelle nahe der Linie, wenn der Hund das Ende nicht erreicht", () => {
+    const spur = [...Array.from({ length: 5 }, (_, i) => punkt(i, 48.9 + i * 0.0001, 8.5, 20 + i)), punkt(5, 48.9004, 8.52, 25)];
+    const r = schneideZu(spur, gelegt, legeEnde);
+    expect("punkte" in r && r.punkte).toHaveLength(5);
+  });
+
   it("meldet, wenn die Spur dem Ansatz nie nah kommt", () => {
     expect(schneideZu([punkt(0, 48.95, 8.5, 20), punkt(1, 48.951, 8.5, 21)], gelegt, legeEnde)).toEqual({ fehler: "nieNah" });
   });
