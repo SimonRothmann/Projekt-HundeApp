@@ -99,10 +99,12 @@ function DatenschutzDe() {
           punkte={[
             "die aufgezeichnete Fährte als Folge einzelner GPS-Punkte mit Zeitstempel und Genauigkeit",
             "der Weg des Hundes beim Ablaufen, ebenso als Punktfolge",
-            "daraus errechnete Auswertungen: Abweichung, gefundene Gegenstände, Stockungen",
+            "daraus errechnete Auswertungen: Abweichung, gefundene Gegenstände, Stockungen und je Verleitung, ob der Hund die Fährte gehalten hat",
             "beim Mantrailing: die Laufspur der Versteckperson, aufgezeichnet mit dem Gerät, das sie trägt, und in deinem Konto gespeichert – also die Standortdaten einer weiteren Person",
             "beim Mantrailing außerdem Angaben zum Trail (Trailalter, doppelblind, Negativ-Trail, Geruchsartikel als kurzer Text) und je Suche, ob die Person gefunden wurde und wie der Hund sie angezeigt hat",
             "bei der Schweißfährte (Jagd) außerdem Angaben zum Legen: Verfahren (Tupf-, Tropfverfahren oder Fährtenschuh), Wildart, Schweißmenge in Millilitern und Mindest-Stehzeit in Stunden",
+            "bei der Fährte die gewählte Prüfungsstufe (z. B. IGP 3), damit Dogity Soll und Ist vergleichen kann",
+            "je Ablauf, ob er aufgezeichnet oder aus einer GPX-Datei übernommen wurde",
           ]}
         />
         <p className="font-medium text-foreground">Verein und Gruppen</p>
@@ -167,6 +169,8 @@ function DatenschutzDe() {
             "Die Fährte sehen nur du, Mitbesitzer:innen des Hundes und Trainer:innen, denen der Hund zugeordnet ist.",
             "Löschst du die Fährte oder dein Konto, verschwinden die Punkte mit.",
             "Teilst du eine Fährte als Bild, entsteht es auf deinem Gerät – ohne Karte, ohne Koordinaten und ohne Uhrzeiten – und Dogity überträgt dabei nichts; wohin du das Bild weitergibst, entscheidest du.",
+            "Übernimmst du einen Ablauf aus einer GPX-Datei (etwa vom GPS-Halsband deines Hundes), liest die App die Datei nur auf deinem Gerät. An Dogity geht nur der zugeschnittene Ablauf; andere Spuren, Wegpunkte und Angaben aus der Datei bleiben bei dir. Ersetzt er eine Linie vom Handy, wird die alte Linie gelöscht.",
+            "Speicherst du eine Spur als GPX-Datei, entsteht sie auf deinem Gerät – mit Koordinaten und Uhrzeiten; wohin du sie weitergibst, entscheidest du.",
           ]}
         />
         <p>

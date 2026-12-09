@@ -95,10 +95,12 @@ export function DatenschutzEn() {
           punkte={[
             "the recorded track as a series of individual GPS points with timestamp and accuracy",
             "the dog’s path while running the track, likewise as a series of points",
-            "evaluations calculated from this: deviation, articles found, hesitations",
+            "evaluations calculated from this: deviation, articles found, hesitations and, for each distraction, whether the dog held the track",
             "in mantrailing: the path of the person being searched for, recorded with the device they carry and stored in your account – that is, the location data of another person",
             "in mantrailing also details about the trail (trail age, double blind, negative trail, scent article as a short text) and, for each search, whether the person was found and how the dog indicated them",
             "for blood tracks (hunting) also details about the laying: method (dab, drip or track shoe), game species, amount of blood in millilitres and minimum standing time in hours",
+            "for tracks, the exam level you chose (e.g. IGP 3), so that Dogity can compare target and actual values",
+            "for each run, whether it was recorded or taken from a GPX file",
           ]}
         />
         <p className="font-medium text-foreground">Club and groups</p>
@@ -162,6 +164,8 @@ export function DatenschutzEn() {
             "The track is visible only to you, co-owners of the dog and trainers to whom the dog is assigned.",
             "If you delete the track or your account, the points disappear with it.",
             "If you share a track as an image, it is created on your device – without a map, without coordinates and without times – and Dogity transmits nothing in the process; where you pass the image on is up to you.",
+            "If you take a run from a GPX file (for example from your dog's GPS collar), the app reads the file only on your device. Only the trimmed run goes to Dogity; other tracks, waypoints and details in the file stay with you. If it replaces a line recorded by the phone, the old line is deleted.",
+            "If you save a track as a GPX file, it is created on your device – with coordinates and times; where you pass it on is up to you.",
           ]}
         />
         <p>
