@@ -19,6 +19,7 @@ import { MODULE } from "@/lib/types";
 import { WalkRunComment } from "@/components/tracking/walk-run-comment";
 import { WalkRunEvaluation } from "@/components/tracking/walk-run-evaluation";
 import { FaehrteTeilen } from "@/components/tracking/faehrte-teilen";
+import { FaehrteSollIst } from "@/components/tracking/faehrte-soll-ist";
 import { TrailAngabenZeile, TrailErgebnisZeile } from "@/components/tracking/trail-angaben";
 import { AblaufErgebnisSheet } from "@/components/tracking/ablauf-ergebnis-sheet";
 import { AblaufGegenstaende, GegenstandsMaterial } from "@/components/tracking/gegenstaende";
@@ -178,6 +179,15 @@ export function GpsTrackSection({
     }
   }
 
+  // Prüfungsstufe der Fährte setzen oder entfernen (Soll/Ist, Paket F5).
+  async function stufeSetzen(trackId: string, pruefungsstufe: string | null) {
+    try {
+      angabenUebernehmen(await api.put<GpsTrackAngaben>(`/api/gps-tracks/${trackId}/pruefungsstufe`, { pruefungsstufe }));
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : t("Die Einstellung konnte nicht gespeichert werden."));
+    }
+  }
+
   useEffect(() => {
     // Initialer Datenabruf bei Mount (externe Quelle: REST API).
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -297,6 +307,9 @@ export function GpsTrackSection({
               {art === "trail" && <TrailAngabenZeile track={track} />}
               {art === "schweiss" && <SchweissAngabenZeile track={track} />}
               <TrackWeather track={track} onLoaded={loadTracks} />
+              {art === "faehrte" && (
+                <FaehrteSollIst track={track} darfAendern={darfLoeschen} onStufe={(id) => void stufeSetzen(track.id, id)} />
+              )}
               <div className="flex flex-wrap items-center gap-2">
                 {/* Der Einstieg ins Aufzeichnen hängt am Modul, die Anzeige
                     der Fährte selbst nicht: Wer die Aufzeichnung abschaltet,

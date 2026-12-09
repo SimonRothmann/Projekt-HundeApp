@@ -88,6 +88,7 @@ public interface IApplicationDbContext
     DbSet<GpsWalkStop> GpsWalkStops { get; }
     DbSet<GpsWalkRunLeg> GpsWalkRunLegs { get; }
     DbSet<GpsWalkRunCorner> GpsWalkRunCorners { get; }
+    DbSet<GpsWalkRunDistraction> GpsWalkRunDistractions { get; }
     DbSet<GpsWalkRunArticle> GpsWalkRunArticles { get; }
 
     DbSet<QuizCatalog> QuizCatalogs { get; }

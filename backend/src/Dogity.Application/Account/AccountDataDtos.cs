@@ -247,7 +247,9 @@ public record FaehrteExportDto(
     string? Verfahren = null,
     string? Wildart = null,
     int? SchweissMl = null,
-    int? StehzeitStunden = null);
+    int? StehzeitStunden = null,
+    // Fährte: die beim Legen gewählte Prüfungsstufe (Kennung des Leitfadens, z. B. "igp1").
+    string? Pruefungsstufe = null);
 
 public record GpsPunktExportDto(
     double Breitengrad,

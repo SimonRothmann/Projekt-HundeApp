@@ -66,6 +66,9 @@ public class GpsWalkRun : Entity
 
     public ICollection<GpsWalkRunCorner> Corners { get; set; } = new List<GpsWalkRunCorner>();
 
+    // Nur Fährte: die Verleitungen der Legung und wie der Ablauf damit umging (siehe GpsWalkRunDistraction).
+    public ICollection<GpsWalkRunDistraction> Distractions { get; set; } = new List<GpsWalkRunDistraction>();
+
     // Nur Fährte: die Angaben der Hundeführer:in je Gegenstand (verwiesen, aufgenommen, überlaufen).
     public ICollection<GpsWalkRunArticle> Articles { get; set; } = new List<GpsWalkRunArticle>();
 }

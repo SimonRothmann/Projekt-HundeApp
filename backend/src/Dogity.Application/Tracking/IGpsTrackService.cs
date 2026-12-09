@@ -53,6 +53,11 @@ public interface IGpsTrackService
     Task<Result<GpsTrackAngabenDto>> UpdateStatsAsync(Guid userId, Guid trackId, UpdateGpsTrackStatsRequest request, CancellationToken ct = default);
 
     /// <summary>
+    /// Setzt oder entfernt die Prüfungsstufe einer Fährte (nur Spurart Fährte; gleiche Rechte wie die Entwicklungs-Angabe).
+    /// </summary>
+    Task<Result<GpsTrackAngabenDto>> UpdatePruefungsstufeAsync(Guid userId, Guid trackId, UpdateGpsPruefungsstufeRequest request, CancellationToken ct = default);
+
+    /// <summary>
     /// Holt das Wetter zu Lege- und Suchzeitpunkt (neu). Für Bestandsfährten,
     /// die vor der Wetter-Anbindung aufgezeichnet wurden - Ort und Zeit stecken
     /// bereits in den Punkten, es muss also nichts eingetippt werden.

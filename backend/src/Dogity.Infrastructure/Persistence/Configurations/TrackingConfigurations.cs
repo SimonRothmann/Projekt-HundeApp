@@ -1,4 +1,5 @@
 using Dogity.Application.Common;
+using Dogity.Application.Tracking;
 using Dogity.Domain.Tracking;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -23,6 +24,7 @@ public class GpsTrackConfiguration : IEntityTypeConfiguration<GpsTrack>
         builder.Property(t => t.Wildart).HasMaxLength(Textlaengen.Kurzangabe);
         // Bestehende Fährten zählen weiter in die Entwicklung.
         builder.Property(t => t.ExcludeFromStats).HasDefaultValue(false);
+        builder.Property(t => t.Pruefungsstufe).HasMaxLength(GpsTrackService.MaxPruefungsstufeLaenge);
         builder.HasIndex(t => t.TrainingSessionId);
     }
 }
@@ -128,6 +130,21 @@ public class GpsWalkRunCornerConfiguration : IEntityTypeConfiguration<GpsWalkRun
             .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasIndex(c => c.WalkRunId);
+    }
+}
+
+public class GpsWalkRunDistractionConfiguration : IEntityTypeConfiguration<GpsWalkRunDistraction>
+{
+    public void Configure(EntityTypeBuilder<GpsWalkRunDistraction> builder)
+    {
+        builder.ToTable("gps_walk_run_distractions");
+
+        builder.HasOne(d => d.WalkRun)
+            .WithMany(r => r.Distractions)
+            .HasForeignKey(d => d.WalkRunId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasIndex(d => d.WalkRunId);
     }
 }
 

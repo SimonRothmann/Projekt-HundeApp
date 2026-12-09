@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Dogity.Application.Tracking;
 
 /// <summary>
-/// Löscht Fährten weich - samt Punkten, Abläufen, Ablaufpunkten, Stockungen, Schenkeln, Winkeln und Gegenstandsangaben.
+/// Löscht Fährten weich - samt Punkten, Abläufen, Ablaufpunkten, Stockungen, Schenkeln, Winkeln, Verleitungen und Gegenstandsangaben.
 ///
 /// Eine Stelle für alle Wege, die eine Fährte mit ihrem Training verschwinden
 /// lassen (Training löschen, Aufräumen von Altbestand). Ein Training, das nur
@@ -44,6 +44,7 @@ public static class GpsTrackRemoval
         await MarkiereAsync(db, db.GpsWalkStops.IgnoreQueryFilters().Where(s => ablaufIds.Contains(s.WalkRunId)), jetzt, ct);
         await MarkiereAsync(db, db.GpsWalkRunLegs.IgnoreQueryFilters().Where(l => ablaufIds.Contains(l.WalkRunId)), jetzt, ct);
         await MarkiereAsync(db, db.GpsWalkRunCorners.IgnoreQueryFilters().Where(c => ablaufIds.Contains(c.WalkRunId)), jetzt, ct);
+        await MarkiereAsync(db, db.GpsWalkRunDistractions.IgnoreQueryFilters().Where(d => ablaufIds.Contains(d.WalkRunId)), jetzt, ct);
         await MarkiereAsync(db, db.GpsWalkRunArticles.IgnoreQueryFilters().Where(a => ablaufIds.Contains(a.WalkRunId)), jetzt, ct);
 
         return neu;

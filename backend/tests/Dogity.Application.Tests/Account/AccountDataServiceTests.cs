@@ -202,6 +202,7 @@ public class AccountDataServiceTests
         db.GpsWalkRuns.Add(lauf);
         db.GpsWalkRunLegs.Add(new GpsWalkRunLeg { WalkRunId = lauf.Id, Number = 1, LengthMeters = 80 });
         db.GpsWalkRunCorners.Add(new GpsWalkRunCorner { WalkRunId = lauf.Id, Number = 1, Latitude = 48.9, Longitude = 8.5 });
+        db.GpsWalkRunDistractions.Add(new GpsWalkRunDistraction { WalkRunId = lauf.Id, Number = 1, Latitude = 48.9, Longitude = 8.5 });
         await db.SaveChangesAsync();
 
         await dienst.PurgeAsync(nutzer);
@@ -209,6 +210,22 @@ public class AccountDataServiceTests
         // Die Lage der Winkel liegt im Gelände des Kontos - sie darf nicht übrig bleiben.
         Assert.Empty(db.GpsWalkRunLegs.IgnoreQueryFilters());
         Assert.Empty(db.GpsWalkRunCorners.IgnoreQueryFilters());
+        Assert.Empty(db.GpsWalkRunDistractions.IgnoreQueryFilters());
+    }
+
+    [Fact]
+    public async Task Export_EnthaeltDiePruefungsstufeDerFaehrte()
+    {
+        var (dienst, db, lookup) = Aufsetzen();
+        var nutzer = Guid.NewGuid();
+        lookup.Register(nutzer, "ich@test.de", "Max", "Muster");
+        HundMitAllem(db, nutzer, "Bello");
+        db.GpsTracks.Local.Single().Pruefungsstufe = "igp2";
+        await db.SaveChangesAsync();
+
+        var export = Assert.Single((await dienst.ExportAsync(nutzer)).Value!.Faehrten);
+
+        Assert.Equal("igp2", export.Pruefungsstufe);
     }
 
     [Fact]

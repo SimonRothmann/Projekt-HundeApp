@@ -262,7 +262,234 @@ public class StatsService(IApplicationDbContext db, TimeProvider timeProvider) :
                 g.Key, g.Count(), (int)Math.Round(g.Count(b => b.Result != ArticleResult.Missed) * 100.0 / g.Count())))
             .ToList();
 
-        return Result<DogTrackStatsDto>.Success(new DogTrackStatsDto(runs, deviationTrend, onTrackTrend, gruppen, materialien));
+        // Verleitungen der angezeigten Abläufe, wie die Winkel nur erreichte.
+        var verleitungen = await db.GpsWalkRunDistractions
+            .Where(d => recentIds.Contains(d.WalkRunId) && d.Reached)
+            .AsNoTracking()
+            .Select(d => d.Held)
+            .ToListAsync(ct);
+        var verleitungsStand = verleitungen.Count >= MinErreichteVerleitungen
+            ? new DogTrackDistractionsDto(verleitungen.Count, verleitungen.Count(h => h))
+            : null;
+
+        var bedingungen = await LadeBedingungenAsync(userId, dogId, ct);
+
+        return Result<DogTrackStatsDto>.Success(new DogTrackStatsDto(runs, deviationTrend, onTrackTrend, gruppen, materialien, verleitungsStand, bedingungen));
+    }
+
+    /// <summary>
+    /// Ab so vielen erreichten Verleitungen zeigt die Entwicklung "gehalten: x von y". Darunter wäre "1 von 2"
+    /// eine Aussage, die nichts trägt.
+    /// </summary>
+    public const int MinErreichteVerleitungen = 3;
+
+    /// <summary>Zeitraum des Vergleichs nach Bedingungen: ein Jahr, damit Jahreszeiten (Temperatur, Boden) mitzählen.</summary>
+    public const int BedingungenTage = 365;
+
+    /// <summary>Eine Gruppe der Bedingungen erscheint erst ab so vielen Abläufen.</summary>
+    public const int MinAblaeufeJeGruppe = 3;
+
+    /// <summary>
+    /// Fundquote und Anteil sauberer Winkel einer Gruppe zeigen sich erst ab so vielen bewerteten Gegenständen bzw.
+    /// erreichten Winkeln - wie bei Material und Winkelgruppen; "100 % von 1" trägt nichts.
+    /// </summary>
+    public const int MinAngabenJeGruppe = 3;
+
+    /// <summary>"Was auffällt": höchstens so viele Sätze.</summary>
+    public const int MaxBefunde = 3;
+
+    /// <summary>Ø Abweichung muss sich um mindestens so viele Meter UND so viel (Anteil am besseren Wert) unterscheiden.</summary>
+    public const double BefundAbweichungMeter = 1.0;
+    public const double BefundAbweichungAnteil = 0.30;
+
+    /// <summary>Die Fundquote muss sich um mindestens so viele Prozentpunkte unterscheiden.</summary>
+    public const double BefundFundquotePunkte = 25.0;
+
+    private async Task<DogTrackConditionsDto?> LadeBedingungenAsync(Guid userId, Guid dogId, CancellationToken ct)
+    {
+        var ab = (await db.HeuteAsync(userId, timeProvider, ct)).AddDays(-BedingungenTage);
+        // Dieselben Abläufe wie die Entwicklung (nur Fährte, nicht aus der Entwicklung genommen), aber ein Jahr
+        // statt der jüngsten zwölf. Die Liegezeit: die am Track hinterlegte, sonst Ende des Legens bis zum ersten
+        // Ablaufpunkt - die Zahl, die die App als Liegezeit zeigt (neue Fährten tragen kein AgeMinutes).
+        var zeilen = await (
+            from run in db.GpsWalkRuns
+            join track in db.GpsTracks on run.TrackId equals track.Id
+            join session in db.TrainingSessions on track.TrainingSessionId equals session.Id
+            where run.EvaluatedAt != null && session.DogId == dogId && track.Kind == GpsTrackKind.Faehrte
+                && !track.ExcludeFromStats && session.Date >= ab
+            select new
+            {
+                RunId = run.Id,
+                Abweichung = run.AvgDeviationMeters,
+                track.Surface,
+                track.GroundCondition,
+                track.SearchTemperatureC,
+                track.LaidTemperatureC,
+                track.SearchWindSpeedKmh,
+                track.AgeMinutes,
+                Start = db.GpsWalkPoints.Where(p => p.WalkRunId == run.Id).Min(p => (DateTimeOffset?)p.Timestamp),
+                LegenEnde = db.GpsPoints
+                    .Where(p => p.TrackId == track.Id && p.PointType != GpsPointType.Manual)
+                    .Max(p => (DateTimeOffset?)p.Timestamp)
+            })
+            .AsNoTracking()
+            .ToListAsync(ct);
+        if (zeilen.Count < MinAblaeufeJeGruppe) return null;
+
+        var ids = zeilen.Select(z => z.RunId).ToList();
+        var angaben = (await db.GpsWalkRunArticles
+                .Where(a => ids.Contains(a.WalkRunId))
+                .Select(a => new { a.WalkRunId, a.Result })
+                .AsNoTracking()
+                .ToListAsync(ct))
+            .ToLookup(a => a.WalkRunId, a => a.Result);
+        var winkel = (await db.GpsWalkRunCorners
+                .Where(c => ids.Contains(c.WalkRunId) && c.Reached)
+                .Select(c => new { c.WalkRunId, c.Overshot })
+                .AsNoTracking()
+                .ToListAsync(ct))
+            .ToLookup(c => c.WalkRunId, c => c.Overshot);
+
+        var laeufe = zeilen
+            .Where(z => z.Abweichung is not null)
+            .Select(z => new BedingungsAblauf(
+                z.Abweichung!.Value,
+                z.Surface,
+                z.GroundCondition,
+                z.SearchTemperatureC ?? z.LaidTemperatureC,
+                z.SearchWindSpeedKmh,
+                z.AgeMinutes ?? (z.Start is { } start && z.LegenEnde is { } ende && start >= ende
+                    ? (int)Math.Round((start - ende).TotalMinutes)
+                    : null),
+                angaben[z.RunId].Count(),
+                angaben[z.RunId].Count(r => r != ArticleResult.Missed),
+                winkel[z.RunId].Count(),
+                winkel[z.RunId].Count(ueberschossen => !ueberschossen)))
+            .ToList();
+
+        return BerechneBedingungen(laeufe);
+    }
+
+    /// <summary>Ein ausgewerteter Fährten-Ablauf mit den Merkmalen, nach denen die Bedingungen verglichen werden.</summary>
+    public record BedingungsAblauf(
+        double AvgDeviationMeters,
+        string? Surface,
+        string? GroundCondition,
+        double? TemperatureC,
+        double? WindKmh,
+        int? AgeMinutes,
+        int ArticlesRated,
+        int ArticlesFound,
+        int CornersReached,
+        int CornersClean);
+
+    /// <summary>
+    /// Teilt die Abläufe nach Untergrund, Bodenzustand, Temperatur, Wind und Liegezeit in Gruppen und vergleicht sie.
+    /// Rein, ohne Datenbank. Ein fehlender Wert nimmt den Ablauf aus diesem Merkmal heraus (nie als 0); ein Untergrund
+    /// mit mehreren Werten zählt in jeder Gruppe. Eine Gruppe braucht <see cref="MinAblaeufeJeGruppe"/> Abläufe, ein Merkmal
+    /// zwei solche Gruppen. Null, wenn kein Merkmal übrig bleibt.
+    /// </summary>
+    public static DogTrackConditionsDto? BerechneBedingungen(IReadOnlyList<BedingungsAblauf> laeufe)
+    {
+        var merkmale = new List<DogTrackConditionFeatureDto>();
+        void Merkmal(ConditionFeature feature, Func<BedingungsAblauf, IEnumerable<string>> schluessel, string[]? reihenfolge)
+        {
+            var gruppen = laeufe
+                .SelectMany(l => schluessel(l).Distinct().Select(k => (Key: k, Lauf: l)))
+                .GroupBy(x => x.Key)
+                .Where(g => g.Count() >= MinAblaeufeJeGruppe)
+                .Select(g => GruppeAus(g.Key, g.Select(x => x.Lauf).ToList()));
+            // Feste Reihenfolge der Bereiche (klein bis groß); Begriffe nach Häufigkeit, dann Name.
+            var geordnet = (reihenfolge is null
+                ? gruppen.OrderByDescending(g => g.Runs).ThenBy(g => g.Key, StringComparer.Ordinal)
+                : gruppen.OrderBy(g => Array.IndexOf(reihenfolge, g.Key))).ToList();
+            if (geordnet.Count >= 2) merkmale.Add(new DogTrackConditionFeatureDto(feature, geordnet));
+        }
+
+        Merkmal(ConditionFeature.Surface, l => Begriffe(l.Surface), null);
+        Merkmal(ConditionFeature.Ground, l => Begriffe(l.GroundCondition), null);
+        Merkmal(ConditionFeature.Temperature, l => l.TemperatureC is { } t ? [TemperaturBereich(t)] : [], TemperaturBereiche);
+        Merkmal(ConditionFeature.Wind, l => l.WindKmh is { } w ? [WindBereich(w)] : [], WindBereiche);
+        Merkmal(ConditionFeature.Age, l => l.AgeMinutes is { } a ? [LiegezeitBereich(a)] : [], LiegezeitBereiche);
+
+        if (merkmale.Count == 0) return null;
+        return new DogTrackConditionsDto(merkmale, Befunde(merkmale));
+    }
+
+    private static readonly string[] TemperaturBereiche = ["lt5", "5-15", "15-25", "gt25"];
+    private static readonly string[] WindBereiche = ["lt10", "10-20", "gt20"];
+    private static readonly string[] LiegezeitBereiche = ["lt30", "30-59", "60-119", "120-179", "ge180"];
+
+    // Untere Grenze gehört zum Bereich ("5-15" = ab 5 bis unter 15), nur der oberste Bereich der Temperatur und
+    // des Winds ist "über": 25 °C zählt noch zu "15-25", 20 km/h zu "10-20".
+    private static string TemperaturBereich(double c) => c < 5 ? "lt5" : c < 15 ? "5-15" : c <= 25 ? "15-25" : "gt25";
+
+    private static string WindBereich(double kmh) => kmh < 10 ? "lt10" : kmh <= 20 ? "10-20" : "gt20";
+
+    private static string LiegezeitBereich(int minuten) =>
+        minuten < 30 ? "lt30" : minuten < 60 ? "30-59" : minuten < 120 ? "60-119" : minuten < 180 ? "120-179" : "ge180";
+
+    /// <summary>Die Begriffe einer Mehrfachauswahl ("Wiese, Acker"), ohne Leere.</summary>
+    private static IEnumerable<string> Begriffe(string? text) =>
+        (text ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+
+    private static DogTrackConditionGroupDto GruppeAus(string key, IReadOnlyList<BedingungsAblauf> laeufe)
+    {
+        var bewertet = laeufe.Sum(l => l.ArticlesRated);
+        var erreicht = laeufe.Sum(l => l.CornersReached);
+        return new DogTrackConditionGroupDto(
+            key,
+            laeufe.Count,
+            Math.Round(laeufe.Average(l => l.AvgDeviationMeters), 1),
+            bewertet >= MinAngabenJeGruppe ? (int)Math.Round(laeufe.Sum(l => l.ArticlesFound) * 100.0 / bewertet) : null,
+            erreicht >= MinAngabenJeGruppe ? (int)Math.Round(laeufe.Sum(l => l.CornersClean) * 100.0 / erreicht) : null);
+    }
+
+    /// <summary>
+    /// "Was auffällt": je Merkmal die beste gegen die schwächste Gruppe. Abweichung: Unterschied mindestens
+    /// <see cref="BefundAbweichungMeter"/> UND <see cref="BefundAbweichungAnteil"/> des besseren Werts; Fundquote: mindestens
+    /// <see cref="BefundFundquotePunkte"/> Prozentpunkte. Je Merkmal höchstens ein Befund (der größere), insgesamt
+    /// <see cref="MaxBefunde"/>, der größte Unterschied zuerst (relativ gemessen: Abweichung als Anteil, Fundquote in Punkten/100).
+    /// </summary>
+    private static List<DogTrackConditionNoteDto> Befunde(IReadOnlyList<DogTrackConditionFeatureDto> merkmale)
+    {
+        var befunde = new List<(DogTrackConditionNoteDto Note, double Groesse)>();
+        foreach (var merkmal in merkmale)
+        {
+            var kandidaten = new List<(DogTrackConditionNoteDto Note, double Groesse)>();
+
+            var besteAbweichung = merkmal.Groups.MinBy(g => g.AvgDeviationMeters)!;
+            var schwaechsteAbweichung = merkmal.Groups.MaxBy(g => g.AvgDeviationMeters)!;
+            var unterschied = schwaechsteAbweichung.AvgDeviationMeters - besteAbweichung.AvgDeviationMeters;
+            if (unterschied >= BefundAbweichungMeter && unterschied >= BefundAbweichungAnteil * besteAbweichung.AvgDeviationMeters)
+            {
+                kandidaten.Add((new DogTrackConditionNoteDto(
+                    merkmal.Feature, ConditionMetric.Deviation,
+                    besteAbweichung.Key, besteAbweichung.AvgDeviationMeters,
+                    schwaechsteAbweichung.Key, schwaechsteAbweichung.AvgDeviationMeters),
+                    unterschied / besteAbweichung.AvgDeviationMeters));
+            }
+
+            var mitQuote = merkmal.Groups.Where(g => g.FoundPercent is not null).ToList();
+            if (mitQuote.Count >= 2)
+            {
+                var beste = mitQuote.MaxBy(g => g.FoundPercent)!;
+                var schwaechste = mitQuote.MinBy(g => g.FoundPercent)!;
+                var punkte = beste.FoundPercent!.Value - schwaechste.FoundPercent!.Value;
+                if (punkte >= BefundFundquotePunkte)
+                {
+                    kandidaten.Add((new DogTrackConditionNoteDto(
+                        merkmal.Feature, ConditionMetric.FoundRate,
+                        beste.Key, beste.FoundPercent.Value,
+                        schwaechste.Key, schwaechste.FoundPercent.Value),
+                        punkte / 100.0));
+                }
+            }
+
+            if (kandidaten.Count > 0) befunde.Add(kandidaten.MaxBy(k => k.Groesse));
+        }
+
+        return befunde.OrderByDescending(b => b.Groesse).Take(MaxBefunde).Select(b => b.Note).ToList();
     }
 
     /// <summary>

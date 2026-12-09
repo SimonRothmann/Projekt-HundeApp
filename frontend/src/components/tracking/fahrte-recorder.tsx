@@ -224,7 +224,7 @@ export function FahrteRecorder({
   const [speichert, setSpeichert] = useState(false);
   // Was die Sicherung über die Punkte hinaus braucht: die schon beim Start
   // vergebene Id der Fährte, Beginn und Seite. Bleibt beim Fortsetzen gleich.
-  const laufendRef = useRef<{ trackId: string; begonnen: number; seite: string } | null>(null);
+  const laufendRef = useRef<{ trackId: string; begonnen: number; seite: string; pruefungsstufe?: string } | null>(null);
 
   // Angemeldet beim Hinweis der App-Hülle: Was dieser Recorder zeigt, muss
   // der nicht noch einmal zeigen.
@@ -276,14 +276,25 @@ export function FahrteRecorder({
     if (schweissModus) schweissLeitfadenMerken(dogId, schweissLeitfaden?.id ?? null);
     else if (!trailModus) leitfadenMerken(dogId, leitfaden?.id ?? null);
     medien.starten();
-    laufendRef.current = { trackId: crypto.randomUUID(), begonnen: Date.now(), seite: window.location.pathname };
+    laufendRef.current = {
+      trackId: crypto.randomUUID(),
+      begonnen: Date.now(),
+      seite: window.location.pathname,
+      // Die Stufe des Leitfadens steht mit der Aufzeichnung fest und geht mit in die Sicherung (siehe laufend).
+      ...(leitfaden ? { pruefungsstufe: leitfaden.id } : {}),
+    };
     setZuruecknehmbar(null);
     start();
   }
 
   function fortsetzen(gesichert: FaehrtenSicherung) {
     medien.starten();
-    laufendRef.current = { trackId: gesichert.trackId, begonnen: gesichert.begonnen, seite: gesichert.seite };
+    laufendRef.current = {
+      trackId: gesichert.trackId,
+      begonnen: gesichert.begonnen,
+      seite: gesichert.seite,
+      ...(gesichert.pruefungsstufe ? { pruefungsstufe: gesichert.pruefungsstufe } : {}),
+    };
     setUntergrund(gesichert.untergrund);
     setBodenzustand(gesichert.bodenzustand ?? []);
     setZuruecknehmbar(null);
@@ -385,6 +396,7 @@ export function FahrteRecorder({
       dogId,
       untergrund,
       ...(trailModus ? {} : { bodenzustand }),
+      ...(laufend?.pruefungsstufe ? { pruefungsstufe: laufend.pruefungsstufe } : {}),
       points,
       ...(trailModus ? { trail: trailAngaben } : {}),
       ...(schweissModus ? { schweiss: schweissAngaben } : {}),
@@ -450,6 +462,7 @@ export function FahrteRecorder({
         estimateLengthMeters(points),
         preferences.stepLengthCm,
         markerPunkte(points).filter((p) => p.markerType === 0).length,
+        markerPunkte(points).filter((p) => p.markerType === 2).length,
       )
     : null;
 
@@ -685,6 +698,11 @@ export function FahrteRecorder({
             <FortschrittTeil erreicht={fortschritt.gegenstaendeErreicht}>
               {t("Gegenstände {ist} / {soll}", { ist: fortschritt.gegenstaendeIst, soll: leitfaden.gegenstaende })}
             </FortschrittTeil>
+            {leitfaden.verleitungen != null && (
+              <FortschrittTeil erreicht={fortschritt.verleitungenErreicht === true}>
+                {t("Verleitungen {ist} / {soll}", { ist: fortschritt.verleitungenIst ?? 0, soll: leitfaden.verleitungen })}
+              </FortschrittTeil>
+            )}
           </span>
         ))
       }

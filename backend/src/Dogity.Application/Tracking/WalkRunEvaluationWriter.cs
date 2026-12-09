@@ -11,7 +11,7 @@ namespace Dogity.Application.Tracking;
 internal static class WalkRunEvaluationWriter
 {
     /// <summary>
-    /// Schreibt Kennzahlen, Abweichung je Punkt und ersetzt Halte, Schenkel und Winkel (ohne
+    /// Schreibt Kennzahlen, Abweichung je Punkt und ersetzt Halte, Schenkel, Winkel und Verleitungen (ohne
     /// SaveChanges - der Aufrufer entscheidet, wann gespeichert wird). Die alten Zeilen werden
     /// hart entfernt statt soft-deleted: Sie sind reine Rechenergebnisse ohne eigenen Verlauf und
     /// würden sonst bei jeder Neuberechnung als Leichen mitwachsen.
@@ -49,6 +49,10 @@ internal static class WalkRunEvaluationWriter
         var alteWinkel = await db.GpsWalkRunCorners.Where(c => c.WalkRunId == walkRun.Id).ToListAsync(ct);
         if (alteWinkel.Count > 0) db.GpsWalkRunCorners.RemoveRange(alteWinkel);
         walkRun.Corners.Clear();
+
+        var alteVerleitungen = await db.GpsWalkRunDistractions.Where(d => d.WalkRunId == walkRun.Id).ToListAsync(ct);
+        if (alteVerleitungen.Count > 0) db.GpsWalkRunDistractions.RemoveRange(alteVerleitungen);
+        walkRun.Distractions.Clear();
 
         // Über das DbSet mit explizitem FK, nicht über die getrackte Navigation (sonst stuft EF die
         // neuen Zeilen per Collection-Fixup als Modified statt Added ein - siehe
@@ -95,6 +99,21 @@ internal static class WalkRunEvaluationWriter
                 Overshot = corner.Overshot,
                 HoldSeconds = corner.HoldSeconds,
                 TimeAtCornerSeconds = corner.TimeAtCornerSeconds
+            });
+        }
+
+        foreach (var verleitung in evaluation.Distractions)
+        {
+            db.GpsWalkRunDistractions.Add(new GpsWalkRunDistraction
+            {
+                WalkRunId = walkRun.Id,
+                Number = verleitung.Number,
+                Latitude = verleitung.Latitude,
+                Longitude = verleitung.Longitude,
+                Reached = verleitung.Reached,
+                Held = verleitung.Held,
+                MaxDeviationMeters = verleitung.MaxDeviationMeters,
+                HoldSeconds = verleitung.HoldSeconds
             });
         }
     }

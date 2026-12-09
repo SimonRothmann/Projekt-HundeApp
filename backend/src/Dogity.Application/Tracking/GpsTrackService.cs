@@ -50,6 +50,10 @@ public class GpsTrackService(
     private const string NurMantrailing = "Diese Angaben gibt es nur beim Mantrailing.";
     private const string NurSchweissfaehrte = "Diese Angaben gibt es nur bei der Schweißfährte.";
     private const string NurFaehrte = "Diese Angabe gibt es nur bei der Fährte.";
+    private const string PruefungsstufeUngueltig = "Die Prüfungsstufe ist ungültig.";
+
+    /// <summary>Längste Kennung einer Prüfungsstufe (Leitfaden im Frontend, z. B. "skgbh1").</summary>
+    public const int MaxPruefungsstufeLaenge = 20;
     private const string TrailalterBereich = "Das Trailalter muss zwischen 0 und 168 Stunden liegen.";
 
     private static readonly string ZuVielePunkte = ZuVielePunkteMeldung(MaxPunkteJeAufzeichnung);
@@ -105,6 +109,7 @@ public class GpsTrackService(
             .Include(t => t.WalkRuns).ThenInclude(r => r.Stops)
             .Include(t => t.WalkRuns).ThenInclude(r => r.Legs)
             .Include(t => t.WalkRuns).ThenInclude(r => r.Corners)
+            .Include(t => t.WalkRuns).ThenInclude(r => r.Distractions)
             .Include(t => t.WalkRuns).ThenInclude(r => r.Articles)
             .AsSplitQuery()
             .AsNoTracking()
@@ -258,6 +263,12 @@ public class GpsTrackService(
         if (Textlaengen.ZuLang(request.ScentArticle, Textlaengen.Geruchsartikel, "Der Geruchsartikel") is { } artikelZuLang)
             return Result<GpsTrackDto>.Failure(artikelZuLang);
 
+        var pruefungsstufe = NullWennLeer(request.Pruefungsstufe);
+        if (pruefungsstufe is not null && request.Kind != GpsTrackKind.Faehrte)
+            return Result<GpsTrackDto>.Failure(NurFaehrte);
+        if (pruefungsstufe is not null && !IstPruefungsstufe(pruefungsstufe))
+            return Result<GpsTrackDto>.Failure(PruefungsstufeUngueltig);
+
         var verfahren = NullWennLeer(request.Verfahren);
         var wildart = NullWennLeer(request.Wildart);
         if (request.Kind != GpsTrackKind.Schweissfaehrte
@@ -297,7 +308,8 @@ public class GpsTrackService(
             Verfahren = verfahren,
             Wildart = wildart,
             SchweissMl = request.SchweissMl,
-            StehzeitStunden = request.StehzeitStunden
+            StehzeitStunden = request.StehzeitStunden,
+            Pruefungsstufe = pruefungsstufe
         };
         if (request.Id is { } neueId)
             track.Id = neueId;
@@ -419,6 +431,7 @@ public class GpsTrackService(
             .Include(r => r.Stops)
             .Include(r => r.Legs)
             .Include(r => r.Corners)
+            .Include(r => r.Distractions)
             .Include(r => r.Articles)
             .AsSplitQuery()
             .AsNoTracking()
@@ -440,6 +453,7 @@ public class GpsTrackService(
             .Include(r => r.Stops)
             .Include(r => r.Legs)
             .Include(r => r.Corners)
+            .Include(r => r.Distractions)
             .Include(r => r.Articles)
             // AsSplitQuery: mehrere Listen in einer Abfrage vervielfachen die Zeilen (siehe GetByTrainingSessionAsync).
             .AsSplitQuery()
@@ -625,6 +639,7 @@ public class GpsTrackService(
             .Include(r => r.Stops)
             .Include(r => r.Legs)
             .Include(r => r.Corners)
+            .Include(r => r.Distractions)
             .Include(r => r.Articles)
             .AsSplitQuery()
             .ToListAsync(ct);
@@ -666,6 +681,7 @@ public class GpsTrackService(
             .Include(r => r.Stops)
             .Include(r => r.Legs)
             .Include(r => r.Corners)
+            .Include(r => r.Distractions)
             .Include(r => r.Articles)
             // AsSplitQuery: mehrere Listen in einer Abfrage vervielfachen die Zeilen (siehe GetByTrainingSessionAsync).
             .AsSplitQuery()
@@ -744,6 +760,32 @@ public class GpsTrackService(
         return Result<GpsTrackAngabenDto>.Success(ToAngaben(track));
     }
 
+    public async Task<Result<GpsTrackAngabenDto>> UpdatePruefungsstufeAsync(Guid userId, Guid trackId, UpdateGpsPruefungsstufeRequest request, CancellationToken ct = default)
+    {
+        var track = await db.GpsTracks.FirstOrDefaultAsync(t => t.Id == trackId, ct);
+        if (track is null || !await DarfEinheitBearbeitenAsync(userId, track.TrainingSessionId, ct))
+            return Result<GpsTrackAngabenDto>.NotFound("Fährte nicht gefunden.");
+        if (track.Kind != GpsTrackKind.Faehrte)
+            return Result<GpsTrackAngabenDto>.Failure(NurFaehrte);
+
+        var stufe = NullWennLeer(request.Pruefungsstufe);
+        if (stufe is not null && !IstPruefungsstufe(stufe))
+            return Result<GpsTrackAngabenDto>.Failure(PruefungsstufeUngueltig);
+
+        track.Pruefungsstufe = stufe;
+        await db.SaveChangesAsync(ct);
+
+        return Result<GpsTrackAngabenDto>.Success(ToAngaben(track));
+    }
+
+    /// <summary>
+    /// Ob der Text eine Kennung der Form des Leitfadens ist (Kleinbuchstaben und Ziffern, höchstens
+    /// <see cref="MaxPruefungsstufeLaenge"/>). Die Liste der Stufen pflegt das Frontend; hier zählt nur, dass nichts
+    /// anderes gespeichert wird.
+    /// </summary>
+    private static bool IstPruefungsstufe(string text) =>
+        text.Length <= MaxPruefungsstufeLaenge && text.All(c => c is (>= 'a' and <= 'z') or (>= '0' and <= '9'));
+
     /// <summary>Ob ein Speichern an einer gleichzeitigen Anfrage gescheitert ist (eindeutiger Index oder Verklemmung, auch verpackt).</summary>
     private static bool IstGleichzeitigerKonflikt(Exception ex)
     {
@@ -767,6 +809,7 @@ public class GpsTrackService(
             .Include(t => t.WalkRuns).ThenInclude(r => r.Stops)
             .Include(t => t.WalkRuns).ThenInclude(r => r.Legs)
             .Include(t => t.WalkRuns).ThenInclude(r => r.Corners)
+            .Include(t => t.WalkRuns).ThenInclude(r => r.Distractions)
             .Include(t => t.WalkRuns).ThenInclude(r => r.Articles)
             // AsSplitQuery: mehrere Listen in einer Abfrage vervielfachen die Zeilen (siehe GetByTrainingSessionAsync).
             .AsSplitQuery()
@@ -858,13 +901,14 @@ public class GpsTrackService(
             t.StehzeitStunden,
             t.StandRegenMm,
             t.StandTempMinC,
-            t.StandTempMaxC);
+            t.StandTempMaxC,
+            t.Pruefungsstufe);
     }
 
     private static GpsWalkRunAngabenDto ToAngaben(GpsWalkRun r) => new(r.Id, r.Comment, r.PersonFound, r.Indication);
 
     private static GpsTrackAngabenDto ToAngaben(GpsTrack t) =>
-        new(t.Id, t.AgeMinutes, t.DoubleBlind, t.NegativeTrail, t.ScentArticle, t.ExcludeFromStats);
+        new(t.Id, t.AgeMinutes, t.DoubleBlind, t.NegativeTrail, t.ScentArticle, t.ExcludeFromStats, t.Pruefungsstufe);
 
     private static GpsPointDto ToPointDto(GpsPoint p) =>
         new(p.Id, p.Latitude, p.Longitude, p.Timestamp, p.Accuracy, p.PointType, p.Label, p.MarkerType, p.Material);
@@ -923,7 +967,10 @@ public class GpsTrackService(
             EndReached: kind == GpsTrackKind.Schweissfaehrte && laidPoints is not null && r.EvaluatedAt is not null
                 ? GpsTrackEvaluator.EndeErreicht(laidPoints, r.Points)
                 : null,
-            AnschussFound: rueckrufe?.AnschussGefunden);
+            AnschussFound: rueckrufe?.AnschussGefunden,
+            Distractions: r.Distractions.OrderBy(d => d.Number)
+                .Select(d => new GpsWalkRunDistractionDto(d.Number, d.Latitude, d.Longitude, d.Reached, d.Held, d.MaxDeviationMeters, d.HoldSeconds))
+                .ToList());
     }
 
     /// <summary>

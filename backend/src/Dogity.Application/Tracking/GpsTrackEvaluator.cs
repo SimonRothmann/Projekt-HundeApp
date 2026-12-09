@@ -35,6 +35,16 @@ public readonly record struct EvaluatedCorner(
     int HoldSeconds,
     int? TimeAtCornerSeconds);
 
+/// <summary>Eine Verleitung der Fährte mit dem Umgang des Ablaufs damit (siehe <see cref="GpsWalkRunDistraction"/>).</summary>
+public readonly record struct EvaluatedDistraction(
+    int Number,
+    double Latitude,
+    double Longitude,
+    bool Reached,
+    bool Held,
+    double? MaxDeviationMeters,
+    int HoldSeconds);
+
 /// <summary>Gesamtergebnis der Auswertung eines Ablaufs.</summary>
 public readonly record struct WalkRunEvaluation(
     double AvgDeviationMeters,
@@ -46,7 +56,9 @@ public readonly record struct WalkRunEvaluation(
     IReadOnlyList<EvaluatedStop> Stops,
     // Nur Fährte (sonst leer): siehe FaehrtenGeometrie.
     IReadOnlyList<EvaluatedLeg> Legs,
-    IReadOnlyList<EvaluatedCorner> Corners);
+    IReadOnlyList<EvaluatedCorner> Corners,
+    // Nur Fährte (nicht Schweiß, nicht Trail): die Verleitungen der Legung.
+    IReadOnlyList<EvaluatedDistraction> Distractions);
 
 /// <summary>
 /// Grenzen der Auswertung für eine Art der Aufzeichnung: bis <see cref="GreenMaxMeters"/>
@@ -137,9 +149,9 @@ public static class GpsTrackEvaluator
     /// Stand der Auswertung, wie er am Ablauf steht (<see cref="GpsWalkRun.EvaluationVersion"/>).
     /// Hochzählen, wenn bestehende Auswertungen neu zu rechnen sind - der Backfill holt dann alle
     /// Abläufe darunter beim nächsten Start nach. 1 = mit Winkeln und Schenkeln, 2 = die Betten der
-    /// Schweißfährte zählen als Ziele (ArticlesFound/ArticlesTotal).
+    /// Schweißfährte zählen als Ziele (ArticlesFound/ArticlesTotal), 3 = Verleitungen werden ausgewertet.
     /// </summary>
-    public const int AktuelleVersion = 2;
+    public const int AktuelleVersion = 3;
 
     /// <summary>
     /// Fenster um einen Winkel, in dem ein Ausschlag als Überschießen zählt: ein kleines Stück davor
@@ -148,6 +160,20 @@ public static class GpsTrackEvaluator
     /// </summary>
     private const double UeberschiessenDavorMeters = 5.0;
     private const double UeberschiessenDahinterMeters = 20.0;
+
+    /// <summary>
+    /// Bereich um eine Verleitung, in dem die Abweichung zählt: 10 m davor (Leine bis 10 m: Der Hund
+    /// erreicht die Verleitung vor dem Hundeführer) bis 30 m danach, endet früher an einem Winkel -
+    /// sonst zählte Überschießen am Winkel als Verleitung.
+    /// </summary>
+    private const double VerleitungDavorMeters = 10.0;
+    private const double VerleitungDahinterMeters = 30.0;
+
+    /// <summary>
+    /// Ab dieser Abweichung von der gelegten Linie gilt eine Verleitung als nicht gehalten: gut die Hälfte der
+    /// Leine (10 m) und über dem GPS-Fehler von 3-8 m, damit Rauschen keinen Abweicher macht.
+    /// </summary>
+    public const double VerleitungAbweichungMeters = 8.0;
 
     /// <summary>Halbe Breite des Fensters, in dem die Zeit am Winkel gemessen wird (10 m davor bis 10 m dahinter).</summary>
     private const double ZeitAmWinkelHalbMeters = 10.0;
@@ -186,7 +212,7 @@ public static class GpsTrackEvaluator
         var articlesTotal = markers.Count(m => IstZiel(m, kind));
 
         if (line.Count == 0 || walk.Count == 0)
-            return new WalkRunEvaluation(0, 0, 0, 0, articlesTotal, [], [], [], []);
+            return new WalkRunEvaluation(0, 0, 0, 0, articlesTotal, [], [], [], [], []);
 
         // Auch die Marker zählen: Jeder Gegenstand wird gegen jeden
         // Ablaufpunkt geprüft, und wie viele Marker eine Fährte hat, bestimmt
@@ -223,11 +249,11 @@ public static class GpsTrackEvaluator
         var winkelEbene = geometrie?.Winkel.Select(w => Project(w.Latitude, w.Longitude, originLat)).ToArray() ?? [];
 
         var stops = DetectStops(walk, markers, winkelEbene, originLat);
-        var (legs, corners) = geometrie is null
-            ? ([], [])
-            : WinkelUndSchenkel(geometrie, walk, deviations, stops, winkelEbene, originLat);
+        var (legs, corners, distractions) = geometrie is null
+            ? ([], [], [])
+            : WinkelUndSchenkel(geometrie, walk, deviations, stops, winkelEbene, originLat, kind == GpsTrackKind.Faehrte ? markers : []);
 
-        return new WalkRunEvaluation(avg, max, onTrack, articlesFound, articlesTotal, evaluated, stops, legs, corners);
+        return new WalkRunEvaluation(avg, max, onTrack, articlesFound, articlesTotal, evaluated, stops, legs, corners, distractions);
     }
 
     /// <summary>
@@ -320,13 +346,14 @@ public static class GpsTrackEvaluator
     /// FORTSCHRITT: Jeder Ablaufpunkt wird auf die vereinfachte Linie projiziert (Stationierung),
     /// das laufende Maximum gilt - Rauschen und Zurückgehen setzen den Fortschritt nicht zurück.
     /// </summary>
-    private static (List<EvaluatedLeg> Legs, List<EvaluatedCorner> Corners) WinkelUndSchenkel(
+    private static (List<EvaluatedLeg> Legs, List<EvaluatedCorner> Corners, List<EvaluatedDistraction> Distractions) WinkelUndSchenkel(
         FaehrtenGeometrie geometrie,
         IReadOnlyList<GpsWalkPoint> walk,
         double[] deviations,
         IReadOnlyList<EvaluatedStop> stops,
         (double X, double Y)[] winkelEbene,
-        double originLat)
+        double originLat,
+        IReadOnlyList<GpsPoint> markers)
     {
         var fortschritt = new double[walk.Count];
         var bisher = 0.0;
@@ -418,7 +445,79 @@ public static class GpsTrackEvaluator
                 zeitAmWinkel));
         }
 
-        return (legs, corners);
+        return (legs, corners, Verleitungen(geometrie, walk, deviations, fortschritt, stops, originLat, markers));
+    }
+
+    /// <summary>
+    /// Die Verleitungen (Marker der Art Verleitung) in Reihenfolge entlang der gelegten Linie. Erreicht: ein
+    /// Ablaufpunkt auf <see cref="MarkerProximityMeters"/> am Marker. Gehalten oder abgewichen: größte senkrechte
+    /// Abweichung der Punkte, deren Fortschritt zwischen <see cref="VerleitungDavorMeters"/> vor und
+    /// <see cref="VerleitungDahinterMeters"/> hinter der Verleitung liegt (früher zu Ende am nächsten Winkel);
+    /// über <see cref="VerleitungAbweichungMeters"/> = abgewichen. Ein Halt dort bleibt erklärt - er zählt nur als Haltezeit.
+    /// </summary>
+    private static List<EvaluatedDistraction> Verleitungen(
+        FaehrtenGeometrie geometrie,
+        IReadOnlyList<GpsWalkPoint> walk,
+        double[] deviations,
+        double[] fortschritt,
+        IReadOnlyList<EvaluatedStop> stops,
+        double originLat,
+        IReadOnlyList<GpsPoint> markers)
+    {
+        var verleitungen = markers
+            .Where(m => m.MarkerType == GpsMarkerType.Distraction)
+            .Select(m => (Punkt: m, Station: geometrie.Stationierung(m.Latitude, m.Longitude)))
+            .OrderBy(v => v.Station)
+            .ToList();
+        if (verleitungen.Count == 0) return [];
+        var ablaufEbene = walk.Select(w => Project(w.Latitude, w.Longitude, originLat)).ToArray();
+
+        var ergebnis = new List<EvaluatedDistraction>(verleitungen.Count);
+        foreach (var (punkt, station) in verleitungen)
+        {
+            var ebene = Project(punkt.Latitude, punkt.Longitude, originLat);
+            var erreicht = ablaufEbene.Any(w => Distance(w, ebene) <= MarkerProximityMeters);
+
+            double? abweichung = null;
+            if (erreicht)
+            {
+                // Der Bereich endet VOR dem nächsten Winkel (seine Punkte tragen als Fortschritt genau dessen
+                // Stationierung, auch beim Überschießen) und beginnt nach dem vorigen: Das Überschießen an einem
+                // Winkel zählt dort, nicht als Verleitung.
+                var naechsterWinkel = geometrie.Winkel
+                    .Where(w => w.StationMeters > station + StationEpsilon && w.StationMeters <= station + VerleitungDahinterMeters + StationEpsilon)
+                    .Select(w => (double?)w.StationMeters)
+                    .FirstOrDefault();
+                var vorherigerWinkel = geometrie.Winkel
+                    .Where(w => w.StationMeters <= station + StationEpsilon)
+                    .Select(w => (double?)w.StationMeters)
+                    .LastOrDefault();
+                var von = station - VerleitungDavorMeters;
+                var bis = station + VerleitungDahinterMeters;
+                var imBereich = Enumerable.Range(0, walk.Count)
+                    .Where(i => fortschritt[i] >= von - StationEpsilon
+                                && (naechsterWinkel is { } n ? fortschritt[i] < n - StationEpsilon : fortschritt[i] <= bis + StationEpsilon)
+                                && (vorherigerWinkel is not { } v || fortschritt[i] > v + StationEpsilon))
+                    .Select(i => deviations[i])
+                    .ToList();
+                if (imBereich.Count > 0) abweichung = imBereich.Max();
+            }
+
+            var halt = stops
+                .Where(s => Distance(Project(s.Latitude, s.Longitude, originLat), ebene) <= MarkerProximityMeters)
+                .Sum(s => s.DurationSeconds);
+
+            ergebnis.Add(new EvaluatedDistraction(
+                ergebnis.Count + 1,
+                punkt.Latitude,
+                punkt.Longitude,
+                erreicht,
+                erreicht && (abweichung ?? 0) <= VerleitungAbweichungMeters,
+                abweichung,
+                halt));
+        }
+
+        return ergebnis;
     }
 
     /// <summary>Kürzester Abstand eines Punkts zur Polylinie (Minimum über alle Segmente).</summary>

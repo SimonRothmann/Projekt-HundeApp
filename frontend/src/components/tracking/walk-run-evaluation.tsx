@@ -118,6 +118,38 @@ function WinkelUndSchenkel({ run, gross, art }: { run: GpsWalkRun; gross: boolea
 }
 
 /**
+ * Die Verleitungen der Fährte und wie der Ablauf damit umging: gehalten, abgewichen (mit größter Abweichung) oder nicht
+ * erreicht. Nur, wenn es welche gibt; ein Halt dort bleibt erklärt und ändert nichts. Keine Note, kein Rot.
+ */
+function Verleitungen({ run, gross }: { run: GpsWalkRun; gross: boolean }) {
+  const t = useT();
+  const liste = run.distractions ?? [];
+  if (liste.length === 0) return null;
+
+  return (
+    <div className={cn("flex min-w-0 flex-col gap-0.5", gross ? "text-sm" : "text-xs")}>
+      <span className="font-medium">{t("Verleitungen")}</span>
+      <ul className="flex flex-col">
+        {liste.map((v) => {
+          const text = !v.reached
+            ? t("nicht erreicht")
+            : v.held
+              ? t("gehalten")
+              : t("abgewichen, bis {meter} m", { meter: Math.round(v.maxDeviationMeters ?? 0) });
+          return (
+            <li key={v.number} className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 [overflow-wrap:anywhere]">
+              <span>{t("Verleitung {nr}", { nr: v.number })}:</span>
+              <span className={v.reached ? (v.held ? "text-erfolg-text" : "text-warnung-text") : "text-muted-foreground"}>{text}</span>
+              {v.reached && v.holdSeconds > 0 && <span className="text-muted-foreground">· {t("Halt {sekunden} s", { sekunden: v.holdSeconds })}</span>}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+/**
  * Auswertung eines Ablauf-Versuchs: Abweichung, Gegenstände, Winkel und
  * Schenkel (nur Fährte), Stockungen.
  *
@@ -206,6 +238,7 @@ export function WalkRunEvaluation({ run, gross = false, art }: { run: GpsWalkRun
       {schweiss && <RueckrufZeile anzahl={run.recalls} anschussGefunden={run.anschussFound} className={gross ? "text-sm font-medium text-foreground" : "text-xs"} />}
 
       <WinkelUndSchenkel run={run} gross={gross} art={art} />
+      <Verleitungen run={run} gross={gross} />
 
       {stops.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5">

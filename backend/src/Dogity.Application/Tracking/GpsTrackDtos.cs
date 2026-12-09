@@ -54,6 +54,16 @@ public record GpsWalkRunCornerDto(
     int HoldSeconds,
     int? TimeAtCornerSeconds);
 
+/// <summary>Eine Verleitung der Fährte im Ablauf (siehe GpsWalkRunDistraction).</summary>
+public record GpsWalkRunDistractionDto(
+    int Number,
+    double Latitude,
+    double Longitude,
+    bool Reached,
+    bool Held,
+    double? MaxDeviationMeters,
+    int HoldSeconds);
+
 /// <summary>Was der Hund mit einem Gegenstand gemacht hat (siehe GpsWalkRunArticle).</summary>
 public record GpsWalkRunArticleDto(Guid PointId, ArticleResult Result);
 
@@ -93,7 +103,9 @@ public record GpsWalkRunDto(
     int? Recalls = null,
     IReadOnlyList<GpsRecallPointDto>? RecallPoints = null,
     bool? EndReached = null,
-    bool? AnschussFound = null);
+    bool? AnschussFound = null,
+    // Nur Fährte: die Verleitungen der Legung in Reihenfolge entlang der Linie (sonst leer).
+    IReadOnlyList<GpsWalkRunDistractionDto>? Distractions = null);
 
 /// <summary>Die Stelle, an der ein Rückruf fiel (siehe GpsTrackEvaluator.Rueckrufe).</summary>
 public record GpsRecallPointDto(double Latitude, double Longitude);
@@ -143,7 +155,9 @@ public record GpsTrackDto(
     // Nur Schweißfährte und Trail: Wetter über die Stehzeit/Liegezeit (Regensumme, niedrigste und höchste Temperatur).
     double? StandRegenMm = null,
     double? StandTempMinC = null,
-    double? StandTempMaxC = null);
+    double? StandTempMaxC = null,
+    // Nur Fährte: die beim Legen gewählte Prüfungsstufe (Kennung des Leitfadens, z. B. "igp1").
+    string? Pruefungsstufe = null);
 
 /// <summary>
 /// Was ein Ablauf nach dem Ändern von Kommentar oder Trail-Ergebnis zurückgibt: nur die änderbaren Angaben,
@@ -155,7 +169,8 @@ public record GpsWalkRunAngabenDto(Guid Id, string? Comment, bool? PersonFound, 
 /// Was eine Fährte nach dem Ändern einer einzelnen Angabe (Trail-Angaben, Verdeckt absuchen, Entwicklung)
 /// zurückgibt: die Angaben, die diese Aufrufe ändern können - ohne Punkte und Abläufe.
 /// </summary>
-public record GpsTrackAngabenDto(Guid Id, int? AgeMinutes, bool DoubleBlind, bool NegativeTrail, string? ScentArticle, bool ExcludeFromStats);
+public record GpsTrackAngabenDto(
+    Guid Id, int? AgeMinutes, bool DoubleBlind, bool NegativeTrail, string? ScentArticle, bool ExcludeFromStats, string? Pruefungsstufe = null);
 
 public record CreateGpsPointRequest(
     double Latitude,
@@ -205,7 +220,9 @@ public record CreateGpsTrackRequest(
     string? Verfahren = null,
     string? Wildart = null,
     int? SchweissMl = null,
-    int? StehzeitStunden = null);
+    int? StehzeitStunden = null,
+    // Nur Fährte: die Prüfungsstufe des Leitfadens; ältere Clients kennen das Feld nicht.
+    string? Pruefungsstufe = null);
 
 public record CreateGpsWalkPointRequest(double Latitude, double Longitude, DateTimeOffset Timestamp, double? Accuracy);
 
@@ -242,6 +259,9 @@ public record UpdateGpsWalkRunArticleRequest(Guid PointId, ArticleResult? Result
 
 /// <summary>Ob die Fährte aus der Entwicklung des Hundes herausgenommen ist.</summary>
 public record UpdateGpsTrackStatsRequest(bool ExcludeFromStats);
+
+/// <summary>Prüfungsstufe der Fährte (Kennung des Leitfadens, z. B. "igp1"); null oder leer entfernt sie.</summary>
+public record UpdateGpsPruefungsstufeRequest(string? Pruefungsstufe);
 
 /// <summary>Eine noch wartende Spur mit ihrer Legung (siehe <see cref="IGpsTrackService.GetWartendeAsync"/>), samt Hund.</summary>
 public record WartendeSpurDto(

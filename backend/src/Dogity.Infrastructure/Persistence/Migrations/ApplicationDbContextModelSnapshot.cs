@@ -17,7 +17,7 @@ namespace Dogity.Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -2945,6 +2945,10 @@ namespace Dogity.Infrastructure.Persistence.Migrations
                     b.Property<bool>("NegativeTrail")
                         .HasColumnType("boolean");
 
+                    b.Property<string>("Pruefungsstufe")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
                     b.Property<string>("ScentArticle")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
@@ -3209,6 +3213,52 @@ namespace Dogity.Infrastructure.Persistence.Migrations
                     b.HasIndex("WalkRunId");
 
                     b.ToTable("gps_walk_run_corners", (string)null);
+                });
+
+            modelBuilder.Entity("Dogity.Domain.Tracking.GpsWalkRunDistraction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("Held")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("HoldSeconds")
+                        .HasColumnType("integer");
+
+                    b.Property<double>("Latitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("Longitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("MaxDeviationMeters")
+                        .HasColumnType("double precision");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("Reached")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("WalkRunId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WalkRunId");
+
+                    b.ToTable("gps_walk_run_distractions", (string)null);
                 });
 
             modelBuilder.Entity("Dogity.Domain.Tracking.GpsWalkRunLeg", b =>
@@ -4436,6 +4486,17 @@ namespace Dogity.Infrastructure.Persistence.Migrations
                     b.Navigation("WalkRun");
                 });
 
+            modelBuilder.Entity("Dogity.Domain.Tracking.GpsWalkRunDistraction", b =>
+                {
+                    b.HasOne("Dogity.Domain.Tracking.GpsWalkRun", "WalkRun")
+                        .WithMany("Distractions")
+                        .HasForeignKey("WalkRunId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("WalkRun");
+                });
+
             modelBuilder.Entity("Dogity.Domain.Tracking.GpsWalkRunLeg", b =>
                 {
                     b.HasOne("Dogity.Domain.Tracking.GpsWalkRun", "WalkRun")
@@ -4676,6 +4737,8 @@ namespace Dogity.Infrastructure.Persistence.Migrations
                     b.Navigation("Articles");
 
                     b.Navigation("Corners");
+
+                    b.Navigation("Distractions");
 
                     b.Navigation("Legs");
 

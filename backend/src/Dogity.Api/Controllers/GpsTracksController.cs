@@ -83,6 +83,13 @@ public class GpsTracksController(IGpsTrackService gpsTrackService) : ApiControll
         return FromResult(result);
     }
 
+    [HttpPut("{id:guid}/pruefungsstufe")]
+    public async Task<ActionResult<GpsTrackAngabenDto>> UpdatePruefungsstufe(Guid id, UpdateGpsPruefungsstufeRequest request, CancellationToken ct)
+    {
+        var result = await gpsTrackService.UpdatePruefungsstufeAsync(CurrentUserId, id, request, ct);
+        return FromResult(result);
+    }
+
     [HttpPost("{id:guid}/walk-runs/{runId:guid}/evaluate")]
     public async Task<ActionResult<GpsWalkRunDto>> EvaluateWalkRun(Guid id, Guid runId, CancellationToken ct)
     {

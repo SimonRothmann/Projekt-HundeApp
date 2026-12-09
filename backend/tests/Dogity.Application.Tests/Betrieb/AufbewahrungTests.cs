@@ -45,7 +45,7 @@ public class AufbewahrungTests
 
     private sealed record Faehrte(Guid TrackId, Guid RunId);
 
-    /// <summary>Fährte mit Punkt, Ablauf, Ablaufpunkt, Stockung, Schenkel, Winkel und Gegenstandsangabe - alles, was daran hängen kann.</summary>
+    /// <summary>Fährte mit Punkt, Ablauf, Ablaufpunkt, Stockung, Schenkel, Winkel, Verleitung und Gegenstandsangabe - alles, was daran hängen kann.</summary>
     private static Faehrte VollstaendigeFaehrte(ApplicationDbContext db, DateTimeOffset? geloescht, bool kinderMitDatum = true)
     {
         var track = new GpsTrack { TrainingSessionId = Guid.NewGuid(), LengthMeters = 300, DeletedAt = geloescht };
@@ -59,6 +59,7 @@ public class AufbewahrungTests
         db.GpsWalkStops.Add(new GpsWalkStop { WalkRunId = run.Id, DeletedAt = kind });
         db.GpsWalkRunLegs.Add(new GpsWalkRunLeg { WalkRunId = run.Id, Number = 1, DeletedAt = kind });
         db.GpsWalkRunCorners.Add(new GpsWalkRunCorner { WalkRunId = run.Id, Number = 1, DeletedAt = kind });
+        db.GpsWalkRunDistractions.Add(new GpsWalkRunDistraction { WalkRunId = run.Id, Number = 1, DeletedAt = kind });
         db.GpsWalkRunArticles.Add(new GpsWalkRunArticle { WalkRunId = run.Id, PointId = gegenstand.Id, Result = ArticleResult.Indicated, DeletedAt = kind });
         return new Faehrte(track.Id, run.Id);
     }
@@ -71,6 +72,7 @@ public class AufbewahrungTests
         + await db.GpsWalkStops.IgnoreQueryFilters().CountAsync(s => s.WalkRunId == f.RunId)
         + await db.GpsWalkRunLegs.IgnoreQueryFilters().CountAsync(l => l.WalkRunId == f.RunId)
         + await db.GpsWalkRunCorners.IgnoreQueryFilters().CountAsync(c => c.WalkRunId == f.RunId)
+        + await db.GpsWalkRunDistractions.IgnoreQueryFilters().CountAsync(d => d.WalkRunId == f.RunId)
         + await db.GpsWalkRunArticles.IgnoreQueryFilters().CountAsync(a => a.WalkRunId == f.RunId);
 
     [Fact]
@@ -86,8 +88,8 @@ public class AufbewahrungTests
 
         Assert.Equal(1, ergebnis.Faehrten);
         Assert.Equal(0, await ZeilenAsync(db, faellig));
-        Assert.Equal(8, await ZeilenAsync(db, knapp));
-        Assert.Equal(8, await ZeilenAsync(db, lebendig));
+        Assert.Equal(9, await ZeilenAsync(db, knapp));
+        Assert.Equal(9, await ZeilenAsync(db, lebendig));
     }
 
     [Fact]
@@ -101,7 +103,7 @@ public class AufbewahrungTests
 
         await new AufbewahrungCleanup(db).CleanupAsync(Jetzt);
 
-        Assert.Equal(8, await ZeilenAsync(db, aufDerGrenze));
+        Assert.Equal(9, await ZeilenAsync(db, aufDerGrenze));
         Assert.Equal(0, await ZeilenAsync(db, darueber));
     }
 

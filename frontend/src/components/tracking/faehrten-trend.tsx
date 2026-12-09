@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { TrendingDown, TrendingUp } from "lucide-react";
+import { ChevronRight, TrendingDown, TrendingUp } from "lucide-react";
 import { api } from "@/lib/api";
-import type { DogTrackCornerGroup, DogTrackMaterialGroup, DogTrackStats } from "@/lib/types";
+import type { DogTrackConditions, DogTrackCornerGroup, DogTrackDistractions, DogTrackMaterialGroup, DogTrackStats } from "@/lib/types";
+import { befundSatz, gruppenName, MERKMAL_NAMEN } from "@/lib/faehrten-bedingungen";
 import { ampelStufe, type Ampel } from "@/lib/spur-ampel";
 import { useSprache, useT } from "@/lib/i18n";
 import { ortsformat, zahlText } from "@/lib/ortsformat";
@@ -106,6 +107,72 @@ function MaterialQuoten({ gruppen }: { gruppen: DogTrackMaterialGroup[] }) {
         <span key={g.material}>{t("{material} {prozent} % von {anzahl}", { material: t(g.material), prozent: g.foundPercent, anzahl: g.rated })}</span>
       ))}
     </div>
+  );
+}
+
+/** "Verleitungen gehalten: 4 von 5" - der Server liefert die Zahlen erst ab drei erreichten Verleitungen. Keine Note. */
+function VerleitungsStand({ stand }: { stand: DogTrackDistractions | null | undefined }) {
+  const t = useT();
+  if (!stand) return null;
+  return (
+    <div className="mt-1 text-xs text-muted-foreground [overflow-wrap:anywhere]">
+      <span className="font-medium" title={t("Verleitungen, bei denen der Hund höchstens 8 m von der gelegten Linie abgewichen ist")}>
+        {t("Verleitungen gehalten")}
+      </span>{" "}
+      {t("{gehalten} von {anzahl}", { gehalten: stand.held, anzahl: stand.reached })}
+    </div>
+  );
+}
+
+/**
+ * Vergleich der Fährten der letzten 365 Tage nach Untergrund, Bodenzustand, Temperatur, Wind und Liegezeit, zugeklappt.
+ * Je Merkmal eine Liste (bei 375 px keine breite Tabelle); oben "Was auffällt" in höchstens drei beschreibenden Sätzen.
+ * Keine Farbe, keine Note: Es zeigt, wo Unterschiede liegen, nicht warum.
+ */
+function Bedingungen({ bedingungen }: { bedingungen: DogTrackConditions | null | undefined }) {
+  const t = useT();
+  const sprache = useSprache();
+  if (!bedingungen || bedingungen.features.length === 0) return null;
+  const zahl = (wert: number) => zahlText(wert, sprache);
+
+  return (
+    <details className="group mt-1 min-w-0 text-xs">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 font-medium text-muted-foreground [&::-webkit-details-marker]:hidden">
+        <ChevronRight className="size-4 shrink-0 transition-transform group-open:rotate-90" aria-hidden />
+        {t("Bedingungen")}
+      </summary>
+      <div className="flex flex-col gap-3 pb-1 text-muted-foreground">
+        <p className="leading-snug">{t("Fährten der letzten 365 Tage; eine Gruppe erscheint ab 3 Abläufen.")}</p>
+        {bedingungen.notes.length > 0 && (
+          <div className="flex flex-col gap-1">
+            <span className="font-medium text-foreground">{t("Was auffällt")}</span>
+            <ul className="flex flex-col gap-1">
+              {bedingungen.notes.map((n) => (
+                <li key={`${n.feature}-${n.metric}`} className="[overflow-wrap:anywhere]">
+                  {befundSatz(n, t, zahl)}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {bedingungen.features.map((f) => (
+          <div key={f.feature} className="flex min-w-0 flex-col gap-0.5">
+            <span className="font-medium text-foreground">{t(MERKMAL_NAMEN[f.feature])}</span>
+            <ul className="flex flex-col divide-y divide-surface-border">
+              {f.groups.map((g) => (
+                <li key={g.key} className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 py-1 [overflow-wrap:anywhere]">
+                  <span className="font-medium text-foreground">{gruppenName(f.feature, g.key, t)}</span>
+                  <span>{t("{n} Abläufe", { n: g.runs })}</span>
+                  <span>{t("Ø {meter} m", { meter: zahl(g.avgDeviationMeters) })}</span>
+                  {g.foundPercent != null && <span>{t("Fundquote {prozent} %", { prozent: g.foundPercent })}</span>}
+                  {g.cleanCornerPercent != null && <span>{t("Winkel sauber {prozent} %", { prozent: g.cleanCornerPercent })}</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </details>
   );
 }
 
@@ -224,6 +291,8 @@ export function FaehrtenTrend({
       </p>
       <WinkelGruppen gruppen={stats.cornerGroups ?? []} />
       <MaterialQuoten gruppen={stats.materialGroups ?? []} />
+      <VerleitungsStand stand={stats.distractions} />
+      <Bedingungen bedingungen={stats.conditions} />
     </div>
   );
 }

@@ -72,6 +72,51 @@ public record DogTrackCornerGroupDto(CornerGroup Group, int Reached, int CleanPe
 public record DogTrackMaterialDto(string Material, int Rated, int FoundPercent);
 
 /// <summary>
+/// Wie oft der Hund Verleitungen gehalten hat: Reached = Zahl der erreichten Verleitungen der angezeigten
+/// Abläufe, Held = davon gehalten (der Hund blieb auf der Linie). Keine Note, nur Häufigkeit.
+/// </summary>
+public record DogTrackDistractionsDto(int Reached, int Held);
+
+/// <summary>Nach welchem Merkmal der Bedingungen die Abläufe in Gruppen geteilt werden.</summary>
+public enum ConditionFeature
+{
+    Surface,
+    Ground,
+    Temperature,
+    Wind,
+    Age
+}
+
+/// <summary>Welche Kennzahl ein Satz unter "Was auffällt" vergleicht.</summary>
+public enum ConditionMetric
+{
+    Deviation,
+    FoundRate
+}
+
+/// <summary>
+/// Eine Gruppe der Bedingungen. Key: bei Untergrund und Bodenzustand der deutsche Begriff, sonst die Kennung
+/// des Bereichs (z. B. "5-15" für Temperatur; die Beschriftung setzt die Oberfläche). Runs = Zahl der Abläufe,
+/// AvgDeviationMeters = Ø ihrer Abweichungen. FoundPercent = Fundquote der bewerteten Gegenstände, CleanCornerPercent =
+/// Anteil sauberer Winkel - je null, wenn es dafür zu wenige Angaben gibt.
+/// </summary>
+public record DogTrackConditionGroupDto(string Key, int Runs, double AvgDeviationMeters, int? FoundPercent, int? CleanCornerPercent);
+
+public record DogTrackConditionFeatureDto(ConditionFeature Feature, IReadOnlyList<DogTrackConditionGroupDto> Groups);
+
+/// <summary>
+/// Ein beschreibender Befund: im Merkmal liegt die Kennzahl in der besten Gruppe bei BestValue, in der schwächsten
+/// bei WorstValue (Abweichung in Metern, Fundquote in Prozent). Die Oberfläche setzt den Satz zusammen.
+/// </summary>
+public record DogTrackConditionNoteDto(
+    ConditionFeature Feature, ConditionMetric Metric, string BestKey, double BestValue, string WorstKey, double WorstValue);
+
+/// <summary>Die Bedingungen der Fährten der letzten 365 Tage (siehe <see cref="StatsService.BerechneBedingungen"/>).</summary>
+public record DogTrackConditionsDto(
+    IReadOnlyList<DogTrackConditionFeatureDto> Features,
+    IReadOnlyList<DogTrackConditionNoteDto> Notes);
+
+/// <summary>
 /// Fährten-Entwicklung eines Hundes: die jüngsten ausgewerteten Abläufe
 /// (chronologisch aufsteigend) plus Trend nach demselben Muster wie
 /// <see cref="DogExerciseStatDto.RatingTrend"/> - jüngere gegen ältere Hälfte,
@@ -92,7 +137,14 @@ public record DogTrackStatsDto(
     /// Fundquote je Material über die bewerteten Gegenstände der angezeigten Abläufe; Materialien mit
     /// weniger als <see cref="StatsService.MinGegenstaendeJeMaterial"/> bewerteten Gegenständen fehlen.
     /// </summary>
-    IReadOnlyList<DogTrackMaterialDto> MaterialGroups);
+    IReadOnlyList<DogTrackMaterialDto> MaterialGroups,
+    /// <summary>
+    /// Verleitungen der angezeigten Abläufe; null, solange weniger als
+    /// <see cref="StatsService.MinErreichteVerleitungen"/> erreicht wurden.
+    /// </summary>
+    DogTrackDistractionsDto? Distractions = null,
+    /// <summary>Vergleich nach Bedingungen über 365 Tage; null, solange kein Merkmal mindestens zwei Gruppen füllt.</summary>
+    DogTrackConditionsDto? Conditions = null);
 
 /// <summary>
 /// Was die Verfassung des Hundes mit seinen Bewertungen zu tun hat.

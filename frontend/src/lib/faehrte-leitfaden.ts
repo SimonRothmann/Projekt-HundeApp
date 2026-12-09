@@ -26,31 +26,38 @@ export type FaehrteLeitfaden = {
   eigene: boolean;
   /** Fährtenalter im Katalog = Mindest-Liegezeit in Minuten. */
   liegezeitMinuten: number;
+  /** Zahl der Verleitungen - nur, wo der Katalogtext sie beziffert (IFH 2); sonst fehlt das Feld. */
+  verleitungen?: number;
+  /** Höchstens so viele Minuten Ausarbeitungszeit - nur, wo der Katalogtext sie nennt. */
+  ausarbeitungMinuten?: number;
 };
 
 // Quelle je Eintrag: Katalogzeile "Fährtenarbeit" der genannten Ordnungen (SportCatalogSeeder.cs) bzw. der
-// SKG-BH-Ordnung (SportCatalogSeeder.Schweiz.cs).
+// SKG-BH-Ordnung (SportCatalogSeeder.Schweiz.cs). Ausarbeitungszeit (max.) und Verleitungen stehen in denselben
+// Texten: IGP 1/2 und die Einzelprüfungen 15 Min., IGP 3 20 Min., IFH 1/2 30 Min., IFH 3 und IGP-FH 45 Min.; SKG BH 1/2
+// 15 Min., BH 3 20 Min. Zwei Verleitungen nennt der Katalog nur bei IFH 2; bei IFH 3 und IGP-FH heißt es nur
+// "Verleitungen 30 Minuten vor dem Ansatz" ohne Zahl - dort bleibt das Feld leer.
 export const FAEHRTE_LEITFAEDEN: readonly FaehrteLeitfaden[] = [
   // "IGP 1 - Fährte", "FCI-IGP 1", "FCI-FPr 1": Eigenfährte, min. 300 Schritte, 3 Schenkel, 2 Winkel, Fährtenalter min. 20 Min.; 3 eigene Gegenstände (je 7 Punkte).
-  { id: "igp1", name: "IGP 1", seedKeys: ["IGP 1 - Fährte", "FCI-IGP 1", "FCI-FPr 1"], schritte: 300, schritteArt: "mind", schenkel: 3, winkel: 2, gegenstaende: 3, eigene: true, liegezeitMinuten: 20 },
+  { id: "igp1", name: "IGP 1", seedKeys: ["IGP 1 - Fährte", "FCI-IGP 1", "FCI-FPr 1"], schritte: 300, schritteArt: "mind", schenkel: 3, winkel: 2, gegenstaende: 3, eigene: true, liegezeitMinuten: 20, ausarbeitungMinuten: 15 },
   // "IGP 2 - Fährte", "FCI-IGP 2", "FCI-FPr 2": Fremdfährte, min. 400 Schritte, 3 Schenkel, 2 Winkel, min. 30 Min.; 3 fremde Gegenstände.
-  { id: "igp2", name: "IGP 2", seedKeys: ["IGP 2 - Fährte", "FCI-IGP 2", "FCI-FPr 2"], schritte: 400, schritteArt: "mind", schenkel: 3, winkel: 2, gegenstaende: 3, eigene: false, liegezeitMinuten: 30 },
+  { id: "igp2", name: "IGP 2", seedKeys: ["IGP 2 - Fährte", "FCI-IGP 2", "FCI-FPr 2"], schritte: 400, schritteArt: "mind", schenkel: 3, winkel: 2, gegenstaende: 3, eigene: false, liegezeitMinuten: 30, ausarbeitungMinuten: 15 },
   // "IGP 3 - Fährte", "FCI-IGP 3", "FCI-FPr 3": Fremdfährte, min. 600 Schritte, 5 Schenkel, 4 Winkel, min. 60 Min.; 3 fremde Gegenstände.
-  { id: "igp3", name: "IGP 3", seedKeys: ["IGP 3 - Fährte", "FCI-IGP 3", "FCI-FPr 3"], schritte: 600, schritteArt: "mind", schenkel: 5, winkel: 4, gegenstaende: 3, eigene: false, liegezeitMinuten: 60 },
+  { id: "igp3", name: "IGP 3", seedKeys: ["IGP 3 - Fährte", "FCI-IGP 3", "FCI-FPr 3"], schritte: 600, schritteArt: "mind", schenkel: 5, winkel: 4, gegenstaende: 3, eigene: false, liegezeitMinuten: 60, ausarbeitungMinuten: 20 },
   // "FCI-IFH 1": Eigenfährte, min. 800 Schritte, 5 Schenkel, 4 Winkel, min. 90 Min.; 3 eigene Gegenstände.
-  { id: "ifh1", name: "IFH 1", seedKeys: ["FCI-IFH 1"], schritte: 800, schritteArt: "mind", schenkel: 5, winkel: 4, gegenstaende: 3, eigene: true, liegezeitMinuten: 90 },
+  { id: "ifh1", name: "IFH 1", seedKeys: ["FCI-IFH 1"], schritte: 800, schritteArt: "mind", schenkel: 5, winkel: 4, gegenstaende: 3, eigene: true, liegezeitMinuten: 90, ausarbeitungMinuten: 30 },
   // "FCI-IFH 2": Fremdfährte, min. 1200 Schritte, 7 Schenkel, 6 Winkel, min. 120 Min.; 4 fremde Gegenstände (3 x 5 + 1 x 6 Punkte).
-  { id: "ifh2", name: "IFH 2", seedKeys: ["FCI-IFH 2"], schritte: 1200, schritteArt: "mind", schenkel: 7, winkel: 6, gegenstaende: 4, eigene: false, liegezeitMinuten: 120 },
+  { id: "ifh2", name: "IFH 2", seedKeys: ["FCI-IFH 2"], schritte: 1200, schritteArt: "mind", schenkel: 7, winkel: 6, gegenstaende: 4, eigene: false, liegezeitMinuten: 120, verleitungen: 2, ausarbeitungMinuten: 30 },
   // "FCI-IFH 3": Fremdfährte, min. 1800 Schritte, 8 Schenkel, 7 Winkel, min. 180 Min.; 7 fremde Gegenstände.
-  { id: "ifh3", name: "IFH 3", seedKeys: ["FCI-IFH 3"], schritte: 1800, schritteArt: "mind", schenkel: 8, winkel: 7, gegenstaende: 7, eigene: false, liegezeitMinuten: 180 },
+  { id: "ifh3", name: "IFH 3", seedKeys: ["FCI-IFH 3"], schritte: 1800, schritteArt: "mind", schenkel: 8, winkel: 7, gegenstaende: 7, eigene: false, liegezeitMinuten: 180, ausarbeitungMinuten: 45 },
   // "FCI-IGP FH": je Fährte wie IFH 3 (Katalog: "Je Fährte: ... min. 1800 Schritte, 8 Schenkel ... 7 Winkel ... 180 Minuten", 7 Gegenstände je Fährte).
-  { id: "igpfh", name: "IGP-FH", seedKeys: ["FCI-IGP FH"], schritte: 1800, schritteArt: "mind", schenkel: 8, winkel: 7, gegenstaende: 7, eigene: false, liegezeitMinuten: 180 },
+  { id: "igpfh", name: "IGP-FH", seedKeys: ["FCI-IGP FH"], schritte: 1800, schritteArt: "mind", schenkel: 8, winkel: 7, gegenstaende: 7, eigene: false, liegezeitMinuten: 180, ausarbeitungMinuten: 45 },
   // "SKG BH 1": Eigenfährte, etwa 150 Schritte mit einem 90-Grad-Winkel, Liegezeit mind. 20 Min.; ein Gegenstand (der eigene). Die Schenkelzahl nennt der Katalog nicht.
-  { id: "skgbh1", name: "SKG BH 1", seedKeys: ["SKG BH 1"], schritte: 150, schritteArt: "ca", winkel: 1, gegenstaende: 1, eigene: true, liegezeitMinuten: 20 },
+  { id: "skgbh1", name: "SKG BH 1", seedKeys: ["SKG BH 1"], schritte: 150, schritteArt: "ca", winkel: 1, gegenstaende: 1, eigene: true, liegezeitMinuten: 20, ausarbeitungMinuten: 15 },
   // "SKG BH 2": Fremdfährte, etwa 300 Schritte mit drei 90-Grad-Winkeln, mind. 30 Min.; zwei Gegenstände.
-  { id: "skgbh2", name: "SKG BH 2", seedKeys: ["SKG BH 2"], schritte: 300, schritteArt: "ca", winkel: 3, gegenstaende: 2, eigene: false, liegezeitMinuten: 30 },
+  { id: "skgbh2", name: "SKG BH 2", seedKeys: ["SKG BH 2"], schritte: 300, schritteArt: "ca", winkel: 3, gegenstaende: 2, eigene: false, liegezeitMinuten: 30, ausarbeitungMinuten: 15 },
   // "SKG BH 3": Fremdfährte, etwa 400 Schritte mit drei 90-Grad-Winkeln, einem 45- und einem 135-Grad-Winkel (= 5 Winkel), mind. 60 Min.; drei Gegenstände.
-  { id: "skgbh3", name: "SKG BH 3", seedKeys: ["SKG BH 3"], schritte: 400, schritteArt: "ca", winkel: 5, gegenstaende: 3, eigene: false, liegezeitMinuten: 60 },
+  { id: "skgbh3", name: "SKG BH 3", seedKeys: ["SKG BH 3"], schritte: 400, schritteArt: "ca", winkel: 5, gegenstaende: 3, eigene: false, liegezeitMinuten: 60, ausarbeitungMinuten: 20 },
 ];
 
 export function leitfadenNachId(id: string | null | undefined): FaehrteLeitfaden | null {
@@ -79,14 +86,18 @@ export type LeitfadenFortschritt = {
   schritteErreicht: boolean;
   gegenstaendeIst: number;
   gegenstaendeErreicht: boolean;
+  /** Nur, wenn die Stufe Verleitungen nennt (sonst undefined). */
+  verleitungenIst?: number;
+  verleitungenErreicht?: boolean;
 };
 
-/** Stand beim Legen: gelaufene Meter in Schritten (auf 10 gerundet wie überall) und gesetzte Gegenstand-Marker. */
+/** Stand beim Legen: gelaufene Meter in Schritten (auf 10 gerundet wie überall) sowie gesetzte Gegenstand- und Verleitungs-Marker. */
 export function leitfadenFortschritt(
   leitfaden: FaehrteLeitfaden,
   meter: number,
   schrittlaengeCm: number | null | undefined,
   gegenstandMarker: number,
+  verleitungMarker = 0,
 ): LeitfadenFortschritt {
   const schritteIst = schritte(meter, wirksameSchrittlaenge(schrittlaengeCm)) ?? 0;
   return {
@@ -94,6 +105,9 @@ export function leitfadenFortschritt(
     schritteErreicht: schritteIst >= leitfaden.schritte,
     gegenstaendeIst: gegenstandMarker,
     gegenstaendeErreicht: gegenstandMarker >= leitfaden.gegenstaende,
+    ...(leitfaden.verleitungen != null
+      ? { verleitungenIst: verleitungMarker, verleitungenErreicht: verleitungMarker >= leitfaden.verleitungen }
+      : {}),
   };
 }
 

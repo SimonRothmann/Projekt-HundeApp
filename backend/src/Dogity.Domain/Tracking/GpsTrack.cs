@@ -53,6 +53,13 @@ public class GpsTrack : Entity
     /// </summary>
     public bool ExcludeFromStats { get; set; }
 
+    /// <summary>
+    /// Prüfungsstufe, auf die die Fährte gelegt wurde (Id aus dem Leitfaden des Frontends,
+    /// lib/faehrte-leitfaden.ts, z. B. "igp1"): Grundlage von Soll/Ist in der Fährtenansicht. Nur bei der
+    /// Fährte; null = keine Stufe. Nur Kleinbuchstaben und Ziffern, damit sich nichts Fremdes einschleicht.
+    /// </summary>
+    public string? Pruefungsstufe { get; set; }
+
     // ---- Nur Mantrailing (Kind = Mantrailing), DoubleBlind auch bei der Fährte ----
     // Eigenschaften des Trails gehören an die Spur, nicht an den einzelnen Lauf:
     // Sie stehen fest, sobald die Versteckperson losgeht, und gelten für jeden

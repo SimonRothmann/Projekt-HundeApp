@@ -337,7 +337,8 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
                 faehrte.Verfahren,
                 faehrte.Wildart,
                 faehrte.SchweissMl,
-                faehrte.StehzeitStunden))
+                faehrte.StehzeitStunden,
+                faehrte.Pruefungsstufe))
                 .ToList(),
             ziele.Select(ziel =>
             {
@@ -611,6 +612,8 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
             .Where(l => ablaufIds.Contains(l.WalkRunId)).ToListAsync(ct);
         var winkel = await db.GpsWalkRunCorners.IgnoreQueryFilters()
             .Where(c => ablaufIds.Contains(c.WalkRunId)).ToListAsync(ct);
+        var verleitungen = await db.GpsWalkRunDistractions.IgnoreQueryFilters()
+            .Where(d => ablaufIds.Contains(d.WalkRunId)).ToListAsync(ct);
         var gegenstandsangaben = await db.GpsWalkRunArticles.IgnoreQueryFilters()
             .Where(a => ablaufIds.Contains(a.WalkRunId)).ToListAsync(ct);
 
@@ -804,6 +807,7 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
         db.GpsWalkStops.RemoveRange(stockungen);
         db.GpsWalkRunLegs.RemoveRange(schenkel);
         db.GpsWalkRunCorners.RemoveRange(winkel);
+        db.GpsWalkRunDistractions.RemoveRange(verleitungen);
         db.GpsWalkRunArticles.RemoveRange(gegenstandsangaben);
         db.GpsWalkRuns.RemoveRange(ablaeufe);
         db.GpsPoints.RemoveRange(faehrtenpunkte);

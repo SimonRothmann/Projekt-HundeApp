@@ -73,3 +73,32 @@ public class GpsWalkRunCorner : Entity
     /// <summary>Zeit zwischen 10 m vor und 10 m hinter dem Winkel; null, wenn nicht beides erreicht wurde.</summary>
     public int? TimeAtCornerSeconds { get; set; }
 }
+
+/// <summary>
+/// Eine Verleitung der gelegten Fährte (Marker "Verleitung") und wie der Ablauf damit umgegangen ist: gehalten
+/// (der Hund blieb auf der Linie) oder abgewichen. Wie <see cref="GpsWalkRunCorner"/> ein Rechenergebnis, bei
+/// jeder Neuauswertung ersetzt; die Lage steht je Ablauf dabei. Nur bei der Fährte.
+/// </summary>
+public class GpsWalkRunDistraction : Entity
+{
+    public Guid WalkRunId { get; set; }
+    public GpsWalkRun? WalkRun { get; set; }
+
+    /// <summary>Laufende Nummer ab 1, in Reihenfolge entlang der gelegten Linie.</summary>
+    public int Number { get; set; }
+
+    public double Latitude { get; set; }
+    public double Longitude { get; set; }
+
+    /// <summary>Kam der Ablauf in die Nähe der Verleitung?</summary>
+    public bool Reached { get; set; }
+
+    /// <summary>Gehalten: erreicht und höchstens so weit von der Linie abgewichen wie die Grenze erlaubt.</summary>
+    public bool Held { get; set; }
+
+    /// <summary>Größte senkrechte Abweichung von der gelegten Linie rund um die Verleitung; null, wenn nicht erreicht oder kein Punkt dort.</summary>
+    public double? MaxDeviationMeters { get; set; }
+
+    /// <summary>Summe der Halte im Umkreis der Verleitung in Sekunden (ein Halt dort gilt als erklärt).</summary>
+    public int HoldSeconds { get; set; }
+}

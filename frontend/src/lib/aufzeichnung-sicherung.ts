@@ -56,6 +56,8 @@ export type FaehrtenSicherung = Gemeinsam & {
   untergrund: string[];
   /** Bodenzustand beim Legen (nur Fährte). Fehlt in Sicherungen älterer Stände. */
   bodenzustand?: string[];
+  /** Die im Leitfaden gewählte Prüfungsstufe (nur Fährte, Kennung aus lib/faehrte-leitfaden.ts); fehlt, wenn keine gewählt ist. */
+  pruefungsstufe?: string;
   points: GpsPoint[];
   /**
    * Nur beim Mantrailing: die vor dem Legen gewählten Angaben zum Trail. Ihr Vorhandensein heißt
@@ -303,6 +305,8 @@ export function anfrageAusSicherung(sicherung: AufzeichnungsSicherung): { path: 
       points: sicherung.points,
       // Nur wenn etwas gewählt ist: Ohne Bodenzustand bleibt die Anfrage, wie sie war.
       ...(bodenzustand ? { groundCondition: bodenzustand } : {}),
+      // Nur bei der Fährte mit gewähltem Leitfaden (Trail und Schweißfährte haben keine Prüfungsstufe).
+      ...(sicherung.pruefungsstufe && !sicherung.trail && !sicherung.schweiss ? { pruefungsstufe: sicherung.pruefungsstufe } : {}),
       // Nur beim Trail: Die Fährte schickt nichts davon, ihre Anfrage bleibt, wie sie war.
       ...(sicherung.trail
         ? {

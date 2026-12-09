@@ -107,7 +107,7 @@ public class AufbewahrungCleanup(IApplicationDbContext db) : IAufbewahrungCleanu
             var auswahl = db.GpsTracks.IgnoreQueryFilters().Where(t => ids.Contains(t.Id));
             if (db.UnterstuetztMassenbefehle)
             {
-                // Punkte, Abläufe, Halte, Schenkel, Winkel und Gegenstandsangaben hängen mit ON DELETE
+                // Punkte, Abläufe, Halte, Schenkel, Winkel, Verleitungen und Gegenstandsangaben hängen mit ON DELETE
                 // CASCADE an der Fährte - ein Befehl räumt alles.
                 await auswahl.ExecuteDeleteAsync(ct);
             }
@@ -120,6 +120,7 @@ public class AufbewahrungCleanup(IApplicationDbContext db) : IAufbewahrungCleanu
                     .Include(t => t.WalkRuns).ThenInclude(r => r.Stops)
                     .Include(t => t.WalkRuns).ThenInclude(r => r.Legs)
                     .Include(t => t.WalkRuns).ThenInclude(r => r.Corners)
+                    .Include(t => t.WalkRuns).ThenInclude(r => r.Distractions)
                     .Include(t => t.WalkRuns).ThenInclude(r => r.Articles)
                     .AsSplitQuery()
                     .ToListAsync(ct));

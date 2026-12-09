@@ -1185,6 +1185,18 @@ export type GpsWalkRunCorner = {
   timeAtCornerSeconds: number | null;
 };
 
+// Eine Verleitung der gelegten Fährte im Ablauf (nur Fährte): erreicht, gehalten (der Hund blieb auf der Linie) oder
+// abgewichen (maxDeviationMeters über der Grenze, siehe GpsTrackEvaluator.VerleitungAbweichungMeters).
+export type GpsWalkRunDistraction = {
+  number: number;
+  latitude: number;
+  longitude: number;
+  reached: boolean;
+  held: boolean;
+  maxDeviationMeters: number | null;
+  holdSeconds: number;
+};
+
 // Was der Hund mit einem Gegenstand gemacht hat: 0 = verwiesen, 1 = aufgenommen, 2 = überlaufen.
 export type GegenstandsErgebnis = 0 | 1 | 2;
 
@@ -1214,6 +1226,8 @@ export type GpsWalkRun = {
   // Fassung 1.0) die Felder nicht kennen; beim Mantrailing leer.
   legs?: GpsWalkRunLeg[];
   corners?: GpsWalkRunCorner[];
+  // Nur Fährte: die Verleitungen der Legung in Reihenfolge entlang der Linie (ab Fassung 1.12).
+  distractions?: GpsWalkRunDistraction[];
   // Nur Fährte: die Angaben der Hundeführer:in je Gegenstand (articles; fehlt ein Gegenstand, gibt es keine
   // Angabe). articlesFound bleibt die GPS-Zahl; articlesConfirmedFound zählt verwiesen + aufgenommen und ist
   // null ohne jede Angabe. reachedArticleIds: die Gegenstände, denen das Gespann per GPS nahe kam (null: nicht ausgewertet).
@@ -1260,6 +1274,8 @@ export type GpsTrack = {
   scentArticle?: string | null;
   /** Bewusst schwere Übungsfährte: zählt nicht in die Entwicklung des Hundes. Optional wie die Felder darüber. */
   excludeFromStats?: boolean;
+  /** Nur Fährte: die Prüfungsstufe, auf die gelegt wurde (Kennung aus lib/faehrte-leitfaden.ts, z. B. "igp1"); null = keine. */
+  pruefungsstufe?: string | null;
   // Nur Schweißfährte (alles freiwillig): Verfahren und Wildart (deutscher Begriff aus lib/spurart.ts),
   // Schweißmenge in ml und Mindest-Stehzeit des Leitfadens in Stunden.
   verfahren?: string | null;
@@ -1436,8 +1452,41 @@ export type DogTrackMaterialGroup = {
   foundPercent: number;
 };
 
+// Verleitungen der angezeigten Abläufe: reached erreichte, davon held gehalten; fehlt unter drei erreichten.
+export type DogTrackDistractions = { reached: number; held: number };
+
+// Merkmale der Bedingungen (0 Untergrund, 1 Bodenzustand, 2 Temperatur, 3 Wind, 4 Liegezeit) und was ein Satz vergleicht
+// (0 Abweichung, 1 Fundquote); siehe StatsService.BerechneBedingungen.
+export type ConditionFeature = 0 | 1 | 2 | 3 | 4;
+export type ConditionMetric = 0 | 1;
+
+// key: bei Untergrund und Bodenzustand der deutsche Begriff, sonst die Kennung des Bereichs (lib/faehrten-bedingungen.ts).
+export type DogTrackConditionGroup = {
+  key: string;
+  runs: number;
+  avgDeviationMeters: number;
+  foundPercent: number | null;
+  cleanCornerPercent: number | null;
+};
+
+export type DogTrackConditionFeature = { feature: ConditionFeature; groups: DogTrackConditionGroup[] };
+
+export type DogTrackConditionNote = {
+  feature: ConditionFeature;
+  metric: ConditionMetric;
+  bestKey: string;
+  bestValue: number;
+  worstKey: string;
+  worstValue: number;
+};
+
+export type DogTrackConditions = { features: DogTrackConditionFeature[]; notes: DogTrackConditionNote[] };
+
 export type DogTrackStats = {
   runs: DogTrackRun[];
+  // Optional: ältere Stände kennen Verleitungen und Bedingungen nicht; null, solange zu wenige Daten da sind.
+  distractions?: DogTrackDistractions | null;
+  conditions?: DogTrackConditions | null;
   // Optional: ältere Stände kennen die Fundquote je Material nicht.
   materialGroups?: DogTrackMaterialGroup[];
   // Optional: ältere Stände kennen die Winkel nicht.
@@ -1789,7 +1838,7 @@ export type AblaufSpur = Pick<
 
 // Was der Server nach dem Ändern einer einzelnen Angabe einer Fährte zurückgibt (PUT .../trail, .../verdeckt,
 // .../stats): nur diese Angaben, ohne Punkte und Abläufe. Die Aufrufer legen sie über die geladene Fährte.
-export type GpsTrackAngaben = Pick<GpsTrack, "id" | "ageMinutes" | "doubleBlind" | "negativeTrail" | "scentArticle" | "excludeFromStats">;
+export type GpsTrackAngaben = Pick<GpsTrack, "id" | "ageMinutes" | "doubleBlind" | "negativeTrail" | "scentArticle" | "excludeFromStats" | "pruefungsstufe">;
 
 // Ein Hund mit allem, was die Startseite von ihm braucht (GET /api/dashboard,
 // siehe DashboardService). Ein Aufruf statt einer Anfrage je Hund und Abschnitt.
