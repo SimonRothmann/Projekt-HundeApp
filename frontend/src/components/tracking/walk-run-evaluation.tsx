@@ -9,6 +9,7 @@ import { useT } from "@/lib/i18n";
 import { uebersetzbar } from "@/lib/i18n/sprachen";
 import { aufschluesselung, bestaetigteZahlen } from "@/lib/gegenstaende";
 import { istMantrailing, spurGrenzen } from "@/lib/mantrailing";
+import { ABLAUF_QUELLE_GPX } from "@/lib/gpx";
 import { istSchweiss } from "@/lib/spurart";
 import { RueckrufZeile } from "@/components/tracking/schweiss-angaben";
 import { ampelLabel, ampelStufe, type Ampel } from "@/lib/spur-ampel";
@@ -212,6 +213,7 @@ export function WalkRunEvaluation({ run, gross = false, art }: { run: GpsWalkRun
           )}
         </>
       )}
+      {run.source === ABLAUF_QUELLE_GPX && <span className="text-xs text-muted-foreground">{t("aus GPX-Datei")}</span>}
     </>
   );
 

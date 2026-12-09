@@ -352,6 +352,15 @@ public class GpsTrackService(
         if (request.Id is { } vorhandeneId && await VorhandenerAblaufAsync(track, vorhandeneId, ct) is { } vorhanden)
             return vorhanden;
 
+        // Dieselbe Datei zweimal übernehmen: gleiche Startzeit wie ein vorhandener Ablauf. Vor der
+        // Regel "nur einmal abgelaufen", damit die Meldung sagt, was wirklich los ist.
+        var importBeginn = request.Source == WalkRunSource.GpxImport && request.Points.Count > 0
+            ? request.Points.Min(p => p.Timestamp)
+            : (DateTimeOffset?)null;
+        if (importBeginn is { } beginn
+            && await db.GpsWalkRuns.AnyAsync(r => r.TrackId == trackId && r.Points.Min(p => p.Timestamp) == beginn, ct))
+            return Result<GpsWalkRunDto>.Failure(AblaufSchonUebernommen);
+
         // Eine Spur wird nur einmal abgelaufen: Danach ist sie vom ersten Ablauf
         // überlaufen, ein zweiter ergäbe keine vergleichbare Auswertung (Entscheidung
         // des Betreibers 2026-11-15). Ältere Spuren mit mehreren Abläufen bleiben.
@@ -366,6 +375,9 @@ public class GpsTrackService(
             return Result<GpsWalkRunDto>.Failure(TagZuVoll);
         if (Textlaengen.ZuLang(request.Comment, Textlaengen.FaehrtenKommentar, "Der Kommentar") is { } zuLang)
             return Result<GpsWalkRunDto>.Failure(zuLang);
+        // Dateien sind nicht vom Gerät geprüft wie eine Aufzeichnung: Koordinaten, Reihenfolge und Zukunft hier.
+        if (request.Source == WalkRunSource.GpxImport && PruefeGpxPunkte(request.Points) is { } gpxFehler)
+            return Result<GpsWalkRunDto>.Failure(gpxFehler);
 
         // Die Frist (Ablauffristen) gilt für den Beginn des Ablaufs, nicht für den Zeitpunkt der
         // Anfrage: Ein offline aufgezeichneter Ablauf kommt oft erst Stunden später an und
@@ -375,12 +387,16 @@ public class GpsTrackService(
             .MaxAsync(p => (DateTimeOffset?)p.Timestamp, ct);
         if (legeEnde is not null && !Ablauffristen.NochZuSuchen(legeEnde, track.Kind, request.Points.Min(p => p.Timestamp)))
             return Result<GpsWalkRunDto>.Failure("Diese Spur wurde zu lange vor dem Ablauf gelegt, um sie noch abzulaufen.");
+        // Eine Datei kann einen Lauf enthalten, der vor dem Ende des Legens begann (anderer Tag, falsche Datei).
+        if (request.Source == WalkRunSource.GpxImport && legeEnde is not null && request.Points.Min(p => p.Timestamp) < legeEnde)
+            return Result<GpsWalkRunDto>.Failure("Der Ablauf beginnt vor dem Ende des Legens - passt die Datei zu dieser Spur?");
 
         var walkRun = new GpsWalkRun
         {
             TrackId = trackId,
             LengthMeters = request.LengthMeters,
-            Comment = request.Comment
+            Comment = request.Comment,
+            Source = request.Source
         };
         if (request.Id is { } neueId)
             walkRun.Id = neueId;
@@ -421,6 +437,25 @@ public class GpsTrackService(
         await weather.EnqueueTrackAsync(track, ct);
 
         return Result<GpsWalkRunDto>.Success(await ToWalkRunDtoAsync(track, walkRun, ct));
+    }
+
+    private const string AblaufSchonUebernommen = "Dieser Ablauf ist schon übernommen.";
+
+    /// <summary>
+    /// Prüft die Punkte eines GPX-Ablaufs: gültige Koordinaten, Zeiten streng aufsteigend, nicht in der
+    /// Zukunft (eine Minute Toleranz für Uhren, die vorgehen). Null = in Ordnung.
+    /// </summary>
+    private static string? PruefeGpxPunkte(IReadOnlyList<CreateGpsWalkPointRequest> punkte)
+    {
+        if (punkte.Any(p => !double.IsFinite(p.Latitude) || !double.IsFinite(p.Longitude)
+                || Math.Abs(p.Latitude) > 90 || Math.Abs(p.Longitude) > 180))
+            return "Die Datei enthält ungültige Koordinaten.";
+        for (var i = 1; i < punkte.Count; i++)
+            if (punkte[i].Timestamp <= punkte[i - 1].Timestamp)
+                return "Die Zeiten der Spur müssen aufsteigen.";
+        if (punkte[^1].Timestamp > DateTimeOffset.UtcNow.AddMinutes(1))
+            return "Die Spur liegt in der Zukunft.";
+        return null;
     }
 
     /// <summary>Der schon unter dieser Kennung angelegte Ablauf, null wenn es keinen gibt; gehört er zu einer anderen Fährte, ein 404.</summary>
@@ -522,6 +557,94 @@ public class GpsTrackService(
         await db.SaveChangesAsync(ct);
 
         return Result<GpsWalkRunAngabenDto>.Success(ToAngaben(walkRun));
+    }
+
+    /// <summary>
+    /// Ersetzt die Punkte eines vom Handy aufgezeichneten Ablaufs durch die Spur eines Hunde-GPS. Rechte wie
+    /// beim Kommentar eines Ablaufs. Erhalten bleiben Kommentar, Trail-Ergebnis und die Angaben je Gegenstand
+    /// (die Neuauswertung fasst nur Kennzahlen, Halte, Schenkel und Winkel an - wie nach dem Löschen eines Markers).
+    /// </summary>
+    public async Task<Result<GpsWalkRunDto>> ReplaceWalkRunPointsAsync(Guid userId, Guid trackId, Guid walkRunId, ReplaceGpsWalkRunPointsRequest request, CancellationToken ct = default)
+    {
+        var track = await db.GpsTracks.FirstOrDefaultAsync(t => t.Id == trackId, ct);
+        if (track is null || !await HasSessionAccessAsync(userId, track.TrainingSessionId, ct))
+            return Result<GpsWalkRunDto>.NotFound("Fährte nicht gefunden.");
+
+        var walkRun = await db.GpsWalkRuns
+            .Include(r => r.Points)
+            .Include(r => r.Stops)
+            .Include(r => r.Legs)
+            .Include(r => r.Corners)
+            .Include(r => r.Articles)
+            .AsSplitQuery()
+            .FirstOrDefaultAsync(r => r.Id == walkRunId && r.TrackId == trackId, ct);
+        if (walkRun is null)
+            return Result<GpsWalkRunDto>.NotFound("Ablauf-Versuch nicht gefunden.");
+
+        if (walkRun.Source != WalkRunSource.Recorded)
+            return Result<GpsWalkRunDto>.Failure("Dieser Ablauf stammt schon aus einer GPX-Datei.");
+        var punkte = request.Points;
+        if (punkte.Count == 0)
+            return Result<GpsWalkRunDto>.Failure("Ein Ablauf-Versuch benötigt mindestens einen GPS-Punkt.");
+        if (punkte.Count > MaxPunkteJeAufzeichnung)
+            return Result<GpsWalkRunDto>.Failure(ZuVielePunkte);
+        if (await PunkteDerEinheitAsync(track.TrainingSessionId, ct) - walkRun.Points.Count + punkte.Count > punkteJeTrainingstag)
+            return Result<GpsWalkRunDto>.Failure(TagZuVoll);
+        if (PruefeGpxPunkte(punkte) is { } gpxFehler)
+            return Result<GpsWalkRunDto>.Failure(gpxFehler);
+
+        var beginn = punkte.Min(p => p.Timestamp);
+        var legeEnde = await db.GpsPoints
+            .Where(p => p.TrackId == trackId && p.PointType == GpsPointType.Automatic)
+            .MaxAsync(p => (DateTimeOffset?)p.Timestamp, ct);
+        if (legeEnde is not null && !Ablauffristen.NochZuSuchen(legeEnde, track.Kind, beginn))
+            return Result<GpsWalkRunDto>.Failure("Diese Spur wurde zu lange vor dem Ablauf gelegt, um sie noch abzulaufen.");
+        if (legeEnde is not null && beginn < legeEnde)
+            return Result<GpsWalkRunDto>.Failure("Der Ablauf beginnt vor dem Ende des Legens - passt die Datei zu dieser Spur?");
+
+        // Die Datei muss zeitlich zu dem passen, was das Handy aufgezeichnet hat - sonst ist es eine andere Spur.
+        if (walkRun.Points.Count > 0
+            && (punkte.Max(p => p.Timestamp) < walkRun.Points.Min(p => p.Timestamp) || beginn > walkRun.Points.Max(p => p.Timestamp)))
+            return Result<GpsWalkRunDto>.Failure("Die Spur in der Datei gehört nicht zu diesem Ablauf.");
+
+        await db.InTransaktionAsync(async () =>
+        {
+            // Hart entfernt wie die übrigen Rechenergebnisse: Messpunkte ohne eigenen Verlauf.
+            db.GpsWalkPoints.RemoveRange(walkRun.Points.ToList());
+            walkRun.Points.Clear();
+            foreach (var p in punkte)
+            {
+                db.GpsWalkPoints.Add(new GpsWalkPoint
+                {
+                    WalkRunId = walkRun.Id,
+                    Latitude = p.Latitude,
+                    Longitude = p.Longitude,
+                    Timestamp = p.Timestamp,
+                    Accuracy = null
+                });
+            }
+            walkRun.Source = WalkRunSource.GpxImport;
+            walkRun.LengthMeters = request.LengthMeters;
+            await db.SaveChangesAsync(ct);
+
+            // Erst nach dem Speichern: neu auswerten aus den Punkten der Datenbank.
+            await EvaluateAndPersistAsync(walkRun, track.Kind, ct);
+            await db.SaveChangesAsync(ct);
+        }, ct);
+
+        await weather.EnqueueTrackAsync(track, ct);
+
+        var neu = await db.GpsWalkRuns
+            .Include(r => r.Points)
+            .Include(r => r.Stops)
+            .Include(r => r.Legs)
+            .Include(r => r.Corners)
+            .Include(r => r.Articles)
+            .Include(r => r.Distractions)
+            .AsSplitQuery()
+            .AsNoTracking()
+            .FirstAsync(r => r.Id == walkRunId, ct);
+        return Result<GpsWalkRunDto>.Success(await ToWalkRunDtoAsync(track, neu, ct));
     }
 
     // Rechte der beiden Trail-Routen: Die Angaben zum Trail (Alter, Doppelblind, Negativ, Geruchsartikel)
@@ -970,7 +1093,8 @@ public class GpsTrackService(
             AnschussFound: rueckrufe?.AnschussGefunden,
             Distractions: r.Distractions.OrderBy(d => d.Number)
                 .Select(d => new GpsWalkRunDistractionDto(d.Number, d.Latitude, d.Longitude, d.Reached, d.Held, d.MaxDeviationMeters, d.HoldSeconds))
-                .ToList());
+                .ToList(),
+            Source: r.Source);
     }
 
     /// <summary>

@@ -105,7 +105,9 @@ public record GpsWalkRunDto(
     bool? EndReached = null,
     bool? AnschussFound = null,
     // Nur Fährte: die Verleitungen der Legung in Reihenfolge entlang der Linie (sonst leer).
-    IReadOnlyList<GpsWalkRunDistractionDto>? Distractions = null);
+    IReadOnlyList<GpsWalkRunDistractionDto>? Distractions = null,
+    // Woher die Linie stammt (aufgezeichnet oder aus einer GPX-Datei übernommen).
+    WalkRunSource Source = WalkRunSource.Recorded);
 
 /// <summary>Die Stelle, an der ein Rückruf fiel (siehe GpsTrackEvaluator.Rueckrufe).</summary>
 public record GpsRecallPointDto(double Latitude, double Longitude);
@@ -232,9 +234,14 @@ public record CreateGpsWalkRunRequest(
     IReadOnlyList<CreateGpsWalkPointRequest> Points,
     // Vom Gerät vergebene Kennung (wie bei der Fährte): Kam die Antwort nicht an, legt das erneute Senden
     // aus der Offline-Warteschlange keinen zweiten Ablauf an. Ältere Clients kennen das Feld nicht.
-    Guid? Id = null);
+    Guid? Id = null,
+    // GpxImport: Linie aus einer Datei des Hunde-GPS; Ältere Clients zeichnen immer auf.
+    WalkRunSource Source = WalkRunSource.Recorded);
 
 public record UpdateGpsWalkRunRequest(string? Comment);
+
+/// <summary>Die Punkte aus einer GPX-Datei, die die aufgezeichneten Punkte eines Ablaufs ersetzen (ohne Genauigkeit).</summary>
+public record ReplaceGpsWalkRunPointsRequest(double? LengthMeters, IReadOnlyList<CreateGpsWalkPointRequest> Points);
 
 /// <summary>
 /// Angaben zum Trail (Mantrailing), die sich nachträglich ändern lassen - etwa das

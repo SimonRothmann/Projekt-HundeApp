@@ -48,6 +48,13 @@ public class GpsTracksController(IGpsTrackService gpsTrackService) : ApiControll
         return FromResult(result);
     }
 
+    [HttpPut("{id:guid}/walk-runs/{runId:guid}/points")]
+    public async Task<ActionResult<GpsWalkRunDto>> ReplaceWalkRunPoints(Guid id, Guid runId, ReplaceGpsWalkRunPointsRequest request, CancellationToken ct)
+    {
+        var result = await gpsTrackService.ReplaceWalkRunPointsAsync(CurrentUserId, id, runId, request, ct);
+        return FromResultAlsBadRequest(result);
+    }
+
     [HttpPut("{id:guid}/walk-runs/{runId:guid}/trail")]
     public async Task<ActionResult<GpsWalkRunAngabenDto>> UpdateTrailRun(Guid id, Guid runId, UpdateGpsTrailRunRequest request, CancellationToken ct)
     {

@@ -54,6 +54,8 @@ public class GpsWalkRunConfiguration : IEntityTypeConfiguration<GpsWalkRun>
         builder.ToTable("gps_walk_runs");
         builder.Property(r => r.Comment).HasMaxLength(Textlaengen.FaehrtenKommentar);
         builder.Property(r => r.Indication).HasConversion<string>().HasMaxLength(20);
+        // Bestehende Zeilen sind aufgezeichnet.
+        builder.Property(r => r.Source).HasConversion<string>().HasMaxLength(20).HasDefaultValue(WalkRunSource.Recorded);
         // Bestehende Zeilen gelten als "vor Winkel und Schenkeln" (0); der Backfill rechnet sie nach.
         builder.Property(r => r.EvaluationVersion).HasDefaultValue(0);
 

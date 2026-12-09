@@ -274,7 +274,9 @@ public record AblaufExportDto(
     string? Anzeigeverhalten,
     IReadOnlyList<GpsPunktExportDto> Punkte,
     // Fährte: was der Hund mit den Gegenständen gemacht hat (verwiesen, aufgenommen, überlaufen).
-    IReadOnlyList<GegenstandsErgebnisExportDto> Gegenstaende);
+    IReadOnlyList<GegenstandsErgebnisExportDto> Gegenstaende,
+    // Aufgezeichnet (Recorded) oder aus einer GPX-Datei übernommen (GpxImport).
+    string Quelle = "Recorded");
 
 public record GegenstandsErgebnisExportDto(Guid PunktId, string Ergebnis);
 

@@ -21,6 +21,9 @@ public interface IGpsTrackService
     /// </summary>
     Task<Result<GpsWalkRunDto>> EvaluateWalkRunAsync(Guid userId, Guid trackId, Guid walkRunId, CancellationToken ct = default);
 
+    /// <summary>Ersetzt die vom Handy aufgezeichnete Linie eines Ablaufs durch die Spur eines Hunde-GPS (GPX).</summary>
+    Task<Result<GpsWalkRunDto>> ReplaceWalkRunPointsAsync(Guid userId, Guid trackId, Guid walkRunId, ReplaceGpsWalkRunPointsRequest request, CancellationToken ct = default);
+
     Task<Result<GpsWalkRunAngabenDto>> UpdateWalkRunAsync(Guid userId, Guid trackId, Guid walkRunId, UpdateGpsWalkRunRequest request, CancellationToken ct = default);
     /// <summary>Ändert die Trail-Angaben einer Mantrailing-Spur (Alter, Doppelblind, Negativ-Trail, Geruchsartikel).</summary>
     Task<Result<GpsTrackAngabenDto>> UpdateTrailAsync(Guid userId, Guid trackId, UpdateGpsTrailRequest request, CancellationToken ct = default);

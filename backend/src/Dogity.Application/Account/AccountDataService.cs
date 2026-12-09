@@ -330,7 +330,8 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
                         gegenstandsangaben
                             .Where(a => a.WalkRunId == w.Id)
                             .Select(a => new GegenstandsErgebnisExportDto(a.PointId, a.Result.ToString()))
-                            .ToList()))
+                            .ToList(),
+                        w.Source.ToString()))
                     .ToList(),
                 faehrte.ExcludeFromStats,
                 faehrte.GroundCondition,

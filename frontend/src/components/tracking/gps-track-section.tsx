@@ -20,6 +20,7 @@ import { WalkRunComment } from "@/components/tracking/walk-run-comment";
 import { WalkRunEvaluation } from "@/components/tracking/walk-run-evaluation";
 import { FaehrteTeilen } from "@/components/tracking/faehrte-teilen";
 import { FaehrteSollIst } from "@/components/tracking/faehrte-soll-ist";
+import { AblaufAusGpx, GpxSpeichern } from "@/components/tracking/gpx-aktionen";
 import { TrailAngabenZeile, TrailErgebnisZeile } from "@/components/tracking/trail-angaben";
 import { AblaufErgebnisSheet } from "@/components/tracking/ablauf-ergebnis-sheet";
 import { AblaufGegenstaende, GegenstandsMaterial } from "@/components/tracking/gegenstaende";
@@ -327,7 +328,17 @@ export function GpsTrackSection({
                     track={track}
                   />
                 )}
+                {moduleEnabled(MODULE.faehrte) && (
+                  <AblaufAusGpx
+                    track={track}
+                    onSaved={async () => {
+                      await loadTracks();
+                      await onChanged?.();
+                    }}
+                  />
+                )}
                 <FaehrteTeilen track={track} hundeName={hundeName} />
+                <GpxSpeichern track={track} />
               </div>
               {track.walkRuns.length > 0 && (
                 <ul className="flex flex-col divide-y divide-surface-border text-xs text-muted-foreground">

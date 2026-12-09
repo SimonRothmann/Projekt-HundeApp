@@ -3108,6 +3108,13 @@ namespace Dogity.Infrastructure.Persistence.Migrations
                     b.Property<bool?>("PersonFound")
                         .HasColumnType("boolean");
 
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("Recorded");
+
                     b.Property<Guid>("TrackId")
                         .HasColumnType("uuid");
 

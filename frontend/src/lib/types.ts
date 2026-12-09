@@ -1249,6 +1249,8 @@ export type GpsWalkRun = {
   anschussFound?: boolean | null;
   recallPoints?: { latitude: number; longitude: number }[] | null;
   endReached?: boolean | null;
+  /** Woher die Linie stammt: 0 aufgezeichnet, 1 aus einer GPX-Datei (ABLAUF_QUELLE_GPX in lib/gpx.ts); fehlt bei älteren Ständen. */
+  source?: number;
 };
 
 export type GpsTrack = {

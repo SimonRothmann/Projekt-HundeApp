@@ -17,6 +17,9 @@ public class GpsWalkRun : Entity
     public double? LengthMeters { get; set; }
     public string? Comment { get; set; }
 
+    /// <summary>Woher die Linie stammt: vom Handy aufgezeichnet oder aus einer GPX-Datei (Hunde-GPS) übernommen.</summary>
+    public WalkRunSource Source { get; set; } = WalkRunSource.Recorded;
+
     // ---- Auswertung (siehe GpsTrackEvaluator) ----
     // Persistiert, damit Trend-Auswertungen nicht sämtliche GPS-Punkte laden
     // müssen. Null = noch nicht ausgewertet (Altbestand vor dem Backfill).
@@ -71,6 +74,16 @@ public class GpsWalkRun : Entity
 
     // Nur Fährte: die Angaben der Hundeführer:in je Gegenstand (verwiesen, aufgenommen, überlaufen).
     public ICollection<GpsWalkRunArticle> Articles { get; set; } = new List<GpsWalkRunArticle>();
+}
+
+/// <summary>
+/// Herkunft eines Ablaufs (siehe <see cref="GpsWalkRun.Source"/>). Recorded = 0, damit bestehende
+/// Abläufe ohne Umrechnung gültig bleiben.
+/// </summary>
+public enum WalkRunSource
+{
+    Recorded = 0,
+    GpxImport = 1
 }
 
 /// <summary>
