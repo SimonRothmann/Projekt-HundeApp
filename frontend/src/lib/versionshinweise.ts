@@ -53,6 +53,41 @@ export const NACHTRAEGLICH_BIS = "0.9";
 
 export const VERSIONSHINWEISE: Versionshinweis[] = [
   {
+    version: "1.12",
+    datum: "2026-12-09",
+    titel: uebersetzbar("Fährte: Prüfungsstufe, Verleitung und Hunde-GPS"),
+    aenderungen: [
+      {
+        art: "neu",
+        text: uebersetzbar("Fährte nach Prüfungsstufe: Wähle beim Legen oder danach die Stufe (z. B. IGP 3 oder IFH 2) – die Fährte zeigt dann Schritte, Schenkel, Winkel, Gegenstände, Verleitungen, Liegezeit und Ausarbeitungszeit neben dem Soll."),
+      },
+      {
+        art: "neu",
+        text: uebersetzbar("Verleitungen werden ausgewertet: Je Ablauf siehst du, ob dein Hund die Fährte gehalten hat oder der Verleitung gefolgt ist. Beim Legen zählt der Leitfaden die Verleitungen mit."),
+      },
+      {
+        art: "neu",
+        text: uebersetzbar("Bedingungen: In der Entwicklung deines Hundes zeigt Dogity, wie Untergrund, Bodenzustand, Temperatur, Wind und Liegezeit mit Abweichung, Fundquote und Winkeln zusammenhängen – ab 3 Abläufen je Gruppe."),
+      },
+      {
+        art: "neu",
+        text: uebersetzbar("Jede Spur lässt sich als GPX-Datei speichern, samt Markern und Abläufen."),
+      },
+      {
+        art: "neu",
+        text: uebersetzbar("Ablauf vom Hunde-GPS: Die GPX-Datei, z. B. vom Garmin Alpha, wird nur auf deinem Gerät gelesen und passend zugeschnitten. Hast du das Handy mitlaufen lassen, ersetzt die genauere Spur des Hundes dessen Linie – Kommentar und Angaben bleiben."),
+      },
+      {
+        art: "verbessert",
+        text: uebersetzbar("Bei großer Schrift passen Trainingsformular, Kopfzeile und Rückfragen besser aufs Telefon, und der Wochenbalken der Zielkarte füllt sich schon nach der ersten Wiederholung anteilig."),
+      },
+      {
+        art: "behoben",
+        text: uebersetzbar("Auswahlfelder brechen in Safari nicht mehr in zwei Zeilen um, und die untere Leiste springt beim Start nicht mehr."),
+      },
+    ],
+  },
+  {
     version: "1.11",
     datum: "2026-11-30",
     titel: uebersetzbar("Jagd und Schweißfährte"),
