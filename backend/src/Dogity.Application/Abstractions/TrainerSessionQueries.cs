@@ -36,9 +36,11 @@ public static class TrainerSessionQueries
     /// andere Zahl, als hinter dem Antippen steht. Ältere Trainings als
     /// <see cref="BewertungsWochen"/> Wochen zählen nicht mehr.
     /// </summary>
-    public static IQueryable<TrainingSession> TrainingSessionsToRate(this IApplicationDbContext db, IReadOnlyCollection<Guid> assignedDogIds)
+    /// <param name="heute">Bezugstag für das Fenster; ohne Angabe der heutige Tag in Vereinszeit.
+    /// Der Erinnerungsdienst gibt den Tag seiner eigenen Uhr mit.</param>
+    public static IQueryable<TrainingSession> TrainingSessionsToRate(this IApplicationDbContext db, IReadOnlyCollection<Guid> assignedDogIds, DateOnly? heute = null)
     {
-        var ab = Vereinszeit.Heute().AddDays(-7 * BewertungsWochen);
+        var ab = (heute ?? Vereinszeit.Heute()).AddDays(-7 * BewertungsWochen);
         return db.TrainingSessions
             .Where(s => assignedDogIds.Contains(s.DogId))
             .Where(s => s.Date >= ab)

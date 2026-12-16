@@ -432,7 +432,7 @@ public class ErinnerungService(
         {
             var hunde = betreuungen.Where(b => b.TrainerId == trainer.UserId).Select(b => b.DogId).Distinct().ToList();
             // Dieselbe Zählung wie die Zahl auf der Trainer-Übersicht und die Liste dahinter.
-            var anzahl = await db.TrainingSessionsToRate(hunde).CountAsync(ct);
+            var anzahl = await db.TrainingSessionsToRate(hunde, Vereinszeit.Tag(jetzt)).CountAsync(ct);
             if (Erinnerungsregeln.RueckmeldungsErinnerung(jetzt, trainer.UserId, anzahl, zoneVon(trainer.UserId)) is { } e) erinnerungen.Add(e);
         }
         return await VersendeAsync(erinnerungen, ct);
