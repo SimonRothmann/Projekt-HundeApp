@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
-import { ThemeProvider } from "@/components/theme-provider";
 import { AppAnbieter } from "@/components/app-anbieter";
 import { SITE } from "@/lib/seo";
 import {
@@ -112,9 +111,7 @@ export default function RootLayout({
               `document.documentElement.setAttribute(${JSON.stringify(FARBEN_ATTRIBUT)},${JSON.stringify(FARBEN_SICHER)})}catch(e){}`,
           }}
         />
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-          <AppAnbieter>{children}</AppAnbieter>
-        </ThemeProvider>
+        <AppAnbieter>{children}</AppAnbieter>
       </body>
     </html>
   );
