@@ -4,7 +4,8 @@ import { useState, type ChangeEvent } from "react";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
 import { uebersetzeMeldung, useSprache, useT } from "@/lib/i18n";
-import { leseMitglieder, MAX_DATEIGROESSE, MAX_MITGLIEDER_ZEILEN, type MitgliederCsvLesen, type MitgliederZeile, type MitgliederZeilenFehler } from "@/lib/mitglieder-csv";
+import { leseMitgliederZeilen, MAX_DATEIGROESSE, MAX_MITGLIEDER_ZEILEN, type MitgliederCsvLesen, type MitgliederZeile, type MitgliederZeilenFehler } from "@/lib/mitglieder-csv";
+import { leseTabellendatei } from "@/lib/tabellen-datei";
 import type { MitgliederImportErgebnis } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -36,7 +37,7 @@ export function CsvImportSheet({
       <BottomSheetContent>
         <SheetHeader>
           <SheetTitle>{t("Aus CSV übernehmen")}</SheetTitle>
-          <SheetDescription>{t("Lade eine Mitgliederliste als CSV-Datei, etwa aus Excel, und übernimm sie in die Liste.")}</SheetDescription>
+          <SheetDescription>{t("Lade eine Mitgliederliste als Excel- oder CSV-Datei und übernimm sie in die Liste.")}</SheetDescription>
         </SheetHeader>
         {/* Erst beim Öffnen aufgebaut: Jedes Mal beginnt der Import ohne die Datei vom letzten Mal. */}
         {offen && (
@@ -53,7 +54,7 @@ export function CsvImportSheet({
   );
 }
 
-type Datei = { art: "keine" } | { art: "zuGross" } | { art: "nichtLesbar" } | { art: "gelesen"; lesen: MitgliederCsvLesen };
+type Datei = { art: "keine" } | { art: "zuGross" } | { art: "nichtLesbar"; meldung?: string } | { art: "gelesen"; lesen: MitgliederCsvLesen };
 
 /** Die Zeilen, die der Server prüft (ohne die schon im Browser abgelehnten), und was er dazu sagt. */
 type Vorschau = { gesendet: MitgliederZeile[]; ergebnis: MitgliederImportErgebnis };
@@ -76,7 +77,9 @@ function Inhalt({ clubId, onFertig }: { clubId: string; onFertig: () => Promise<
     if (gewaehlt.size > MAX_DATEIGROESSE) return setDatei({ art: "zuGross" });
     let lesen: MitgliederCsvLesen;
     try {
-      lesen = leseMitglieder(await gewaehlt.text());
+      const zeilen = await leseTabellendatei(gewaehlt);
+      if ("fehler" in zeilen) return setDatei({ art: "nichtLesbar", meldung: zeilen.fehler });
+      lesen = leseMitgliederZeilen(zeilen);
     } catch {
       return setDatei({ art: "nichtLesbar" });
     }
@@ -129,12 +132,12 @@ function Inhalt({ clubId, onFertig }: { clubId: string; onFertig: () => Promise<
       </p>
 
       <div className="flex min-w-0 flex-col gap-1.5">
-        <Label htmlFor="mitglieder-datei">{t("CSV-Datei")}</Label>
-        <Input id="mitglieder-datei" type="file" accept=".csv,text/csv" onChange={(e) => void dateiGewaehlt(e)} className="h-auto min-w-0 py-2" />
+        <Label htmlFor="mitglieder-datei">{t("Excel- oder CSV-Datei")}</Label>
+        <Input id="mitglieder-datei" type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={(e) => void dateiGewaehlt(e)} className="h-auto min-w-0 py-2" />
       </div>
 
       {datei.art === "zuGross" && <p role="alert" className="text-sm text-destructive">{t("Die Datei ist zu groß für einen Import.")}</p>}
-      {datei.art === "nichtLesbar" && <p role="alert" className="text-sm text-destructive">{t("Die Datei konnte nicht gelesen werden.")}</p>}
+      {datei.art === "nichtLesbar" && <p role="alert" className="text-sm text-destructive">{t(datei.meldung ?? "Die Datei konnte nicht gelesen werden.")}</p>}
       {datei.art === "gelesen" && datei.lesen.art === "leer" && <p role="alert" className="text-sm text-destructive">{t("In der Datei stehen keine Mitglieder.")}</p>}
       {datei.art === "gelesen" && datei.lesen.art === "spaltenFehlen" && (
         <p role="alert" className="text-sm text-destructive [overflow-wrap:anywhere]">

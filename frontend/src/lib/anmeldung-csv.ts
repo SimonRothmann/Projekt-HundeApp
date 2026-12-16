@@ -225,7 +225,11 @@ function pruefeZeile(z: Omit<AnmeldeZeile, "fehler">, wurftagText: string, heute
  * werden übergangen.
  */
 export function leseAnmeldungen(csv: string, heute: string = heuteIso()): CsvLesen {
-  const saetze = parseCsv(csv);
+  return leseAnmeldeZeilen(parseCsv(csv), heute);
+}
+
+/** Wie `leseAnmeldungen`, für schon zerlegte Zeilen (CSV oder Excel-Datei). */
+export function leseAnmeldeZeilen(saetze: string[][], heute: string = heuteIso()): CsvLesen {
   if (saetze.length === 0) return { art: "leer" };
 
   const zuordnung = ordneSpalten(saetze[0]);
