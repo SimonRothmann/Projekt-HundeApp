@@ -149,7 +149,7 @@ export function ClubOeffentlicheSeite({ clubId, clubName }: { clubId: string; cl
             disabled={speichert}
             onChange={(an) => void speichern(an)}
             titel={t("Öffentliche Seite eingeschaltet")}
-            beschreibung={daten.aktiv ? t("Jeder mit dem Link kann sie sehen.") : t("Ausgeschaltet: Die Adresse zeigt \"nicht öffentlich\".")}
+            beschreibung={daten.aktiv ? t("Jeder mit dem Link kann sie sehen. Änderungen erscheinen dort nach bis zu 5 Minuten.") : t("Ausgeschaltet: Die Adresse zeigt \"nicht öffentlich\".")}
           />
         </div>
         <Button variant="outline" className="self-start" disabled={speichert} onClick={() => void speichern(daten.aktiv)}>

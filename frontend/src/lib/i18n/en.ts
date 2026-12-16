@@ -3867,7 +3867,7 @@ export const EN: Record<string, string> = {
   "z. B. info@verein.de · Platz: Waldweg 3": "e.g. info@club.com · Grounds: Forest Road 3",
   "Nur Angaben, die öffentlich sein dürfen – keine privaten Kontaktdaten ohne Einverständnis.": "Only details that may be public - no private contact details without consent.",
   "Öffentliche Seite eingeschaltet": "Public page switched on",
-  "Jeder mit dem Link kann sie sehen.": "Anyone with the link can see it.",
+  "Jeder mit dem Link kann sie sehen. Änderungen erscheinen dort nach bis zu 5 Minuten.": "Anyone with the link can see it. Changes appear there within 5 minutes.",
   "Ausgeschaltet: Die Adresse zeigt \"nicht öffentlich\".": "Switched off: the address shows \"not public\".",
   "Adresse und Kontakt speichern": "Save address and contact",
   "Kurs mit Anmeldung": "Course with sign-up",
