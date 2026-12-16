@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import type { Goal } from "@/lib/types";
 import { datumKurz, leistungen, pruefeErgebnis, pruefungsName, punkteText, vorgabePruefungstag, type ErgebnisEingabe } from "@/lib/pruefung";
@@ -14,6 +14,16 @@ import { toast } from "sonner";
 import { useRueckfrage } from "@/components/ui/rueckfrage";
 import { useSprache, useT } from "@/lib/i18n";
 import { ErgebnisFelder } from "@/components/dogs/ziel-abschliessen";
+import { EinzelpunkteAnzeige } from "@/components/pruefungen/einzelpunkte-anzeige";
+import { EinzelpunkteFelder } from "@/components/pruefungen/einzelpunkte-felder";
+import { useSystemFeatures } from "@/lib/system-features";
+import {
+  pruefeEinzelpunkte,
+  punkteAusWerten,
+  werteAusPunkte,
+  type EinzelpunkteWerte,
+  type Uebungsergebnisse,
+} from "@/lib/einzelpunkte";
 
 /**
  * "Leistungen": die bestandenen Prüfungen eines Hundes, neueste zuerst.
@@ -30,6 +40,7 @@ export function LeistungenCard({ goals, onChanged }: { goals: Goal[] | null; onC
   const t = useT();
   const rueckfrage = useRueckfrage();
   const sprache = useSprache();
+  const vorschau = useSystemFeatures()?.vorschauVereinsleben === true;
   const [bearbeitet, setBearbeitet] = useState<Goal | null>(null);
 
   const eintraege = leistungen(goals ?? []);
@@ -82,6 +93,7 @@ export function LeistungenCard({ goals, onChanged }: { goals: Goal[] | null; onC
               {goal.examNote && (
                 <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">{goal.examNote}</p>
               )}
+              {vorschau && goal.regulationId && goal.examDate && <EinzelpunkteAnzeige goalId={goal.id} />}
               <div className="flex flex-wrap items-center gap-x-1 gap-y-1">
                 <Button
                   size="sm"
@@ -140,7 +152,28 @@ function ErgebnisBearbeiten({
   });
   const [speichert, setSpeichert] = useState(false);
 
-  const fehler = pruefeErgebnis(t, eingabe, goal.maxPoints);
+  // Punkte je Übung (PE1, nur in der Vorschau): geladen wird, was zum gespeicherten Prüfungstag gilt.
+  const vorschau = useSystemFeatures()?.vorschauVereinsleben === true;
+  const [einzel, setEinzel] = useState<Uebungsergebnisse | null>(null);
+  const [einzelWerte, setEinzelWerte] = useState<EinzelpunkteWerte>({});
+  useEffect(() => {
+    if (!vorschau || !goal.regulationId || !goal.examDate) return;
+    let aktiv = true;
+    api.get<Uebungsergebnisse>(`/api/goals/${goal.id}/uebungsergebnisse`).then(
+      (daten) => {
+        if (!aktiv) return;
+        setEinzel(daten);
+        setEinzelWerte(werteAusPunkte(daten.punkte));
+      },
+      () => {},
+    );
+    return () => {
+      aktiv = false;
+    };
+  }, [vorschau, goal.id, goal.regulationId, goal.examDate]);
+
+  const fehler =
+    pruefeErgebnis(t, eingabe, goal.maxPoints) ?? (einzel ? pruefeEinzelpunkte(t, einzelWerte, einzel.uebungen) : null);
 
   async function speichern() {
     if (fehler) return;
@@ -152,6 +185,9 @@ function ErgebnisBearbeiten({
         score: punkte === "" ? null : Number(punkte),
         note: eingabe.notiz.trim() || null,
       });
+      if (einzel) {
+        await api.put(`/api/goals/${goal.id}/uebungsergebnisse`, { punkte: punkteAusWerten(einzelWerte, einzel.uebungen) });
+      }
       toast.success(t("Ergebnis gespeichert."));
       await onSaved();
     } catch (err) {
@@ -170,6 +206,15 @@ function ErgebnisBearbeiten({
         </SheetHeader>
         <div className="flex min-w-0 flex-col gap-4 p-4 pt-0">
           <ErgebnisFelder eingabe={eingabe} onChange={setEingabe} hoechstens={goal.maxPoints} idPrefix="ergebnis" />
+          {einzel && (
+            <EinzelpunkteFelder
+              uebungen={einzel.uebungen}
+              werte={einzelWerte}
+              onChange={setEinzelWerte}
+              gesamt={eingabe.punkte.trim() === "" ? null : Number(eingabe.punkte)}
+              idPrefix="ergebnis-uebung"
+            />
+          )}
           {fehler && eingabe.datum !== "" && <p className="text-sm text-destructive">{fehler}</p>}
           <Button disabled={speichert || fehler !== null} onClick={speichern} className="coarse:min-h-11">
             {speichert ? t("Speichert…") : t("Ergebnis speichern")}

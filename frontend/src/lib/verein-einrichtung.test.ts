@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { einrichtungAusgeblendetSchluessel, einrichtungsFortschritt, einrichtungsSchritte, type VereinEinrichtung } from "./verein-einrichtung";
 
 const leer: VereinEinrichtung = {
-  beschreibung: false, gruppe: false, trainerin: false, mitglieder: false, mitgliederliste: false, termin: false, arbeitsstundenSoll: false,
+  beschreibung: false, gruppe: false, trainerin: false, mitglieder: false, mitgliederliste: false, termin: false, arbeitsstundenSoll: false, oeffentlicheSeite: false,
 };
 
 describe("einrichtungsFortschritt", () => {

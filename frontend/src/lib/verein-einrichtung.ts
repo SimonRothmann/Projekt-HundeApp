@@ -7,9 +7,10 @@ export type VereinEinrichtung = {
   mitgliederliste: boolean;
   termin: boolean;
   arbeitsstundenSoll: boolean;
+  oeffentlicheSeite: boolean;
 };
 
-/** Ein Schritt der Checkliste: Schritte sind eine Zeile in dieser Liste (die öffentliche Seite kommt später als weitere). */
+/** Ein Schritt der Checkliste: Schritte sind eine Zeile in dieser Liste. */
 export type EinrichtungsSchritt = {
   id: keyof VereinEinrichtung;
   erledigt: boolean;
@@ -26,6 +27,7 @@ export function einrichtungsSchritte(stand: VereinEinrichtung): EinrichtungsSchr
     { id: "mitgliederliste", erledigt: stand.mitgliederliste },
     { id: "termin", erledigt: stand.termin },
     { id: "arbeitsstundenSoll", erledigt: stand.arbeitsstundenSoll, optional: true },
+    { id: "oeffentlicheSeite", erledigt: stand.oeffentlicheSeite, optional: true },
   ];
 }
 

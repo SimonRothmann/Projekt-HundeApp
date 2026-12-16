@@ -103,6 +103,10 @@ export function ClubEinrichtungKarte({ clubId }: { clubId: string }) {
       satz: t("Lege ein Soll an Arbeitsstunden fest."),
       aktionen: [{ label: t("Soll festlegen"), href: `/trainer/arbeitseinsaetze?verein=${clubId}&from=${zurueck}` }],
     },
+    oeffentlicheSeite: {
+      satz: t("Richte die öffentliche Seite ein - auch zum Einbetten in die Webseite des Vereins."),
+      aktionen: [{ label: t("Öffentliche Seite einrichten"), href: "#verein-oeffentlich" }],
+    },
   };
 
   return (

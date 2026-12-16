@@ -41,6 +41,9 @@ public class ClubExam : Entity
     public DateOnly? RegistrationDeadline { get; set; }
     public string? Note { get; set; }
 
+    /// <summary>Auf der öffentlichen Vereinsseite zeigen (Datum, Ort, Ordnungen, Meldeschluss - nie Richter:in, Notiz, Teams).</summary>
+    public bool Oeffentlich { get; set; }
+
     public ClubExamStatus Status { get; set; } = ClubExamStatus.Planned;
     public Guid? CreatedByUserId { get; set; }
 
@@ -108,4 +111,16 @@ public class ClubExamEntry : Entity
 
     public DateTimeOffset? ResultEnteredAt { get; set; }
     public Guid? ResultByUserId { get; set; }
+}
+
+/// <summary>
+/// Punkte einer einzelnen Übung im Ergebnis eines Teams (Paket PE1) - wie <c>GoalExerciseScore</c> am Ziel;
+/// bei "bestanden" eines Mitglied-Teams wird sie dorthin kopiert. Ohne Bezug zur Person: Sie bleibt beim
+/// anonymisierten Eintrag stehen und geht mit ihm.
+/// </summary>
+public class ClubExamEntryExerciseScore : Entity
+{
+    public Guid ClubExamEntryId { get; set; }
+    public Guid RegulationExerciseId { get; set; }
+    public int Points { get; set; }
 }

@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ErgebnisSheet } from "@/components/pruefungen/ergebnis-sheet";
+import { useEinzelpunkteJePruefung } from "@/components/pruefungen/einzelpunkte-zeile";
 import { PruefungSheet } from "@/components/pruefungen/pruefung-sheet";
 import { ReifeFenster } from "@/components/pruefungen/reife-fenster";
 import { TeamEintragenSheet } from "@/components/pruefungen/team-eintragen-sheet";
@@ -41,6 +42,7 @@ export default function PruefungDetailPage() {
   const [reifeTeam, setReifeTeam] = useState<PruefungTeam | null>(null);
   const [ergebnisTeam, setErgebnisTeam] = useState<PruefungTeam | null>(null);
   const [laeuft, setLaeuft] = useState(false);
+  const einzel = useEinzelpunkteJePruefung(vereinId, examId, pruefung);
 
   useEffect(() => {
     // Initial aus der Adresse gelesen (kein Next-Hook, damit die Seite ohne Suspense auskommt).
@@ -198,6 +200,14 @@ export default function PruefungDetailPage() {
                       erster={index === 0}
                       letzter={index === teams.length - 1}
                       hoechstens={ordnung.maxPoints}
+                      einzelpunkte={
+                        einzel
+                          ? {
+                              uebungen: einzel.uebungen[ordnung.id] ?? [],
+                              punkte: einzel.punkte.filter((p) => p.entryId === team.id),
+                            }
+                          : undefined
+                      }
                       gesperrt={laeuft}
                       onReife={() => setReifeTeam(team)}
                       onErgebnis={() => setErgebnisTeam(team)}

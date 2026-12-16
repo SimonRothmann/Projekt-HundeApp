@@ -134,4 +134,18 @@ public interface IGoalService
     /// mehr genau dem <paramref name="bisher"/> eingetragenen Ergebnis entspricht), bleibt es unberührt - false.
     /// </summary>
     Task<bool> ZieheVereinsergebnisNachAsync(Guid goalId, Guid dogId, VereinsErgebnis bisher, VereinsErgebnis? neu, bool neuAngelegt, CancellationToken ct = default);
+
+    // ---------- Punkte je Übung im Prüfungsergebnis (Paket PE1) ----------
+
+    /// <summary>Die Übungen der Prüfung (Fassung vom Prüfungstag) und die eingetragenen Punkte eines erreichten Ziels; Rechte wie beim Ergebnis.</summary>
+    Task<Result<UebungsergebnisseDto>> GetUebungsergebnisseAsync(Guid userId, Guid goalId, CancellationToken ct = default);
+
+    /// <summary>Setzt die Punkte je Übung (ersetzt alle; leere Liste löscht). Ist das Gesamtergebnis leer und alles eingetragen, wird es zur Summe.</summary>
+    Task<Result<UebungsergebnisseDto>> SetUebungsergebnisseAsync(Guid userId, Guid goalId, SetUebungsergebnisseRequest request, CancellationToken ct = default);
+
+    /// <summary>
+    /// Kopiert die Punkte je Übung eines Vereins-Eintrags ans Ziel - nur, wenn das Ziel noch genau das Ergebnis trägt,
+    /// das der Verein eingetragen hat (<paramref name="bisherGesamt"/>); sonst gewinnt die Familie. Speichert nicht.
+    /// </summary>
+    Task SetzeVereinsEinzelpunkteAsync(Guid goalId, Guid dogId, DateOnly tag, int? bisherGesamt, int? neuGesamt, IReadOnlyList<UebungsPunkteDto> punkte, CancellationToken ct = default);
 }

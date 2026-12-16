@@ -85,3 +85,15 @@ public class Goal : Entity
 
     public TrainingPlan? TrainingPlan { get; set; }
 }
+
+/// <summary>
+/// Punkte einer einzelnen Übung im Prüfungsergebnis eines Ziels (Paket PE1). Freiwillig:
+/// Es gibt nur Zeilen für die Übungen, die jemand eingetragen hat. Die Übung ist die der Fassung,
+/// die am Prüfungstag galt (<see cref="RegulationExercise"/>), nicht die Übung des Katalogs.
+/// </summary>
+public class GoalExerciseScore : Entity
+{
+    public Guid GoalId { get; set; }
+    public Guid RegulationExerciseId { get; set; }
+    public int Points { get; set; }
+}

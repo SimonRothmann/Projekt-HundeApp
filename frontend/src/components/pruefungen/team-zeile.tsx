@@ -10,6 +10,8 @@ import { AMPEL } from "@/components/dogs/pruefungsreife-karte";
 import { Badge } from "@/components/ui/badge";
 import { AktionenMenue } from "@/components/ui/aktionen-menue";
 import { Button } from "@/components/ui/button";
+import { EinzelpunkteZeile } from "@/components/pruefungen/einzelpunkte-zeile";
+import type { PruefungsUebung, UebungPunkte } from "@/lib/einzelpunkte";
 
 const ERGEBNIS_KLASSEN: Record<number, string> = {
   [PRUEFUNG_ERGEBNIS.Bestanden]: "border-erfolg/40 bg-erfolg/10 text-erfolg-text",
@@ -28,6 +30,7 @@ export function TeamZeile({
   erster,
   letzter,
   hoechstens,
+  einzelpunkte,
   gesperrt,
   onReife,
   onErgebnis,
@@ -38,6 +41,8 @@ export function TeamZeile({
   erster: boolean;
   letzter: boolean;
   hoechstens: number | null | undefined;
+  /** Punkte je Übung dieses Teams (PE1, nur in der Vorschau). */
+  einzelpunkte?: { uebungen: PruefungsUebung[]; punkte: UebungPunkte[] };
   /** Eine Aktion läuft: Die Knöpfe warten. */
   gesperrt: boolean;
   onReife: () => void;
@@ -64,6 +69,7 @@ export function TeamZeile({
           </p>
           {team.kind === TEAM_ART.Gast && team.info && <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">{team.info}</p>}
           {team.resultNote && <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">{team.resultNote}</p>}
+          {einzelpunkte && <EinzelpunkteZeile uebungen={einzelpunkte.uebungen} punkte={einzelpunkte.punkte} />}
         </div>
       </div>
 

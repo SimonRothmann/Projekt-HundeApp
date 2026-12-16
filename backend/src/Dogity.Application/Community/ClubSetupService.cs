@@ -16,7 +16,8 @@ public record ClubSetupDto(
     bool Mitglieder,
     bool Mitgliederliste,
     bool Termin,
-    bool ArbeitsstundenSoll);
+    bool ArbeitsstundenSoll,
+    bool OeffentlicheSeite);
 
 public interface IClubSetupService
 {
@@ -34,7 +35,7 @@ public class ClubSetupService(IApplicationDbContext db, TimeProvider timeProvide
             return Result<ClubSetupDto>.NotFound("Verein nicht gefunden.");
 
         var verein = await db.Clubs.Where(c => c.Id == clubId)
-            .Select(c => new { c.Description, c.WorkHoursTargetPerYear })
+            .Select(c => new { c.Description, c.WorkHoursTargetPerYear, c.OeffentlichAktiv })
             .FirstOrDefaultAsync(ct);
         if (verein is null)
             return Result<ClubSetupDto>.NotFound("Verein nicht gefunden.");
@@ -62,6 +63,7 @@ public class ClubSetupService(IApplicationDbContext db, TimeProvider timeProvide
             Mitglieder: mitglieder >= MindestMitglieder,
             Mitgliederliste: await db.ClubMemberRecords.AnyAsync(r => r.ClubId == clubId, ct),
             Termin: termin,
-            ArbeitsstundenSoll: verein.WorkHoursTargetPerYear is not null));
+            ArbeitsstundenSoll: verein.WorkHoursTargetPerYear is not null,
+            OeffentlicheSeite: verein.OeffentlichAktiv));
     }
 }

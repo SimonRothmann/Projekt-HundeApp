@@ -471,6 +471,8 @@ export type PruefungsreifeUebung = {
   pausenTage: number;
   /** Durchschnittsbewertung 1-5; null, wenn nie trainiert. */
   bewertung: number | null;
+  /** Jüngstes Prüfungsergebnis dieser Übung (letzte 12 Monate), wenn Punkte je Übung eingetragen sind. */
+  letztePruefung?: { tag: string; punkte: number; maxPunkte: number } | null;
 };
 
 // Die Theoriezeile (Sachkunde) - nur für Besitzer:innen, nie für Trainer:innen

@@ -50,7 +50,8 @@ public readonly record struct ReifeUebung(
     int SessionCount,
     int Box,
     double RecentAvgRating,
-    DateOnly? LastTrainedOn);
+    DateOnly? LastTrainedOn,
+    LetzteUebungsPunkte? LetztePruefung = null);
 
 /// <summary>Eine Übung in der Auswertung der Prüfungsreife.</summary>
 /// <param name="Grund">Nur bei <see cref="ReifeZustand.Wackelig"/>.</param>
@@ -67,7 +68,9 @@ public record PruefungsreifeUebungDto(
     ReifeGrund? Grund,
     int? TageSeit,
     int PausenTage,
-    double? Bewertung);
+    double? Bewertung,
+    // PE1: das jüngste Prüfungsergebnis dieser Übung (letzte 12 Monate), wenn Punkte je Übung eingetragen sind.
+    LetzteUebungsPunkte? LetztePruefung = null);
 
 /// <summary>
 /// Die Theoriezeile der Prüfungsreife (Sachkunde bei der BH/VT) - nur für die
@@ -192,7 +195,7 @@ public static class Pruefungsreife
         if (uebung.SessionCount <= 0)
             return new PruefungsreifeUebungDto(
                 uebung.ExerciseId, uebung.Name, uebung.NameEn, uebung.IsMandatory, uebung.MaxPoints,
-                ReifeZustand.Offen, null, null, 0, null);
+                ReifeZustand.Offen, null, null, 0, null, uebung.LetztePruefung);
 
         int? tageSeit = null;
         var pausenTage = 0;
@@ -226,7 +229,7 @@ public static class Pruefungsreife
 
         return new PruefungsreifeUebungDto(
             uebung.ExerciseId, uebung.Name, uebung.NameEn, uebung.IsMandatory, uebung.MaxPoints,
-            zustand, grund, tageSeit, pausenTage, Math.Floor(uebung.RecentAvgRating * 10 + Toleranz) / 10);
+            zustand, grund, tageSeit, pausenTage, Math.Floor(uebung.RecentAvgRating * 10 + Toleranz) / 10, uebung.LetztePruefung);
     }
 
     // ---------- Gewicht ----------

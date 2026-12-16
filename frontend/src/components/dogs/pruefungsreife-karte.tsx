@@ -15,6 +15,7 @@ import {
   ampelSatz,
   chipText,
   grundText,
+  letztePruefungText,
   teileUebungen,
   theorieLink,
   theorieText,
@@ -208,6 +209,9 @@ function UebungsListe({
                 <span className="text-xs text-muted-foreground [overflow-wrap:anywhere]">
                   <span className={cn("font-medium", klassen)}>{t(ZUSTAND_WORT[u.zustand])}</span> · {grundText(t, u, sprache)}
                 </span>
+                {letztePruefungText(t, u, sprache) && (
+                  <span className="text-xs text-muted-foreground [overflow-wrap:anywhere]">{letztePruefungText(t, u, sprache)}</span>
+                )}
               </div>
             </li>
           );

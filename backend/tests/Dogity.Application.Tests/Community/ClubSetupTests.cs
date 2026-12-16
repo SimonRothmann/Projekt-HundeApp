@@ -35,7 +35,7 @@ public class ClubSetupTests
     public async Task LeererVerein_NichtsErledigt()
     {
         var s = await AufbauenAsync();
-        Assert.Equal(new ClubSetupDto(false, false, false, false, false, false, false), await StandAsync(s));
+        Assert.Equal(new ClubSetupDto(false, false, false, false, false, false, false, false), await StandAsync(s));
     }
 
     [Fact]
@@ -150,6 +150,16 @@ public class ClubSetupTests
         foreach (var fremd in new[] { vorstand, training, Guid.NewGuid() })
             Assert.True((await s.Dienst.GetAsync(fremd, s.Verein.Id)).IsNotFound);
         Assert.True((await s.Dienst.GetAsync(s.Verwaltung, Guid.NewGuid())).IsNotFound);
+    }
+
+    [Fact]
+    public async Task OeffentlicheSeite_ErledigtMitAktivemSchalter()
+    {
+        var s = await AufbauenAsync();
+        Assert.False((await StandAsync(s)).OeffentlicheSeite);
+        s.Verein.OeffentlichAktiv = true;
+        await s.Db.SaveChangesAsync();
+        Assert.True((await StandAsync(s)).OeffentlicheSeite);
     }
 
     [Fact]

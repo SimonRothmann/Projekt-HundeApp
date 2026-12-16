@@ -100,3 +100,9 @@ public record ClubExamCandidateDogDto(Guid Id, string Name, string? Breed, DateO
 
 /// <summary>Die Meldung eines Hundes zu einem anstehenden Prüfungstag - "Gemeldet: ..." auf der Hundeseite.</summary>
 public record DogExamRegistrationDto(Guid EntryId, DateOnly Date, string ClubName, ClubExamRegulationDto Regulation);
+
+/// <summary>Punkte je Übung eines Teams (Paket PE1).</summary>
+public record ClubExamEntryPunkteDto(Guid EntryId, Guid RegulationExerciseId, int Points);
+
+/// <summary>Die Übungen je Prüfungsordnung (Fassung vom Prüfungstag) und alle eingetragenen Punkte des Prüfungstags.</summary>
+public record ClubExamUebungsergebnisseDto(IReadOnlyDictionary<Guid, IReadOnlyList<PruefungsUebungDto>> Uebungen, IReadOnlyList<ClubExamEntryPunkteDto> Punkte);

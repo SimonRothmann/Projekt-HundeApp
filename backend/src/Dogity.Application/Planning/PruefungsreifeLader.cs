@@ -78,6 +78,7 @@ public static class PruefungsreifeLader
                 .ToListAsync(ct))
             .ToDictionary(m => (m.DogId, m.ExerciseId));
 
+        var letzte = await PruefungsEinzelpunkte.LetzteAsync(db, hundIds, heute, ct);
         var theorie = await TheorienAsync(db, relevant, ordnungIds, hundIds, betrachter, ct);
 
         foreach (var ziel in relevant)
@@ -95,7 +96,8 @@ public static class PruefungsreifeLader
                         m?.SessionCount ?? 0,
                         m?.Box ?? 1,
                         m?.RecentAvgRating ?? 0,
-                        m?.LastTrainedAt is { } zuletzt ? Ortszeit.Tag(zuletzt, zone) : null);
+                        m?.LastTrainedAt is { } zuletzt ? Ortszeit.Tag(zuletzt, zone) : null,
+                        letzte.GetValueOrDefault((ziel.DogId, u.ExerciseId)));
                 })
                 .ToList();
 

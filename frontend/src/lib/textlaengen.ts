@@ -110,6 +110,8 @@ export const TEXTLAENGE = {
   paketRechnungsEmail: 200,
   /** Club.PaketNotiz: Notiz des Betreibers zum Vereinspaket */
   paketNotiz: 1000,
+  /** Club.OeffentlichKontakt: Kontaktzeile der öffentlichen Vereinsseite */
+  oeffentlichKontakt: 300,
   /** Suchbegriff der Admin-Nutzerliste (Textlaengen.NutzerSuche, wird nicht gespeichert) */
   nutzerSuche: 100,
 } as const;

@@ -13,6 +13,7 @@ import { punkteText } from "@/lib/pruefung";
 import { datumLang, ergebnisWort, gruppiereTeams, hatErgebnisse, hundName, teamName, uhrzeitText, zaehleErgebnisse } from "@/lib/pruefungen";
 import { PRUEFUNG_ERGEBNIS, TEAM_ART, type PruefungTeam, type VereinsPruefung } from "@/lib/types";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { EinzelpunkteZeile, useEinzelpunkteJePruefung } from "@/components/pruefungen/einzelpunkte-zeile";
 
 /**
  * Druckansicht eines Prüfungstags: die Starterliste (Ordnung, Startnummer, Hundeführer:in, Hund, Rasse
@@ -42,6 +43,8 @@ export default function PruefungDruckPage() {
     // t bewusst nicht in der Liste: nur für die Fehlermeldung, ein Sprachwechsel soll nicht neu laden.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [examId]);
+
+  const einzel = useEinzelpunkteJePruefung(vereinId || null, examId, pruefung);
 
   if (nichtGefunden) return <p className="p-6 text-muted-foreground">{t("Diese Prüfung gibt es nicht.")}</p>;
   if (!pruefung) return <p className="p-6 text-muted-foreground">{t("Lädt…")}</p>;
@@ -153,6 +156,12 @@ export default function PruefungDruckPage() {
                         ]
                           .filter(Boolean)
                           .join(" · ")}
+                        {einzel && (
+                          <EinzelpunkteZeile
+                            uebungen={einzel.uebungen[ordnung.id] ?? []}
+                            punkte={einzel.punkte.filter((p) => p.entryId === team.id)}
+                          />
+                        )}
                       </td>
                     </tr>
                   ))}

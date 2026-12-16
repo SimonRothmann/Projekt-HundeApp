@@ -163,7 +163,11 @@ public record PruefungsmeldungExportDto(
     Guid? HundId,
     string Ergebnis,
     int? Punkte,
-    string? Bemerkung);
+    string? Bemerkung,
+    IReadOnlyList<UebungPunkteExportDto>? Einzelpunkte = null);
+
+/// <summary>Punkte einer Übung im Prüfungsergebnis (Paket PE1).</summary>
+public record UebungPunkteExportDto(string Uebung, int Punkte);
 
 /// <summary>Eine Teilnahme an einem Arbeitseinsatz des Vereins, die die Verwaltung für diese Person eingetragen hat.</summary>
 /// <param name="Minuten">Die Minuten, die zählen (die abweichenden, sonst die Dauer des Einsatzes).</param>
@@ -291,7 +295,8 @@ public record ZielExportDto(
     // Prüfungsergebnis eines erreichten Ziels (Goal.ExamDate/ExamScore/ExamNote).
     DateOnly? Pruefungstag = null,
     int? Punkte = null,
-    string? Pruefungsnotiz = null);
+    string? Pruefungsnotiz = null,
+    IReadOnlyList<UebungPunkteExportDto>? Einzelpunkte = null);
 
 public record PlanUebungExportDto(
     int Woche,

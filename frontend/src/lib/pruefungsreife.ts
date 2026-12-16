@@ -1,6 +1,7 @@
 import type { Sprache } from "@/lib/i18n";
 import { uebersetzbar } from "@/lib/i18n/sprachen";
 import { zahlText } from "@/lib/ortsformat";
+import { datumKurz } from "@/lib/pruefung";
 import {
   REIFE_AMPEL,
   REIFE_GRUND,
@@ -108,6 +109,13 @@ export function grundText(t: Uebersetzer, u: PruefungsreifeUebung, sprache: Spra
     default:
       return t("noch nicht oft genug gut gelaufen");
   }
+}
+
+/** "letzte Prüfung (12.10.2026): 18 von 30 Punkten" - nur, wenn zur Übung Prüfungspunkte vorliegen. */
+export function letztePruefungText(t: Uebersetzer, u: PruefungsreifeUebung, sprache: Sprache): string | null {
+  const l = u.letztePruefung;
+  if (!l) return null;
+  return t("letzte Prüfung ({datum}): {punkte} von {max} Punkten", { datum: datumKurz(l.tag, sprache), punkte: l.punkte, max: l.maxPunkte });
 }
 
 /** Die Theoriezeile als Satz (Sachkunde: Ergebnis der letzten Übungsprüfungen). */

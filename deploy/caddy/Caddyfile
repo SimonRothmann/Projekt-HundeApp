@@ -63,6 +63,10 @@
 		# GPS-Aufzeichnung); Kamera/Mikrofon explizit verbieten.
 		Permissions-Policy "geolocation=(self), camera=(), microphone=()"
 	}
+	# Die öffentliche Vereinsseite zum Einbetten (/einbetten/…) darf in fremden
+	# Vereins-Webseiten stehen; wer sie rahmen darf, regelt dort die CSP
+	# (frame-ancestors) aus next.config.ts. Läuft nach dem Block oben.
+	header /einbetten/* -X-Frame-Options
 }
 
 # Wartung: Ist das Frontend oder das Backend nicht erreichbar (Neustart beim

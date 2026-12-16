@@ -49,6 +49,14 @@ public class Club : Entity
     /// <summary>Notiz nur für den Betreiber; erscheint nirgends beim Verein.</summary>
     public string? PaketNotiz { get; set; }
 
+    /// <summary>
+    /// Öffentliche Vereinsseite (OV1, Vorschau Vereinsleben): an/aus, Adresse (/vereine/{slug}) und ein Kontakt-Freitext.
+    /// Öffentlich werden nur, was die Verwaltung je Gruppe, Termin und Prüfung ausdrücklich freigibt - nie Namen.
+    /// </summary>
+    public bool OeffentlichAktiv { get; set; }
+    public string? OeffentlichSlug { get; set; }
+    public string? OeffentlichKontakt { get; set; }
+
     public ICollection<Group> Groups { get; set; } = new List<Group>();
     public ICollection<ClubTrainer> Trainers { get; set; } = new List<ClubTrainer>();
     public ICollection<ClubMembership> Memberships { get; set; } = new List<ClubMembership>();

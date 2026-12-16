@@ -250,9 +250,13 @@ public class GoalService(IApplicationDbContext db, TimeProvider timeProvider, IN
         if (neu is { } ergebnis)
             ApplyExamResult(ziel, ergebnis.Tag, ergebnis.Punkte, ergebnis.Notiz);
         else if (neuAngelegt)
+        {
             ziel.DeletedAt = timeProvider.GetUtcNow();
+            await PruefungsEinzelpunkte.ErsetzeAmZielAsync(db, timeProvider, ziel.Id, [], ct);
+        }
         else
         {
+            await PruefungsEinzelpunkte.ErsetzeAmZielAsync(db, timeProvider, ziel.Id, [], ct);
             ziel.Status = GoalStatus.Active;
             ziel.ExamDate = null;
             ziel.ExamScore = null;
@@ -260,6 +264,56 @@ public class GoalService(IApplicationDbContext db, TimeProvider timeProvider, IN
             ziel.UpdatedAt = timeProvider.GetUtcNow();
         }
         return true;
+    }
+
+    // ---------- Punkte je Übung (Paket PE1) ----------
+
+    public async Task<Result<UebungsergebnisseDto>> GetUebungsergebnisseAsync(Guid userId, Guid goalId, CancellationToken ct = default)
+    {
+        var goal = await GetOwnedGoalAsync(userId, goalId, ct, track: false);
+        if (goal is null || goal.Status != GoalStatus.Achieved || goal.RegulationId is not { } ordnung || goal.ExamDate is not { } tag)
+            return Result<UebungsergebnisseDto>.NotFound("Ergebnis nicht gefunden.");
+
+        var uebungen = (await PruefungsEinzelpunkte.UebungenAsync(db, [ordnung], tag, ct)).GetValueOrDefault(ordnung) ?? [];
+        var ids = uebungen.Select(u => u.RegulationExerciseId).ToList();
+        var punkte = await db.GoalExerciseScores
+            .Where(s => s.GoalId == goalId && ids.Contains(s.RegulationExerciseId))
+            .Select(s => new UebungsPunkteDto(s.RegulationExerciseId, s.Points))
+            .AsNoTracking().ToListAsync(ct);
+        return Result<UebungsergebnisseDto>.Success(new UebungsergebnisseDto(uebungen, punkte));
+    }
+
+    public async Task<Result<UebungsergebnisseDto>> SetUebungsergebnisseAsync(Guid userId, Guid goalId, SetUebungsergebnisseRequest request, CancellationToken ct = default)
+    {
+        var goal = await GetOwnedGoalAsync(userId, goalId, ct);
+        if (goal is null || goal.Status != GoalStatus.Achieved || goal.RegulationId is not { } ordnung || goal.ExamDate is not { } tag)
+            return Result<UebungsergebnisseDto>.NotFound("Ergebnis nicht gefunden.");
+
+        var uebungen = (await PruefungsEinzelpunkte.UebungenAsync(db, [ordnung], tag, ct)).GetValueOrDefault(ordnung) ?? [];
+        var punkte = request.Punkte ?? [];
+        if (PruefungsEinzelpunkte.Pruefe(uebungen, punkte) is { } fehler)
+            return Result<UebungsergebnisseDto>.Failure(fehler);
+
+        await PruefungsEinzelpunkte.ErsetzeAmZielAsync(db, timeProvider, goal.Id, punkte, ct);
+        if (goal.ExamScore is null && PruefungsEinzelpunkte.SummeWennVollstaendig(uebungen, punkte) is { } summe)
+        {
+            goal.ExamScore = summe;
+            goal.UpdatedAt = timeProvider.GetUtcNow();
+        }
+        await db.SaveChangesAsync(ct);
+        return Result<UebungsergebnisseDto>.Success(new UebungsergebnisseDto(uebungen, punkte));
+    }
+
+    public async Task SetzeVereinsEinzelpunkteAsync(Guid goalId, Guid dogId, DateOnly tag, int? bisherGesamt, int? neuGesamt, IReadOnlyList<UebungsPunkteDto> punkte, CancellationToken ct = default)
+    {
+        var ziel = await db.Goals.FirstOrDefaultAsync(g => g.Id == goalId && g.DogId == dogId, ct);
+        if (ziel is null || ziel.Status != GoalStatus.Achieved || ziel.ExamDate != tag || ziel.ExamScore != bisherGesamt) return;
+        if (ziel.ExamScore != neuGesamt)
+        {
+            ziel.ExamScore = neuGesamt;
+            ziel.UpdatedAt = timeProvider.GetUtcNow();
+        }
+        await PruefungsEinzelpunkte.ErsetzeAmZielAsync(db, timeProvider, ziel.Id, punkte, ct);
     }
 
     private static string? LeerAlsNull(string? text) => string.IsNullOrEmpty(text) ? null : text;
@@ -831,6 +885,9 @@ public class GoalService(IApplicationDbContext db, TimeProvider timeProvider, IN
         DateOnly? Faelligkeit(DateTimeOffset? faellig) =>
             faellig is { } f ? Trainingspausen.FaelligkeitNachPausen(DateOnly.FromDateTime(f.UtcDateTime), heute, pausen) : null;
 
+        // Schwache Prüfungsergebnisse (PE1) heben eine Übung an, solange niemand sie von Hand gewichtet hat.
+        var letzte = await PruefungsEinzelpunkte.LetzteAsync(db, [goal.DogId], heute, ct);
+
         return mandatory
             .Where(c => !excludeExerciseIds.Contains(c.ExerciseId))
             .Select(c =>
@@ -843,7 +900,7 @@ public class GoalService(IApplicationDbContext db, TimeProvider timeProvider, IN
                     m?.SessionCount ?? 0,
                     m?.RecentAvgRating ?? 0,
                     Faelligkeit(m?.DueAt),
-                    m?.ManualPriority ?? 0);
+                    PruefungsEinzelpunkte.Prioritaet(m?.ManualPriority ?? 0, letzte.GetValueOrDefault((goal.DogId, c.ExerciseId))));
             })
             .ToList();
     }

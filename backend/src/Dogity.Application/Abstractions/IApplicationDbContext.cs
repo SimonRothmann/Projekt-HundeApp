@@ -40,6 +40,7 @@ public interface IApplicationDbContext
     DbSet<TrainingNote> TrainingNotes { get; }
 
     DbSet<Goal> Goals { get; }
+    DbSet<GoalExerciseScore> GoalExerciseScores { get; }
     DbSet<TrainingPlan> TrainingPlans { get; }
     DbSet<TrainingPlanItem> TrainingPlanItems { get; }
     DbSet<TrainingPlanWeekConfig> TrainingPlanWeekConfigs { get; }
@@ -69,6 +70,7 @@ public interface IApplicationDbContext
     DbSet<ClubExam> ClubExams { get; }
     DbSet<ClubExamRegulation> ClubExamRegulations { get; }
     DbSet<ClubExamEntry> ClubExamEntries { get; }
+    DbSet<ClubExamEntryExerciseScore> ClubExamEntryExerciseScores { get; }
     DbSet<ClubWorkEvent> ClubWorkEvents { get; }
     DbSet<ClubWorkParticipation> ClubWorkParticipations { get; }
     DbSet<ClubWorkGuest> ClubWorkGuests { get; }

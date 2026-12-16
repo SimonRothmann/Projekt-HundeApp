@@ -2,6 +2,7 @@ using Dogity.Application.Common;
 using Dogity.Domain.Community;
 using Dogity.Domain.Dogs;
 using Dogity.Domain.Planning;
+using Dogity.Domain.Sports;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -21,6 +22,11 @@ public class ClubConfiguration : IEntityTypeConfiguration<Club>
         builder.Property(c => c.PaketRechnungsanschrift).HasMaxLength(Textlaengen.PaketRechnungsanschrift);
         builder.Property(c => c.PaketRechnungsEmail).HasMaxLength(Textlaengen.PaketRechnungsEmail);
         builder.Property(c => c.PaketNotiz).HasMaxLength(Textlaengen.PaketNotiz);
+        builder.Property(c => c.OeffentlichSlug).HasMaxLength(60);
+        builder.Property(c => c.OeffentlichKontakt).HasMaxLength(Textlaengen.OeffentlichKontakt);
+        builder.HasIndex(c => c.OeffentlichSlug)
+            .IsUnique()
+            .HasFilter("\"OeffentlichSlug\" IS NOT NULL");
         builder.HasIndex(c => c.InviteCode)
             .IsUnique()
             .HasFilter("\"InviteCode\" IS NOT NULL AND \"InviteCode\" <> ''");
@@ -450,6 +456,17 @@ public class ClubExamRegulationConfiguration : IEntityTypeConfiguration<ClubExam
         // entfernte Ordnung, die wieder angeboten wird, bekäme sonst keine neue
         // Zeile. Doppelte hält der Service fern.
         builder.HasIndex(r => new { r.ExamId, r.RegulationId });
+    }
+}
+
+public class ClubExamEntryExerciseScoreConfiguration : IEntityTypeConfiguration<ClubExamEntryExerciseScore>
+{
+    public void Configure(EntityTypeBuilder<ClubExamEntryExerciseScore> builder)
+    {
+        builder.ToTable("club_exam_entry_exercise_scores");
+        builder.HasOne<ClubExamEntry>().WithMany().HasForeignKey(s => s.ClubExamEntryId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne<RegulationExercise>().WithMany().HasForeignKey(s => s.RegulationExerciseId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(s => new { s.ClubExamEntryId, s.RegulationExerciseId }).IsUnique().HasFilter("\"DeletedAt\" IS NULL");
     }
 }
 

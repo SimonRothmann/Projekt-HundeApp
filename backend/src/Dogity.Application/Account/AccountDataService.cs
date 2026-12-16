@@ -71,7 +71,7 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
         var rhythmen = await db.DogTrainingRhythms.Where(r => hundeIds.Contains(r.DogId)).AsNoTracking().ToListAsync(ct);
         var pruefungsmeldungen = await db.ClubExamEntries
             .Where(e => e.MemberUserId == userId)
-            .Select(e => new { e.Exam!.Date, Verein = e.Exam.Club!.Name, Ordnung = e.Regulation!.Name, e.DogId, e.Result, e.Score, e.ResultNote })
+            .Select(e => new { e.Id, e.Exam!.Date, Verein = e.Exam.Club!.Name, Ordnung = e.Regulation!.Name, e.DogId, e.Result, e.Score, e.ResultNote })
             .AsNoTracking()
             .ToListAsync(ct);
 
@@ -134,6 +134,13 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
         var ziele = await db.Goals.Where(g => hundeIds.Contains(g.DogId)).AsNoTracking().ToListAsync(ct);
         var zielIds = ziele.Select(z => z.Id).ToList();
         var plaene = await db.TrainingPlans.Where(p => zielIds.Contains(p.GoalId)).AsNoTracking().ToListAsync(ct);
+        var zielPunkte = await db.GoalExerciseScores.Where(s => zielIds.Contains(s.GoalId))
+            .Select(s => new { s.GoalId, Name = db.RegulationExercises.Where(re => re.Id == s.RegulationExerciseId).Select(re => re.Exercise!.Name).FirstOrDefault(), s.Points })
+            .AsNoTracking().ToListAsync(ct);
+        var meldungIds = pruefungsmeldungen.Select(m => m.Id).ToList();
+        var meldungPunkte = await db.ClubExamEntryExerciseScores.Where(s => meldungIds.Contains(s.ClubExamEntryId))
+            .Select(s => new { s.ClubExamEntryId, Name = db.RegulationExercises.Where(re => re.Id == s.RegulationExerciseId).Select(re => re.Exercise!.Name).FirstOrDefault(), s.Points })
+            .AsNoTracking().ToListAsync(ct);
         var planIds = plaene.Select(p => p.Id).ToList();
         var planUebungen = await db.TrainingPlanItems
             .Where(i => planIds.Contains(i.TrainingPlanId))
@@ -365,7 +372,8 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
                             .ToList(),
                     ziel.ExamDate,
                     ziel.ExamScore,
-                    ziel.ExamNote);
+                    ziel.ExamNote,
+                    zielPunkte.Where(p => p.GoalId == ziel.Id).Select(p => new UebungPunkteExportDto(p.Name ?? "", p.Points)).ToList());
             }).ToList(),
             vereinIds.Select(vereinId =>
             {
@@ -489,7 +497,8 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
                         _ => "offen"
                     },
                     m.Score,
-                    m.ResultNote))
+                    m.ResultNote,
+                    meldungPunkte.Where(p => p.ClubExamEntryId == m.Id).Select(p => new UebungPunkteExportDto(p.Name ?? "", p.Points)).ToList()))
                 .ToList(),
             arbeitseinsaetze
                 .OrderByDescending(a => a.Date)
@@ -816,6 +825,7 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
         db.GpsTracks.RemoveRange(faehrten);
         db.TrainingExercises.RemoveRange(trainingsuebungen);
         db.TrainingSessions.RemoveRange(einheiten);
+        db.GoalExerciseScores.RemoveRange(await db.GoalExerciseScores.IgnoreQueryFilters().Where(s => zielIds.Contains(s.GoalId)).ToListAsync(ct));
         db.TrainingPlanItems.RemoveRange(planUebungen);
         db.TrainingPlanWeekConfigs.RemoveRange(planWochen);
         db.TrainingPlans.RemoveRange(plaene);

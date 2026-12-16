@@ -3,6 +3,7 @@ import {
   ampelSatz,
   chipText,
   grundText,
+  letztePruefungText,
   teileUebungen,
   theorieLink,
   theorieText,
@@ -163,5 +164,14 @@ describe("teileUebungen", () => {
 
     expect(fehlend.map((u) => u.exerciseId)).toEqual(["a", "b"]);
     expect(sicher.map((u) => u.exerciseId)).toEqual(["c"]);
+  });
+});
+
+describe("letztePruefungText", () => {
+  it("nennt Tag und Punkte, sonst nichts", () => {
+    const basis = uebung({ zustand: REIFE_ZUSTAND.Sicher, grund: null, tageSeit: 3, bewertung: 4 });
+    expect(letztePruefungText(tDe, basis, "de")).toBeNull();
+    const mit = { ...basis, letztePruefung: { tag: "2026-10-12", punkte: 18, maxPunkte: 30 } };
+    expect(letztePruefungText(tDe, mit, "de")).toContain("18 von 30 Punkten");
   });
 });
