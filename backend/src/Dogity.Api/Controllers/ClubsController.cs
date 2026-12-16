@@ -18,6 +18,7 @@ namespace Dogity.Api.Controllers;
 [Route("api/clubs")]
 public class ClubsController(
     IClubService clubService,
+    IVereinspaketService vereinspaket,
     IGroupService groupService,
     IClubRegistrationService registrations,
     IClubInviteService invites,
@@ -34,6 +35,12 @@ public class ClubsController(
     [HttpGet("mine")]
     public async Task<ActionResult<IReadOnlyList<ClubDto>>> GetMyClubRoles(CancellationToken ct) =>
         FromResult(await clubService.GetMyClubRolesAsync(CurrentUserId, ct));
+
+    /// <summary>Paketstand (nur lesend) für die Verwaltung des Vereins; alle anderen bekommen 404.</summary>
+    [HttpGet("{id:guid}/paket")]
+    [VorschauVereinsleben]
+    public async Task<ActionResult<VereinspaketKurzDto>> GetPaket(Guid id, CancellationToken ct) =>
+        FromResult(await vereinspaket.GetFuerVerwaltungAsync(CurrentUserId, id, ct));
 
     [HttpGet("my-memberships")]
     public async Task<ActionResult<IReadOnlyList<ClubMembershipDto>>> GetMyMemberships(CancellationToken ct)

@@ -1,4 +1,5 @@
 using Dogity.Application.Abstractions;
+using Dogity.Api.Hosting;
 using Dogity.Application.Admin;
 using Dogity.Application.Betrieb;
 using Dogity.Application.Community;
@@ -12,7 +13,7 @@ namespace Dogity.Api.Controllers;
 
 [Authorize(Roles = Roles.Admin)]
 [Route("api/admin")]
-public class AdminController(IAdminService adminService, IAdminUsageService usageService, IClubService clubService, IRegulationImportService importService, IClubRegistrationService registrations, IMailTestService mailTest, IPushTestService pushTest, IWartungshinweisService wartung, ILogger<AdminController> logger) : ApiControllerBase
+public class AdminController(IAdminService adminService, IAdminUsageService usageService, IClubService clubService, IVereinspaketService vereinspaket, IRegulationImportService importService, IClubRegistrationService registrations, IMailTestService mailTest, IPushTestService pushTest, IWartungshinweisService wartung, ILogger<AdminController> logger) : ApiControllerBase
 {
     [HttpGet("clubs")]
     public async Task<ActionResult<IReadOnlyList<ClubDto>>> GetClubs(CancellationToken ct)
@@ -27,6 +28,17 @@ public class AdminController(IAdminService adminService, IAdminUsageService usag
         var result = await clubService.GetDetailAsync(id, ct);
         return FromResult(result);
     }
+
+    /// <summary>Paketstand aller Vereine (Vereinspaket, Vorschau Vereinsleben) - nur eine Auskunft, es wird nichts gesperrt.</summary>
+    [HttpGet("clubs/pakete")]
+    [VorschauVereinsleben]
+    public async Task<ActionResult<IReadOnlyList<VereinspaketDto>>> GetClubPakete(CancellationToken ct) =>
+        FromResult(await vereinspaket.GetAllAsync(ct));
+
+    [HttpPut("clubs/{id:guid}/paket")]
+    [VorschauVereinsleben]
+    public async Task<ActionResult<VereinspaketDto>> SetClubPaket(Guid id, SetVereinspaketRequest request, CancellationToken ct) =>
+        FromResult(await vereinspaket.SetAsync(id, request, ct));
 
     [HttpPost("clubs")]
     public async Task<ActionResult<ClubDto>> CreateClub(CreateClubRequest request, CancellationToken ct)

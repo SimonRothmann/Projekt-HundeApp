@@ -445,6 +445,7 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
                         ReminderType.HealthVetDayBefore => "Tierarzttermin morgen",
                         ReminderType.TrainingNote => "Merkzettel vor dem Training",
                         ReminderType.FirstTraining => "Erstes Training",
+                        ReminderType.VereinspaketFrist30 or ReminderType.VereinspaketFrist7 or ReminderType.VereinspaketAbgelaufen => "Vereinspaket",
                         _ => "Offene Rückmeldungen"
                     },
                     r.ReferenceId == Guid.Empty ? null : r.ReferenceId,

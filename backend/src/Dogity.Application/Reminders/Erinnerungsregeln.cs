@@ -74,6 +74,9 @@ public sealed record MerkzettelKandidat(
 /// <summary>Eine Person mit ihrem ersten Hund (früheste aktive Besitzzeile), der noch kein Training hat.</summary>
 public sealed record ErstesTrainingKandidat(Guid UserId, Guid HundId, string Hund, DateTimeOffset ErsterHundAm, bool HundPausiert);
 
+/// <summary>Ein Verein mit Paketstand, soweit die Erinnerung an die Admins ihn braucht.</summary>
+public sealed record PaketKandidat(Guid ClubId, string Name, DateOnly? TestBis, DateOnly? BezahltBis);
+
 /// <summary>
 /// Wann welche Erinnerung fällig ist - als reine Funktionen: Zeitpunkt und Daten
 /// hinein, Liste fälliger Erinnerungen heraus, kein Datenbankzugriff. So lassen
@@ -182,6 +185,48 @@ public static class Erinnerungsregeln
                 : Meldung.Von("Morgen {zeit}: {gruppe} - kommst du?", ("zeit", zeit), ("gruppe", a.Gruppe));
             // Auf der Startseite stehen die Termine mit den Knöpfen zum Zu- und Absagen.
             ergebnis.Add(new FaelligeErinnerung(schluessel, meldung, a.Link));
+        }
+        return ergebnis;
+    }
+
+    /// <summary>
+    /// Vereinspaket an die Admins: 8 bis 30 Tage vor dem Ende, 0 bis 7 Tage davor und bis zu drei Tage nach dem Ablauf, je Stufe
+    /// einmal je Admin und Verein (der Tag der Schlüssels ist das Ende: wer verlängert, wird zum neuen Ende erneut erinnert).
+    /// Bereiche statt genauer Tage, damit ein Ausfall des Dienstes nichts überspringt; die Stufen schließen einander aus.
+    /// </summary>
+    public static IReadOnlyList<FaelligeErinnerung> VereinspaketErinnerungen(
+        DateTimeOffset jetzt, IEnumerable<PaketKandidat> vereine, IReadOnlyList<Guid> admins, IReadOnlySet<ErinnerungsSchluessel> gesendet)
+    {
+        if (!ImVersandfenster(jetzt)) return [];
+
+        var heute = Vereinszeit.Tag(jetzt);
+        var ergebnis = new List<FaelligeErinnerung>();
+        foreach (var v in vereine)
+        {
+            var (status, giltBis) = Vereinspaket.Berechne(v.TestBis, v.BezahltBis, heute);
+            if (giltBis is not { } ende) continue;
+
+            var rest = ende.DayNumber - heute.DayNumber;
+            var (typ, text) = status switch
+            {
+                PaketStatus.Abgelaufen when rest is >= -3 and <= -1 =>
+                    (ReminderType.VereinspaketAbgelaufen, Meldung.Von("Vereinspaket {verein}: seit {datum} abgelaufen.", ("verein", v.Name), ("datum", ende))),
+                PaketStatus.Test when rest <= 30 =>
+                    (rest > 7 ? ReminderType.VereinspaketFrist30 : ReminderType.VereinspaketFrist7,
+                     Meldung.Von("Vereinspaket {verein}: Testzeit endet am {datum}.", ("verein", v.Name), ("datum", ende))),
+                PaketStatus.Bezahlt when rest <= 30 =>
+                    (rest > 7 ? ReminderType.VereinspaketFrist30 : ReminderType.VereinspaketFrist7,
+                     Meldung.Von("Vereinspaket {verein}: bezahlt bis {datum} - Rechnung schicken.", ("verein", v.Name), ("datum", ende))),
+                _ => (default(ReminderType), null),
+            };
+            if (text is null) continue;
+
+            foreach (var admin in admins)
+            {
+                var schluessel = new ErinnerungsSchluessel(typ, admin, v.ClubId, ende);
+                if (!gesendet.Contains(schluessel))
+                    ergebnis.Add(new FaelligeErinnerung(schluessel, text, "/admin/vereine"));
+            }
         }
         return ergebnis;
     }

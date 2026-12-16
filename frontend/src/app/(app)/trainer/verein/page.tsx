@@ -18,6 +18,7 @@ import { ClubMembersSection } from "@/components/trainer/club-members-section";
 import { ClubOverviewSection } from "@/components/trainer/club-overview-section";
 import { ClubRolesSection } from "@/components/trainer/club-roles-section";
 import { ClubStammdatenSection } from "@/components/trainer/club-stammdaten-section";
+import { VereinspaketHinweis } from "@/components/trainer/vereinspaket-hinweis";
 
 /**
  * Alles, was zum Verein gehört - je nach Rolle: Vereinsübersicht (Vorstand,
@@ -177,6 +178,7 @@ export default function TrainerVereinPage() {
       {club.canManage && (
         <div id="verein-stammdaten" className="scroll-mt-20">
           <ClubStammdatenSection key={`stammdaten-${club.id}`} club={club} onGespeichert={laden} />
+          {vereinsleben && <VereinspaketHinweis key={`paket-${club.id}`} clubId={club.id} />}
         </div>
       )}
       {club.canAppointTrainers && (

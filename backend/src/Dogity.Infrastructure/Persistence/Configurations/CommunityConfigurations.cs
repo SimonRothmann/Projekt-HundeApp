@@ -17,6 +17,10 @@ public class ClubConfiguration : IEntityTypeConfiguration<Club>
         // Nur über gesetzte Codes eindeutig: Vereine ohne Link haben null (oder
         // leer) und dürfen sich darin beliebig oft gleichen.
         builder.Property(c => c.InviteCode).HasMaxLength(32);
+        builder.Property(c => c.PaketRechnungsname).HasMaxLength(Textlaengen.PaketRechnungsname);
+        builder.Property(c => c.PaketRechnungsanschrift).HasMaxLength(Textlaengen.PaketRechnungsanschrift);
+        builder.Property(c => c.PaketRechnungsEmail).HasMaxLength(Textlaengen.PaketRechnungsEmail);
+        builder.Property(c => c.PaketNotiz).HasMaxLength(Textlaengen.PaketNotiz);
         builder.HasIndex(c => c.InviteCode)
             .IsUnique()
             .HasFilter("\"InviteCode\" IS NOT NULL AND \"InviteCode\" <> ''");
