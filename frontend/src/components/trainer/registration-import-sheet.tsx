@@ -6,12 +6,13 @@ import { api, ApiError } from "@/lib/api";
 import {
   bildeVorschau,
   inStuecke,
-  leseAnmeldungen,
+  leseAnmeldeZeilen,
   MAX_DATEIGROESSE,
   type CsvLesen,
   type ImportVorschau,
 } from "@/lib/anmeldung-csv";
 import { anmeldeFehlerKurz, spaltenName } from "@/lib/anmeldung-texte";
+import { leseTabellendatei } from "@/lib/tabellen-datei";
 import { uebersetzeMeldung, useSprache, useT } from "@/lib/i18n";
 import type { GroupRegistration, ImportRegistrationsResult } from "@/lib/types";
 import { Button } from "@/components/ui/button";
@@ -49,7 +50,7 @@ export function RegistrationImportSheet({
       <BottomSheetContent>
         <SheetHeader>
           <SheetTitle>{t("Aus Google-Formular importieren")}</SheetTitle>
-          <SheetDescription>{t("Lade die bisherigen Antworten als CSV-Datei und übernimm sie in diese Gruppe.")}</SheetDescription>
+          <SheetDescription>{t("Lade die bisherigen Antworten als Excel- oder CSV-Datei und übernimm sie in diese Gruppe.")}</SheetDescription>
         </SheetHeader>
         <Inhalt
           groupId={groupId}
@@ -67,7 +68,7 @@ export function RegistrationImportSheet({
 type Datei =
   | { art: "keine" }
   | { art: "zuGross" }
-  | { art: "nichtLesbar" }
+  | { art: "nichtLesbar"; meldung?: string }
   | { art: "gelesen"; name: string; lesen: CsvLesen };
 
 function Inhalt({
@@ -98,7 +99,8 @@ function Inhalt({
       return;
     }
     try {
-      setDatei({ art: "gelesen", name: gewaehlt.name, lesen: leseAnmeldungen(await gewaehlt.text()) });
+      const zeilen = await leseTabellendatei(gewaehlt);
+      setDatei("fehler" in zeilen ? { art: "nichtLesbar", meldung: zeilen.fehler } : { art: "gelesen", name: gewaehlt.name, lesen: leseAnmeldeZeilen(zeilen) });
     } catch {
       setDatei({ art: "nichtLesbar" });
     }
@@ -168,12 +170,12 @@ function Inhalt({
       </ol>
 
       <div className="flex min-w-0 flex-col gap-1.5">
-        <Label htmlFor="import-datei">{t("CSV-Datei")}</Label>
-        <Input id="import-datei" type="file" accept=".csv,text/csv" onChange={(e) => void dateiGewaehlt(e)} className="h-auto min-w-0 py-2" />
+        <Label htmlFor="import-datei">{t("Excel- oder CSV-Datei")}</Label>
+        <Input id="import-datei" type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={(e) => void dateiGewaehlt(e)} className="h-auto min-w-0 py-2" />
       </div>
 
       {datei.art === "zuGross" && <p role="alert" className="text-sm text-destructive">{t("Die Datei ist zu groß für einen Import.")}</p>}
-      {datei.art === "nichtLesbar" && <p role="alert" className="text-sm text-destructive">{t("Die Datei konnte nicht gelesen werden.")}</p>}
+      {datei.art === "nichtLesbar" && <p role="alert" className="text-sm text-destructive">{t(datei.meldung ?? "Die Datei konnte nicht gelesen werden.")}</p>}
 
       {datei.art === "gelesen" && datei.lesen.art === "leer" && (
         <p role="alert" className="text-sm text-destructive">{t("In der Datei stehen keine Anmeldungen.")}</p>

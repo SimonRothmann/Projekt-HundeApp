@@ -75,7 +75,11 @@ export type MitgliederCsvLesen =
 
 /** Liest den CSV-Text: Spalten über die Überschriften zuordnen, jede Zeile prüfen, vollständig leere Zeilen übergehen. */
 export function leseMitglieder(csv: string): MitgliederCsvLesen {
-  const saetze = parseCsv(csv);
+  return leseMitgliederZeilen(parseCsv(csv));
+}
+
+/** Wie `leseMitglieder`, für schon zerlegte Zeilen (CSV oder Excel-Datei). */
+export function leseMitgliederZeilen(saetze: string[][]): MitgliederCsvLesen {
   if (saetze.length === 0) return { art: "leer" };
 
   const zuordnung = ordneMitgliedSpalten(saetze[0]);
