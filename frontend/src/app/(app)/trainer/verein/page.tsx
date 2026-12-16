@@ -13,6 +13,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
 import { CatalogSection } from "@/components/sports/catalog-section";
 import { ClubAnfragenKarte } from "@/components/trainer/club-anfragen-karte";
+import { ClubEinrichtungKarte } from "@/components/trainer/club-einrichtung-karte";
 import { ClubInviteSection } from "@/components/trainer/club-invite-section";
 import { ClubMembersSection } from "@/components/trainer/club-members-section";
 import { ClubOverviewSection } from "@/components/trainer/club-overview-section";
@@ -152,6 +153,7 @@ export default function TrainerVereinPage() {
         </Card>
       )}
 
+      {vereinsleben && club.canManage && <ClubEinrichtungKarte key={`einrichtung-${club.id}`} clubId={club.id} />}
       {/* key: Jeder Verein bekommt frische Abschnitte - sonst zeigt die
           Mitgliederliste beim Wechsel noch den vorigen Verein, bis die neue geladen ist. */}
       {club.canViewOverview && (
