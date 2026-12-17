@@ -36,7 +36,7 @@ export function CsvImportSheet({
     <Sheet open={offen} onOpenChange={onOffenChange}>
       <BottomSheetContent>
         <SheetHeader>
-          <SheetTitle>{t("Aus CSV übernehmen")}</SheetTitle>
+          <SheetTitle>{t("Aus Excel oder CSV übernehmen")}</SheetTitle>
           <SheetDescription>{t("Lade eine Mitgliederliste als Excel- oder CSV-Datei und übernimm sie in die Liste.")}</SheetDescription>
         </SheetHeader>
         {/* Erst beim Öffnen aufgebaut: Jedes Mal beginnt der Import ohne die Datei vom letzten Mal. */}

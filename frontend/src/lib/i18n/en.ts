@@ -3749,7 +3749,7 @@ export const EN: Record<string, string> = {
   "Eine Person kann nicht ihr eigenes Hauptmitglied sein.": "A person cannot be their own main member.",
   "Für dieses Mitglied gibt es schon Stammdaten. Lösche sie zuerst oder ändere sie dort.": "This member already has details. Delete them first or change them there.",
   "Mitglieder mit Dogity-Konto verlassen den Verein über die Mitgliederliste des Vereins; die Stammdaten gehen dann mit.": "Members with a Dogity account leave the club through the club's member list; their details are removed with them.",
-  "Aus CSV übernehmen": "Import from CSV",
+  "Aus Excel oder CSV übernehmen": "Import from Excel or CSV",
   "Lade eine Mitgliederliste als Excel- oder CSV-Datei und übernimm sie in die Liste.": "Upload a member list as an Excel or CSV file and add it to the list.",
   "Die Datei konnte nicht geprüft werden.": "The file could not be checked.",
   "Gebraucht werden die Spalten Nachname und Vorname; dazu optional Mitgliedsnummer, Eintritt und Austritt (TT.MM.JJJJ oder JJJJ-MM-TT). Bis zu {n} Zeilen.": "The columns last name and first name are required; member number, joining date and leaving date (DD.MM.YYYY or YYYY-MM-DD) are optional. Up to {n} rows.",
