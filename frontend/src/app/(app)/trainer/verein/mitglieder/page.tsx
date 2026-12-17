@@ -148,7 +148,7 @@ export default function MitgliederlistePage() {
             </Button>
             <Button variant="ghost" onClick={() => setImportOffen(true)} className="coarse:min-h-11">
               <FileUp className="size-4" aria-hidden />
-              {t("Aus CSV übernehmen")}
+              {t("Aus Excel oder CSV übernehmen")}
             </Button>
           </div>
         )}
