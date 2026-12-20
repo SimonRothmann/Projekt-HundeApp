@@ -65,9 +65,12 @@ export type OffeneFaehrte<T extends AblaufSpur = AblaufSpur> = {
   track: T;
   /** Ende des Legens: letzter automatischer GPS-Punkt. */
   gelegtBis: Date;
-  /** Fährtenalter in Minuten - die Größe, in der das Alter im Sport angegeben wird. */
-  alterMinuten: number;
 };
+
+/** Fährtenalter in Minuten - die Größe, in der das Alter im Sport angegeben wird. */
+export function alterMinutenSeit(gelegtBis: Date, jetzt: number): number {
+  return Math.max(0, Math.round((jetzt - gelegtBis.getTime()) / 60000));
+}
 
 /**
  * Ende des Legens: der Zeitstempel des letzten automatischen GPS-Punkts.
@@ -149,7 +152,7 @@ export function nichtAbgelaufeneFaehrten<T extends AblaufSpur & { walkRuns?: unk
     .map((track) => {
       const gelegtBis = legeEnde(track);
       if (!gelegtBis) return null;
-      return { track, gelegtBis, alterMinuten: Math.max(0, Math.round((jetzt - gelegtBis.getTime()) / 60000)) };
+      return { track, gelegtBis };
     })
     .filter((f): f is OffeneFaehrte<T> => f !== null)
     .sort((a, b) => a.gelegtBis.getTime() - b.gelegtBis.getTime());
