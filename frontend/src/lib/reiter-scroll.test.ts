@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aktivesZiel, aktuellerReiter, istEinfacherKlick, kannScrollen, reiterAngetippt } from "@/lib/reiter-scroll";
+import { aktivesZiel, aktuellerReiter, istEinfacherKlick, istReiterStartseite, kannScrollen, reiterAngetippt } from "@/lib/reiter-scroll";
 
 const klick = { button: 0, metaKey: false, ctrlKey: false, shiftKey: false, altKey: false };
 
@@ -44,5 +44,14 @@ describe("reiter-scroll", () => {
     expect(reiterAngetippt("/dogs", "/dogs", 300, "/dogs")).toBe("oben");
     expect(reiterAngetippt("/dogs", "/dogs", 300, "/dogs/1")).toBe("wechsel");
     expect(reiterAngetippt("/dogs", "/stats", 300, "/dogs/1")).toBe("wechsel");
+  });
+
+  it("istReiterStartseite: nur die Startseite eines Reiters behält ihre Lage, Unterseiten nicht", () => {
+    expect(istReiterStartseite("/dashboard", "/dashboard", "")).toBe(true);
+    expect(istReiterStartseite("/verein/mitteilungen", "/verein", "")).toBe(false);
+    expect(istReiterStartseite("/dogs/1", "/dogs", "?from=%2Fdogs")).toBe(true);
+    expect(istReiterStartseite("/dogs/1", "/dogs", "?from=%2Fdashboard")).toBe(false);
+    expect(istReiterStartseite("/dogs/1/training", "/dogs", "?from=%2Fdogs")).toBe(false);
+    expect(istReiterStartseite("/dogs", "/dogs", "?liste=1")).toBe(false);
   });
 });

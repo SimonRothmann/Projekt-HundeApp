@@ -2,6 +2,8 @@
 
 import { useLayoutEffect } from "react";
 
+import { istHundeStartseite } from "@/lib/zurueck";
+
 /**
  * Reiterwechsel wie in einer nativen App (2026-12-20): Der Reiter leuchtet sofort beim Tippen auf
  * und liegt danach wieder dort, wo man ihn verlassen hat. Next springt bei jedem Link nach oben;
@@ -64,9 +66,21 @@ export function reiterAngetippt(aktuell: string, href: string, scrollY: number, 
   return "wechsel";
 }
 
+/**
+ * Ob man auf der Startseite des Reiters steht (dort, wo ein Tipp auf ihn hinführt). Nur sie behält
+ * ihre Lage - jeder Reiter beginnt auf seiner Startseite, eine verlassene Unterseite wird nicht
+ * wiederhergestellt (Betreiber 20.12.). Beim Reiter "Hunde" ist das die Hundeseite mit ?from=/dogs,
+ * die Hundeliste mit ?liste=1 dagegen eine Unterseite.
+ */
+export function istReiterStartseite(pathname: string, aktuell: string, search: string): boolean {
+  const p = new URLSearchParams(search);
+  return (pathname === aktuell && !p.has("liste")) || istHundeStartseite(pathname, p.get("from"));
+}
+
 /** Für den Onclick der Leisten-Links. */
 export function beiReiterTipp(aktuell: string, href: string, pathname: string) {
-  if (reiterAngetippt(aktuell, href, window.scrollY, pathname) === "oben") window.scrollTo(0, 0);
+  const y = istReiterStartseite(pathname, aktuell, window.location.search) ? window.scrollY : 0;
+  if (reiterAngetippt(aktuell, href, y, pathname) === "oben") window.scrollTo(0, 0);
 }
 
 /** Der Reiter, auf dem man steht: der Eintrag, dessen href den Pfad einleitet. */

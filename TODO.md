@@ -471,9 +471,10 @@ Bewusst später (nach Aufwand und Nutzen abgewogen):
   Aufruf und nach jedem Deploy, sonst aus dem Service-Worker-Cache).
 - Skip-Link für die Tastaturbedienung am Desktop.
 - `output: "standalone"` für ein kleineres Laufzeit-Image.
-- Safe-Area auf dem iPhone (`viewport-fit=cover`) und Tastatur über
-  Eingabefeldern nur nach Gerätetest - die Vorschläge verschlechtern sonst
-  eher (Header ohne Safe-Area oben, Bottom-Nav über der Tastatur).
+- Tastatur über Eingabefeldern nur nach Gerätetest - die Vorschläge
+  verschlechtern sonst eher (Bottom-Nav über der Tastatur). Die Safe Area
+  (`viewport-fit=cover`) ist seit 20.12.2026 an: In der installierten App lag
+  die Leiste sonst unter dem Home-Balken.
 - Besitzer:in beendet die Betreuung ihres Hundes selbst (bisher nur über das
   Verlassen der Gruppe) - eigenes kleines Feature.
 - `img-src` auf bekannte Kachelquellen beschränken - kostet freie

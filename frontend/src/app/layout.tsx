@@ -80,6 +80,9 @@ export const viewport: Viewport = {
   themeColor: "#5146ee",
   width: "device-width",
   initialScale: 1,
+  // Ohne "cover" meldet iOS keine Safe Area (env(...) = 0): In der installierten App lag die Leiste
+  // unten unter dem Home-Balken. Oben beginnt die Seite dort ohnehin unter der Statusleiste.
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
@@ -93,7 +96,7 @@ export default function RootLayout({
       className={`${jakarta.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
         {/* Läuft, während der Browser die Seite liest - also VOR dem ersten
             Bild. Die Schriftgröße kommt vom Server, dessen Antwort aber erst
             einige hundert Millisekunden später eintrifft; ohne diese Zeilen
