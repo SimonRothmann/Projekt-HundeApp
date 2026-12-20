@@ -186,7 +186,7 @@ export default function VereinPage() {
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 motion-safe:animate-einblenden">
       <div className="flex flex-col gap-3">
         <h1 className="text-2xl font-semibold tracking-tight [overflow-wrap:anywhere]">{vereine.length === 1 ? verein.name : t("Verein")}</h1>
         {vereine.length > 1 && (

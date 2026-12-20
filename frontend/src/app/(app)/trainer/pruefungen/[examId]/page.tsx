@@ -132,7 +132,7 @@ export default function PruefungDetailPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 motion-safe:animate-einblenden">
       <div className="flex min-w-0 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <h1 className="text-2xl font-semibold tracking-tight [overflow-wrap:anywhere]">{datumLang(pruefung.date, sprache)}</h1>

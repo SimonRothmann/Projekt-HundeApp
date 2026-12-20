@@ -218,7 +218,7 @@ function DogPage({ id }: { id: string }) {
   const sheetHunde = zeigeHundeChips(myDogs, isOwner) && myDogs.some((h) => h.id === dog.id) ? aktiveHunde(myDogs) : [dog];
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 motion-safe:animate-einblenden">
       {/* Wartende Einladungen zum Mitverwalten: Nach dem Annehmen laden Hund und Chips neu. */}
       {isOwner && <HundEinladungen onAngenommen={() => void loadAll()} />}
 

@@ -13,6 +13,7 @@ import { uebersetzbar } from "@/lib/i18n/sprachen";
 import { TEXTLAENGE } from "@/lib/textlaengen";
 import type { Exercise } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { Zuklappbar } from "@/components/ui/zuklappbar";
 
 const BEWERTUNG_TEXT: Record<Bewertung, string> = {
   maessig: uebersetzbar("Mäßig"),
@@ -170,82 +171,80 @@ export function EintragenZeilen({
                 </Button>
               </div>
 
-              {aufgeklappt && (
-                <div className="flex flex-col gap-3 border-t border-surface-border p-3">
-                  {zeile.exerciseId === null && (
-                    <div className="flex flex-col gap-1.5">
-                      <Label htmlFor={`name-${zeile.schluessel}`} className="text-xs text-muted-foreground">
-                        {t("Eigene Übung")}
-                      </Label>
-                      <Input
-                        id={`name-${zeile.schluessel}`}
-                        value={zeile.name}
-                        maxLength={TEXTLAENGE.eigeneUebung}
-                        className="h-11"
-                        onChange={(e) => onAendere(zeile.schluessel, { name: e.target.value })}
-                      />
-                    </div>
-                  )}
-
+              <Zuklappbar offen={aufgeklappt} className="flex flex-col gap-3 border-t border-surface-border p-3">
+                {zeile.exerciseId === null && (
                   <div className="flex flex-col gap-1.5">
-                    <span className="text-xs text-muted-foreground">{t("Bewertung")}</span>
-                    <div className="flex gap-1.5" role="group" aria-label={t("Bewertung, 1 bis 5")}>
-                      {[1, 2, 3, 4, 5].map((wert) => (
-                        <button
-                          key={wert}
-                          type="button"
-                          onClick={() => onWerte(zeile.schluessel, { rating: wert })}
-                          aria-label={t("{wert} von 5", { wert })}
-                          aria-pressed={rating === wert}
-                          className={cn(
-                            "flex size-11 items-center justify-center rounded-md border text-sm",
-                            rating >= wert ? "border-accent bg-accent text-accent-foreground" : "border-input text-muted-foreground",
-                          )}
-                        >
-                          {wert}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Die ganze Zeile ist die Tippfläche, nicht nur das winzige Kästchen. */}
-                  <label className="flex min-h-11 items-center gap-2 text-sm">
-                    <input
-                      type="checkbox"
-                      className="size-5 shrink-0 accent-primary"
-                      checked={success}
-                      onChange={(e) => onWerte(zeile.schluessel, { success: e.target.checked })}
-                    />
-                    {t("Erfolgreich")}
-                  </label>
-
-                  <div className="flex flex-col gap-1.5">
-                    <Label htmlFor={`notiz-${zeile.schluessel}`} className="text-xs text-muted-foreground">
-                      {t("Kommentar zur Übung (optional)")}
+                    <Label htmlFor={`name-${zeile.schluessel}`} className="text-xs text-muted-foreground">
+                      {t("Eigene Übung")}
                     </Label>
                     <Input
-                      id={`notiz-${zeile.schluessel}`}
-                      placeholder={t("z.B. Ablenkung durch Jogger, zweiter Versuch sauber")}
-                      value={zeile.notes}
-                      maxLength={TEXTLAENGE.uebungsNotiz}
+                      id={`name-${zeile.schluessel}`}
+                      value={zeile.name}
+                      maxLength={TEXTLAENGE.eigeneUebung}
                       className="h-11"
-                      onChange={(e) => onAendere(zeile.schluessel, { notes: e.target.value })}
+                      onChange={(e) => onAendere(zeile.schluessel, { name: e.target.value })}
                     />
                   </div>
+                )}
 
-                  {kriterien && (
-                    <p className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground [overflow-wrap:anywhere]">
-                      <strong className="text-foreground">{t("Bewertungskriterien")}:</strong> {kriterien}
-                    </p>
-                  )}
-
-                  {zeile.eigeneWerte && (
-                    <Button type="button" variant="ghost" size="sm" className="min-h-11 self-start text-xs" onClick={() => onNeutral(zeile.schluessel)}>
-                      {t("Wie oben übernehmen")}
-                    </Button>
-                  )}
+                <div className="flex flex-col gap-1.5">
+                  <span className="text-xs text-muted-foreground">{t("Bewertung")}</span>
+                  <div className="flex gap-1.5" role="group" aria-label={t("Bewertung, 1 bis 5")}>
+                    {[1, 2, 3, 4, 5].map((wert) => (
+                      <button
+                        key={wert}
+                        type="button"
+                        onClick={() => onWerte(zeile.schluessel, { rating: wert })}
+                        aria-label={t("{wert} von 5", { wert })}
+                        aria-pressed={rating === wert}
+                        className={cn(
+                          "flex size-11 items-center justify-center rounded-md border text-sm",
+                          rating >= wert ? "border-accent bg-accent text-accent-foreground" : "border-input text-muted-foreground",
+                        )}
+                      >
+                        {wert}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              )}
+
+                {/* Die ganze Zeile ist die Tippfläche, nicht nur das winzige Kästchen. */}
+                <label className="flex min-h-11 items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    className="size-5 shrink-0 accent-primary"
+                    checked={success}
+                    onChange={(e) => onWerte(zeile.schluessel, { success: e.target.checked })}
+                  />
+                  {t("Erfolgreich")}
+                </label>
+
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor={`notiz-${zeile.schluessel}`} className="text-xs text-muted-foreground">
+                    {t("Kommentar zur Übung (optional)")}
+                  </Label>
+                  <Input
+                    id={`notiz-${zeile.schluessel}`}
+                    placeholder={t("z.B. Ablenkung durch Jogger, zweiter Versuch sauber")}
+                    value={zeile.notes}
+                    maxLength={TEXTLAENGE.uebungsNotiz}
+                    className="h-11"
+                    onChange={(e) => onAendere(zeile.schluessel, { notes: e.target.value })}
+                  />
+                </div>
+
+                {kriterien && (
+                  <p className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground [overflow-wrap:anywhere]">
+                    <strong className="text-foreground">{t("Bewertungskriterien")}:</strong> {kriterien}
+                  </p>
+                )}
+
+                {zeile.eigeneWerte && (
+                  <Button type="button" variant="ghost" size="sm" className="min-h-11 self-start text-xs" onClick={() => onNeutral(zeile.schluessel)}>
+                    {t("Wie oben übernehmen")}
+                  </Button>
+                )}
+              </Zuklappbar>
             </li>
           );
         })}

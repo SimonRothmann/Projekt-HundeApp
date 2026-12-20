@@ -48,7 +48,7 @@ export default function GruppenplanPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 motion-safe:animate-einblenden">
       <div className="min-w-0">
         <h1 className="text-2xl font-semibold tracking-tight [overflow-wrap:anywhere]">{t("Gruppenplan")}</h1>
         <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">{plan.groupName}</p>

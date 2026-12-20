@@ -1,6 +1,7 @@
 "use client";
 
 import { Zuklappbar } from "@/components/ui/zuklappbar";
+import { useGeradeAn } from "@/lib/use-gerade-an";
 import { useState } from "react";
 import type { Goal, PlanItemReason, TrainingPlanItem } from "@/lib/types";
 import { fortschrittDerWoche, istPausenwoche, planItemName, sichtbareWochen } from "@/lib/trainingsplan";
@@ -61,6 +62,7 @@ function PlanUebung({
   const sprache = useSprache();
   const ort = ortsformat(sprache);
   const [formOffen, setFormOffen] = useState(false);
+  const hakenPlopp = useGeradeAn(item.isComplete);
   // Beim Verlassen des Bearbeitungsmodus klappt ein offenes Formular zu, damit
   // es beim nächsten "Plan bearbeiten" nicht von gestern übrig ist. (Zustand
   // beim Rendern angleichen statt per Effekt - kein zusätzlicher Durchlauf.)
@@ -95,7 +97,7 @@ function PlanUebung({
           </span>
           {!bearbeiten &&
             (item.isComplete ? (
-              <Check className="size-4 shrink-0 text-erfolg-text" aria-hidden />
+              <Check className={cn("size-4 shrink-0 text-erfolg-text", hakenPlopp && "motion-safe:animate-abhaken")} aria-hidden />
             ) : (
               <Plus className="size-4 shrink-0 text-primary-text" aria-hidden />
             ))}

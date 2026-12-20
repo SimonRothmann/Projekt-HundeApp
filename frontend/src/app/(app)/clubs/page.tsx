@@ -177,9 +177,9 @@ export default function ClubsPage() {
           <div className="h-32 rounded-xl bg-card motion-safe:animate-pulse" />
         </div>
       ) : clubs.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t("Noch keine Vereine vorhanden.")}</p>
+        <p className="text-sm text-muted-foreground motion-safe:animate-einblenden">{t("Noch keine Vereine vorhanden.")}</p>
       ) : (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 motion-safe:animate-einblenden">
           {geordnet.map((club) => {
             const membership = membershipFor(memberships, club.id);
             const isApproved = membership?.status === 1;

@@ -8,6 +8,7 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { ChevronDown, ChevronRight, Plus, Target } from "lucide-react";
 import { GoalCreateForm } from "@/components/dogs/goal-create-form";
 import { GoalPlanCard } from "@/components/dogs/goal-plan-card";
+import { Zuklappbar } from "@/components/ui/zuklappbar";
 
 import { useT } from "@/lib/i18n";
 // "goals"/"onChanged" kommen von der Eltern-Seite statt aus einem eigenen
@@ -161,7 +162,7 @@ export function GoalsSection({
           )}
 
           {beendet.length > 0 && (
-            <>
+            <div className="flex flex-col">
               <button
                 type="button"
                 onClick={() => setBeendeteOffen((v) => !v)}
@@ -171,21 +172,19 @@ export function GoalsSection({
                 {beendeteOffen ? <ChevronDown className="size-4" aria-hidden /> : <ChevronRight className="size-4" aria-hidden />}
                 {t("Abgeschlossene Ziele ({n})", { n: beendet.length })}
               </button>
-              {beendeteOffen && (
-                <div className="flex flex-col gap-3">
-                  {beendet.map((goal) => (
-                    <GoalPlanCard
-                      key={goal.id}
-                      goal={goal}
-                      dogName={dogName}
-                      onEintragen={onEintragen}
-                      onChanged={onChanged}
-                      onFolgeziel={handleFolgeziel}
-                    />
-                  ))}
-                </div>
-              )}
-            </>
+              <Zuklappbar offen={beendeteOffen} className="flex flex-col gap-3 pt-3">
+                {beendet.map((goal) => (
+                  <GoalPlanCard
+                    key={goal.id}
+                    goal={goal}
+                    dogName={dogName}
+                    onEintragen={onEintragen}
+                    onChanged={onChanged}
+                    onFolgeziel={handleFolgeziel}
+                  />
+                ))}
+              </Zuklappbar>
+            </div>
           )}
         </>
       )}

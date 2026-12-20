@@ -329,7 +329,15 @@ nicht nachbauen.
   Dekorative Symbole bekommen `aria-hidden`.
 - **Bewegung:** dezent. Farbwechsel blenden 200 ms über, Aufklappen
   (`animate-aufklappen`) 200 ms. Ladeflächen pulsieren nur mit
-  `motion-safe:`. Keine Animation um ihrer selbst willen.
+  `motion-safe:`. Keine Animation um ihrer selbst willen. Regeln: höchstens
+  200 ms, nur Deckkraft und Maßstab (Ausnahme: die Höhe der `Zuklappbar`),
+  nie etwas, das Eingaben blockiert oder seitlich übersteht; bei
+  `prefers-reduced-motion` entfällt alles, auch die Seitenüberblendung.
+  Bausteine: `animate-einblenden` (Inhalt erscheint einmal nach dem Laden,
+  nicht bei jedem Neuladen), `animate-abhaken` (Häkchen „ploppt“), die
+  gleitende Markierung der Leisten und die Überblendung beim Tippen auf einen
+  Reiter (`app/(app)/template.tsx`, Link mit `transitionTypes={["reiter"]}`;
+  Zurück-Geste und Verweise in Seiten animieren nicht).
 - **Zugänglichkeit:** WCAG AA ist Pflicht. Sichtbarer Tastaturfokus auf
   allem Bedienbaren (zentral in `globals.css`), Bedienung per Tastatur,
   Beschriftungen für Screenreader, `aria-busy` beim Laden.
