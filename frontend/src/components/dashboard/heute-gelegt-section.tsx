@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Check, Footprints } from "lucide-react";
 import type { Dog } from "@/lib/types";
-import { ablaufFristStunden, tageSeitLegen, type OffeneFaehrte } from "@/lib/faehrte";
+import { ablaufFristStunden, alterMinutenSeit, tageSeitLegen, type OffeneFaehrte } from "@/lib/faehrte";
 import { spurArt } from "@/lib/spurart";
 import { stehzeitErreichtAb } from "@/lib/schweiss";
 import { Card, CardContent } from "@/components/ui/card";
@@ -49,6 +49,21 @@ export function HeuteGelegtSection({
   const ort = ortsformat(sprache);
   const schritte = useSchritte();
 
+  // Das Alter läuft mit: Minutentakt, und beim Zurückkehren in die App sofort (iOS hält Timer im Hintergrund an).
+  const [jetzt, setJetzt] = useState(() => Date.now());
+  const zeigtFaehrten = faehrten.length > 0;
+  useEffect(() => {
+    if (!zeigtFaehrten) return;
+    const aktualisieren = () => setJetzt(Date.now());
+    const takt = setInterval(aktualisieren, 30_000);
+    const sichtbar = () => document.visibilityState === "visible" && aktualisieren();
+    document.addEventListener("visibilitychange", sichtbar);
+    return () => {
+      clearInterval(takt);
+      document.removeEventListener("visibilitychange", sichtbar);
+    };
+  }, [zeigtFaehrten]);
+
   if (faehrten.length === 0) return null;
 
   const alleHeute = faehrten.every((f) => tageSeitLegen(f.gelegtBis) === 0);
@@ -59,11 +74,12 @@ export function HeuteGelegtSection({
         const uhrzeit = f.gelegtBis.toLocaleTimeString(ort, { hour: "2-digit", minute: "2-digit" });
         const tage = tageSeitLegen(f.gelegtBis);
         const art = spurArt(f.track);
+        const alterMinuten = alterMinutenSeit(f.gelegtBis, jetzt);
         // Tag und Uhrzeit eines Zeitpunkts ("23.11.2026, 14:00") für die Stehzeit der Schweißfährte.
         const tagUndUhr = (zeitpunkt: Date) =>
           `${datumKurz(heuteIso(zeitpunkt.getTime()), sprache)}, ${zeitpunkt.toLocaleTimeString(ort, { hour: "2-digit", minute: "2-digit" })}`;
         const stehzeitAb = art === "schweiss" ? stehzeitErreichtAb(f.gelegtBis, f.track.stehzeitStunden) : null;
-        const stehzeitErreicht = stehzeitAb !== null && f.alterMinuten >= (f.track.stehzeitStunden ?? 0) * 60;
+        const stehzeitErreicht = stehzeitAb !== null && alterMinuten >= (f.track.stehzeitStunden ?? 0) * 60;
         return (
           <Card
             key={f.track.id}
@@ -87,12 +103,12 @@ export function HeuteGelegtSection({
               </p>
               <div className="min-w-0">
                 <p className="flex flex-wrap items-baseline gap-x-2">
-                  <span className="text-2xl font-bold tabular-nums">{alterMinutenText(f.alterMinuten, t)}</span>
+                  <span className="text-2xl font-bold tabular-nums">{alterMinutenText(alterMinuten, t)}</span>
                   <span className="text-sm text-muted-foreground">
                     {art === "trail" ? t("Trailalter") : art === "schweiss" ? t("Schweißfährtenalter") : t("Fährtenalter")}
                   </span>
                 </p>
-                {art === "faehrte" && <LiegezeitZeile dogId={f.hund.id} alterMinuten={f.alterMinuten} />}
+                {art === "faehrte" && <LiegezeitZeile dogId={f.hund.id} alterMinuten={alterMinuten} />}
                 {art === "schweiss" && (
                   <>
                     {stehzeitAb && (

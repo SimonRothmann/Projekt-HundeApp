@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ablaufBeginn, kannNochAblaufen, laeuftFaehrte, nichtAbgelaufeneFaehrten } from "./faehrte";
+import { ablaufBeginn, alterMinutenSeit, kannNochAblaufen, laeuftFaehrte, nichtAbgelaufeneFaehrten } from "./faehrte";
 import type { GpsPoint, GpsTrack, Sport } from "./types";
 
 const sport = (id: string, code: string): Sport => ({ id, code, name: code, description: null, clubId: null });
@@ -65,7 +65,7 @@ describe("nichtAbgelaufeneFaehrten", () => {
       track("a", [punkt("2026-09-10T09:00:00Z"), punkt("2026-09-10T09:20:00Z"), punkt("2026-09-10T09:40:00Z", 1)]),
     ];
 
-    expect(nichtAbgelaufeneFaehrten(tracks, JETZT)[0].alterMinuten).toBe(40);
+    expect(alterMinutenSeit(nichtAbgelaufeneFaehrten(tracks, JETZT)[0].gelegtBis, JETZT)).toBe(40);
   });
 
   it("nimmt die schlanke Spur der Startseite, die keine Abläufe mitbringt", () => {
@@ -137,5 +137,18 @@ describe("ablaufBeginn", () => {
 
   it("fällt ohne Punkte auf den Zeitpunkt des Speicherns zurück", () => {
     expect(ablaufBeginn(ablauf([], "2026-11-01T09:13:00Z")).toISOString()).toBe("2026-11-01T09:13:00.000Z");
+  });
+});
+
+describe("alterMinutenSeit", () => {
+  const gelegt = new Date("2026-09-10T09:00:00Z");
+
+  it("rundet auf ganze Minuten", () => {
+    expect(alterMinutenSeit(gelegt, gelegt.getTime() + 89_000)).toBe(1);
+    expect(alterMinutenSeit(gelegt, gelegt.getTime() + 29_000)).toBe(0);
+  });
+
+  it("wird nie negativ", () => {
+    expect(alterMinutenSeit(gelegt, gelegt.getTime() - 5 * 60_000)).toBe(0);
   });
 });
