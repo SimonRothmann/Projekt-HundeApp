@@ -42,18 +42,23 @@ self.addEventListener("install", (event) => {
   // Installation nicht scheitern lassen.
   // Dazu die Dateien, die die Seite lädt: Sonst zeigt sie offline nur den rohen
   // Text, und ihre Skripte scheitern (ChunkLoadError).
+  // Dazu die Kartenstile dieses Builds (siehe isKartenStil): Sonst hinge die
+  // erste Karte nach einem Update draußen am Netz.
   event.waitUntil(
     caches
       .open(BUILD_CACHE)
       .then((cache) =>
-        cache
-          .add("/offline")
-          .then(() => cache.match("/offline"))
-          .then((antwort) => antwort.text())
-          .then((html) => {
-            const dateien = [...new Set(html.match(/\/_next\/static\/[^"'\\\s)]+/g) || [])];
-            return Promise.all(dateien.map((datei) => cache.add(datei).catch(() => {})));
-          }),
+        Promise.all([
+          cache
+            .add("/offline")
+            .then(() => cache.match("/offline"))
+            .then((antwort) => antwort.text())
+            .then((html) => {
+              const dateien = [...new Set(html.match(/\/_next\/static\/[^"'\\\s)]+/g) || [])];
+              return Promise.all(dateien.map((datei) => cache.add(datei).catch(() => {})));
+            }),
+          ...["/karte/stil-hell.json", "/karte/stil-dunkel.json"].map((datei) => cache.add(datei).catch(() => {})),
+        ]),
       )
       .catch(() => {}),
   );
@@ -94,14 +99,24 @@ function isImmutableBuildAsset(url) {
 // Draußen bei schlechtem Netz sollen sie nicht bei jedem Öffnen der Karte übers
 // Netz gehen. Wer Schriften oder Symbole austauscht, erhöht SHELL_CACHE - sonst
 // bleibt die alte Fassung im Cache. Die Stil-JSONs (/karte/stil-*.json) gehören
-// bewusst NICHT dazu, sie laufen wie alles Übrige network-first. Kacheln kommen
-// von fremden Ursprüngen und werden unten ohnehin nicht angefasst.
+// bewusst NICHT dazu (siehe isKartenStil). Kacheln kommen von fremden
+// Ursprüngen und werden unten ohnehin nicht angefasst.
 function isImmutableKartenDatei(url) {
   return (
     url.pathname.startsWith("/karte/maplibre-") ||
     url.pathname.startsWith("/karte/schriften/") ||
     url.pathname.startsWith("/karte/symbole/")
   );
+}
+
+// Die Stil-JSONs gehören zum Build (public/karte/, erzeugt von
+// scripts/karten-stile.mjs) und ändern sich nur mit einem neuen Build. Sie
+// werden deshalb cache-first aus dem BUILD_CACHE bedient - nur aus dem dieses
+// Builds, nicht aus dem des vorigen. Network-first ohne Zeitlimit ließ die Karte
+// bei schwachem Empfang nie entstehen (schwarze Fläche beim Ablauf), weil sie
+// erst nach dem Laden des Stils erzeugt wird.
+function isKartenStil(url) {
+  return /^\/karte\/stil-[^/]+\.json$/.test(url.pathname);
 }
 
 // API-Aufrufe an das Backend werden bewusst nicht gecacht - Schreibvorgänge
@@ -190,6 +205,24 @@ self.addEventListener("fetch", (event) => {
           return response;
         });
       }),
+    );
+    return;
+  }
+
+  if (isKartenStil(url)) {
+    event.respondWith(
+      caches
+        .open(BUILD_CACHE)
+        .then((cache) =>
+          cache.match(request).then((cached) => {
+            if (cached) return cached;
+            return fetch(request).then((response) => {
+              if (response.ok) cache.put(request, response.clone());
+              return response;
+            });
+          }),
+        )
+        .catch(() => caches.match(request).then((cached) => cached || new Response("", { status: 503, statusText: "Offline" }))),
     );
     return;
   }
