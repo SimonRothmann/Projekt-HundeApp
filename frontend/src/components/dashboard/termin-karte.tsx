@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { useSprache, useT } from "@/lib/i18n";
 import { ortsformat } from "@/lib/ortsformat";
 import { uebersetzbar } from "@/lib/i18n/sprachen";
+import { Zuklappbar } from "@/components/ui/zuklappbar";
 
 const categoryLabel: Record<GroupTrainingCategory, string> = { 0: uebersetzbar("Welpen"), 1: uebersetzbar("Junghunde"), 2: uebersetzbar("Basis") };
 
@@ -85,7 +86,7 @@ export function TerminKarte({ sessions }: { sessions: GroupTrainingSession[] }) 
           </span>
           <ChevronDown className={cn("size-4 shrink-0 transition-transform", weitereOffen && "rotate-180")} aria-hidden />
         </button>
-        {weitereOffen && weitereListe}
+        <Zuklappbar offen={weitereOffen}>{weitereListe}</Zuklappbar>
       </div>
     );
   }
@@ -165,7 +166,7 @@ export function TerminKarte({ sessions }: { sessions: GroupTrainingSession[] }) 
               {t("Weitere Termine ({n})", { n: weitere.length })}
               <ChevronDown className={cn("size-4 shrink-0 transition-transform", weitereOffen && "rotate-180")} aria-hidden />
             </button>
-            {weitereOffen && weitereListe}
+            <Zuklappbar offen={weitereOffen}>{weitereListe}</Zuklappbar>
           </div>
         )}
       </CardContent>

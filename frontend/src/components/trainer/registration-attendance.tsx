@@ -10,6 +10,7 @@ import { datumMitWochentag } from "@/lib/pruefung";
 import { heuteIso } from "@/lib/kalendertag";
 import type { AttendanceDay, GroupRegistration } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { useGeradeAn } from "@/lib/use-gerade-an";
 import { Chip } from "@/components/ui/chip";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -207,7 +208,7 @@ export function RegistrationAttendance({
                         istDa ? "border-primary bg-primary text-primary-foreground" : "border-muted-foreground",
                       )}
                     >
-                      {istDa && <Check className="size-5" strokeWidth={3} />}
+                      <AnwesenheitsHaken istDa={istDa} />
                     </span>
                     <span className="min-w-0">
                       <span className="block font-medium [overflow-wrap:anywhere]">{r.dogName}</span>
@@ -222,4 +223,10 @@ export function RegistrationAttendance({
       </CardContent>
     </Card>
   );
+}
+
+/** Eigene Komponente, weil der Haken in einer Liste steht: Ploppen nur beim Tipp, nicht beim Öffnen der Liste. */
+function AnwesenheitsHaken({ istDa }: { istDa: boolean }) {
+  const plopp = useGeradeAn(istDa);
+  return istDa ? <Check className={cn("size-5", plopp && "motion-safe:animate-abhaken")} strokeWidth={3} /> : null;
 }

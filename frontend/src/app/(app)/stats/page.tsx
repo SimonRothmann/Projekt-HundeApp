@@ -172,7 +172,7 @@ export default function StatsPage() {
           </CardContent>
         </Card>
       ) : (
-        <>
+        <div className="flex flex-col gap-6 motion-safe:animate-einblenden">
           <Card>
             <CardHeader className="flex flex-row items-center gap-2 space-y-0">
               <BarChart className="size-5 shrink-0 text-primary-text" />
@@ -279,7 +279,7 @@ export default function StatsPage() {
               </Card>
             ))}
           </div>
-        </>
+        </div>
       )}
     </div>
   );

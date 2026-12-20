@@ -13,6 +13,8 @@ import { pruefungsName } from "@/lib/pruefung";
 import { pausenZeile } from "@/lib/pausen";
 import type { AbgelaufenesZiel, ZielKartenEintrag } from "@/lib/startseite";
 import { useSprache, useT } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
+import { useGeradeAn } from "@/lib/use-gerade-an";
 import { planItemName } from "@/lib/trainingsplan";
 
 /** Wie viele offene Wochenübungen eine Zielkarte auf der Startseite zeigt, bevor „+n weitere“ kommt. */
@@ -88,6 +90,7 @@ function ZielKarte({
   const sichtbar = alleZeigen ? offen : offen.slice(0, MAX_UEBUNGEN);
   const versteckt = offen.length - sichtbar.length;
   const alles = fortschritt !== null && fortschritt.erledigt >= fortschritt.geplant;
+  const hakenPlopp = useGeradeAn(alles);
 
   return (
     <Card size="sm">
@@ -106,7 +109,7 @@ function ZielKarte({
 
         {fortschritt && (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            {alles && <Check className="size-4 shrink-0 text-erfolg-text" aria-hidden />}
+            {alles && <Check className={cn("size-4 shrink-0 text-erfolg-text", hakenPlopp && "motion-safe:animate-abhaken")} aria-hidden />}
             <span className="shrink-0">
               {t("Woche {woche} · {erledigt}/{geplant}", {
                 woche: fortschritt.woche,

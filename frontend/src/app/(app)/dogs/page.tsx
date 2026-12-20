@@ -179,7 +179,7 @@ export default function DogsPage() {
           <div className="h-20 rounded-xl bg-card motion-safe:animate-pulse" />
         </div>
       ) : dogs.length === 0 ? (
-        <Card>
+        <Card className="motion-safe:animate-einblenden">
           <CardContent className="flex flex-col items-center gap-3 py-12 text-center text-muted-foreground">
             <DogIcon className="size-10" />
             <p>{t("Leg deinen ersten Hund an.")}</p>
@@ -190,7 +190,7 @@ export default function DogsPage() {
           </CardContent>
         </Card>
       ) : (
-        <>
+        <div className="flex flex-col gap-6 motion-safe:animate-einblenden">
           {activeDogs.length > 0 ? (
             dogListe(activeDogs)
           ) : (
@@ -203,7 +203,7 @@ export default function DogsPage() {
               {dogListe(archivedDogs, true)}
             </div>
           )}
-        </>
+        </div>
       )}
     </div>
   );

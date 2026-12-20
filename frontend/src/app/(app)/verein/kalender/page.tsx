@@ -105,7 +105,7 @@ export default function VereinKalenderPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 motion-safe:animate-einblenden">
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold tracking-tight">{t("Vereinskalender")}</h1>
         <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">{verein.name}</p>

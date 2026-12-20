@@ -15,6 +15,7 @@ import {
 } from "@/lib/offline-queue";
 import { useRueckfrage } from "@/components/ui/rueckfrage";
 import { useT } from "@/lib/i18n";
+import { Zuklappbar } from "@/components/ui/zuklappbar";
 
 /**
  * Einträge der Offline-Warteschlange, die nicht von selbst hinausgehen: vom Server abgelehnt oder nach
@@ -90,7 +91,7 @@ export function OfflineEintraegeHinweis({ onErneutSenden }: { onErneutSenden: ()
           </span>
           <ChevronDown className={`size-4 shrink-0 transition-transform ${offen ? "rotate-180" : ""}`} aria-hidden />
         </button>
-        {offen && (
+        <Zuklappbar offen={offen}>
           <ul className="divide-y divide-warnung/25 border-t border-warnung/25 px-3">
             {eintraege.map((item) => (
               <li key={item.id} className="flex flex-col gap-2 py-3">
@@ -120,7 +121,7 @@ export function OfflineEintraegeHinweis({ onErneutSenden }: { onErneutSenden: ()
               </li>
             ))}
           </ul>
-        )}
+        </Zuklappbar>
       </div>
     </div>
   );

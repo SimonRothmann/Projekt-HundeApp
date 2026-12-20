@@ -22,6 +22,67 @@
   }
 }
 
+/* Dezente Bewegung (DESIGN.md "Bewegung"): immer mit motion-safe:, nur Deckkraft bzw. Maßstab, höchstens 200 ms.
+   einblenden: Inhalt erscheint nach dem Laden einmal statt hart. abhaken: das Häkchen "ploppt" beim Erscheinen. */
+@theme {
+  --animate-einblenden: einblenden 150ms ease-out;
+  --animate-abhaken: abhaken 200ms ease-out;
+  @keyframes einblenden {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes abhaken {
+    from {
+      transform: scale(0.6);
+    }
+    60% {
+      transform: scale(1.1);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+}
+
+/* Seitenwechsel über die Leiste (app/(app)/template.tsx) und die gleitende Markierung (components/nav):
+   nur diese Übergänge laufen, alle anderen Navigationen bleiben ohne Animation.
+   Der Übergang darf Tippen nicht schlucken; beim Bewegungsverzicht entfällt er ganz. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(.reiter-aus) {
+  animation: reiter-aus 100ms ease-out both;
+}
+::view-transition-new(.reiter-ein) {
+  animation: reiter-ein 150ms ease-out both;
+}
+::view-transition-group(.reiter-pille) {
+  animation-duration: 200ms;
+  animation-timing-function: ease-out;
+}
+::view-transition-group(root) {
+  animation-duration: 150ms;
+}
+@keyframes reiter-ein {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes reiter-aus {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

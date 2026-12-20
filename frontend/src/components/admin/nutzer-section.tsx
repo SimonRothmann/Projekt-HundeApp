@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ListenGruppe } from "@/components/profile/einstellungs-liste";
+import { Zuklappbar } from "@/components/ui/zuklappbar";
 
 const SEITENGROESSE = 50;
 /** Wartezeit nach dem letzten Tastendruck, bevor gesucht wird. */
@@ -323,52 +324,50 @@ function NutzerZeile({
         />
       </button>
 
-      {offen && (
-        <div className="flex flex-col gap-3 border-t px-4 py-3">
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-            <Button variant="outline" className="h-11" onClick={() => onPasswortForm(!passwortOffen)}>
-              <KeyRound className="size-4" />
-              {t("Passwort setzen")}
-            </Button>
-            <Button variant="outline" className="h-11" onClick={onLock}>
-              {user.isLockedOut ? <Unlock className="size-4" /> : <Lock className="size-4" />}
-              {user.isLockedOut ? t("Entsperren") : t("Sperren")}
-            </Button>
-            <Button variant="destructive" className="h-11" onClick={onDelete}>
-              <Trash2 className="size-4" />
-              {t("Löschen")}
-            </Button>
-          </div>
-
-          {passwortOffen && (
-            <div className="flex flex-col gap-2">
-              <Label htmlFor={`pw-${user.id}`} className="text-xs leading-snug [overflow-wrap:anywhere]">
-                {t("Neues Passwort für {email}", { email: user.email })}
-              </Label>
-              <Input
-                id={`pw-${user.id}`}
-                type="text"
-                autoComplete="off"
-                value={newPassword}
-                onChange={(e) => onPasswortAendern(e.target.value)}
-                placeholder={t("Mindestens 8 Zeichen")}
-                className="h-11"
-              />
-              <div className="flex flex-wrap gap-2">
-                <Button className="h-11 flex-1" disabled={settingPassword} onClick={onPasswortSetzen}>
-                  {settingPassword ? t("Wird gesetzt…") : t("Passwort setzen")}
-                </Button>
-                <Button variant="ghost" className="h-11" onClick={() => onPasswortForm(false)}>
-                  {t("Abbrechen")}
-                </Button>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                {t("Das Passwort wird im Klartext angezeigt, damit du es dem Nutzer sicher mitteilen kannst. Nach dem Setzen wird es nicht erneut angezeigt.")}
-              </p>
-            </div>
-          )}
+      <Zuklappbar offen={offen} className="flex flex-col gap-3 border-t px-4 py-3">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          <Button variant="outline" className="h-11" onClick={() => onPasswortForm(!passwortOffen)}>
+            <KeyRound className="size-4" />
+            {t("Passwort setzen")}
+          </Button>
+          <Button variant="outline" className="h-11" onClick={onLock}>
+            {user.isLockedOut ? <Unlock className="size-4" /> : <Lock className="size-4" />}
+            {user.isLockedOut ? t("Entsperren") : t("Sperren")}
+          </Button>
+          <Button variant="destructive" className="h-11" onClick={onDelete}>
+            <Trash2 className="size-4" />
+            {t("Löschen")}
+          </Button>
         </div>
-      )}
+
+        {passwortOffen && (
+          <div className="flex flex-col gap-2">
+            <Label htmlFor={`pw-${user.id}`} className="text-xs leading-snug [overflow-wrap:anywhere]">
+              {t("Neues Passwort für {email}", { email: user.email })}
+            </Label>
+            <Input
+              id={`pw-${user.id}`}
+              type="text"
+              autoComplete="off"
+              value={newPassword}
+              onChange={(e) => onPasswortAendern(e.target.value)}
+              placeholder={t("Mindestens 8 Zeichen")}
+              className="h-11"
+            />
+            <div className="flex flex-wrap gap-2">
+              <Button className="h-11 flex-1" disabled={settingPassword} onClick={onPasswortSetzen}>
+                {settingPassword ? t("Wird gesetzt…") : t("Passwort setzen")}
+              </Button>
+              <Button variant="ghost" className="h-11" onClick={() => onPasswortForm(false)}>
+                {t("Abbrechen")}
+              </Button>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {t("Das Passwort wird im Klartext angezeigt, damit du es dem Nutzer sicher mitteilen kannst. Nach dem Setzen wird es nicht erneut angezeigt.")}
+            </p>
+          </div>
+        )}
+      </Zuklappbar>
     </div>
   );
 }

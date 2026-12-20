@@ -1,5 +1,6 @@
 "use client";
 
+import { ViewTransition } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -49,13 +50,23 @@ export function SidebarNav() {
             <Link
               key={href}
               href={href}
+              transitionTypes={["reiter"]}
               className={cn(
-                "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-150",
+                "relative isolate flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-150",
                 isActive
-                  ? "bg-sidebar-accent text-sidebar-accent-foreground shadow-[var(--shadow-sm)] ring-1 ring-primary/15"
+                  ? "text-sidebar-accent-foreground"
                   : "text-sidebar-foreground/70 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
               )}
             >
+              {/* Die aktive Fläche gleitet beim Reiterwechsel zum neuen Reiter (hinter Symbol und Text, daher -z-10). */}
+              {isActive && (
+                <ViewTransition name="reiter-flaeche" share={{ reiter: "reiter-pille", default: "none" }} default="none">
+                  <span
+                    aria-hidden
+                    className="absolute inset-0 -z-10 rounded-lg bg-sidebar-accent shadow-[var(--shadow-sm)] ring-1 ring-primary/15"
+                  />
+                </ViewTransition>
+              )}
               <Icon className={cn("size-4", isActive && "text-primary-text")} />
               {t(label)}
               {href === profileNavItem.href && neuerungenUngelesen && (

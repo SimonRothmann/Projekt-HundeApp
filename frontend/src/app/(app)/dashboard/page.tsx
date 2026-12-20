@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Building2, ChevronRight, GraduationCap } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { api } from "@/lib/api";
+import { cn } from "@/lib/utils";
 import type {
   DashboardDaten,
   DashboardGruppeneinladung,
@@ -196,6 +197,8 @@ export default function DashboardPage() {
   const [daten, setDaten] = useState<Startdaten | null>(() =>
     zwischenstand && zwischenstand.nutzerId === nutzerId ? zwischenstand.daten : null,
   );
+  // Einblenden nur, wenn die Startseite erst nach dem Platzhalter erscheint - nicht bei Daten aus dem Speicher und nicht bei jedem Neuladen.
+  const [ladeteZuerst] = useState(daten === null);
   const [trainerZahlen, setTrainerZahlen] = useState<TrainerOpenCounts | null>(null);
   // Das (Neu-)Laden ist gescheitert: ohne Daten der Fehlerzustand mit "Erneut versuchen", mit Daten
   // bleibt der letzte Stand stehen und ein Hinweis sagt, dass er nicht aktuell ist.
@@ -457,7 +460,7 @@ export default function DashboardPage() {
           </div>
         )
       ) : erststart ? (
-        <>
+        <div className={cn("flex flex-col gap-4", ladeteZuerst && "motion-safe:animate-einblenden")}>
           {einladungen}
 
           {/* Der Erststart behält seine Reihenfolge: Ziele, Karte, Termine, Erfassen. */}
@@ -490,9 +493,9 @@ export default function DashboardPage() {
           <FeedbackKarte eintraege={daten.feedback} onChanged={neuLaden} />
           <AbgelaufeneZiele eintraege={daten.ziele.abgelaufen} onChanged={neuLaden} />
           <ZuErledigenZeile zahlen={fuerStartseite(trainerZahlen, trainerZeileAn)} />
-        </>
+        </div>
       ) : (
-        <>
+        <div className={cn("flex flex-col gap-4", ladeteZuerst && "motion-safe:animate-einblenden")}>
           {einladungen}
 
           {heuteGelegt}
@@ -536,7 +539,7 @@ export default function DashboardPage() {
               <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
             </Link>
           )}
-        </>
+        </div>
       )}
 
       {/* Sachkunde hat in der Handy-Navigation keinen anderen Platz (Sportarten

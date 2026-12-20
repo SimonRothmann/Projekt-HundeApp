@@ -67,6 +67,7 @@ import {
 import { useTastatur } from "@/lib/use-tastatur";
 import type { DogCondition, Dog, Exercise, GroupTrainingSession, MerkzettelEintrag, TrainingPlanItem, TrainingSession } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { useGeradeAn } from "@/lib/use-gerade-an";
 
 /**
  * EIN Fenster zum Eintragen jedes Trainings - von der Startseite, von der
@@ -697,7 +698,7 @@ function EintragenInhalt({
                           an ? "border-primary bg-primary text-primary-foreground" : "border-input",
                         )}
                       >
-                        <Check className={cn("size-4", !an && "opacity-0")} aria-hidden />
+                        <GemerktHaken an={an} />
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-sm [overflow-wrap:anywhere]">{eintrag.text}</span>
@@ -846,4 +847,10 @@ function EintragenInhalt({
       <EintragenFuss {...fuss} nur={wenigHoehe ? "speichern" : undefined} />
     </>
   );
+}
+
+/** Eigene Komponente, weil der Haken in einer Liste steht: Ploppen nur beim Tipp, nicht beim Öffnen des Fensters. */
+function GemerktHaken({ an }: { an: boolean }) {
+  const plopp = useGeradeAn(an);
+  return <Check className={cn("size-4", !an && "opacity-0", plopp && "motion-safe:animate-abhaken")} aria-hidden />;
 }
