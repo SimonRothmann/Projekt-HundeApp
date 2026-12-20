@@ -5,6 +5,10 @@
 #
 # Aufruf: `./scripts/promote-to-prod.sh`
 #
+# Seit 2026-12-20 NICHT benutzen: master enthält Pakete, die noch nicht nach
+# Prod sollen; prod wird per Cherry-Pick gepflegt (docs/BETRIEB.md, "Deploy per
+# GitHub Action"). Der Fast-Forward unten bricht an der Divergenz ohnehin ab.
+#
 # Voraussetzungen:
 # - master ist sauber (kein uncommitted work), origin/master ist up-to-date
 # - prod kann per Fast-Forward auf master gebracht werden (keine Divergenz -

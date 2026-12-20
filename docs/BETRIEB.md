@@ -569,19 +569,29 @@ Caddy den Upstream nicht erreicht.
 
 ## Deploy per GitHub Action
 
-Neben `ssh dogity /opt/dogity/scripts/deploy-test.sh` und
-`scripts/promote-to-prod.sh` geht ein Deploy auch ohne Entwicklungsrechner:
-Reiter **Actions → Deploy → Run workflow**, Ziel `test` oder `prod` (auch in der
-GitHub-App). Per Kommandozeile: `gh workflow run deploy.yml -f ziel=test`.
+Neben `ssh dogity /opt/dogity/scripts/deploy-test.sh` bzw.
+`ssh dogity /opt/dogity/scripts/deploy-prod.sh` geht ein Deploy auch ohne
+Entwicklungsrechner: Reiter **Actions → Deploy → Run workflow**, Ziel `test`
+oder `prod` (auch in der GitHub-App). Per Kommandozeile:
+`gh workflow run deploy.yml -f ziel=test` bzw.
+`gh workflow run deploy.yml --ref prod -f ziel=prod`.
 
-- **Test** startet sofort und ruft `deploy-test.sh` auf.
-- **Prod** wartet auf eine Freigabe: Umgebung `prod` verlangt ein „Approve“ des
+**Seit 2026-12-20 werden master und prod getrennt gepflegt.** master (= Test)
+enthält Pakete, die noch nicht nach Prod sollen (Vereinsleben, auch nicht hinter
+dem Vorschau-Schalter). Was nach Prod soll, kommt per `git cherry-pick -x` von
+master auf den Branch `prod`; `scripts/promote-to-prod.sh` (master per
+Fast-Forward nach prod) passt dazu nicht mehr und bricht an der Divergenz ab.
+
+- **Test** kommt aus master, startet sofort und ruft `deploy-test.sh` auf.
+- **Prod** kommt aus dem Branch `prod` (beim Klick den Branch `prod` wählen) und
+  wartet auf eine Freigabe: Umgebung `prod` verlangt ein „Approve“ des
   Betreibers (Mail bzw. Hinweis in der GitHub-App, „Review deployments“). Danach
-  schiebt die Action den master-Stand beim Klick auf „Run workflow“ nach `prod`
-  (nur Fast-Forward, sonst bricht sie ab) und ruft `deploy-prod.sh` auf. Die
+  ruft die Action `deploy-prod.sh` auf, das den Stand von `origin/prod` baut. Die
   Zeitregel für Prod (nicht 16–19 Uhr, nicht am Wochenende) gilt weiter.
-- Beide Umgebungen lassen nur Läufe vom Branch `master` zu; zwei Deploys laufen
-  nie gleichzeitig.
+- Test läuft nur aus `master`, Prod nur aus `prod`; ein anderer Branch deployt
+  nichts. Zwei Deploys laufen nie gleichzeitig. Dafür muss die Umgebung `prod`
+  in den Repository-Einstellungen Läufe vom Branch `prod` zulassen
+  (Environments → prod → Deployment branches).
 
 **Prod zu einem festen Zeitpunkt** gibt es nicht mehr (Workflow am 2026-11-18 entfernt): GitHub führte
 den Zeitplan oft 4–7 Stunden zu spät aus. Prod wird direkt deployt, wenn der Zeitpunkt passt.
@@ -594,7 +604,7 @@ wartet der Job bis zu 25 Minuten; ist sie rot, abgebrochen oder gar nicht da,
 scheitert er mit Meldung und es geht nichts auf die VPS. Bei Prod kommt das
 noch vor der Freigabe (Approve).
 
-- **Notfall:** `gh workflow run deploy.yml -f ziel=prod -f ci_ueberspringen=true`
+- **Notfall:** `gh workflow run deploy.yml --ref prod -f ziel=prod -f ci_ueberspringen=true`
   (oder das Häkchen im Formular) überspringt die Prüfung. Die Aktion schreibt
   eine Warnung ins Protokoll.
 - Gewartet wird nur auf dem GitHub-Runner; auf dem Server ändert sich nichts.
