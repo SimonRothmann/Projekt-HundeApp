@@ -332,12 +332,12 @@ nicht nachbauen.
   `motion-safe:`. Keine Animation um ihrer selbst willen. Regeln: höchstens
   200 ms, nur Deckkraft und Maßstab (Ausnahme: die Höhe der `Zuklappbar`),
   nie etwas, das Eingaben blockiert oder seitlich übersteht; bei
-  `prefers-reduced-motion` entfällt alles, auch die Seitenüberblendung.
+  `prefers-reduced-motion` entfällt alles.
   Bausteine: `animate-einblenden` (Inhalt erscheint einmal nach dem Laden,
-  nicht bei jedem Neuladen), `animate-abhaken` (Häkchen „ploppt“) und die
-  Überblendung des Inhalts beim Tippen auf einen Reiter - die Leisten selbst
-  wechseln sofort, ohne eigene Animation (`app/(app)/template.tsx`, Link mit `transitionTypes={["reiter"]}`;
-  Zurück-Geste und Verweise in Seiten animieren nicht).
+  nicht bei jedem Neuladen) und `animate-abhaken` (Häkchen „ploppt“).
+  Seitenwechsel über die Leiste ohne Überblendung (keine View Transitions):
+  Deren Bild des Seiteninhalts liegt während des Übergangs über der
+  durchscheinenden Leiste, die Leiste flackert.
 - **Zugänglichkeit:** WCAG AA ist Pflicht. Sichtbarer Tastaturfokus auf
   allem Bedienbaren (zentral in `globals.css`), Bedienung per Tastatur,
   Beschriftungen für Screenreader, `aria-busy` beim Laden.
