@@ -12,8 +12,13 @@ import { useLayoutEffect } from "react";
  * Nur im Speicher des Tabs - nach einem Neuladen beginnt jeder Reiter oben.
  */
 
-/** Wie lange nach dem Wechsel auf eine ausreichend hohe Seite gewartet wird (Daten kommen nach). */
-const FRIST_MS = 600;
+/**
+ * Wie lange nach dem Wechsel auf eine ausreichend hohe Seite gewartet wird (Daten kommen nach). Die
+ * Hundeseite erreicht ihre volle Höhe auf test erst nach rund 1 s (frische Daten); 600 ms reichten nicht.
+ */
+const FRIST_MS = 2000;
+/** Wer in der Zwischenzeit selbst scrollt oder tippt, hat Vorrang - dann springt nichts mehr. */
+const EINGABEN = ["touchstart", "wheel", "keydown", "pointerdown"] as const;
 
 const gemerkt = new Map<string, number>();
 let ausstehend: string | null = null;
@@ -82,14 +87,21 @@ export function useReiterScroll(pathname: string) {
     const ziel = gemerkt.get(href) ?? 0;
     window.scrollTo(0, ziel);
     if (ziel === 0) return;
-    const meiner = lauf;
+    const meiner = ++lauf;
     const start = performance.now();
+    const abbrechen = () => lauf++;
+    const optionen = { passive: true, capture: true } as const;
+    for (const t of EINGABEN) window.addEventListener(t, abbrechen, optionen);
+    const aufraeumen = () => {
+      for (const t of EINGABEN) window.removeEventListener(t, abbrechen, optionen);
+    };
     const schritt = () => {
-      if (meiner !== lauf) return; // inzwischen wurde wieder ein Reiter getippt
+      // Inzwischen wieder ein Reiter getippt oder selbst gescrollt: nicht mehr eingreifen.
+      if (meiner !== lauf) return aufraeumen();
       const reicht = kannScrollen(document.documentElement.scrollHeight, window.innerHeight, ziel);
       if (reicht || performance.now() - start > FRIST_MS) {
         window.scrollTo(0, ziel);
-        return;
+        return aufraeumen();
       }
       requestAnimationFrame(schritt);
     };
