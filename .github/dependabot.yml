@@ -63,6 +63,16 @@ updates:
       # vor. Bewusst verschoben, nicht vergessen: steht in TODO.md.
       - dependency-name: Swashbuckle.AspNetCore
         update-types: [version-update:semver-major]
+      # Beide folgen der .NET-Hauptversion. Einzeln angehoben passen sie nicht
+      # zum Rest (net10.0, EF Core 10, Images 10.0); der Wechsel auf eine neue
+      # .NET-Version geht als ein Schritt mit TargetFramework, allen 10.0.*-
+      # Paketen und den Images. Angekündigt wird er weiter vom docker-
+      # Ökosystem unten (PR #19/#20 zu .NET 11 am 2026-12-20 geschlossen:
+      # das Projekt bleibt auf .NET 10, LTS mit Support bis 10.11.2028).
+      - dependency-name: dotnet-ef
+        update-types: [version-update:semver-major]
+      - dependency-name: System.Security.Cryptography.Pkcs
+        update-types: [version-update:semver-major]
 
   # Die Basis-Images. Genau dieses Ökosystem hätte den .NET-Wechsel von selbst
   # gemeldet: sdk:9.0 -> sdk:10.0 wäre als Update aufgeschlagen, statt dass
