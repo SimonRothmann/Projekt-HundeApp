@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
-import { clearCachedData, getCachedData, setCachedData } from "@/lib/read-cache";
+import { clearCachedData, getCachedData, getCachedDataSync, setCachedData } from "@/lib/read-cache";
 import { useT } from "@/lib/i18n";
 import { heuteIso } from "@/lib/kalendertag";
 import type { Dog, DogOwner, Goal, Sport, TrainingSession } from "@/lib/types";
@@ -46,13 +46,18 @@ type DogPageCache = {
  */
 export function useDogPage(id: string, eintragId: string | null) {
   const t = useT();
-  const [dog, setDog] = useState<Dog | null>(null);
-  const [sessions, setSessions] = useState<TrainingSession[] | null>(null);
-  const [sports, setSports] = useState<Sport[]>([]);
-  const [goals, setGoals] = useState<Goal[] | null>(null);
-  const [isOwner, setIsOwner] = useState(true);
-  const [owners, setOwners] = useState<DogOwner[]>([]);
-  const [myDogs, setMyDogs] = useState<Dog[]>([]);
+  // Der zuletzt gesehene Stand aus dem Speicher des Tabs: Wer über die Leiste zurückkehrt, sieht im ersten Bild
+  // schon die Hundeseite statt des Platzhalters. Die Werte folgen applyPageData unten.
+  const [start] = useState(() => getCachedDataSync<DogPageCache>(`dog-page-${id}`));
+  // Einblenden nur, wenn die Seite erst nach dem Platzhalter erscheint (nicht bei Daten aus dem Speicher).
+  const [ladeteZuerst] = useState(start === null);
+  const [dog, setDog] = useState<Dog | null>(start?.dog ?? null);
+  const [sessions, setSessions] = useState<TrainingSession[] | null>(start?.sessions ?? null);
+  const [sports, setSports] = useState<Sport[]>(start?.sports ?? []);
+  const [goals, setGoals] = useState<Goal[] | null>(start?.goals ?? null);
+  const [isOwner, setIsOwner] = useState(start ? start.myDogIds.includes(id) : true);
+  const [owners, setOwners] = useState<DogOwner[]>(start?.owners ?? []);
+  const [myDogs, setMyDogs] = useState<Dog[]>(start?.myDogs ?? []);
   // Der Server kennt den Hund (für mich) nicht: gelöscht, Mitbesitz beendet,
   // Betreuung vorbei - oder die Seite einer anderen Person aus dem
   // Browserverlauf.
@@ -184,6 +189,7 @@ export function useDogPage(id: string, eintragId: string | null) {
     showAllHistory,
     dogSportIds,
     frischGeladen,
+    ladeteZuerst,
     loadAll,
     loadOlderSessions,
   };

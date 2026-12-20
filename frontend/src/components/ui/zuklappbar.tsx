@@ -32,7 +32,7 @@ export function Zuklappbar({
     <div
       id={id}
       className={cn(
-        "grid motion-safe:transition-[grid-template-rows] motion-safe:duration-200 motion-safe:ease-out",
+        "grid motion-safe:transition-[grid-template-rows] motion-safe:duration-200 motion-safe:ease-raus",
         offen ? "grid-rows-[1fr] motion-safe:animate-aufklappen" : "grid-rows-[0fr]",
       )}
     >

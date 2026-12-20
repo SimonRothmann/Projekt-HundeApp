@@ -142,7 +142,7 @@ export default function VereinPage() {
 
   if (weg || !freigegeben || (vereine === null && !ladefehler)) {
     return (
-      <div aria-busy="true" className="flex flex-col gap-4">
+      <div aria-busy="true" className="platzhalter-verzoegert flex flex-col gap-4">
         <span className="sr-only">{t("Lädt…")}</span>
         <div className="h-8 w-40 rounded-md bg-card motion-safe:animate-pulse" />
         <div className="h-32 rounded-xl bg-card motion-safe:animate-pulse" />

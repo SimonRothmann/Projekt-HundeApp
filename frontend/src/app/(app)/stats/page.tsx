@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { api, ApiError } from "@/lib/api";
-import { getCachedData, setCachedData } from "@/lib/read-cache";
+import { getCachedData, getCachedDataSync, setCachedData } from "@/lib/read-cache";
 import type { DashboardStats, DogExerciseStat } from "@/lib/types";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
@@ -89,7 +89,9 @@ function DogExercises({ dogId }: { dogId: string }) {
 export default function StatsPage() {
   const t = useT();
   const sprache = useSprache();
-  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [stats, setStats] = useState<DashboardStats | null>(() => getCachedDataSync<DashboardStats>("stats-dashboard"));
+  // Einblenden nur, wenn die Seite erst nach dem Platzhalter erscheint - nicht bei Daten aus dem Speicher.
+  const [ladeteZuerst] = useState(stats === null);
   // #hund-{id} (Link von der Hundeseite): Karte des Hundes mit aufgeklappten Übungen.
   const [sprungHund] = useState<string | null>(() =>
     typeof window === "undefined" ? null : (/^#hund-(.+)$/.exec(window.location.hash)?.[1] ?? null),
@@ -147,7 +149,7 @@ export default function StatsPage() {
       </div>
 
       {stats === null ? (
-        <div aria-busy="true" className="flex flex-col gap-4">
+        <div aria-busy="true" className="platzhalter-verzoegert flex flex-col gap-4">
           <span className="sr-only">{t("Lädt…")}</span>
           <div className="h-48 rounded-xl bg-card motion-safe:animate-pulse" />
           <div className="h-56 rounded-xl bg-card motion-safe:animate-pulse" />
@@ -172,7 +174,7 @@ export default function StatsPage() {
           </CardContent>
         </Card>
       ) : (
-        <div className="flex flex-col gap-6 motion-safe:animate-einblenden">
+        <div className={cn("flex flex-col gap-6", ladeteZuerst && "motion-safe:animate-einblenden")}>
           <Card>
             <CardHeader className="flex flex-row items-center gap-2 space-y-0">
               <BarChart className="size-5 shrink-0 text-primary-text" />

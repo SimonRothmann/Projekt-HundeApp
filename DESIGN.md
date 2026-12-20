@@ -327,17 +327,27 @@ nicht nachbauen.
 - **Symbole:** nur Lucide, 16 px in Text und Knöpfen (`size-4`), 14 px in
   Nebenzeilen (`size-3.5`). Reine Symbolknöpfe brauchen ein `aria-label`.
   Dekorative Symbole bekommen `aria-hidden`.
-- **Bewegung:** dezent. Farbwechsel blenden 200 ms über, Aufklappen
-  (`animate-aufklappen`) 200 ms. Ladeflächen pulsieren nur mit
-  `motion-safe:`. Keine Animation um ihrer selbst willen. Regeln: höchstens
-  200 ms, nur Deckkraft und Maßstab (Ausnahme: die Höhe der `Zuklappbar`),
-  nie etwas, das Eingaben blockiert oder seitlich übersteht; bei
-  `prefers-reduced-motion` entfällt alles.
-  Bausteine: `animate-einblenden` (Inhalt erscheint einmal nach dem Laden,
-  nicht bei jedem Neuladen) und `animate-abhaken` (Häkchen „ploppt“).
-  Seitenwechsel über die Leiste ohne Überblendung (keine View Transitions):
-  Deren Bild des Seiteninhalts liegt während des Übergangs über der
-  durchscheinenden Leiste, die Leiste flackert.
+- **Bewegung:** dezent. Bewegt werden nur Deckkraft und Maßstab/Verschiebung
+  (`transform`, `opacity`); Ausnahme: die Höhe der `Zuklappbar`. Farbwechsel
+  (Hover) blenden kurz über, Ladeflächen pulsieren nur mit `motion-safe:`. Höchstens 200 ms, nie
+  etwas, das Eingaben blockiert oder seitlich übersteht; bei
+  `prefers-reduced-motion` entfällt alles. Keine Animation um ihrer selbst willen.
+  - Eintritt mit `ease-raus` (`cubic-bezier(0.2, 0, 0, 1)`), Austritt 50-100 ms
+    kürzer und beschleunigend (`ease-in`): Sheet 200/150 ms, Overlay 150/100 ms,
+    Popover 150/100 ms, Aufklappen 200 ms.
+  - Druckrückmeldung: 75 ms hinein, 150 ms zurück (`active:duration-75`).
+  - Platzhalter erscheinen erst nach 150 ms (`platzhalter-verzoegert`); antwortet
+    der Server schneller, blitzt nichts auf. Das ist keine Bewegung und gilt auch
+    bei reduzierter Bewegung.
+  - Bausteine: `animate-einblenden` (Inhalt erscheint einmal nach dem Laden,
+    nur wenn die Seite erst nach dem Platzhalter kommt - nicht bei Daten aus dem
+    Speicher) und `animate-abhaken` (Häkchen „ploppt“).
+  - Reiterwechsel bleibt sofort, wie bei iOS: Der angetippte Reiter leuchtet beim
+    Tippen auf (ohne Farbüberblendung), Reiter zeigen im ersten Bild ihren
+    letzten Stand (`getCachedDataSync`) und behalten ihre Scrollposition
+    (`lib/reiter-scroll.ts`). Keine Seitenüberblendung (keine View Transitions):
+    Deren Bild des Seiteninhalts liegt während des Übergangs über der
+    durchscheinenden Leiste, die Leiste flackert.
 - **Zugänglichkeit:** WCAG AA ist Pflicht. Sichtbarer Tastaturfokus auf
   allem Bedienbaren (zentral in `globals.css`), Bedienung per Tastatur,
   Beschriftungen für Screenreader, `aria-busy` beim Laden.

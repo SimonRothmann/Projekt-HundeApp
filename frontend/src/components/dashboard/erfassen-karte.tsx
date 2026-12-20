@@ -149,7 +149,7 @@ function Zeile({
       type="button"
       onClick={onWaehle}
       aria-haspopup="dialog"
-      className={`group flex min-h-11 w-full min-w-0 items-center gap-3 text-left ${ABSTAND}`}
+      className={`group flex min-h-11 w-full min-w-0 items-center gap-3 text-left transition-transform duration-150 active:scale-[0.98] active:duration-75 ${ABSTAND}`}
     >
       <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary-text ring-1 ring-primary/20">
         <Icon className="size-5" />

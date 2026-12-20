@@ -3,7 +3,7 @@
 // beim Aufruf verwenden.
 import "fake-indexeddb/auto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getCachedData, leseCacheLeeren, setCachedData } from "@/lib/read-cache";
+import { clearCachedData, getCachedData, getCachedDataSync, leseCacheLeeren, setCachedData } from "@/lib/read-cache";
 import {
   MAX_VERSUCHE,
   abstandNachVersuch,
@@ -60,6 +60,34 @@ describe("read-cache", () => {
     expect(await getCachedData("dogs-list")).toBeNull();
     expect(await getCachedData("dog-page-1")).toBeNull();
     expect(await getCachedData("stats-dashboard")).toBeNull();
+  });
+
+  it("Spiegel: Schreiben füllt ihn sofort, Lesen aus IndexedDB ebenso, Verwerfen löscht den Eintrag", async () => {
+    expect(getCachedDataSync("spiegel-k")).toBeNull();
+    const schreiben = setCachedData("spiegel-k", { a: 1 });
+    expect(getCachedDataSync("spiegel-k")).toEqual({ a: 1 });
+    await schreiben;
+    await clearCachedData("spiegel-k");
+    expect(getCachedDataSync("spiegel-k")).toBeNull();
+  });
+
+  it("Spiegel: leseCacheLeeren leert ihn vollständig und sofort", async () => {
+    await setCachedData("dogs-list", [{ id: "1" }]);
+    await setCachedData("dog-page-1", { dog: 1 });
+    expect(getCachedDataSync("dogs-list")).not.toBeNull();
+
+    const leeren = leseCacheLeeren();
+    expect(getCachedDataSync("dogs-list")).toBeNull();
+    expect(getCachedDataSync("dog-page-1")).toBeNull();
+    await leeren;
+  });
+
+  it("Spiegel: ein vor dem Leeren gestartetes Lesen füllt ihn danach nicht wieder", async () => {
+    await setCachedData("alt", "x");
+    const lesen = getCachedData("alt");
+    await leseCacheLeeren();
+    await lesen;
+    expect(getCachedDataSync("alt")).toBeNull();
   });
 });
 

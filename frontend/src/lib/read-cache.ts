@@ -32,7 +32,22 @@ const openDb = sharedDb(DB_NAME, DB_VERSION, (db) => {
   db.createObjectStore(STORE_NAME, { keyPath: "key" });
 });
 
+/**
+ * Synchroner Spiegel des Caches im Speicher des Tabs (2026-12-20): Wer über die Leiste auf einen
+ * Reiter zurückwechselt, soll im ersten Bild schon seine Daten sehen - IndexedDB antwortet immer
+ * erst asynchron. Nur Lesen/Schreiben dieses Moduls füllen ihn; `leseCacheLeeren` leert ihn mit.
+ * `generation` verhindert, dass ein vor dem Leeren gestartetes Lesen den Spiegel danach wieder füllt.
+ */
+const spiegel = new Map<string, unknown>();
+let generation = 0;
+
+/** Der zuletzt gesehene Stand ohne Warten - null, wenn dieser Tab ihn noch nicht gelesen oder geschrieben hat. */
+export function getCachedDataSync<T>(key: string): T | null {
+  return (spiegel.get(key) as T | undefined) ?? null;
+}
+
 export async function getCachedData<T>(key: string): Promise<T | null> {
+  const gen = generation;
   try {
     const db = await openDb();
     return new Promise((resolve) => {
@@ -40,6 +55,7 @@ export async function getCachedData<T>(key: string): Promise<T | null> {
       const req = tx.objectStore(STORE_NAME).get(key);
       req.onsuccess = () => {
         const entry = req.result as CacheEntry<T> | undefined;
+        if (entry && gen === generation) spiegel.set(key, entry.data);
         resolve(entry?.data ?? null);
       };
       req.onerror = () => resolve(null);
@@ -51,6 +67,7 @@ export async function getCachedData<T>(key: string): Promise<T | null> {
 
 /** Wie `getCachedData`, aber mit dem Zeitpunkt des Schreibens - für den Vergleich zweier Quellen. */
 export async function getCachedEntry<T>(key: string): Promise<{ data: T; cachedAt: number } | null> {
+  const gen = generation;
   try {
     const db = await openDb();
     return new Promise((resolve) => {
@@ -58,6 +75,7 @@ export async function getCachedEntry<T>(key: string): Promise<{ data: T; cachedA
       const req = tx.objectStore(STORE_NAME).get(key);
       req.onsuccess = () => {
         const entry = req.result as CacheEntry<T> | undefined;
+        if (entry && gen === generation) spiegel.set(key, entry.data);
         resolve(entry ? { data: entry.data, cachedAt: entry.cachedAt } : null);
       };
       req.onerror = () => resolve(null);
@@ -73,6 +91,7 @@ export async function getCachedEntry<T>(key: string): Promise<{ data: T; cachedA
  * Schlüssel bleibt gleich, der Inhalt darunter nicht.
  */
 export async function clearCachedData(key: string): Promise<void> {
+  spiegel.delete(key);
   try {
     const db = await openDb();
     await new Promise<void>((resolve, reject) => {
@@ -97,6 +116,9 @@ export async function clearCachedData(key: string): Promise<void> {
  * Hundeseite einen Fehler verschweigt, sobald etwas im Speicher liegt.
  */
 export async function leseCacheLeeren(): Promise<void> {
+  // Zuerst und synchron: Der Spiegel darf auch dann nichts Fremdes behalten, wenn IndexedDB scheitert.
+  spiegel.clear();
+  generation++;
   try {
     const db = await openDb();
     await new Promise<void>((resolve, reject) => {
@@ -111,6 +133,7 @@ export async function leseCacheLeeren(): Promise<void> {
 }
 
 export async function setCachedData<T>(key: string, data: T): Promise<void> {
+  spiegel.set(key, data);
   try {
     const db = await openDb();
     await new Promise<void>((resolve, reject) => {

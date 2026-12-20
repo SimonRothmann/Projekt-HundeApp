@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
-import { getCachedData, setCachedData } from "@/lib/read-cache";
+import { getCachedData, getCachedDataSync, setCachedData } from "@/lib/read-cache";
 import { MODULE, type Dog } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -31,10 +31,18 @@ import { useSprache, useT } from "@/lib/i18n";
  * erreichbar über das ⋯-Fenster der Hundeseite.
  */
 export default function DogsPage() {
-  const [dogs, setDogs] = useState<Dog[] | null>(null);
+  // Aus dem Speicher des Tabs: Wer über die Leiste zurückkehrt, wird im ersten Bild schon weitergeleitet.
+  const [dogs, setDogs] = useState<Dog[] | null>(() => getCachedDataSync<Dog[]>("dogs-list"));
+  // Einblenden nur, wenn die Liste erst nach dem Platzhalter erscheint - nicht bei Daten aus dem Speicher.
+  const [ladeteZuerst] = useState(dogs === null);
   // null = noch nicht bekannt. window statt useSearchParams: Die Seite wird vorab gebaut, und für
-  // den einen Parameter braucht es keine Suspense-Grenze.
-  const [liste, setListe] = useState<boolean | null>(null);
+  // den einen Parameter braucht es keine Suspense-Grenze. Mit Daten aus dem Speicher (dann ist es ein
+  // Reiterwechsel, kein erster Aufruf) steht der Wert schon beim ersten Rendern fest.
+  const [liste, setListe] = useState<boolean | null>(() =>
+    dogs !== null && typeof window !== "undefined"
+      ? hundVorbelegung(window.location.search) !== null || new URLSearchParams(window.location.search).has("liste")
+      : null,
+  );
   // Offline ohne zwischengespeicherte Hundeseite: dann ist die Liste das Bessere.
   const [bleibt, setBleibt] = useState(false);
   const [neuerHundOffen, setNeuerHundOffen] = useState(false);
@@ -173,13 +181,13 @@ export default function DogsPage() {
       />
 
       {entscheidet || dogs === null ? (
-        <div aria-busy="true" className="flex flex-col gap-3">
+        <div aria-busy="true" className="platzhalter-verzoegert flex flex-col gap-3">
           <span className="sr-only">{t("Lädt…")}</span>
           <div className="h-20 rounded-xl bg-card motion-safe:animate-pulse" />
           <div className="h-20 rounded-xl bg-card motion-safe:animate-pulse" />
         </div>
       ) : dogs.length === 0 ? (
-        <Card className="motion-safe:animate-einblenden">
+        <Card className={cn(ladeteZuerst && "motion-safe:animate-einblenden")}>
           <CardContent className="flex flex-col items-center gap-3 py-12 text-center text-muted-foreground">
             <DogIcon className="size-10" />
             <p>{t("Leg deinen ersten Hund an.")}</p>
@@ -190,7 +198,7 @@ export default function DogsPage() {
           </CardContent>
         </Card>
       ) : (
-        <div className="flex flex-col gap-6 motion-safe:animate-einblenden">
+        <div className={cn("flex flex-col gap-6", ladeteZuerst && "motion-safe:animate-einblenden")}>
           {activeDogs.length > 0 ? (
             dogListe(activeDogs)
           ) : (
