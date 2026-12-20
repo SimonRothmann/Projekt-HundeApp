@@ -45,7 +45,7 @@
   }
 }
 
-/* Seitenwechsel über die Leiste (app/(app)/template.tsx) und die gleitende Markierung (components/nav):
+/* Seitenwechsel über die Leiste (app/(app)/template.tsx, Link mit transitionTypes in components/nav):
    nur diese Übergänge laufen, alle anderen Navigationen bleiben ohne Animation.
    Der Übergang darf Tippen nicht schlucken; beim Bewegungsverzicht entfällt er ganz. */
 ::view-transition {
@@ -57,12 +57,10 @@
 ::view-transition-new(.reiter-ein) {
   animation: reiter-ein 150ms ease-out both;
 }
-::view-transition-group(.reiter-pille) {
-  animation-duration: 200ms;
-  animation-timing-function: ease-out;
-}
-::view-transition-group(root) {
-  animation-duration: 150ms;
+/* Alles außer dem Seiteninhalt (Kopfleiste, Leiste) wechselt sofort, ohne Überblendung. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
 }
 @keyframes reiter-ein {
   from {

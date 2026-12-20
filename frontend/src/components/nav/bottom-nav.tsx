@@ -1,6 +1,5 @@
 "use client";
 
-import { ViewTransition } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -118,17 +117,11 @@ export function BottomNav() {
                     // max-w statt fester Breite: w-14 sind 56 px und damit
                     // breiter als ein Feld bei sieben Einträgen (53 px) - die
                     // Pille ragte damit selbst über die Spalte hinaus.
-                    "relative flex h-8 w-full items-center justify-center rounded-full",
+                    "flex h-8 w-full items-center justify-center rounded-full transition-colors",
                     PILL_WIDTH_CLASS(navItems.length),
+                    isActive && "bg-primary/12",
                   )}
                 >
-                  {/* Eigene Fläche statt Hintergrund am Feld: Sie gleitet beim Reiterwechsel zum neuen Reiter,
-                      Symbol und Beschriftung bleiben liegen. */}
-                  {isActive && (
-                    <ViewTransition name="reiter-pille" share={{ reiter: "reiter-pille", default: "none" }} default="none">
-                      <span aria-hidden className="absolute inset-0 rounded-full bg-primary/12" />
-                    </ViewTransition>
-                  )}
                   <span className="relative">
                     <Icon className={ICON_SIZE_CLASS(navItems.length)} />
                     {href === profileNavItem.href && neuerungenUngelesen && (
