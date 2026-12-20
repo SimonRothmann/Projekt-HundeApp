@@ -54,9 +54,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <OfflineSyncListener />
         <WartungsBanner umgebung="relative z-10 px-4 pt-3 md:px-8 print:hidden" />
         <GastBanner umgebung="relative z-10 px-4 pt-3 md:px-8 print:hidden" />
-        {/* pb-28 (mobil) hält den Inhalt frei von der fixierten BottomNav
-            (~64px) inkl. iOS-Safe-Area; Desktop nutzt md:pb-8 (keine BottomNav). */}
-        <main className="relative z-10 flex-1 px-4 py-6 pb-28 md:px-8 md:pb-8 print:p-0">
+        {/* pb (mobil) hält den Inhalt frei von der fixierten BottomNav (~64px)
+            plus iOS-Safe-Area; Desktop nutzt md:pb-8 (keine BottomNav). */}
+        <main className="relative z-10 flex-1 px-4 py-6 pb-[calc(7rem+env(safe-area-inset-bottom))] md:px-8 md:pb-8 print:p-0">
           {/* Suspense-Grenze, weil SubpageBackButton useSearchParams liest
               (?from=): ohne sie fiele der gesamte Client-Baum darüber aus dem
               Prerendering - so empfiehlt es die Next-Dokumentation. Kein
