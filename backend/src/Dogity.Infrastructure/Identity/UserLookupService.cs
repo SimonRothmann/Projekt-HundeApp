@@ -33,6 +33,9 @@ public class UserLookupService(UserManager<ApplicationUser> userManager, Applica
     public async Task<IReadOnlyList<Guid>> ListUserIdsCreatedSinceAsync(DateTimeOffset since, CancellationToken ct = default) =>
         await userManager.Users.Where(u => u.GuestUntil == null && u.CreatedAt >= since).Select(u => u.Id).ToListAsync(ct);
 
+    public async Task<IReadOnlyDictionary<Guid, DateTimeOffset>> ListUserCreatedAtSinceAsync(DateTimeOffset since, CancellationToken ct = default) =>
+        await userManager.Users.Where(u => u.GuestUntil == null && u.CreatedAt >= since).Select(u => new { u.Id, u.CreatedAt }).ToDictionaryAsync(u => u.Id, u => u.CreatedAt, ct);
+
     public async Task<IReadOnlyList<Guid>> ListAllUserIdsAsync(CancellationToken ct = default) =>
         await userManager.Users.Select(u => u.Id).ToListAsync(ct);
 

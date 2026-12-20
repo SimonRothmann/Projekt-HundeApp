@@ -50,7 +50,7 @@ export function NutzungAktivitaetSection({ activity }: { activity: AdminUsageAct
             <Balkenzeile label={t("Aktiv, letzte 90 Tage")} wert={activity.activeLast90Days} bezug={gesamt} zusatz={bezugText} hauptzeile />
           </ul>
           <p className="mt-2 text-xs text-muted-foreground">
-            {t("Aktiv heißt: in dem Zeitraum mindestens etwas angelegt (Training, Fährte, Ziel, Lernantwort, Termin ...). Push einschalten zählt nicht.")}
+            {t("Aktiv heißt: in dem Zeitraum mindestens etwas angelegt (Training, Fährte, Ziel, Lernantwort, Termin ...). Push einschalten zählt nicht. Gastzugänge und Admin-Konten zählen nicht mit.")}
           </p>
         </div>
 

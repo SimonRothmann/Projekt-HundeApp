@@ -183,7 +183,7 @@ public class RefreshTokenServiceTests
     }
 
     [Fact]
-    public async Task CountAccountsWithTokenSince_ZaehltVerschiedeneBestehendeKontenImZeitraum()
+    public async Task ListAccountsWithTokenSince_ListetNurVerschiedeneBestehendeKontenImZeitraum()
     {
         var service = MakeService(out var db);
         var oft = await LegeKontoAnAsync(db);
@@ -200,9 +200,9 @@ public class RefreshTokenServiceTests
             token.CreatedAt = DateTimeOffset.UtcNow.AddDays(-40);
         await db.SaveChangesAsync();
 
-        Assert.Equal(2, await service.CountAccountsWithTokenSinceAsync(DateTimeOffset.UtcNow.AddDays(-30)));
-        Assert.Equal(3, await service.CountAccountsWithTokenSinceAsync(DateTimeOffset.UtcNow.AddDays(-60)));
-        Assert.Equal(0, await service.CountAccountsWithTokenSinceAsync(DateTimeOffset.UtcNow.AddDays(1)));
+        Assert.Equal(2, (await service.ListAccountsWithTokenSinceAsync(DateTimeOffset.UtcNow.AddDays(-30))).Count);
+        Assert.Equal(3, (await service.ListAccountsWithTokenSinceAsync(DateTimeOffset.UtcNow.AddDays(-60))).Count);
+        Assert.Empty(await service.ListAccountsWithTokenSinceAsync(DateTimeOffset.UtcNow.AddDays(1)));
     }
 
     // --- Tolerante Rotation: verlorene Antwort, Fenster, Protokoll ---

@@ -902,6 +902,29 @@ export type AdminUsage = {
   retention: AdminRetention;
   timing: AdminUsageTiming;
   sports: AdminSportUsage[];
+  activeDays: AdminActiveDays;
+  /** Die letzten 6 Kalendermonate (deutsche Zeit), der älteste zuerst. */
+  cohorts: AdminCohort[];
+};
+
+/** Konten nach der Zahl der Tage mit einem Eintrag in den letzten 30 Tagen; die Gruppen ergeben zusammen totalAccounts. */
+export type AdminActiveDays = {
+  none: number;
+  oneDay: number;
+  twoToThreeDays: number;
+  fourOrMoreDays: number;
+};
+
+/** Konten eines Anmeldemonats; neverCreated + oneDayOnly + cameBack = accounts. */
+export type AdminCohort = {
+  /** Erster Tag des Monats (ISO). */
+  month: string;
+  accounts: number;
+  neverCreated: number;
+  oneDayOnly: number;
+  cameBack: number;
+  /** Davon in den letzten 30 Tagen an mindestens 2 Tagen aktiv. */
+  regularLast30Days: number;
 };
 
 export type AdminUsageActivity = {

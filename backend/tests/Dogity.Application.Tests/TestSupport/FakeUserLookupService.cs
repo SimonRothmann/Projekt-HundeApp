@@ -31,6 +31,10 @@ public class FakeUserLookupService : IUserLookupService
     public Task<IReadOnlyList<Guid>> ListUserIdsCreatedSinceAsync(DateTimeOffset since, CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<Guid>>(_users.Keys.Where(id => !Gaeste.Contains(id) && _createdAt[id] >= since).ToList());
 
+    public Task<IReadOnlyDictionary<Guid, DateTimeOffset>> ListUserCreatedAtSinceAsync(DateTimeOffset since, CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyDictionary<Guid, DateTimeOffset>>(
+            _users.Keys.Where(id => !Gaeste.Contains(id) && _createdAt[id] >= since).ToDictionary(id => id, id => _createdAt[id]));
+
     /// <summary>Setzen, um den Ausfall der Konto-Liste nachzustellen.</summary>
     public bool AuflistenSchlaegtFehl { get; set; }
 

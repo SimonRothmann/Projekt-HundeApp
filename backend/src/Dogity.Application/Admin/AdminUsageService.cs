@@ -19,10 +19,15 @@ namespace Dogity.Application.Admin;
 /// Hund, Zeitpunkt) abbildet. Je Funktion laufen zwei Abfragen: eine
 /// zusammenfassende über ALLE Zeiten (SQL: GroupBy/Max - "Konten jemals" und
 /// "zuletzt genutzt") und eine für die letzten 90 Tage, die die Zeitstempel
-/// holt. Alles Zeitliche (30 Tage, Kalenderwochen, Wochentag, Stunde) rechnet
-/// danach im Speicher: Die Menge ist klein (90 Tage), und die Berliner Zeit
+/// holt - und zwar ab dem früheren von 90 Tagen und dem Beginn des ältesten
+/// Anmeldemonats der Kohorten (6 Monate), damit "seit Anlage" vollständig ist;
+/// die 90-Tage-Auswertungen filtern danach selbst. Alles Zeitliche (30 Tage,
+/// Kalenderwochen, Wochentag, Stunde) rechnet danach im Speicher: Die Menge ist
+/// klein (höchstens rund 6 Monate), und die Berliner Zeit
 /// lässt sich so für InMemory und Postgres gleich ausdrücken - eine
 /// Zeitzonen-Umrechnung in der Abfrage verhält sich je Datenbank anders.
+///
+/// Ohne Gastzugänge und ohne Admin-Konten (das Betreiberkonto verzerrt die Zahlen).
 ///
 /// Konten, die es nicht mehr gibt (Altlast aus der Zeit vor der vollständigen
 /// Kontolöschung), zählen nicht: Zugeordnet wird nur zu Konten aus
@@ -36,6 +41,10 @@ public class AdminUsageService(
     TimeProvider timeProvider) : IAdminUsageService
 {
     private const int Wochen = 12;
+    private const int Monate = 6;
+
+    // Wie in ClubRegistrationService: ListUserIdsInRoleAsync verlangt den Namen als Text.
+    private const string AdminRoleName = "ADMIN";
 
     /// <summary>
     /// Ein Eintrag einer Funktion: Wem er gehört, steht entweder direkt im
@@ -54,7 +63,7 @@ public class AdminUsageService(
     /// <param name="Wann">Fließt in "Wann wird eingetragen" ein.</param>
     private sealed record Funktion(string Key, IQueryable<Zeile> Zeilen, bool ZaehltAlsAktiv = true, bool NurKonten = false, bool Wann = false);
 
-    /// <summary>Ein Eintrag der letzten 90 Tage, schon den (noch vorhandenen) Konten zugeordnet.</summary>
+    /// <summary>Ein Eintrag der geladenen Zeit (mindestens 90 Tage), schon den (noch vorhandenen) Konten zugeordnet.</summary>
     private sealed record Eintrag(DateTimeOffset At, Guid[] Konten);
 
     /// <summary>
@@ -216,9 +225,16 @@ public class AdminUsageService(
         var seit30 = jetzt.AddDays(-30);
         var seit90 = jetzt.AddDays(-90);
 
-        // Ohne Gastzugänge: Alles ist über die Konten zugeordnet - was Gästen gehört, fällt dabei heraus.
-        var gaeste = (await userLookup.ListGuestUserIdsAsync(ct)).ToHashSet();
-        var konten = (await userLookup.ListAllUserIdsAsync(ct)).Where(id => !gaeste.Contains(id)).ToHashSet();
+        var heute = Vereinszeit.Tag(jetzt);
+        var ersterMonat = new DateOnly(heute.Year, heute.Month, 1).AddMonths(-(Monate - 1));
+        var seitKohorten = Vereinszeit.TagesBeginn(ersterMonat);
+        var seitGeladen = seitKohorten < seit90 ? seitKohorten : seit90;
+
+        // Ohne Gastzugänge und Admin-Konten: Alles ist über die Konten zugeordnet - was ihnen gehört, fällt dabei heraus.
+        var ausgenommen = (await userLookup.ListGuestUserIdsAsync(ct))
+            .Concat(await userLookup.ListUserIdsInRoleAsync(AdminRoleName, ct))
+            .ToHashSet();
+        var konten = (await userLookup.ListAllUserIdsAsync(ct)).Where(id => !ausgenommen.Contains(id)).ToHashSet();
         var neu = (await userLookup.ListUserIdsCreatedSinceAsync(seit30, ct)).ToHashSet();
         var besitzer = (await db.DogOwners.Select(o => new { o.DogId, o.UserId }).ToListAsync(ct))
             .ToLookup(o => o.DogId, o => o.UserId);
@@ -250,7 +266,7 @@ public class AdminUsageService(
                 if (zuletzt is null || gruppe.Zuletzt > zuletzt) zuletzt = gruppe.Zuletzt;
             }
 
-            var eintraege = (await funktion.Zeilen.Where(z => z.At >= seit90).ToListAsync(ct))
+            var eintraege = (await funktion.Zeilen.Where(z => z.At >= seitGeladen).ToListAsync(ct))
                 .Select(z => new Eintrag(z.At, Zugeordnet(z.UserId, z.DogId)))
                 .Where(e => e.Konten.Length > 0)
                 .ToList();
@@ -271,26 +287,68 @@ public class AdminUsageService(
             if (funktion.Wann) wannEintraege.AddRange(eintraege);
         }
 
+        // Die verschiedenen deutschen Kalendertage je Konto, an denen es etwas angelegt hat.
+        var tage = new Dictionary<Guid, HashSet<DateOnly>>();
+        var tage30 = new Dictionary<Guid, HashSet<DateOnly>>();
+        foreach (var eintrag in aktiveEintraege)
+        {
+            var tag = Vereinszeit.Tag(eintrag.At);
+            foreach (var konto in eintrag.Konten)
+            {
+                if (!tage.TryGetValue(konto, out var alle)) tage[konto] = alle = [];
+                alle.Add(tag);
+                if (eintrag.At < seit30) continue;
+                if (!tage30.TryGetValue(konto, out var diese)) tage30[konto] = diese = [];
+                diese.Add(tag);
+            }
+        }
+        int Anzahl(Dictionary<Guid, HashSet<DateOnly>> von, Guid konto) => von.TryGetValue(konto, out var t) ? t.Count : 0;
+
         var aktiv7 = AktiveKonten(aktiveEintraege, seit7);
         var aktiv30 = AktiveKonten(aktiveEintraege, seit30);
         var aktiv90 = AktiveKonten(aktiveEintraege, seit90);
 
         var activity = new AdminUsageActivityDto(
             konten.Count,
-            await refreshTokens.CountAccountsWithTokenSinceAsync(seit7, ct),
-            await refreshTokens.CountAccountsWithTokenSinceAsync(seit30, ct),
+            (await refreshTokens.ListAccountsWithTokenSinceAsync(seit7, ct)).Count(konten.Contains),
+            (await refreshTokens.ListAccountsWithTokenSinceAsync(seit30, ct)).Count(konten.Contains),
             aktiv7.Count,
             aktiv30.Count,
             aktiv90.Count,
-            Verlauf(aktiveEintraege, wannEintraege, Vereinszeit.Tag(jetzt)));
+            Verlauf(aktiveEintraege, wannEintraege, heute));
+
+        var aktiveTage = new AdminActiveDaysDto(
+            konten.Count(k => Anzahl(tage30, k) == 0),
+            konten.Count(k => Anzahl(tage30, k) == 1),
+            konten.Count(k => Anzahl(tage30, k) is 2 or 3),
+            konten.Count(k => Anzahl(tage30, k) >= 4));
+
+        var kohorten = (await userLookup.ListUserCreatedAtSinceAsync(seitKohorten, ct))
+            .Where(k => konten.Contains(k.Key))
+            .GroupBy(k => { var d = Vereinszeit.Tag(k.Value); return new DateOnly(d.Year, d.Month, 1); })
+            .ToDictionary(g => g.Key, g => g.Select(k => k.Key).ToList());
+        var neueKonten = Enumerable.Range(0, Monate).Select(i =>
+        {
+            var monat = ersterMonat.AddMonths(i);
+            var ids = kohorten.GetValueOrDefault(monat) ?? [];
+            return new AdminCohortDto(
+                monat,
+                ids.Count,
+                ids.Count(k => Anzahl(tage, k) == 0),
+                ids.Count(k => Anzahl(tage, k) == 1),
+                ids.Count(k => Anzahl(tage, k) >= 2),
+                ids.Count(k => Anzahl(tage30, k) >= 2));
+        }).ToList();
 
         return Result<AdminUsageDto>.Success(new AdminUsageDto(
             activity,
             features,
             await AbgeschalteteModuleAsync(konten, ct),
             await BindungAsync(konten, neu, aktiv30, aktivJemals, ct),
-            Wann(wannEintraege),
-            await SportartenAsync(konten, besitzer, seit90, ct)));
+            Wann(wannEintraege, seit90),
+            await SportartenAsync(konten, besitzer, seit90, ct),
+            aktiveTage,
+            neueKonten));
     }
 
     private static HashSet<Guid> AktiveKonten(List<Eintrag> eintraege, DateTimeOffset seit) =>
@@ -330,11 +388,11 @@ public class AdminUsageService(
             .ToList();
     }
 
-    private static AdminUsageTimingDto Wann(List<Eintrag> eintraege)
+    private static AdminUsageTimingDto Wann(List<Eintrag> eintraege, DateTimeOffset seit)
     {
         var wochentag = new int[7];
         var stunde = new int[24];
-        foreach (var eintrag in eintraege)
+        foreach (var eintrag in eintraege.Where(e => e.At >= seit))
         {
             var lokal = Vereinszeit.Lokal(eintrag.At);
             wochentag[((int)lokal.DayOfWeek + 6) % 7]++;
