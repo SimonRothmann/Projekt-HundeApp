@@ -105,7 +105,6 @@ export function BottomNav() {
             <li key={href} className="min-w-0">
               <Link
                 href={href}
-                transitionTypes={["reiter"]}
                 className={cn(
                   "flex min-w-0 flex-col items-center gap-1 py-2 font-medium transition-transform active:scale-95",
                   LABEL_SIZE_CLASS(navItems.length),

@@ -45,42 +45,6 @@
   }
 }
 
-/* Seitenwechsel über die Leiste (app/(app)/template.tsx, Link mit transitionTypes in components/nav):
-   nur diese Übergänge laufen, alle anderen Navigationen bleiben ohne Animation.
-   Der Übergang darf Tippen nicht schlucken; beim Bewegungsverzicht entfällt er ganz. */
-::view-transition {
-  pointer-events: none;
-}
-::view-transition-old(.reiter-aus) {
-  animation: reiter-aus 100ms ease-out both;
-}
-::view-transition-new(.reiter-ein) {
-  animation: reiter-ein 150ms ease-out both;
-}
-/* Alles außer dem Seiteninhalt (Kopfleiste, Leiste) wechselt sofort, ohne Überblendung. */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-}
-@keyframes reiter-ein {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes reiter-aus {
-  to {
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(*),
-  ::view-transition-new(*),
-  ::view-transition-group(*) {
-    animation-duration: 0s !important;
-    animation-delay: 0s !important;
-  }
-}
-
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
