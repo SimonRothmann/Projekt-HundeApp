@@ -8,6 +8,11 @@
 # Betreibers verlangt: Der Lauf wartet, bis jemand in GitHub auf "Approve"
 # tippt. Einrichtung und Secrets: docs/BETRIEB.md, Abschnitt "Deploy per
 # GitHub Action".
+#
+# Test kommt aus master, Prod aus dem Branch prod - beim Klick den passenden
+# Branch wählen (gh workflow run deploy.yml --ref prod -f ziel=prod). prod
+# wird getrennt gepflegt: master enthält Pakete, die noch nicht nach Prod
+# sollen (Vereinsleben); was nach Prod soll, kommt per Cherry-Pick dorthin.
 name: Deploy
 
 on:
@@ -33,11 +38,11 @@ permissions: {}
 jobs:
   ci:
     # Ein Deploy verlangt eine grüne CI für genau diesen Commit (github.sha, der
-    # master-Stand beim Klick). Läuft die CI noch, wartet der Job bis zu 25
+    # Stand des gewählten Branches beim Klick). Läuft die CI noch, wartet der Job bis zu 25
     # Minuten; rot oder fehlend bricht ab, bevor irgendetwas auf die VPS geht.
     # Für den Notfall überspringt der Schalter ci_ueberspringen die Prüfung.
     name: CI grün?
-    if: github.ref == 'refs/heads/master'
+    if: (inputs.ziel == 'test' && github.ref == 'refs/heads/master') || (inputs.ziel == 'prod' && github.ref == 'refs/heads/prod')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -62,26 +67,14 @@ jobs:
   deploy:
     name: Deploy ${{ inputs.ziel }}
     needs: ci
-    # Nur vom master-Stand aus, wie bei promote-to-prod.sh.
-    if: github.ref == 'refs/heads/master'
+    # Test nur aus master, Prod nur aus prod - ein falsch gewählter Branch
+    # deployt nichts.
+    if: (inputs.ziel == 'test' && github.ref == 'refs/heads/master') || (inputs.ziel == 'prod' && github.ref == 'refs/heads/prod')
     runs-on: ubuntu-latest
     environment: ${{ inputs.ziel }}
     timeout-minutes: 30
-    permissions:
-      contents: write # nur für prod: den master-Stand nach prod schieben
+    permissions: {}
     steps:
-      - name: Repository holen (nur prod)
-        if: inputs.ziel == 'prod'
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - name: master nach prod (nur Fast-Forward)
-        if: inputs.ziel == 'prod'
-        # Ein Push, der kein Fast-Forward ist, lehnt GitHub ab - wie
-        # "git merge --ff-only" in promote-to-prod.sh. github.sha ist der
-        # master-Stand beim Klick auf "Run workflow".
-        run: git push origin "${GITHUB_SHA}:refs/heads/prod"
-
       - name: Deploy auf der VPS
         env:
           SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
