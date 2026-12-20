@@ -29,7 +29,7 @@
          10.0.2 mit bekannter Sicherheitslücke (GHSA-jhxf-6qff-p2jg, behoben in 10.0.16).
          Direkt referenziert, damit die neueste 10.0-Fassung greift. Entfernen, sobald
          IdentityModel selbst eine behobene Fassung verlangt. -->
-    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.*" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.*" />
   </ItemGroup>
 
   <PropertyGroup>
