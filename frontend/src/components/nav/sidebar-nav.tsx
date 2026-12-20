@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -13,6 +14,7 @@ import { EnvBadge } from "@/components/env-badge";
 import { useT } from "@/lib/i18n";
 import { useNeuerungenUngelesen } from "@/lib/neuerungen-gelesen";
 import { useVorschauVereinsleben } from "@/lib/system-features";
+import { aktivesZiel, aktuellerReiter, beiReiterTipp, istEinfacherKlick, useReiterScroll, type Angetippt } from "@/lib/reiter-scroll";
 
 export function SidebarNav() {
   const pathname = usePathname();
@@ -21,6 +23,9 @@ export function SidebarNav() {
   const { moduleEnabled } = usePreferences();
   const t = useT();
   const neuerungenUngelesen = useNeuerungenUngelesen();
+  // Wie in der unteren Leiste: sofort hervorheben, Scrolllage je Reiter merken.
+  const [angetippt, setAngetippt] = useState<Angetippt | null>(null);
+  useReiterScroll(pathname);
   // Wie in der unteren Navigation: Ein ausgeblendetes Modul verschwindet auch
   // aus dem Menü.
   const items = [
@@ -44,13 +49,19 @@ export function SidebarNav() {
       </div>
       <nav className="flex flex-1 flex-col gap-1">
         {items.map(({ href, label, icon: Icon }) => {
-          const isActive = pathname.startsWith(href);
+          const isActive = aktivesZiel(pathname, href, angetippt);
           return (
             <Link
               key={href}
               href={href}
+              scroll={false}
+              onClick={(e) => {
+                if (!istEinfacherKlick(e.nativeEvent)) return;
+                setAngetippt({ href, ausPfad: pathname });
+                beiReiterTipp(aktuellerReiter(pathname, items.map((n) => n.href)), href, pathname);
+              }}
               className={cn(
-                "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-150",
+                "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-transform duration-150 active:scale-[0.98] active:duration-75",
                 isActive
                   ? "bg-sidebar-accent text-sidebar-accent-foreground shadow-[var(--shadow-sm)] ring-1 ring-primary/15"
                   : "text-sidebar-foreground/70 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",

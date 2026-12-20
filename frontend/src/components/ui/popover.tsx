@@ -24,7 +24,7 @@ function PopoverContent({
         <PopoverPrimitive.Popup
           data-slot="popover-content"
           className={cn(
-            "w-80 origin-(--transform-origin) rounded-lg border border-border bg-popover bg-clip-padding text-popover-foreground shadow-lg transition duration-150 ease-in-out data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
+            "w-80 origin-(--transform-origin) rounded-lg border border-border bg-popover bg-clip-padding text-popover-foreground shadow-lg transition duration-150 ease-raus data-ending-style:duration-100 data-ending-style:ease-in data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
             className
           )}
           {...props}

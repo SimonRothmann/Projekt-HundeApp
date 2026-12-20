@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 import { MODULE, type Dog, type MerkzettelEintrag, type TrainingPlanItem } from "@/lib/types";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -72,7 +73,7 @@ function DogPage({ id }: { id: string }) {
   // Benachrichtigungen zu Feedback führen auf den Eintrag (?eintrag=). Nur eine
   // Id in GUID-Form wird übernommen; alles andere ist, als stünde nichts da.
   const eintragId = eintragIdAus(suchparameter.get("eintrag"));
-  const { dog, sessions, sports, goals, isOwner, owners, myDogs, nichtGefunden, showAllHistory, dogSportIds, frischGeladen, loadAll, loadOlderSessions } =
+  const { dog, sessions, sports, goals, isOwner, owners, myDogs, nichtGefunden, showAllHistory, dogSportIds, frischGeladen, ladeteZuerst, loadAll, loadOlderSessions } =
     useDogPage(id, eintragId);
 
   // Das Eintragen-Fenster und die Planübung, mit der es aufging (null = leer).
@@ -199,7 +200,7 @@ function DogPage({ id }: { id: string }) {
     );
   if (!dog)
     return (
-      <div aria-busy="true" className="flex flex-col gap-4">
+      <div aria-busy="true" className="platzhalter-verzoegert flex flex-col gap-4">
         <span className="sr-only">{t("Lädt…")}</span>
         <div className="h-20 rounded-xl bg-card motion-safe:animate-pulse" />
         <div className="h-11 rounded-xl bg-card motion-safe:animate-pulse" />
@@ -218,7 +219,7 @@ function DogPage({ id }: { id: string }) {
   const sheetHunde = zeigeHundeChips(myDogs, isOwner) && myDogs.some((h) => h.id === dog.id) ? aktiveHunde(myDogs) : [dog];
 
   return (
-    <div className="flex flex-col gap-4 motion-safe:animate-einblenden">
+    <div className={cn("flex flex-col gap-4", ladeteZuerst && "motion-safe:animate-einblenden")}>
       {/* Wartende Einladungen zum Mitverwalten: Nach dem Annehmen laden Hund und Chips neu. */}
       {isOwner && <HundEinladungen onAngenommen={() => void loadAll()} />}
 

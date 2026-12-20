@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -10,6 +11,7 @@ import { useT } from "@/lib/i18n";
 import { useNeuerungenUngelesen } from "@/lib/neuerungen-gelesen";
 import { leistenEintraege, type LeistenSchluessel } from "@/lib/leiste";
 import { useVorschauVereinsleben } from "@/lib/system-features";
+import { aktivesZiel, aktuellerReiter, beiReiterTipp, istEinfacherKlick, useReiterScroll, type Angetippt } from "@/lib/reiter-scroll";
 
 // Tailwind muss Klassennamen als Literal im Quellcode sehen, um sie ins CSS
 // aufzunehmen - eine zur Laufzeit interpolierte Klasse wie `grid-cols-${n}`
@@ -67,6 +69,9 @@ export function BottomNav() {
   const { moduleEnabled, preferences } = usePreferences();
   const vorschau = useVorschauVereinsleben();
   const t = useT();
+  // Der angetippte Reiter leuchtet sofort, nicht erst wenn die neue Seite steht (siehe lib/reiter-scroll.ts).
+  const [angetippt, setAngetippt] = useState<Angetippt | null>(null);
+  useReiterScroll(pathname);
   // Punkt am Profil-Reiter, solange die laufende Fassung ungelesen ist (die
   // Neuerungen stehen im Profil; die Startseite zeigt dafür keine Karte mehr).
   const neuerungenUngelesen = useNeuerungenUngelesen();
@@ -100,13 +105,19 @@ export function BottomNav() {
     <nav data-bottom-nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border/60 bg-background/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl supports-backdrop-filter:bg-background/60 md:hidden print:hidden">
       <ul className={cn("grid", GRID_COLS_CLASS[navItems.length])}>
         {navItems.map(({ href, label, icon: Icon }) => {
-          const isActive = pathname.startsWith(href);
+          const isActive = aktivesZiel(pathname, href, angetippt);
           return (
             <li key={href} className="min-w-0">
               <Link
                 href={href}
+                scroll={false}
+                onClick={(e) => {
+                  if (!istEinfacherKlick(e.nativeEvent)) return;
+                  setAngetippt({ href, ausPfad: pathname });
+                  beiReiterTipp(aktuellerReiter(pathname, navItems.map((n) => n.href)), href, pathname);
+                }}
                 className={cn(
-                  "flex min-w-0 flex-col items-center gap-1 py-2 font-medium transition-transform active:scale-95",
+                  "flex min-w-0 flex-col items-center gap-1 py-2 font-medium transition-transform duration-150 active:scale-95 active:duration-75",
                   LABEL_SIZE_CLASS(navItems.length),
                   isActive ? "text-primary-text" : "text-muted-foreground",
                 )}
@@ -116,7 +127,7 @@ export function BottomNav() {
                     // max-w statt fester Breite: w-14 sind 56 px und damit
                     // breiter als ein Feld bei sieben Einträgen (53 px) - die
                     // Pille ragte damit selbst über die Spalte hinaus.
-                    "flex h-8 w-full items-center justify-center rounded-full transition-colors",
+                    "flex h-8 w-full items-center justify-center rounded-full",
                     PILL_WIDTH_CLASS(navItems.length),
                     isActive && "bg-primary/12",
                   )}

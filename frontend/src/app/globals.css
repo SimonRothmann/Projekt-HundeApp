@@ -11,7 +11,7 @@
 
 /* Weiches Aufklappen (components/ui/zuklappbar.tsx): die Höhe läuft über grid-template-rows. */
 @theme {
-  --animate-aufklappen: aufklappen 200ms ease-out;
+  --animate-aufklappen: aufklappen 200ms var(--ease-raus);
   @keyframes aufklappen {
     from {
       grid-template-rows: 0fr;
@@ -25,7 +25,8 @@
 /* Dezente Bewegung (DESIGN.md "Bewegung"): immer mit motion-safe:, nur Deckkraft bzw. Maßstab, höchstens 200 ms.
    einblenden: Inhalt erscheint nach dem Laden einmal statt hart. abhaken: das Häkchen "ploppt" beim Erscheinen. */
 @theme {
-  --animate-einblenden: einblenden 150ms ease-out;
+  --ease-raus: cubic-bezier(0.2, 0, 0, 1);
+  --animate-einblenden: einblenden 150ms var(--ease-raus);
   --animate-abhaken: abhaken 200ms ease-out;
   @keyframes einblenden {
     from {
@@ -332,6 +333,8 @@
   }
   html {
     @apply font-sans;
+    /* Kein Doppeltipp-Zoom und keine 300-ms-Wartezeit; Zwicken zum Vergrößern bleibt. Karten setzen ihr eigenes touch-action. */
+    touch-action: manipulation;
   }
 
   /* Schriftgröße der Oberfläche (Profil -> Darstellung, siehe
@@ -561,4 +564,18 @@
 }
 .maplibregl-popup-anchor-right .maplibregl-popup-tip {
   border-left-color: var(--popover);
+}
+
+/* Platzhalter erst nach 150 ms zeigen: Antworten Daten schneller, blitzt nichts auf. Keine Bewegung
+   (nur Sichtbarkeit), gilt daher auch bei reduzierter Bewegung. Der Text für Screenreader bleibt im Baum. */
+@utility platzhalter-verzoegert {
+  animation: platzhalter-sichtbar 0s linear 150ms both;
+}
+@keyframes platzhalter-sichtbar {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }

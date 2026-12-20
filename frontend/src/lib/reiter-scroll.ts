@@ -1,0 +1,98 @@
+"use client";
+
+import { useLayoutEffect } from "react";
+
+/**
+ * Reiterwechsel wie in einer nativen App (2026-12-20): Der Reiter leuchtet sofort beim Tippen auf
+ * und liegt danach wieder dort, wo man ihn verlassen hat. Next springt bei jedem Link nach oben;
+ * für die Leisten-Links ist deshalb `scroll={false}` gesetzt, und diese Datei stellt die Lage selbst her.
+ *
+ * Die Seite scrollt am Fenster (kein innerer Scrollbereich in (app)/app-shell.tsx).
+ * Gemerkt wird je Reiter (dessen href), nicht je Pfad: "/dogs" leitet auf "/dogs/<id>" weiter.
+ * Nur im Speicher des Tabs - nach einem Neuladen beginnt jeder Reiter oben.
+ */
+
+/** Wie lange nach dem Wechsel auf eine ausreichend hohe Seite gewartet wird (Daten kommen nach). */
+const FRIST_MS = 600;
+
+const gemerkt = new Map<string, number>();
+let ausstehend: string | null = null;
+let lauf = 0;
+
+/** Zuletzt angetippter Reiter, gebunden an den Pfad, von dem aus getippt wurde. */
+export type Angetippt = { href: string; ausPfad: string };
+
+/** Nur ein einfacher Linksklick/Tipp wechselt hier die Seite - mit Umschalttaste & Co. öffnet der Browser etwas anderes. */
+export function istEinfacherKlick(e: { button: number; metaKey: boolean; ctrlKey: boolean; shiftKey: boolean; altKey: boolean }): boolean {
+  return e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+}
+
+/**
+ * Ob ein Reiter hervorgehoben ist. Solange der Pfad derselbe ist wie beim Tippen, zählt allein der
+ * angetippte Reiter - die Seite hat noch nicht gewechselt. Danach gilt wieder der Pfad.
+ */
+export function aktivesZiel(pathname: string, href: string, angetippt: Angetippt | null): boolean {
+  if (angetippt && angetippt.ausPfad === pathname) return angetippt.href === href;
+  return pathname.startsWith(href);
+}
+
+/** Reicht die Seite schon, um bis `ziel` zu scrollen? */
+export function kannScrollen(scrollHoehe: number, fensterHoehe: number, ziel: number): boolean {
+  return scrollHoehe - fensterHoehe >= ziel;
+}
+
+/**
+ * Tipp auf einen Reiter. `aktuell` ist der Reiter, auf dem man gerade ist (href, sonst der Pfad).
+ * Derselbe Reiter noch einmal führt wie bisher nach oben: sofort ("oben"), wenn man schon auf seiner
+ * Startseite steht, sonst erst nach dem Wechsel - die alte Unterseite soll nicht vorher sichtbar
+ * springen. Ein anderer Reiter: Lage des alten merken, die des neuen nach dem Wechsel herstellen.
+ */
+export function reiterAngetippt(aktuell: string, href: string, scrollY: number, pathname: string): "oben" | "wechsel" {
+  lauf++;
+  if (aktuell === href) {
+    gemerkt.delete(href);
+    ausstehend = pathname === href ? null : href;
+    return pathname === href ? "oben" : "wechsel";
+  }
+  gemerkt.set(aktuell, scrollY);
+  ausstehend = href;
+  return "wechsel";
+}
+
+/** Für den Onclick der Leisten-Links. */
+export function beiReiterTipp(aktuell: string, href: string, pathname: string) {
+  if (reiterAngetippt(aktuell, href, window.scrollY, pathname) === "oben") window.scrollTo(0, 0);
+}
+
+/** Der Reiter, auf dem man steht: der Eintrag, dessen href den Pfad einleitet. */
+export function aktuellerReiter(pathname: string, hrefs: readonly string[]): string {
+  return hrefs.find((h) => pathname.startsWith(h)) ?? pathname;
+}
+
+/**
+ * Nach dem Wechsel auf den angetippten Reiter die gemerkte Lage herstellen (oder nach oben). Die
+ * Seite ist im ersten Bild oft noch kürzer (Daten kommen nach) - daher wiederholen, bis sie hoch
+ * genug ist, höchstens FRIST_MS. In beiden Leisten eingehängt; wer zuerst läuft, verbraucht den Auftrag.
+ */
+export function useReiterScroll(pathname: string) {
+  useLayoutEffect(() => {
+    const href = ausstehend;
+    ausstehend = null;
+    if (!href || !pathname.startsWith(href)) return;
+    const ziel = gemerkt.get(href) ?? 0;
+    window.scrollTo(0, ziel);
+    if (ziel === 0) return;
+    const meiner = lauf;
+    const start = performance.now();
+    const schritt = () => {
+      if (meiner !== lauf) return; // inzwischen wurde wieder ein Reiter getippt
+      const reicht = kannScrollen(document.documentElement.scrollHeight, window.innerHeight, ziel);
+      if (reicht || performance.now() - start > FRIST_MS) {
+        window.scrollTo(0, ziel);
+        return;
+      }
+      requestAnimationFrame(schritt);
+    };
+    requestAnimationFrame(schritt);
+  }, [pathname]);
+}

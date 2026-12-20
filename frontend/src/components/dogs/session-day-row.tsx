@@ -61,7 +61,7 @@ export function SessionDayRow({
         // ginge ins Leere (wie bei den Reitern, siehe group-view-switch).
         aria-controls={inhaltId(datum)}
         className={cn(
-          "flex min-h-16 w-full items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-muted/50",
+          "flex min-h-16 w-full items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-muted/50 active:bg-muted active:duration-75",
           offen && "border-b bg-primary/6 dark:bg-white/6",
         )}
       >

@@ -453,7 +453,7 @@ export default function DashboardPage() {
         // danach in einem Zug, statt Abschnitt für Abschnitt nachzurutschen und
         // die Karten darunter wegzuschieben. Nach einem Ladefehler steht oben der Hinweis.
         !ladefehler && (
-          <div className="flex flex-col gap-4" aria-busy="true">
+          <div className="platzhalter-verzoegert flex flex-col gap-4" aria-busy="true">
             <span className="sr-only">{t("Lädt…")}</span>
             <div className="h-28 rounded-xl bg-card motion-safe:animate-pulse" />
             <div className="h-36 rounded-xl bg-card motion-safe:animate-pulse" />
