@@ -7,9 +7,11 @@ import { useT } from "@/lib/i18n";
 import type { AdminUsage } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { NutzungAktiveTageSection } from "@/components/admin/nutzung-aktive-tage-section";
 import { NutzungAktivitaetSection } from "@/components/admin/nutzung-aktivitaet-section";
 import { NutzungBindungSection } from "@/components/admin/nutzung-bindung-section";
 import { NutzungFunktionenSection } from "@/components/admin/nutzung-funktionen-section";
+import { NutzungKohortenSection } from "@/components/admin/nutzung-kohorten-section";
 import { NutzungModuleSection } from "@/components/admin/nutzung-module-section";
 import { NutzungSportartenSection } from "@/components/admin/nutzung-sportarten-section";
 import { NutzungWannSection } from "@/components/admin/nutzung-wann-section";
@@ -64,6 +66,8 @@ export function NutzungBereich() {
       ) : (
         <>
           <NutzungAktivitaetSection activity={nutzung.activity} />
+          <NutzungAktiveTageSection activeDays={nutzung.activeDays} gesamt={nutzung.activity.totalAccounts} />
+          <NutzungKohortenSection cohorts={nutzung.cohorts} />
           <NutzungFunktionenSection features={nutzung.features} />
           <NutzungModuleSection module={nutzung.disabledModules} gesamt={nutzung.activity.totalAccounts} />
           <NutzungBindungSection retention={nutzung.retention} gesamt={nutzung.activity.totalAccounts} />

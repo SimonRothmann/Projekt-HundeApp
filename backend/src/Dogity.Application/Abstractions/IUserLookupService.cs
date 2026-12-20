@@ -37,6 +37,12 @@ public interface IUserLookupService
     Task<IReadOnlyList<Guid>> ListUserIdsCreatedSinceAsync(DateTimeOffset since, CancellationToken ct = default);
 
     /// <summary>
+    /// Wann die Konten (ohne Gastzugänge) angelegt wurden, die seit <paramref name="since"/> angelegt wurden - je Konto-Id.
+    /// Nur Ids und Zeitpunkte, keine Personen (Kohorten der Admin-Kennzahlen).
+    /// </summary>
+    Task<IReadOnlyDictionary<Guid, DateTimeOffset>> ListUserCreatedAtSinceAsync(DateTimeOffset since, CancellationToken ct = default);
+
+    /// <summary>
     /// Die Ids ALLER Konten, auch der Gastzugänge. Nur Ids, keine Personen - die Bereinigung der Daten
     /// gelöschter Konten braucht die Menge der Konten, die es noch gibt, und
     /// sonst nichts. Wirft bei einem Fehler, statt eine leere Liste zu liefern:

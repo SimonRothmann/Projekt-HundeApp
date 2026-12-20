@@ -45,6 +45,13 @@ public class AdminUsageTests
             return id;
         }
 
+        public Guid KontoAngelegt(DateTimeOffset angelegt)
+        {
+            var id = Guid.NewGuid();
+            Lookup.Register(id, $"{id}@test.de", createdAt: angelegt);
+            return id;
+        }
+
         public Dog Hund(params Guid[] besitzer)
         {
             var hund = new Dog { Name = "Bello" };
@@ -164,6 +171,134 @@ public class AdminUsageTests
         Assert.Equal(new AdminUsageWeekDto(new DateOnly(2026, 8, 10), 1, 1), wochen[0]);
         Assert.Equal(new AdminUsageWeekDto(new DateOnly(2026, 10, 19), 1, 3), wochen[10]);
         Assert.Equal(new AdminUsageWeekDto(new DateOnly(2026, 10, 26), 2, 2), wochen[11]);
+    }
+
+    [Fact]
+    public async Task AdminKonten_ZaehlenNirgendsMit()
+    {
+        var u = new Umgebung();
+        var admin = u.Konto();
+        var nutzer = u.Konto();
+        u.Lookup.Rollen["ADMIN"] = [admin];
+        u.Training(admin, VorTagen(1));
+        u.Training(nutzer, VorTagen(1));
+        u.Hund(admin);
+        await u.Db.SaveChangesAsync();
+
+        var dto = await u.Holen();
+
+        Assert.Equal(1, dto.Activity.TotalAccounts);
+        Assert.Equal(1, dto.Activity.ActiveLast7Days);
+        Assert.Equal(1, dto.Activity.ActiveLast90Days);
+        Assert.Equal(1, Funktion(dto, "training").AccountsEver);
+        Assert.Equal(1, Funktion(dto, "training").EntriesLast30Days);
+        Assert.Equal(1, dto.Timing.ByWeekday.Sum());
+        Assert.Equal(0, dto.Retention.NeverCreatedWithDog);
+        Assert.Equal(1, dto.ActiveDays.OneDay);
+        Assert.Equal(0, dto.ActiveDays.None);
+    }
+
+    [Fact]
+    public async Task AppGeoeffnet_TokenEinesAdminKontosZaehltNicht()
+    {
+        var u = new Umgebung();
+        var admin = u.Konto();
+        var nutzer = u.Konto();
+        u.Lookup.Rollen["ADMIN"] = [admin];
+        u.Tokens.Ausgestellt.AddRange([(admin, VorTagen(1)), (nutzer, VorTagen(1))]);
+
+        var a = (await u.Holen()).Activity;
+
+        Assert.Equal(1, a.OpenedLast7Days);
+        Assert.Equal(1, a.OpenedLast30Days);
+    }
+
+    // --- Aktive Tage ---
+
+    [Fact]
+    public async Task AktiveTage_ZaehltVerschiedeneDeutscheKalendertage_InVierGruppen()
+    {
+        var u = new Umgebung();
+        var zweiMalSelberTag = u.Konto();
+        var berlinerNacht = u.Konto();
+        var ueberMitternacht = u.Konto();
+        var dreiTage = u.Konto();
+        var vierTage = u.Konto();
+        var keiner = u.Konto();
+        var nurAlt = u.Konto();
+        u.Training(zweiMalSelberTag, new DateTimeOffset(2026, 10, 27, 8, 0, 0, TimeSpan.Zero));
+        u.Training(zweiMalSelberTag, new DateTimeOffset(2026, 10, 27, 15, 0, 0, TimeSpan.Zero));
+        // 23:30 und 00:10 UTC (Berlin 00:30 und 01:10): zwei UTC-Tage, ein deutscher Tag.
+        u.Training(berlinerNacht, new DateTimeOffset(2026, 10, 26, 23, 30, 0, TimeSpan.Zero));
+        u.Training(berlinerNacht, new DateTimeOffset(2026, 10, 27, 0, 10, 0, TimeSpan.Zero));
+        // 22:30 und 23:30 UTC am selben UTC-Tag: kurz vor und kurz nach Mitternacht in Berlin, zwei Tage.
+        u.Training(ueberMitternacht, new DateTimeOffset(2026, 10, 26, 22, 30, 0, TimeSpan.Zero));
+        u.Training(ueberMitternacht, new DateTimeOffset(2026, 10, 26, 23, 30, 0, TimeSpan.Zero));
+        foreach (var tage in new[] { 1, 3, 5 }) u.Training(dreiTage, VorTagen(tage));
+        foreach (var tage in new[] { 1, 3, 5, 7 }) u.Training(vierTage, VorTagen(tage));
+        // Außerhalb der 30 Tage zählt nicht.
+        foreach (var tage in new[] { 31, 40, 50, 60 }) u.Training(nurAlt, VorTagen(tage));
+        await u.Db.SaveChangesAsync();
+
+        var t = (await u.Holen()).ActiveDays;
+
+        Assert.Equal(new AdminActiveDaysDto(2, 2, 2, 1), t);
+        Assert.Equal(7, t.None + t.OneDay + t.TwoToThreeDays + t.FourOrMoreDays);
+    }
+
+    // --- Neue Konten je Monat ---
+
+    [Fact]
+    public async Task Kohorten_SechsMonate_NieEinTagWiederGekommenRegelmaessig()
+    {
+        var u = new Umgebung();
+        u.KontoAngelegt(VorTagen(3));                                             // Oktober, nie etwas angelegt
+        var einTag = u.KontoAngelegt(VorTagen(3));                                // Oktober
+        var wiedergekommen = u.KontoAngelegt(new DateTimeOffset(2026, 9, 1, 10, 0, 0, TimeSpan.Zero));
+        var regelmaessig = u.KontoAngelegt(new DateTimeOffset(2026, 9, 1, 11, 0, 0, TimeSpan.Zero));
+        var frueh = u.KontoAngelegt(new DateTimeOffset(2026, 5, 21, 11, 0, 0, TimeSpan.Zero)); // ältester Monat, Einträge vor über 90 Tagen
+        var vorDemFenster = u.KontoAngelegt(new DateTimeOffset(2026, 4, 30, 21, 0, 0, TimeSpan.Zero)); // 30.4. 23:00 Berlin: noch April, vor dem Fenster
+        // Zwei Einträge am selben Tag sind ein Tag.
+        u.Training(einTag, VorTagen(2));
+        u.Training(einTag, VorTagen(2.1));
+        // Zwei Tage, beide älter als 30 Tage: wiedergekommen, aber nicht regelmäßig.
+        u.Training(wiedergekommen, VorTagen(40));
+        u.Training(wiedergekommen, VorTagen(35));
+        foreach (var tage in new[] { 1, 5, 9 }) u.Training(regelmaessig, VorTagen(tage));
+        u.Training(frueh, VorTagen(150));
+        u.Training(frueh, VorTagen(149));
+        u.Training(vorDemFenster, VorTagen(2));
+        u.Training(vorDemFenster, VorTagen(4));
+        await u.Db.SaveChangesAsync();
+
+        var k = (await u.Holen()).Cohorts;
+
+        Assert.Equal(
+            Enumerable.Range(5, 6).Select(m => new DateOnly(2026, m, 1)),
+            k.Select(c => c.Month));
+        Assert.Equal(new AdminCohortDto(new DateOnly(2026, 5, 1), 1, 0, 0, 1, 0), k[0]);
+        Assert.All(k.Skip(1).Take(3), c => Assert.Equal(0, c.Accounts + c.NeverCreated + c.OneDayOnly + c.CameBack + c.RegularLast30Days));
+        Assert.Equal(new AdminCohortDto(new DateOnly(2026, 9, 1), 2, 0, 0, 2, 1), k[4]);
+        Assert.Equal(new AdminCohortDto(new DateOnly(2026, 10, 1), 2, 1, 1, 0, 0), k[5]);
+        Assert.All(k, c => Assert.Equal(c.Accounts, c.NeverCreated + c.OneDayOnly + c.CameBack));
+    }
+
+    [Fact]
+    public async Task Eintraege_AelterAls90Tage_ZaehlenInDenNeunzigTageZahlenNicht_AuchWennSieGeladenWerden()
+    {
+        var u = new Umgebung();
+        var konto = u.KontoAngelegt(VorTagen(150));
+        u.Training(konto, VorTagen(120));
+        await u.Db.SaveChangesAsync();
+
+        var dto = await u.Holen();
+
+        Assert.Equal(0, dto.Activity.ActiveLast90Days);
+        Assert.Equal(0, dto.Timing.ByWeekday.Sum());
+        Assert.Equal(0, dto.Timing.ByHour.Sum());
+        Assert.All(dto.Activity.Weeks, w => Assert.Equal(0, w.Entries));
+        Assert.Equal(0, Funktion(dto, "training").EntriesLast30Days);
+        Assert.Equal(1, Funktion(dto, "training").AccountsEver);
     }
 
     // --- Nutzung je Funktion ---
@@ -560,6 +695,7 @@ public class AdminUsageTests
         [
             typeof(AdminUsageDto), typeof(AdminUsageActivityDto), typeof(AdminUsageWeekDto), typeof(AdminFeatureUsageDto),
             typeof(AdminDisabledModuleDto), typeof(AdminRetentionDto), typeof(AdminUsageTimingDto), typeof(AdminSportUsageDto),
+            typeof(AdminActiveDaysDto), typeof(AdminCohortDto),
         ];
 
         var verboten = typen

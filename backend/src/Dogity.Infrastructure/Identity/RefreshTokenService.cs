@@ -206,12 +206,12 @@ public class RefreshTokenService(
         await db.SaveChangesAsync(ct);
     }
 
-    public Task<int> CountAccountsWithTokenSinceAsync(DateTimeOffset since, CancellationToken ct = default) =>
-        db.RefreshTokens
+    public async Task<IReadOnlyList<Guid>> ListAccountsWithTokenSinceAsync(DateTimeOffset since, CancellationToken ct = default) =>
+        await db.RefreshTokens
             .Where(t => t.CreatedAt >= since && db.Users.Any(u => u.Id == t.UserId && u.GuestUntil == null))
             .Select(t => t.UserId)
             .Distinct()
-            .CountAsync(ct);
+            .ToListAsync(ct);
 
     /// <summary>
     /// So viele Tokens je Durchgang: Ein Konto bringt je Gerät eine Zeile mit,
