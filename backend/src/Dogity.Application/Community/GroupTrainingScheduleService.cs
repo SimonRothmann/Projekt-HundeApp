@@ -212,7 +212,12 @@ public class GroupTrainingScheduleService(IApplicationDbContext db, IUserLookupS
             .FirstOrDefaultAsync(s => s.Id == sessionId, ct);
         if (session is null || !await KannTerminVerwaltenAsync(userId, session, ct))
             return Result<GroupTrainingSessionDto>.NotFound("Termin nicht gefunden.");
-        var error = await ValidateAsync(session.ClubId, session.GroupId, request.TrainerUserIds, request.Items, ct);
+        // Wer schon am Termin stand, aber keine Trainer:in des Vereins mehr ist, fällt still weg - neu Genannte prüft ValidateAsync.
+        var bisher = session.Trainers.Select(t => t.UserId).ToList();
+        var nochGueltig = await db.ClubTrainers.Where(t => t.ClubId == session.ClubId && bisher.Contains(t.UserId))
+            .MitRolle(ClubRollen.Trainer).Select(t => t.UserId).ToListAsync(ct);
+        var trainerIds = (request.TrainerUserIds ?? []).Except(bisher.Except(nochGueltig)).ToList();
+        var error = await ValidateAsync(session.ClubId, session.GroupId, trainerIds, request.Items, ct);
         if (error is not null) return Result<GroupTrainingSessionDto>.Failure(error);
 
         var altBeginn = session.StartsAt;
@@ -227,7 +232,7 @@ public class GroupTrainingScheduleService(IApplicationDbContext db, IUserLookupS
         db.GroupTrainingSessionItems.RemoveRange(session.Items);
         db.GroupTrainingSessionTrainers.RemoveRange(session.Trainers);
         db.GroupTrainingSessionItems.AddRange(BuildItems(session.Id, request.Items));
-        db.GroupTrainingSessionTrainers.AddRange(BuildTrainers(session.Id, request.TrainerUserIds));
+        db.GroupTrainingSessionTrainers.AddRange(BuildTrainers(session.Id, trainerIds));
         await db.SaveChangesAsync(ct);
 
         // Nur Beginn oder Ort sind für die Mitglieder eine Nachricht wert (Inhalt, Trainer:innen, Kategorie nicht).
@@ -542,8 +547,7 @@ public class GroupTrainingScheduleService(IApplicationDbContext db, IUserLookupS
         }
         if (ids.Count == 0) return;
 
-        foreach (var id in ids)
-            await notifications.CreateAsync(id, meldung, $"/verein/kalender?verein={clubId}", ct);
+        await SendeAnGruppeAsync(clubId, ids, meldung, ct);
     }
 
     // ---- Abwechslung im Mix-Generator (VL6) ----
@@ -602,8 +606,15 @@ public class GroupTrainingScheduleService(IApplicationDbContext db, IUserLookupS
             meldung = Meldung.Von("Für {gruppe} am {datum} ist kein Ort mehr eingetragen.", ("gruppe", gruppe), ("datum", datum));
         else
             meldung = Meldung.Von("Neuer Ort für {gruppe} am {datum}: {ort}.", ("gruppe", gruppe), ("datum", datum), ("ort", ort));
-        foreach (var userId in ids)
-            await notifications.CreateAsync(userId, meldung, $"/verein/kalender?verein={clubId}", ct);
+        await SendeAnGruppeAsync(clubId, ids, meldung, ct);
+    }
+
+    /// <summary>Kursteilnehmende gehören nicht zum Verein und haben keinen Vereinskalender: Ihr Link führt zur Startseite.</summary>
+    private async Task SendeAnGruppeAsync(Guid clubId, IReadOnlyList<Guid> ids, Meldung meldung, CancellationToken ct)
+    {
+        var imVerein = (await db.VereinsPersonenIds(clubId).Where(id => ids.Contains(id)).ToListAsync(ct)).ToHashSet();
+        foreach (var id in ids)
+            await notifications.CreateAsync(id, meldung, imVerein.Contains(id) ? $"/verein/kalender?verein={clubId}" : "/dashboard", ct);
     }
 
     // ---- Helfer ----

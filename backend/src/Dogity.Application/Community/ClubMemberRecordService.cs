@@ -184,7 +184,8 @@ public class ClubMemberRecordService(IApplicationDbContext db, IUserLookupServic
         if (satz.UserId is not null) return Result.Failure("Diese Person hat schon ein Dogity-Konto.");
         if (!await db.GehoertZumVereinAsync(request.UserId, clubId, ct))
             return Result.Failure("Diese Person gehört nicht zum Verein.");
-        if (await db.ClubMemberRecords.AnyAsync(r => r.ClubId == clubId && r.UserId == request.UserId, ct))
+        var vorhanden = await db.ClubMemberRecords.FirstOrDefaultAsync(r => r.ClubId == clubId && r.UserId == request.UserId, ct);
+        if (vorhanden is not null && !await ErsetzeLeerenAsync(vorhanden, satz, ct))
             return Result.Conflict("Für dieses Mitglied gibt es schon Stammdaten. Lösche sie zuerst oder ändere sie dort.");
 
         satz.UserId = request.UserId;
@@ -200,6 +201,26 @@ public class ClubMemberRecordService(IApplicationDbContext db, IUserLookupServic
             return Result.Conflict("Für dieses Mitglied gibt es schon Stammdaten. Lösche sie zuerst oder ändere sie dort.");
         }
         return Result.Success();
+    }
+
+    /// <summary>
+    /// Ein Datensatz ohne Nummer, Daten, Notiz und Familie (etwa nur für einen Beitragshaken angelegt) weicht dem
+    /// zugeordneten; seine Beitragsjahre ziehen um (ein Jahr, das beide haben, ist ohnehin bezahlt). Speichert nicht selbst.
+    /// </summary>
+    private async Task<bool> ErsetzeLeerenAsync(ClubMemberRecord leer, ClubMemberRecord ziel, CancellationToken ct)
+    {
+        if (leer.MemberNumber is not null || leer.JoinedOn is not null || leer.LeftOn is not null || leer.Note is not null
+            || leer.FamilyHeadId is not null || await db.ClubMemberRecords.AnyAsync(r => r.FamilyHeadId == leer.Id, ct))
+            return false;
+
+        var jahre = await db.ClubMemberFees.Where(f => f.RecordId == ziel.Id).Select(f => f.Year).ToListAsync(ct);
+        foreach (var beitrag in await db.ClubMemberFees.Where(f => f.RecordId == leer.Id).ToListAsync(ct))
+        {
+            if (jahre.Contains(beitrag.Year)) db.ClubMemberFees.Remove(beitrag);
+            else beitrag.RecordId = ziel.Id;
+        }
+        db.ClubMemberRecords.Remove(leer);
+        return true;
     }
 
     // ---------- Beitrag ----------

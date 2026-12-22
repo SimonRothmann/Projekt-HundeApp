@@ -107,8 +107,24 @@ export const NEUESTE_VERSION: Versionshinweis = {
       text: uebersetzbar("Bei der Fährte siehst du jetzt auch Regen und Temperatur während der Liegezeit, ab 30 Minuten. Bei älteren Fährten tippst du auf „Wetter laden“."),
     },
     {
+      art: "verbessert",
+      text: uebersetzbar("Genauere Fährte: Die Linie folgt beim Legen und Ablaufen jetzt eurem Gehtempo, und Winkel bleiben Winkel. Ein Marker kurz vor dem Beenden geht nicht mehr verloren."),
+    },
+    {
+      art: "verbessert",
+      text: uebersetzbar("Verein: Verschiebt sich ein Prüfungstag oder Arbeitseinsatz, bekommen alle Beteiligten Bescheid. Wer eine Gruppe leitet, gibt sie vor dem Austritt ab."),
+    },
+    {
       art: "behoben",
       text: uebersetzbar("Die Zeile „Tritt einem Verein bei“ auf der Startseite verschwindet, sobald du eine Anfrage gestellt hast."),
+    },
+    {
+      art: "behoben",
+      text: uebersetzbar("Klappt das Laden nicht, sagt Dogity das jetzt und bietet „Erneut versuchen“ an. Angefangene Texte gehen nicht mehr verloren, wenn du neben das Fenster tippst."),
+    },
+    {
+      art: "behoben",
+      text: uebersetzbar("Trainingsplan: Übungen, die du herausnimmst, bleiben in dieser Woche draußen. Der neue Plan kommt morgens statt mitten in der Nacht."),
     },
   ],
 };

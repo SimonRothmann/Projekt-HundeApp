@@ -81,8 +81,9 @@ public class GroupRegistrationService(IApplicationDbContext db, INotificationSer
             .Select(g => new { Id = g.Key, Anzahl = g.Count() })
             .ToDictionaryAsync(x => x.Id, x => x.Anzahl, ct);
 
+        var mitKonto = await MitgliederIdsAsync(groupId, ct);
         return Result<IReadOnlyList<GroupRegistrationDto>>.Success(
-            zeilen.Select(r => ToDto(r, anwesenheiten.GetValueOrDefault(r.Id), group.MaxAgeWeeks)).ToList());
+            zeilen.Select(r => ToDto(r, anwesenheiten.GetValueOrDefault(r.Id), group.MaxAgeWeeks, mitKonto)).ToList());
     }
 
     public async Task<Result<GroupRegistrationDto>> CreateAsync(Guid callerId, Guid groupId, GroupRegistrationRequest request, CancellationToken ct = default)
@@ -111,7 +112,7 @@ public class GroupRegistrationService(IApplicationDbContext db, INotificationSer
         Uebernehmen(zeile, eingabe);
         db.GroupRegistrations.Add(zeile);
         await db.SaveChangesAsync(ct);
-        return Result<GroupRegistrationDto>.Success(ToDto(zeile, 0, group.MaxAgeWeeks));
+        return Result<GroupRegistrationDto>.Success(ToDto(zeile, 0, group.MaxAgeWeeks, []));
     }
 
     public async Task<Result<GroupRegistrationDto>> UpdateAsync(Guid callerId, Guid groupId, Guid registrationId, GroupRegistrationRequest request, CancellationToken ct = default)
@@ -131,7 +132,7 @@ public class GroupRegistrationService(IApplicationDbContext db, INotificationSer
         Uebernehmen(zeile, eingabe);
         zeile.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(ct);
-        return Result<GroupRegistrationDto>.Success(ToDto(zeile, await ZaehleAnwesenheitAsync(zeile.Id, ct), group.MaxAgeWeeks));
+        return Result<GroupRegistrationDto>.Success(ToDto(zeile, await ZaehleAnwesenheitAsync(zeile.Id, ct), group.MaxAgeWeeks, await MitgliederIdsAsync(groupId, ct)));
     }
 
     public async Task<Result> DeleteAsync(Guid callerId, Guid groupId, Guid registrationId, CancellationToken ct = default)
@@ -167,7 +168,7 @@ public class GroupRegistrationService(IApplicationDbContext db, INotificationSer
             await db.SaveChangesAsync(ct);
         }
 
-        return Result<GroupRegistrationDto>.Success(ToDto(zeile, await ZaehleAnwesenheitAsync(zeile.Id, ct), group.MaxAgeWeeks));
+        return Result<GroupRegistrationDto>.Success(ToDto(zeile, await ZaehleAnwesenheitAsync(zeile.Id, ct), group.MaxAgeWeeks, await MitgliederIdsAsync(groupId, ct)));
     }
 
     public async Task<Result<IReadOnlyList<RegistrationTransferTargetDto>>> GetTransferTargetsAsync(Guid callerId, Guid groupId, CancellationToken ct = default)
@@ -449,10 +450,14 @@ public class GroupRegistrationService(IApplicationDbContext db, INotificationSer
         zeile.Notes = eingabe.Notes;
     }
 
-    private static GroupRegistrationDto ToDto(GroupRegistration r, int anwesenheiten, int? hoechstalterWochen) =>
+    private async Task<HashSet<Guid>> MitgliederIdsAsync(Guid groupId, CancellationToken ct) =>
+        (await db.GroupMembers.Where(m => m.GroupId == groupId && m.Status == GroupMemberStatus.Active).Select(m => m.UserId).ToListAsync(ct)).ToHashSet();
+
+    // "Hat ein Konto" heißt: das verknüpfte Konto ist in DIESER Gruppe - sonst bietet die Liste die Einladung wieder an.
+    private static GroupRegistrationDto ToDto(GroupRegistration r, int anwesenheiten, int? hoechstalterWochen, HashSet<Guid> mitKonto) =>
         new(r.Id, r.FirstName, r.LastName, r.DogName, r.DogBreed, r.DogBirthDate, r.Phone, r.Source,
             r.RegisteredAt, r.PaidAt, r.Notes, anwesenheiten,
             GroupRegistrationRules.WaechstHeraus(r.DogBirthDate, hoechstalterWochen, Vereinszeit.Heute()),
-            r.LinkedUserId is not null,
+            r.LinkedUserId is { } konto && mitKonto.Contains(konto),
             r.InviteCode is not null && r.InviteExpiresAt > DateTimeOffset.UtcNow ? r.InviteExpiresAt : null);
 }

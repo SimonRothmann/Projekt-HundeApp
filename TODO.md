@@ -297,6 +297,9 @@ Offen - Betrieb und Stand der Technik:
 
 ## Offene Punkte (Rollenmodell)
 
+- [ ] **Mitteilungen für Mit-Trainer:innen ohne Vereinszugehörigkeit** (2026-12-22): Der Server lässt sie die Mitteilungen ihrer Gruppen lesen und schreiben, die Seite `/verein/mitteilungen` leitet sie aber noch zur Vereinsliste um (`clubMember` ist nur bei Mitgliedschaft oder Vereinsrolle gesetzt).
+- [ ] **Gemeinsamer Hund und Kontolöschung** (2026-12-22, Entscheidung Betreiber): Beim Löschen eines Kontos gehen die Trainings mit, die diese Person am gemeinsamen Hund angelegt hat, auch die Übungen der anderen Besitzer:in vom selben Tag. Vorschlag: Trainings an die verbleibende Person übergeben (braucht ein Feld für die eintragende Person, eine Migration und einen Satz in der Datenschutzerklärung).
+
 - [x] Mehrere Rollen pro Person + Rollenswitch umgesetzt (Entscheidung mit Auftraggeber: rein datengetrieben statt über Identity-Rollen - "Trainer-Sein" ergibt sich automatisch aus mind. einer geleiteten Gruppe oder Vereins-Trainer-Zuweisung, kein manuelles Rollen-Zuweisen nötig). Backend: `GroupService.IsTrainerAsync` + neuer Endpoint `GET /api/groups/my-trainer-status`. Frontend: `AuthContext` ruft den Endpoint einmal nach Login ab und stellt `isTrainer` bereit; `sidebar-nav.tsx`/`bottom-nav.tsx` zeigen den "Trainer"-Navigationspunkt jetzt nur noch, wenn er tatsächlich zutrifft (vorher für jeden sichtbar, auch ohne jede Gruppe/Vereinszuweisung - ein eigener Bug). Der Wechsel zwischen Perspektiven ist die normale Navigation zwischen den jetzt korrekt gefilterten Menüpunkten (Mitglied immer, Trainer/Admin nur wenn zutreffend) - kein zusätzlicher Toggle nötig. Backend-Tests, Frontend-Build (alle Routen) und End-to-End-Test per curl (`/api/groups/my-trainer-status` für alle drei Demo-Rollen: `mitglied1`→false, `trainer`→true, `admin`→false) erfolgreich.
 
 ## Offene Punkte (Performance, niedrige Priorität)

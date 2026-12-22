@@ -78,6 +78,9 @@ public static partial class Uebersetzung
         // Vereinskalender (ClubCalendarService)
         ["Der Vereinstermin {titel} am {datum} fällt aus."] = "The club event {titel} on {datum} is cancelled.",
         ["Der Arbeitseinsatz {titel} am {datum} fällt aus."] = "The work day {titel} on {datum} is cancelled.",
+        ["Verschoben: {titel} ist jetzt am {datum}."] = "Rescheduled: {titel} is now on {datum}.",
+        ["Verschoben: Die Prüfung bei {verein} ist jetzt am {datum}."] = "Rescheduled: the exam at {verein} is now on {datum}.",
+        ["Verschoben: Die Prüfung bei {verein} ist jetzt am {datum} um {zeit}."] = "Rescheduled: the exam at {verein} is now on {datum} at {zeit}.",
         ["Neuer Termin: {gruppe} am {datum} um {zeit}."] = "New session: {gruppe} on {datum} at {zeit}.",
         ["{gruppe}: {anzahl} neue Termine ab {datum}."] = "{gruppe}: {anzahl} new sessions from {datum}.",
         ["Verschoben: {gruppe} ist jetzt am {datum} um {zeit}."] = "Rescheduled: {gruppe} is now on {datum} at {zeit}.",

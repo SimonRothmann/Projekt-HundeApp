@@ -172,23 +172,7 @@ public class ClubCalendarService(IApplicationDbContext db, IGroupTrainingSchedul
         termin.UpdatedAt = jetzt;
         await db.SaveChangesAsync(ct);
 
-        // Wer zugesagt hatte, plant mit dem Termin und erfährt es; ein vergangener Termin braucht keine Nachricht.
-        if (termin.StartsAt > jetzt)
-        {
-            // Vorschau Vereinsleben: alle Vereinsleute außer denen, die schon abgesagt haben. Sonst nur die Zusager:innen.
-            var empfaenger = vorschau.Vereinsleben
-                ? await db.VereinsPersonenIds(clubId)
-                    .Where(id => id != userId && !db.ClubEventResponses.Any(r => r.ClubEventId == eventId && r.UserId == id && !r.IsAttending))
-                    .Distinct().ToListAsync(ct)
-                : await db.ClubEventResponses
-                    .Where(r => r.ClubEventId == eventId && r.IsAttending && r.UserId != userId)
-                    .Select(r => r.UserId)
-                    .ToListAsync(ct);
-            var text = Meldung.Von("Der Vereinstermin {titel} am {datum} fällt aus.",
-                ("titel", termin.Title), ("datum", Vereinszeit.Tag(termin.StartsAt)));
-            foreach (var id in empfaenger)
-                await notifications.CreateAsync(id, text, $"/verein/kalender?verein={clubId}", ct);
-        }
+        await HinweisAusfallAsync(termin, userId, ct);
         return Result.Success();
     }
 
@@ -196,6 +180,9 @@ public class ClubCalendarService(IApplicationDbContext db, IGroupTrainingSchedul
     {
         var termin = await VerwaltbarAsync(userId, clubId, eventId, ct);
         if (termin is null) return Result.NotFound("Termin nicht gefunden.");
+        // Wie bei der Absage - vor dem Löschen, danach blendet der Filter die Zu- und Absagen aus.
+        if (termin.Status == GroupTrainingSessionStatus.Planned)
+            await HinweisAusfallAsync(termin, userId, ct);
         termin.DeletedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(ct);
         return Result.Success();
@@ -258,6 +245,29 @@ public class ClubCalendarService(IApplicationDbContext db, IGroupTrainingSchedul
             empfaenger = empfaenger.Where(id => !db.ClubEventResponses.Any(r => r.ClubEventId == eventId && r.UserId == id && !r.IsAttending));
         foreach (var id in await empfaenger.Distinct().ToListAsync(ct))
             await notifications.CreateAsync(id, meldung, $"/verein/kalender?verein={clubId}", ct);
+    }
+
+    /// <summary>"Der Vereinstermin … fällt aus." - beim Absagen und beim Löschen eines geplanten Termins.</summary>
+    private async Task HinweisAusfallAsync(ClubEvent termin, Guid userId, CancellationToken ct)
+    {
+        var clubId = termin.ClubId;
+        // Wer zugesagt hatte, plant mit dem Termin und erfährt es; ein vergangener Termin braucht keine Nachricht.
+        if (termin.StartsAt > DateTimeOffset.UtcNow)
+        {
+            // Vorschau Vereinsleben: alle Vereinsleute außer denen, die schon abgesagt haben. Sonst nur die Zusager:innen.
+            var empfaenger = vorschau.Vereinsleben
+                ? await db.VereinsPersonenIds(clubId)
+                    .Where(id => id != userId && !db.ClubEventResponses.Any(r => r.ClubEventId == termin.Id && r.UserId == id && !r.IsAttending))
+                    .Distinct().ToListAsync(ct)
+                : await db.ClubEventResponses
+                    .Where(r => r.ClubEventId == termin.Id && r.IsAttending && r.UserId != userId)
+                    .Select(r => r.UserId)
+                    .ToListAsync(ct);
+            var text = Meldung.Von("Der Vereinstermin {titel} am {datum} fällt aus.",
+                ("titel", termin.Title), ("datum", Vereinszeit.Tag(termin.StartsAt)));
+            foreach (var id in empfaenger)
+                await notifications.CreateAsync(id, text, $"/verein/kalender?verein={clubId}", ct);
+        }
     }
 
     private static void Aktualisiere(ClubEventResponse antwort, bool attending, DateTimeOffset jetzt)

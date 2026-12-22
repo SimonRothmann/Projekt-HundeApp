@@ -651,8 +651,10 @@ public class VereinsrollenTests
         Assert.Equal(ClubRole.Verwaltung, await w.Db.GetClubRolesAsync(w.Leitung, w.Verein.Id));
         Assert.True(await w.Db.ClubMemberships.AnyAsync(m => m.UserId == w.Leitung));
 
-        // Mit einer zweiten Verwaltung darf die erste gehen.
-        await PersonAsync(w, ClubRole.Verwaltung);
+        // Mit einer zweiten Verwaltung, die auch die Gruppen übernimmt, darf die erste gehen.
+        var zweite = await PersonAsync(w, ClubRole.Verwaltung);
+        foreach (var gruppe in w.Db.Groups.Where(g => g.TrainerId == w.Leitung)) gruppe.TrainerId = zweite;
+        await w.Db.SaveChangesAsync();
         Assert.True((await w.Vereine.LeaveClubAsync(w.Leitung, w.Verein.Id)).Succeeded);
     }
 

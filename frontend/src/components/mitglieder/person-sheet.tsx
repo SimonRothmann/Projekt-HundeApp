@@ -181,7 +181,8 @@ function Inhalt({
   }
 
   if (zuordnen) {
-    const konten = alle.filter((m) => m.hasAccount && m.recordId === null);
+    // Auch ein Datensatz ohne jede Angabe lässt sich ersetzen (der Server prüft dasselbe).
+    const konten = alle.filter((m) => m.hasAccount && !m.memberNumber && !m.joinedOn && !m.leftOn && !m.note && !m.familyHeadId && m.familySize === 0);
     return (
       <div className="flex min-w-0 flex-col gap-3 p-4 pt-0">
         <p className="text-sm">{t("Welches Konto gehört zu {name}? Es muss noch ohne Angaben sein.", { name: person?.displayName ?? "" })}</p>

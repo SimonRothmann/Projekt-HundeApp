@@ -266,6 +266,7 @@ public class GroupService(IApplicationDbContext db, IUserLookupService userLooku
         var previousTrainerId = group.TrainerId;
         group.TrainerId = request.TrainerId;
         await db.SaveChangesAsync(ct);
+        await BeendeBetreuungenInGruppeAsync(groupId, previousTrainerId, ct);
         // Beide Seiten abgleichen: die/der bisherige Hauptverantwortliche kann
         // dadurch das Trainer-Kennzeichen verlieren, die/der neue es bekommen.
         await trainerRoles.SyncAsync([previousTrainerId, request.TrainerId], ct);
@@ -379,8 +380,26 @@ public class GroupService(IApplicationDbContext db, IUserLookupService userLooku
 
         entry.DeletedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(ct);
+        await BeendeBetreuungenInGruppeAsync(groupId, trainerUserId, ct);
         await trainerRoles.SyncAsync(trainerUserId, ct);
         return Result.Success();
+    }
+
+    /// <summary>
+    /// Die Betreuungen, die diese Person bei Mitgliedern der Gruppe hält, enden mit ihrer Aufgabe dort - außer sie
+    /// bestehen über eine Gruppe weiter. Läuft NACH dem Speichern, damit die Abfrage den neuen Stand liest.
+    /// </summary>
+    private async Task BeendeBetreuungenInGruppeAsync(Guid groupId, Guid trainerId, CancellationToken ct)
+    {
+        var mitglieder = db.GroupMembers
+            .Where(m => m.GroupId == groupId && m.Status == GroupMemberStatus.Active)
+            .Select(m => m.UserId);
+        var betreuungen = await db.TrainerAssignments
+            .Where(a => a.TrainerId == trainerId && mitglieder.Contains(a.MemberId))
+            .OhneGemeinsameGruppe(db)
+            .ToListAsync(ct);
+        foreach (var b in betreuungen) b.DeletedAt = DateTimeOffset.UtcNow;
+        await db.SaveChangesAsync(ct);
     }
 
     public async Task<Result> AddMemberAsync(Guid trainerId, Guid groupId, AddMemberRequest request, CancellationToken ct = default)

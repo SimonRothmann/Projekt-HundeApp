@@ -1995,6 +1995,8 @@ export const EN: Record<string, string> = {
   "Das Passwort muss mindestens {length} Zeichen lang sein.": "The password must be at least {length} characters long.",
   "Das Passwort muss mindestens {uniqueChars} verschiedene Zeichen enthalten.": "The password must contain at least {uniqueChars} different characters.",
   "Das ist die letzte verwaltende Person des Vereins. Bestimme zuerst jemand anderen.": "This is the last person managing the club. Appoint someone else first.",
+  "Du leitest noch die Gruppe „{gruppe}“. Gib die Leitung zuerst ab oder löse die Gruppe auf.": "You still lead the group “{gruppe}”. Hand over the lead first or disband the group.",
+  "Diese Person leitet noch die Gruppe „{gruppe}“. Weise die Gruppe zuerst jemand anderem zu.": "This person still leads the group “{gruppe}”. Assign the group to someone else first.",
   "Das neue Prüfungsdatum muss in der Zukunft liegen.": "The new exam date must be in the future.",
   "Datum ist erforderlich.": "The date is required.",
   "Dauer muss größer als 0 sein.": "The duration must be greater than 0.",
@@ -4019,4 +4021,8 @@ export const EN: Record<string, string> = {
   "Dein Lernstand und der Fehlerspeicher für diesen Katalog werden zurückgesetzt.": "Your progress and mistake list for this catalogue will be reset.",
   "Zurücksetzen": "Reset",
   "Diesen Hund gibt es nicht.": "This dog does not exist.",
+  "Genauere Fährte: Die Linie folgt beim Legen und Ablaufen jetzt eurem Gehtempo, und Winkel bleiben Winkel. Ein Marker kurz vor dem Beenden geht nicht mehr verloren.": "More accurate tracks: the line now follows your walking pace while laying and running, and corners stay corners. A marker set just before finishing is no longer lost.",
+  "Verein: Verschiebt sich ein Prüfungstag oder Arbeitseinsatz, bekommen alle Beteiligten Bescheid. Wer eine Gruppe leitet, gibt sie vor dem Austritt ab.": "Club: if an exam day or work day moves, everyone involved is notified. Anyone leading a group hands it over before leaving the club.",
+  "Klappt das Laden nicht, sagt Dogity das jetzt und bietet „Erneut versuchen“ an. Angefangene Texte gehen nicht mehr verloren, wenn du neben das Fenster tippst.": "If loading fails, Dogity now says so and offers “Try again”. Text you have started is no longer lost when you tap outside the window.",
+  "Trainingsplan: Übungen, die du herausnimmst, bleiben in dieser Woche draußen. Der neue Plan kommt morgens statt mitten in der Nacht.": "Training plan: exercises you remove stay out for that week. The new plan arrives in the morning instead of in the middle of the night.",
 };
