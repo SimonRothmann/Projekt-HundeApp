@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { useTheme } from "next-themes";
 import type { Map as KartenObjekt, Marker, Popup } from "maplibre-gl";
 import { Map as KartenSymbol, Satellite } from "lucide-react";
@@ -8,7 +8,9 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { EBENE_GEAENDERT, KARTEN_EBENEN, ebeneMerken, gespeicherteEbene, type KartenEbene } from "@/lib/karten-ebenen";
 import type { GpsWalkRun } from "@/lib/types";
-import { useT } from "@/lib/i18n";
+import { useSprache, useT } from "@/lib/i18n";
+import { ortsformat } from "@/lib/ortsformat";
+import { TEMPO_STUFEN, tempoDaten } from "@/lib/karte/tempo";
 import { automatischePunkte, markerPunkte } from "@/lib/geo";
 import { istMantrailing, spurGrenzen } from "@/lib/mantrailing";
 import { istSchweiss } from "@/lib/spurart";
@@ -35,6 +37,7 @@ import {
   winkelDaten,
   type KartenPunkt,
   type MarkerArt,
+  type Position,
 } from "@/lib/karte/spur-daten";
 import {
   TIPPBARE_EBENEN,
@@ -155,6 +158,8 @@ export function TrackMap({
   fill = false,
   art,
   flaeche = null,
+  tempoRun = null,
+  punktRef,
 }: {
   points: KartenPunkt[];
   /** Verdeckt arbeitende Schweißfährte: das Quadrat um den Anschuss (Ring als [lon, lat]) statt der Legung. */
@@ -173,8 +178,13 @@ export function TrackMap({
   // Gebraucht für die Vollbildaufzeichnung, wo die Karte den ganzen
   // verbleibenden Platz bekommt.
   fill?: boolean;
+  /** Statt nach Abweichung nach Tempo: dann liegt nur dieser Ablauf auf der Karte. */
+  tempoRun?: GpsWalkRun | null;
+  /** Hier hinein legt die Karte die Funktion, die den Abspielpunkt setzt - ohne React-Rendern je Bild. */
+  punktRef?: RefObject<((stelle: Position | null) => void) | null>;
 }) {
   const t = useT();
+  const ort = ortsformat(useSprache());
   // Der Wert statt des Objekts als Abhängigkeit: Ein neues { kind } je Rendern ließe die Daten neu setzen.
   const artKind = art?.kind;
   // Live entweder weil eine neue Fährte gelegt wird (bisheriges Verhalten)
@@ -473,13 +483,27 @@ export function TrackMap({
   }, [mapReady, points, live, t]);
 
   useEffect(() => {
-    const d = ablaufDaten(walkRuns, t, spurGrenzen({ kind: artKind }));
+    const d = ablaufDaten(tempoRun ? [tempoRun] : walkRuns, t, spurGrenzen({ kind: artKind }));
     // Winkel gibt es bei der Fährte und der Schweißfährte (Haken), nicht beim Trail.
     const winkel = istMantrailing({ kind: artKind }) ? leer<never>() : winkelDaten(walkRuns, t, spurGrenzen({ kind: artKind }), istSchweiss({ kind: artKind }));
-    const teil = { rueckruf: rueckrufDaten(walkRuns, t), "ablauf-bewertet": d.bewertet, "ablauf-unbewertet": d.unbewertet, "ablauf-luecke": d.luecken, halte: d.halte, winkel };
+    const teil = { rueckruf: rueckrufDaten(walkRuns, t), "ablauf-bewertet": tempoRun ? leer<never>() : d.bewertet, "ablauf-unbewertet": tempoRun ? leer<never>() : d.unbewertet, "ablauf-tempo": tempoRun ? tempoDaten(tempoRun.points, t, ort) : leer<never>(), "ablauf-luecke": d.luecken, halte: d.halte, winkel };
     Object.assign(datenRef.current, teil);
     datenAnwenden(mapRef.current, teil);
-  }, [mapReady, walkRuns, t, artKind]);
+  }, [mapReady, walkRuns, tempoRun, t, ort, artKind]);
+
+  useEffect(() => {
+    if (!punktRef) return;
+    punktRef.current = (stelle) => {
+      const teil: Partial<SpurDatensatz> = {
+        "abspiel-punkt": { type: "FeatureCollection", features: stelle ? [{ type: "Feature", properties: {}, geometry: { type: "Point", coordinates: stelle } }] : [] },
+      };
+      Object.assign(datenRef.current, teil);
+      datenAnwenden(mapRef.current, teil);
+    };
+    return () => {
+      punktRef.current = null;
+    };
+  }, [punktRef]);
 
   useEffect(() => {
     const teil = { pruefflaeche: flaecheDaten(flaeche) };
@@ -738,8 +762,11 @@ export function TrackLegend({
   walkRuns,
   art,
   points,
+  tempo = false,
 }: {
   walkRuns: GpsWalkRun[];
+  /** Die Ablauflinie ist nach Tempo gefärbt. */
+  tempo?: boolean;
   art?: { kind?: number | null };
   /** Die Punkte der Fährte: Daraus ergibt sich, welche Markerarten es auf dieser Karte gibt. */
   points?: KartenPunkt[];
@@ -773,13 +800,24 @@ export function TrackLegend({
           {t(MARKER_LABELS[MARKER_FORMEN.indexOf(markerart)])}
         </span>
       ))}
-      {unbewertete.map(({ index }) => (
+      {tempo && (
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="font-medium text-foreground">{t("Ablauf, Tempo:")}</span>
+          {Object.values(TEMPO_STUFEN).map((stufe) => (
+            <span key={stufe.farbe} className="flex items-center gap-1.5">
+              <Linienprobe farbe={stufe.farbe} fassung={TRACK_CASING_COLOR} />
+              {t(stufe.label)}
+            </span>
+          ))}
+        </span>
+      )}
+      {!tempo && unbewertete.map(({ index }) => (
         <span key={index} className="flex items-center gap-1.5">
           <Linienprobe farbe={WALK_RUN_COLORS[index % WALK_RUN_COLORS.length]} gestrichelt />
           {t("Ablauf {nummer}", { nummer: index + 1 })}
         </span>
       ))}
-      {bewertete.length > 0 && (
+      {!tempo && bewertete.length > 0 && (
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="font-medium text-foreground">{t("Ablauf, Abweichung:")}</span>
           <span className="flex items-center gap-1.5">

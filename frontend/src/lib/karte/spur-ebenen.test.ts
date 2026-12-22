@@ -33,6 +33,8 @@ describe("spurEbenen", () => {
       "legung",
       "ablauf-bewertet",
       "ablauf-unbewertet",
+      "ablauf-tempo-fassung",
+      "ablauf-tempo",
       "ablauf-live",
       "ablauf-luecke",
       "ablauf-luecke-live",
@@ -45,6 +47,7 @@ describe("spurEbenen", () => {
       "start",
       "ende",
       "position",
+      "abspiel-punkt",
     ]);
   });
 

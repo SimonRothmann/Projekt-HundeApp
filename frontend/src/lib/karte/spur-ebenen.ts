@@ -30,11 +30,13 @@ export const SPUR_QUELLEN = [
   "winkel",
   "ablauf-bewertet",
   "ablauf-unbewertet",
+  "ablauf-tempo",
   "ablauf-live",
   "ablauf-luecke",
   "ablauf-luecke-live",
   "halte",
   "position",
+  "abspiel-punkt",
 ] as const;
 export type SpurQuelle = (typeof SPUR_QUELLEN)[number];
 
@@ -45,6 +47,7 @@ export type SpurQuelle = (typeof SPUR_QUELLEN)[number];
 export const TIPPBARE_EBENEN = [
   "ablauf-bewertet",
   "ablauf-unbewertet",
+  "ablauf-tempo",
   "ablauf-live",
   "ablauf-luecke",
   "ablauf-luecke-live",
@@ -129,6 +132,21 @@ export function spurEbenen(): LayerSpecification[] {
         "line-width": ABLAUF_BREITE,
         "line-dasharray": strichmuster(6, 6, ABLAUF_BREITE),
       },
+    },
+    // Nach Tempo gefärbt (lib/karte/tempo.ts). Mit dunkler Fassung: Das helle "gleichmäßig" verschwände sonst auf der Straßenkarte.
+    {
+      id: "ablauf-tempo-fassung",
+      type: "line",
+      source: "ablauf-tempo",
+      layout: { "line-join": "round", "line-cap": "round" },
+      paint: { "line-color": TRACK_CASING_COLOR, "line-width": ABLAUF_BREITE + 3 },
+    },
+    {
+      id: "ablauf-tempo",
+      type: "line",
+      source: "ablauf-tempo",
+      layout: { "line-join": "round", "line-cap": "round" },
+      paint: { "line-color": FARBE, "line-width": ABLAUF_BREITE },
     },
     // Der laufende Versuch dichter gestrichelt als die gespeicherten, damit
     // die frische Linie sich klar abhebt.
@@ -253,6 +271,18 @@ export function spurEbenen(): LayerSpecification[] {
         "circle-radius": 6,
         "circle-color": FARBE,
         "circle-stroke-color": FARBE,
+        "circle-stroke-width": 3,
+      },
+    },
+    // Der Punkt beim Abspielen eines Ablaufs.
+    {
+      id: "abspiel-punkt",
+      type: "circle",
+      source: "abspiel-punkt",
+      paint: {
+        "circle-radius": 8,
+        "circle-color": TRACK_CASING_COLOR,
+        "circle-stroke-color": "#ffffff",
         "circle-stroke-width": 3,
       },
     },

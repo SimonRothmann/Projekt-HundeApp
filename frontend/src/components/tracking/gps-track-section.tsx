@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SchalterZeile } from "@/components/ui/switch";
 import { BlockLabel } from "@/components/ui/block-label";
-import { TrackMap, TrackLegend } from "@/components/tracking/track-map";
+import { FaehrtenKarte } from "@/components/tracking/faehrten-karte";
 import { WalkRunRecorder } from "@/components/tracking/walk-run-recorder";
 import { ablaufBeginn, kannNochAblaufen } from "@/lib/faehrte";
 import { automatischePunkte } from "@/lib/geo";
@@ -263,13 +263,7 @@ export function GpsTrackSection({
               {/* Die Karte zuerst: Sie ist, wofür man den Block aufschlägt. Der
                   Recorder meldet seine Live-Punkte über handleLivePoints an sie -
                   die Reihenfolge im Block spielt dafür keine Rolle. */}
-              <TrackMap
-                points={track.points}
-                walkRuns={track.walkRuns}
-                liveWalkRunPoints={liveWalkPoints[track.id]}
-                art={track}
-              />
-              <TrackLegend walkRuns={track.walkRuns} art={track} points={track.points} />
+              <FaehrtenKarte track={track} liveWalkRunPoints={liveWalkPoints[track.id]} />
               <div className="flex flex-wrap gap-3 text-sm text-muted-foreground">
                 {times && (
                   // Auch die Endzeit zeigen, nicht nur den Beginn: Fürs
