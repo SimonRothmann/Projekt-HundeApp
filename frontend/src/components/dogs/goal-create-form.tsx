@@ -250,11 +250,6 @@ export function GoalCreateForm({
                 value={targetDate}
                 onChange={(e) => setTargetDate(e.target.value)}
               />
-              {inLaeufigkeit && (
-                <p className="text-sm text-muted-foreground">
-                  {t("Dieser Termin liegt in der Zeit der nächsten geschätzten Läufigkeit. Frag früh beim Verein nach, ob läufige Hündinnen starten dürfen.")}
-                </p>
-              )}
               <div className="flex flex-wrap gap-2">
                 {zieldatumSchnellwahlen().map((wahl) => (
                   <button
@@ -267,6 +262,11 @@ export function GoalCreateForm({
                   </button>
                 ))}
               </div>
+              {inLaeufigkeit && (
+                <p className="text-sm text-muted-foreground">
+                  {t("Dieser Termin kann in die nächste geschätzte Läufigkeit fallen. Frag früh beim Verein nach, ob läufige Hündinnen starten dürfen.")}
+                </p>
+              )}
             </div>
           </div>
           {!isCustom && regulations.length > 0 && (

@@ -18,7 +18,7 @@ export function NaechsteLaeufigkeit({ schaetzung, goals, heute }: { schaetzung: 
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <p className="text-sm">
-        {t("Nächste Läufigkeit: etwa {von} bis {bis}", { von: datum(von, von.slice(0, 4) !== bis.slice(0, 4)), bis: datum(bis) })}
+        {t("Nächste Läufigkeit: Beginn etwa {von} bis {bis}", { von: datum(von, von.slice(0, 4) !== bis.slice(0, 4)), bis: datum(bis) })}
       </p>
       <p className="text-xs text-muted-foreground">
         {eigeneAbstaende
@@ -27,7 +27,7 @@ export function NaechsteLaeufigkeit({ schaetzung, goals, heute }: { schaetzung: 
       </p>
       {pruefung && (
         <p className="text-sm">
-          {t("Dein Prüfungstermin am {datum} liegt in dieser Zeit. Frag früh beim Verein nach, ob läufige Hündinnen starten dürfen.", { datum: datum(pruefung) })}
+          {t("Dein Prüfungstermin am {datum} kann in diese Läufigkeit fallen. Frag früh beim Verein nach, ob läufige Hündinnen starten dürfen.", { datum: datum(pruefung) })}
         </p>
       )}
     </div>

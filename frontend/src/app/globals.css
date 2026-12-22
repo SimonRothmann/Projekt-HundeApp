@@ -587,3 +587,9 @@
     bottom: calc(5rem + env(safe-area-inset-bottom));
   }
 }
+
+/* Kurz nach einem Wechsel zwischen Hell und Dunkel, siehe theme-provider.tsx. */
+html[data-farbwechsel] :is(header, [data-bottom-nav]) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
