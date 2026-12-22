@@ -67,8 +67,8 @@ async function tippe(seite, text, auswahl) {
   await knopf.evaluate((e) => e.click());
 }
 
-async function pruefe(seite, konto, ansicht, farbe) {
-  const wo = `${konto || "ohne Anmeldung"} ${ansicht} (${farbe})`;
+async function pruefe(seite, konto, ansicht, farbe, sprache) {
+  const wo = `${konto || "ohne Anmeldung"} ${ansicht} (${farbe}, ${sprache})`;
   const [pfad, ...tipps] = ansicht.split(">");
   await seite.goto(BASIS + pfad, { waitUntil: "networkidle2" });
   for (const text of tipps) {
@@ -101,7 +101,7 @@ async function pruefe(seite, konto, ansicht, farbe) {
   }
 }
 
-async function durchgang(browser, konto, ansichten, farbe) {
+async function durchgang(browser, konto, ansichten, farbe, sprache = "de") {
   const kontext = await browser.createBrowserContext();
   const seite = await kontext.newPage();
   await seite.setViewport({ width: 375, height: 812, isMobile: true, hasTouch: true });
@@ -110,20 +110,28 @@ async function durchgang(browser, konto, ansichten, farbe) {
     { name: "prefers-color-scheme", value: farbe },
     { name: "prefers-reduced-motion", value: "reduce" },
   ]);
-  await seite.evaluateOnNewDocument((f) => localStorage.setItem("theme", f), farbe);
+  await seite.evaluateOnNewDocument(
+    (f, s) => {
+      localStorage.setItem("theme", f);
+      // Die App folgt der Gerätesprache; auf dem CI-Rechner wäre das Englisch.
+      Object.defineProperty(navigator, "languages", { get: () => [s] });
+    },
+    farbe,
+    sprache,
+  );
 
-  if (konto) {
-    await seite.goto(`${BASIS}/login`, { waitUntil: "networkidle2" });
-    await tippe(seite, konto, "button");
-    await seite.waitForFunction(() => location.pathname !== "/login");
-  }
-
-  for (const ansicht of ansichten) {
-    try {
-      await pruefe(seite, konto, ansicht, farbe);
-    } catch (fehler) {
-      melde(`Ansicht ließ sich nicht prüfen: ${fehler.message}`, `${konto} ${ansicht} (${farbe})`);
+  const meldeFehler = (fehler, ansicht) => melde(`Ansicht ließ sich nicht prüfen: ${fehler.message}`, `${konto} ${ansicht} (${farbe}, ${sprache})`);
+  try {
+    if (konto) {
+      await seite.goto(`${BASIS}/login`, { waitUntil: "networkidle2" });
+      await tippe(seite, konto, "button");
+      await seite.waitForFunction(() => location.pathname !== "/login", { timeout: 15_000 });
     }
+    for (const ansicht of ansichten) {
+      await pruefe(seite, konto, ansicht, farbe, sprache).catch((fehler) => meldeFehler(fehler, ansicht));
+    }
+  } catch (fehler) {
+    meldeFehler(fehler, "Demo-Login");
   }
   await kontext.close();
 }
@@ -131,9 +139,10 @@ async function durchgang(browser, konto, ansichten, farbe) {
 const browser = await puppeteer.launch({ channel: "chrome", args: ["--no-first-run"] });
 try {
   await Promise.all(
-    Object.entries(ANSICHTEN).flatMap(([konto, ansichten]) =>
-      ["light", "dark"].map((farbe) => durchgang(browser, konto, ansichten, farbe)),
-    ),
+    ["light", "dark"].flatMap((farbe) => [
+      ...Object.entries(ANSICHTEN).map(([konto, ansichten]) => durchgang(browser, konto, ansichten, farbe)),
+      durchgang(browser, "", ANSICHTEN[""], farbe, "en"), // eigene Texte, z. B. die Datenschutzerklärung
+    ]),
   );
 } finally {
   await browser.close();

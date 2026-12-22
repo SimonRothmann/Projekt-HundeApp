@@ -47,7 +47,7 @@ export function DatenschutzEn() {
           <br />
           <a
             href={`mailto:${BETREIBER.email}`}
-            className="text-primary-text underline-offset-4 hover:underline [overflow-wrap:anywhere]"
+            className="text-primary-text underline underline-offset-4 [overflow-wrap:anywhere]"
           >
             {BETREIBER.email}
           </a>
@@ -444,7 +444,7 @@ export function DatenschutzEn() {
           You can demand access, rectification or deletion from the club with which you signed up, or by message to{" "}
           <a
             href={`mailto:${BETREIBER.email}`}
-            className="text-primary-text underline-offset-4 hover:underline [overflow-wrap:anywhere]"
+            className="text-primary-text underline underline-offset-4 [overflow-wrap:anywhere]"
           >
             {BETREIBER.email}
           </a>
@@ -616,7 +616,7 @@ export function DatenschutzEn() {
           For everything else, a message to{" "}
           <a
             href={`mailto:${BETREIBER.email}`}
-            className="text-primary-text underline-offset-4 hover:underline [overflow-wrap:anywhere]"
+            className="text-primary-text underline underline-offset-4 [overflow-wrap:anywhere]"
           >
             {BETREIBER.email}
           </a>{" "}
@@ -667,7 +667,7 @@ export function DatenschutzEn() {
       <Abschnitt titel="17. Changes">
         <p>
           If a function is added that processes data differently, this text changes with it. The page{" "}
-          <a href="/neuerungen" className="text-primary-text underline-offset-4 hover:underline">
+          <a href="/neuerungen" className="text-primary-text underline underline-offset-4">
             Changes (Neuerungen)
           </a>{" "}
           informs about significant changes.
