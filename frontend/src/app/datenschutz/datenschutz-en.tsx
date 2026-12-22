@@ -194,7 +194,7 @@ export function DatenschutzEn() {
             "Work sessions of the club: Art. 6(1)(f) GDPR – the club’s legitimate interest is to record and recognise the help of its members; there is no obligation to take part. You can object under Art. 21 GDPR (section 13), then the administration removes you. The same applies to helpers without an account.",
             "Emails (welcome, password reset, invitations, join requests and important announcements of your club): Art. 6(1)(b) GDPR – they belong to the account and club functions. Whether you receive the emails about invitations, requests and announcements, you choose at registration (preselected); you can unsubscribe at any time via the link in the email, without signing in, or under Profile → Features.",
             "Push notifications: Art. 6(1)(a) GDPR and Section 25(1) TDDDG (the German Telecommunications Digital Services Data Protection Act) – they only begin once you have switched them on yourself on a device and the browser or operating system has asked you for permission. You can switch them off in the app at any time or withdraw the permission in the device.",
-            "Reminders (session the day before, track not yet walked, health of the dog, note pad for training, open feedback, one-time nudge towards the first training session): Art. 6(1)(b) GDPR – they belong to the functions you use; you can switch off the first five individually under Profile → Features. If they arrive as push, your consent to push from above applies in addition.",
+            "Reminders (session the day before, track not yet walked, health of the dog, note pad for training, open feedback, training days, weekly review, one-time nudge towards the first training session): Art. 6(1)(b) GDPR – they belong to the functions you use; you can switch off all except the nudge individually under Profile → Features. The follow-up when no training has been entered for a while: Art. 6(1)(f) GDPR – my interest in you keeping up your diary; you can object at any time, most easily with the “Training days” switch. If they arrive as push, your consent to push from above applies in addition.",
             "Protection against abuse, troubleshooting and operational security: Art. 6(1)(f) GDPR. My legitimate interest is that the service stays available and accounts are not taken over.",
             "You expressly allow your browser to read your location and can withdraw this permission at any time.",
           ]}
@@ -307,7 +307,7 @@ export function DatenschutzEn() {
         <p>
           If you search for a training place, Dogity’s server queries the service{" "}
           <span className="text-foreground">Photon</span> (komoot GmbH, Berlin). For the weather when laying and
-          searching a track and – for blood tracks and trails – for rain and temperature in the time in between, it
+          searching a track and – for tracks, blood tracks and trails – for rain and temperature in the time in between, it
           queries <span className="text-foreground">Open-Meteo</span>. In both cases only the request itself goes out –
           search term or coordinates and time or period respectively. Your IP address and your name are
           not transmitted; the services only see Dogity’s server.
@@ -337,15 +337,23 @@ export function DatenschutzEn() {
         </p>
         <p className="font-medium text-foreground">Reminders (from the server)</p>
         <p>
-          Dogity sends six kinds of reminders on its own, as a message in the bell and – where you have switched on
+          Dogity sends eight kinds of reminders and messages on its own, as a message in the bell and – where you have switched on
           push – as a push message: the day before, for a group session (if you are a member of the group and have not
           declined), for a club event (if you have not declined) and for a work session you have accepted, for a laid track that has not been walked yet (about three hours after laying, as long as walking
           it is still possible and your dog is not on a training break), for your dog’s health (14 days before a
           deadline you entered, such as a vaccination, and on the day itself, and for a vet appointment on the day
           before from 6 pm – to you and the co-owners), for what you noted on the note pad for the next training session (on the day of the training, two hours before – to you and the co-owners; Dogity recognises when your dog trains from your group sessions, your entry or your diary), and – for trainers only – a summary of how many
-          training sessions are waiting for feedback. In addition, once, a nudge towards the first training session: three
-          days after your first dog, from 6 pm, if no training has been entered for any of your dogs by then. You switch
-          off the first five individually under Profile → Features; for the summary, trainers also choose the weekdays and
+          training sessions are waiting for feedback. On the days you set as your dog’s training days, you and the co-owners
+          get a message with up to two exercises from your plan (two hours before the time you entered, otherwise at 9 am, at
+          most one a day and only up to 20 days after the last training session or after you set the days). On Sundays from
+          6 pm you get a weekly review with the number and duration of your training sessions, if you trained that week.
+          In addition, once, a nudge towards the first training session: three
+          days after your first dog, from 6 pm, if no training has been entered for any of your dogs by then. And two
+          follow-ups, also from 6 pm: once if no second training day has been entered four days after your first one, and once
+          per break if no training has been entered for a dog for three weeks. For this the server looks at the days with an
+          entered training session, at entered training breaks and at whether training days are set. You switch off everything
+          except the nudge towards the first training session individually under Profile → Features; the two follow-ups belong
+          to the “Training days” switch. For the summary, trainers also choose the weekdays and
           the time. The one-time nudge has no switch of its own; as a push message it can be switched off via the push
           setting. Reminders only come between 8 am and 10 pm in your local time and never by email. So that a reminder does not arrive twice, the server remembers which ones it
           has already sent you: kind, session or track or day, and time, without the text. These notes are deleted
