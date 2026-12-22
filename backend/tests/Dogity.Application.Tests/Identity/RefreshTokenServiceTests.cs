@@ -541,6 +541,20 @@ public class RefreshTokenServiceTests
         Assert.DoesNotContain(db.RefreshTokens, t => t.UserId == userId && t.RevokedAt == null);
     }
 
+    [Theory]
+    [InlineData(-1, false)]
+    [InlineData(60, true)]
+    public async Task Refresh_Gastzugang_NurBisZumAblauf(int minuten, bool erwartet)
+    {
+        var service = MakeService(out var db);
+        var gast = new ApplicationUser { UserName = "g@dogity.test", Email = "g@dogity.test", GuestUntil = DateTimeOffset.UtcNow.AddMinutes(minuten) };
+        db.Users.Add(gast);
+        await db.SaveChangesAsync();
+        var token = await service.IssueAsync(gast.Id);
+
+        Assert.Equal(erwartet, (await service.RefreshAsync(token)).Succeeded);
+    }
+
     [Fact]
     public async Task Refresh_KontoGeloescht_Verweigert_UndRaeumtDieTokensAuf()
     {
