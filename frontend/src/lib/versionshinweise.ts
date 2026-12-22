@@ -90,6 +90,10 @@ export const VERSIONSHINWEISE: Versionshinweis[] = [
         text: uebersetzbar("Fährte ansehen: Spiel den Ablauf deines Hundes auf der Karte ab, gerafft und mit allen Halten. Mit „Tempo“ siehst du, wo ihr langsamer oder schneller wart als sonst."),
       },
       {
+        art: "neu",
+        text: uebersetzbar("Läufigkeit: Dogity schätzt aus deinen Einträgen, wann die nächste kommt, und sagt dir, wenn ein Prüfungstermin in diese Zeit fällt."),
+      },
+      {
         art: "verbessert",
         text: uebersetzbar("Passwörter lassen sich beim Tippen anzeigen und brauchen keine Großbuchstaben und Ziffern mehr, dafür mindestens 10 Zeichen. Dein bisheriges Passwort gilt weiter."),
       },

@@ -12,6 +12,7 @@ import {
   type DogHealthRecord,
   type GesundheitsArt,
   type GesundheitsZustand,
+  type Goal,
 } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { GewichtSection } from "@/components/dogs/gewicht-section";
 import { PausenSection } from "@/components/dogs/pausen-section";
+import { NaechsteLaeufigkeit } from "@/components/dogs/naechste-laeufigkeit";
+import { useLaeufigkeit } from "@/lib/use-laeufigkeit";
 import {
   ARTEN,
   ART_TEXT,
@@ -63,7 +66,7 @@ import { cn } from "@/lib/utils";
  * Geladen wird erst, wenn der Reiter zum ersten Mal offen ist - die Hundeseite selbst braucht
  * die Liste nicht.
  */
-export function GesundheitTab({ dog, aktiv, onChanged }: { dog: Dog; aktiv: boolean; onChanged: () => Promise<void> }) {
+export function GesundheitTab({ dog, goals, aktiv, onChanged }: { dog: Dog; goals: Goal[]; aktiv: boolean; onChanged: () => Promise<void> }) {
   const t = useT();
   const rueckfrage = useRueckfrage();
   const sprache = useSprache();
@@ -107,6 +110,9 @@ export function GesundheitTab({ dog, aktiv, onChanged }: { dog: Dog; aktiv: bool
       toast.error(err instanceof ApiError ? err.message : t("Das hat nicht geklappt."));
     }
   }
+
+  // `dog` als Stand: Nach jeder Änderung an einer Pause lädt die Hundeseite ihn neu.
+  const laeufigkeit = useLaeufigkeit(dog.id, dog.gender, aktiv, dog);
 
   const heute = heuteIso();
   const { aktuell, verlauf } = gliedere(eintraege ?? []);
@@ -154,11 +160,13 @@ export function GesundheitTab({ dog, aktiv, onChanged }: { dog: Dog; aktiv: bool
           <ChevronDown className={cn("size-4 shrink-0 transition-transform", !pauseOffen && "-rotate-90")} aria-hidden />
         </Button>
         <Zuklappbar offen={pauseOffen} className="pt-2">
-          <PausenSection dog={dog} onChanged={onChanged} sofortNeu />
+          <PausenSection dog={dog} goals={goals} onChanged={onChanged} sofortNeu mitSchaetzung={false} />
         </Zuklappbar>
       </div>
 
       {eintraege !== null && <GewichtSection dog={dog} eintraege={eintraege} onChanged={nachAenderung} />}
+
+      {laeufigkeit && <NaechsteLaeufigkeit schaetzung={laeufigkeit} goals={goals} heute={heute} />}
 
       {ladefehler && eintraege === null ? (
         <div className="flex flex-wrap items-center justify-between gap-2">

@@ -274,7 +274,7 @@ function DogPage({ id }: { id: string }) {
           )}
           {/* Nur die Familie: Der Server antwortet betreuenden Trainer:innen mit 404. */}
           {isOwner && <GemeldetHinweis dogId={id} />}
-          <GoalsSection dogId={id} dogName={dog.name} sports={angebotene} goals={goals} onEintragen={oeffneEintragen} onChanged={loadAll} zielAnstoss={zielAnstoss} sichtbar={reiter === "plan"} />
+          <GoalsSection dogId={id} dogName={dog.name} geschlecht={dog.gender} sports={angebotene} goals={goals} onEintragen={oeffneEintragen} onChanged={loadAll} zielAnstoss={zielAnstoss} sichtbar={reiter === "plan"} />
           <LeistungenCard goals={goals} onChanged={loadAll} />
         </div>
       </div>
@@ -299,7 +299,7 @@ function DogPage({ id }: { id: string }) {
 
       {zeigtGesundheit && (
         <div role="tabpanel" id={reiterPanelId("gesundheit")} aria-labelledby={reiterTabId("gesundheit")} hidden={reiter !== "gesundheit"}>
-          <GesundheitTab dog={dog} aktiv={reiter === "gesundheit"} onChanged={loadAll} />
+          <GesundheitTab dog={dog} goals={goals ?? []} aktiv={reiter === "gesundheit"} onChanged={loadAll} />
         </div>
       )}
 
@@ -334,6 +334,7 @@ function DogPage({ id }: { id: string }) {
 
       <DogActionsSheet
         dog={dog}
+        goals={goals ?? []}
         isOwner={isOwner}
         owners={owners}
         currentUserId={user?.userId}

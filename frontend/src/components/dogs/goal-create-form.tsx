@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api, ApiError } from "@/lib/api";
-import type { Goal, NextStage, Regulation, Sport } from "@/lib/types";
+import type { DogGender, Goal, NextStage, Regulation, Sport } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,6 +14,8 @@ import { ordnungenImLand, ordnungenPfad, SPORTARTEN_ALLE } from "@/lib/katalog-l
 import { usePreferences } from "@/lib/preferences-context";
 import { VORGABE_LAND } from "@/lib/i18n/laender";
 import { zieldatumSchnellwahlen } from "@/lib/hundeseite";
+import { pruefungInLaeufigkeit } from "@/lib/laeufigkeit";
+import { useLaeufigkeit } from "@/lib/use-laeufigkeit";
 
 import { useSprache, useT } from "@/lib/i18n";
 import { katalogName, katalogText } from "@/lib/katalog-name";
@@ -29,12 +31,14 @@ import { katalogName, katalogText } from "@/lib/katalog-name";
  */
 export function GoalCreateForm({
   dogId,
+  geschlecht,
   sports,
   vorauswahl = null,
   onCreated,
   onCancel,
 }: {
   dogId: string;
+  geschlecht: DogGender;
   sports: Sport[];
   vorauswahl?: NextStage | null;
   onCreated: () => Promise<void>;
@@ -52,6 +56,9 @@ export function GoalCreateForm({
   const [notes, setNotes] = useState("");
   const [isCustom, setIsCustom] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const laeufigkeit = useLaeufigkeit(dogId, geschlecht);
+  // Nur ein Hinweis - gespeichert wird trotzdem.
+  const inLaeufigkeit = laeufigkeit !== null && pruefungInLaeufigkeit(laeufigkeit, [{ status: 0, targetDate }]) !== null;
 
   // Hat die Person selbst gewählt, darf die Vorauswahl vom Start über die
   // Prüfungsordnungs-Seite nicht mehr dazwischenfunken - auch nicht, wenn ihre
@@ -243,6 +250,11 @@ export function GoalCreateForm({
                 value={targetDate}
                 onChange={(e) => setTargetDate(e.target.value)}
               />
+              {inLaeufigkeit && (
+                <p className="text-sm text-muted-foreground">
+                  {t("Dieser Termin liegt in der Zeit der nächsten geschätzten Läufigkeit. Frag früh beim Verein nach, ob läufige Hündinnen starten dürfen.")}
+                </p>
+              )}
               <div className="flex flex-wrap gap-2">
                 {zieldatumSchnellwahlen().map((wahl) => (
                   <button

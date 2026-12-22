@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Goal, NextStage, Sport, TrainingPlanItem } from "@/lib/types";
+import type { DogGender, Goal, NextStage, Sport, TrainingPlanItem } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -26,6 +26,7 @@ import { useT } from "@/lib/i18n";
 export function GoalsSection({
   dogId,
   dogName,
+  geschlecht,
   sports,
   goals,
   onEintragen,
@@ -35,6 +36,7 @@ export function GoalsSection({
 }: {
   dogId: string;
   dogName: string;
+  geschlecht: DogGender;
   sports: Sport[];
   goals: Goal[] | null;
   /** Eine Planübung wurde angetippt: das Eintragen-Fenster mit ihr öffnen. */
@@ -121,6 +123,7 @@ export function GoalsSection({
           <GoalCreateForm
             key={vorauswahl?.regulationId ?? "neu"}
             dogId={dogId}
+            geschlecht={geschlecht}
             sports={sports}
             vorauswahl={vorauswahl}
             onCreated={handleCreated}
