@@ -67,6 +67,10 @@ export default function VereinPage() {
   const [ladefehler, setLadefehler] = useState(false);
   // Vereine, in denen die Person nur über eine Gruppe ist (Kursteilnehmende): kein Kalender, keine Werkzeuge.
   const [nurGruppe, setNurGruppe] = useState<Set<string>>(new Set());
+  // Für welchen Verein Termine bzw. Neuigkeiten schon da sind - die Karte "Dogity unterstützen" wartet darauf,
+  // sonst stünde sie beim Öffnen kurz ganz oben und rutschte dann weg.
+  const [termineDa, setTermineDa] = useState<string | null>(null);
+  const [neuigkeitenDa, setNeuigkeitenDa] = useState<string | null>(null);
 
   const freigegeben = features?.vorschauVereinsleben === true && clubMember === true;
   const weg = (features !== null && !features.vorschauVereinsleben) || clubMember === false;
@@ -209,23 +213,25 @@ export default function VereinPage() {
         )}
       </div>
 
-      {!nurGruppe.has(gewaehlt) && <NaechsteTermine clubId={gewaehlt} />}
+      {!nurGruppe.has(gewaehlt) && <NaechsteTermine clubId={gewaehlt} onGeladen={setTermineDa} />}
 
-      <Neuigkeiten clubId={gewaehlt} vereinsname={verein.name} />
+      <Neuigkeiten clubId={gewaehlt} vereinsname={verein.name} onGeladen={setNeuigkeitenDa} />
 
       {/* Freiwillig und ohne Gegenleistung: Sobald ein Beitrag etwas freischaltet, wäre er rechtlich ein Verkauf. */}
-      <section className="flex flex-col gap-3">
-        <SectionHeading icon={Heart} title={t("Dogity unterstützen")} />
-        <Card className="items-start px-(--card-spacing)">
-          <p className="text-sm">
-            {t("Alle Vereinsfunktionen sind zurzeit kostenlos. Dogity entsteht in der Freizeit und läuft auf selbst bezahlten Servern. Wenn es euch im Verein hilft, freue ich mich über einen kleinen Beitrag.")}
-          </p>
-          <SupportButton />
-          <p className="text-xs text-muted-foreground">
-            {t("Freiwillig und bitte privat, nicht aus der Vereinskasse. Ein Beitrag schaltet nichts frei.")}
-          </p>
-        </Card>
-      </section>
+      {neuigkeitenDa === gewaehlt && (termineDa === gewaehlt || nurGruppe.has(gewaehlt)) && (
+        <section className="flex flex-col gap-3">
+          <SectionHeading icon={Heart} title={t("Dogity unterstützen")} />
+          <Card className="items-start px-(--card-spacing)">
+            <p className="text-sm">
+              {t("Alle Vereinsfunktionen sind zurzeit kostenlos. Dogity entsteht in der Freizeit und läuft auf selbst bezahlten Servern. Wenn es euch im Verein hilft, freue ich mich über einen kleinen Beitrag.")}
+            </p>
+            <SupportButton />
+            <p className="text-xs text-muted-foreground">
+              {t("Freiwillig und bitte privat, nicht aus der Vereinskasse. Ein Beitrag schaltet nichts frei.")}
+            </p>
+          </Card>
+        </section>
+      )}
 
       {meineGruppen.length > 0 && (
         <section className="flex flex-col gap-3">
