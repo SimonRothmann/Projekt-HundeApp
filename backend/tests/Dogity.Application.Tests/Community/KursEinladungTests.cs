@@ -90,6 +90,30 @@ public class KursEinladungTests
         Assert.False((await s.Dienst.InviteAsync(s.A.Leitung, zeile.Id)).Succeeded);
     }
 
+    /// <summary>
+    /// Entfernte Mitglieder bleiben als Zeile mit DeletedAt stehen, der eindeutige Index gilt auch für sie: Eine zweite
+    /// Zeile wäre auf PostgreSQL ein 500er (die In-Memory-Datenbank der Tests kennt den Index nicht).
+    /// </summary>
+    [Fact]
+    public async Task Annehmen_FrueheresMitglied_BelebtDieAlteZeile()
+    {
+        var s = await AufbauenAsync();
+        s.Db.GroupMembers.Add(new GroupMember
+        {
+            GroupId = s.A.Gruppe.Id, UserId = s.Person, JoinedAt = DateTimeOffset.UtcNow.AddYears(-1), DeletedAt = DateTimeOffset.UtcNow.AddDays(-5),
+        });
+        await s.Db.SaveChangesAsync();
+        var (_, code) = await EingeladeneAsync(s);
+
+        Assert.True((await s.Dienst.AcceptAsync(s.Person, code, false)).Succeeded);
+
+        var zeile = Assert.Single(await s.Db.GroupMembers.IgnoreQueryFilters()
+            .Where(m => m.GroupId == s.A.Gruppe.Id && m.UserId == s.Person).ToListAsync());
+        Assert.Null(zeile.DeletedAt);
+        Assert.Equal(GroupMemberStatus.Active, zeile.Status);
+        Assert.True(zeile.JoinedAt > DateTimeOffset.UtcNow.AddMinutes(-1));
+    }
+
     [Fact]
     public async Task Liste_ZeigtHasAccountUndOffenenAblauf_NieDenCode()
     {
