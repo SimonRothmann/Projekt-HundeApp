@@ -85,11 +85,11 @@ public sealed record TrainingstagKandidat(
 
 /// <summary>
 /// Ein eigener, nicht archivierter Hund für die Meldungen am Abend: an wie vielen Tagen er trainiert wurde, wann zuletzt,
-/// und die Trainings der letzten Tage (Datum, Minuten) für den Wochenrückblick.
+/// die Trainings der letzten Tage (Datum, Minuten) für den Wochenrückblick und seit wann seine Trainingstage gespeichert sind.
 /// </summary>
 public sealed record HundStand(
     Guid HundId, string Hund, bool Pausiert, int Trainingstage, DateOnly? Letztes,
-    IReadOnlyList<(DateOnly Datum, int Minuten)> Zuletzt);
+    IReadOnlyList<(DateOnly Datum, int Minuten)> Zuletzt, DateOnly? RhythmusSeit);
 
 /// <summary>Eine Person mit ihren Hunden für die Meldungen am Abend.</summary>
 public sealed record AbendKandidat(
@@ -171,7 +171,7 @@ public static class Erinnerungsregeln
 
     /// <summary>
     /// So lange nach dem letzten Training (oder dem Speichern der Trainingstage) tippt der Trainingstag an. Danach übernimmt die
-    /// Nachfrage zur Pause - so kommen nie beide am selben Tag.
+    /// Nachfrage zur Pause, sie wartet so lange - so kommen nie beide am selben Tag.
     /// </summary>
     public const int TrainingstagRueckblickTage = PauseVonTagen - 1;
 
@@ -669,7 +669,10 @@ public static class Erinnerungsregeln
                 .Where(h => !h.Pausiert && h.Trainingstage >= 2 && Alter(h.Letztes!.Value) is >= PauseVonTagen and <= PauseBisTagen)
                 .OrderByDescending(h => h.Letztes)
                 .FirstOrDefault();
-            if (ruht is not null && !trainiert.Any(h => h.HundId != ruht.HundId && Alter(h.Letztes!.Value) <= PauseAktivTage))
+            // Solange noch Trainingstage gemeldet werden (Bedingung wie in TrainingstagErinnerungen), wartet die Nachfrage.
+            var meldetTrainingstage = k.Hunde.Any(h => !h.Pausiert && h.RhythmusSeit is { } rhythmusSeit
+                && (Alter(rhythmusSeit) <= TrainingstagRueckblickTage || h.Letztes is { } letztes && Alter(letztes) <= TrainingstagRueckblickTage));
+            if (ruht is not null && !meldetTrainingstage && !trainiert.Any(h => h.HundId != ruht.HundId && Alter(h.Letztes!.Value) <= PauseAktivTage))
             {
                 Dazu(ReminderType.TrainingBreak, ruht.HundId, ruht.Letztes!.Value,
                     Meldung.Von("Wie läuft es mit {hund}? Wenn ihr wieder trainiert, freut sich euer Tagebuch.", ("hund", ruht.Hund)),

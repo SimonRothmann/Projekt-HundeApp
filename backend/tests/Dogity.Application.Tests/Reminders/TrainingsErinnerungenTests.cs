@@ -109,8 +109,8 @@ public class TrainingsErinnerungenTests
 
     // ---------------------------------------------------------------- Regeln: am Abend
 
-    private static HundStand Hund(string name = "Bello", int tage = 1, int? letztes = 9, bool pausiert = false, params (int Tag, int Minuten)[] woche) =>
-        new(Guid.NewGuid(), name, pausiert, tage, letztes is { } l ? Nov(l) : null, woche.Select(w => (Nov(w.Tag), w.Minuten)).ToList());
+    private static HundStand Hund(string name = "Bello", int tage = 1, int? letztes = 9, bool pausiert = false, int? rhythmusSeit = null, params (int Tag, int Minuten)[] woche) =>
+        new(Guid.NewGuid(), name, pausiert, tage, letztes is { } l ? Nov(l) : null, woche.Select(w => (Nov(w.Tag), w.Minuten)).ToList(), rhythmusSeit is { } r ? Nov(r) : null);
 
     private static AbendKandidat Abend(bool tage = true, bool rueckblick = true, bool rhythmus = false, params HundStand[] hunde) =>
         new(Person, tage, rueckblick, rhythmus, hunde);
@@ -163,6 +163,35 @@ public class TrainingsErinnerungenTests
         Assert.Empty(AmAbend(23, Abend(hunde: [Hund(tage: 2, letztes: 1), Hund("Rex", letztes: 20)])));
         Assert.Empty(AmAbend(23, Abend(hunde: [Hund(tage: 1, letztes: 1), Hund("Rex", letztes: null, tage: 0)], rhythmus: true)));
         Assert.Empty(AmAbend(23, Abend(hunde: [Hund(tage: 3, letztes: 1, pausiert: true)])));
+    }
+
+    [Fact]
+    public void Trainingspause_WartetSolangeTrainingstageGemeldetWerden()
+    {
+        // Tage erst am 20.11. gespeichert, letztes Training am 1.11.: Der Trainingstag meldet sich bis zum 10.12.
+        var k = Abend(rhythmus: true, hunde: [Hund(tage: 2, letztes: 1, rhythmusSeit: 20)]);
+        Assert.Empty(AmAbend(24, k));
+        Assert.Empty(AmAbend(40, k));
+        Assert.Single(AmAbend(41, k));
+        // Alte Trainingstage: beide Hunde liegen lange zurück, bzw. Rex bekommt seinen Trainingstag noch.
+        Assert.Single(AmAbend(24, Abend(rhythmus: true, hunde: [Hund(tage: 2, letztes: 1, rhythmusSeit: -30)])));
+        Assert.Empty(AmAbend(24, Abend(rhythmus: true, hunde: [Hund(tage: 2, letztes: 1), Hund("Rex", letztes: 6, rhythmusSeit: -30)])));
+    }
+
+    [Fact]
+    public async Task Versand_TrainingstagUndPause_NieAmSelbenTag()
+    {
+        // Letztes Training am 3.11., Tage am 23.11. neu gespeichert; Dienstag, 24.11.: 16:05 und 18:05 Uhr.
+        var s = await AufbauenAsync();
+        s.Db.TrainingSessions.Add(new TrainingSession { UserId = s.Besitzerin, DogId = s.Hund.Id, Date = Nov(2), DurationMinutes = 20 });
+        s.Db.DogTrainingRhythms.Local.Single().UpdatedAt = Utc(23, 10);
+        await s.Db.SaveChangesAsync();
+
+        s.Uhr.Jetzt = Utc(24, 15, 5);
+        Assert.Equal(1, await s.Dienst.VersendeFaelligeAsync());
+        s.Uhr.Jetzt = Utc(24, 17, 5);
+        Assert.Equal(0, await s.Dienst.VersendeFaelligeAsync());
+        Assert.StartsWith("Heute ist Trainingstag mit Bello", Assert.Single(s.Meldungen.Created).Message);
     }
 
     [Fact]

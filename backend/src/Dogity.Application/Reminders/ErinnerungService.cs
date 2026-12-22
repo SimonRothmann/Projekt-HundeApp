@@ -821,8 +821,10 @@ public class ErinnerungService(
                 .AsNoTracking()
                 .ToListAsync(ct))
             .ToLookup(s => s.DogId, s => (s.Date, s.DurationMinutes));
-        var mitRhythmus = (await db.DogTrainingRhythms.Where(r => hundeIds.Contains(r.DogId)).Select(r => r.DogId).ToListAsync(ct))
-            .ToHashSet();
+        var rhythmusSeit = await db.DogTrainingRhythms
+            .Where(r => hundeIds.Contains(r.DogId))
+            .Select(r => new { r.DogId, Seit = r.UpdatedAt ?? r.CreatedAt })
+            .ToDictionaryAsync(r => r.DogId, r => r.Seit, ct);
 
         var zoneVon = await db.ZonenAsync(nutzerIds, ct);
         var pausiert = await PausiertJeTagAsync(jetzt, hundeIds, nutzerIds, zoneVon, ct);
@@ -834,10 +836,11 @@ public class ErinnerungService(
             var heute = Ortszeit.Tag(jetzt, zoneVon(person.Key));
             var hunde = person.Select(h => new HundStand(
                 h.DogId, h.Name, pausiert[heute].Contains(h.DogId),
-                stand.TryGetValue(h.DogId, out var s) ? s.Tage : 0, s?.Letztes, zuletzt[h.DogId].ToList())).ToList();
+                stand.TryGetValue(h.DogId, out var s) ? s.Tage : 0, s?.Letztes, zuletzt[h.DogId].ToList(),
+                rhythmusSeit.TryGetValue(h.DogId, out var seitWann) ? Ortszeit.Tag(seitWann, zoneVon(person.Key)) : null)).ToList();
             return new AbendKandidat(
                 person.Key, trainingstage.Contains(person.Key), rueckblick.Contains(person.Key),
-                person.Any(h => mitRhythmus.Contains(h.DogId)), hunde);
+                person.Any(h => rhythmusSeit.ContainsKey(h.DogId)), hunde);
         }).ToList();
 
         var gesendet = (await db.SentReminders

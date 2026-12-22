@@ -83,7 +83,7 @@ Push, nie Mail; kein Vorwurf, keine Serien):
 |---|---|---|
 | Trainingstag | laut selbst angegebenem Rhythmus, zwei Stunden vorher bzw. um 9 Uhr, je Person höchstens eine am Tag; nicht nach Merkzettel oder Gruppentermin und nur bis 20 Tage nach dem letzten Training oder dem Speichern der Tage | Trainingstage |
 | Zweites Training | einmal je Konto, 4 bis 30 Tage nach dem einzigen Trainingstag, ab 18 Uhr; nicht mit gespeichertem Rhythmus und nicht am Abend des Wochenrückblicks | Trainingstage |
-| Pause | einmal je Pause, 21 bis 45 Tage nach dem letzten Training (mindestens zwei Trainingstage), ab 18 Uhr; nicht, wer mit einem anderen Hund aktiv ist | Trainingstage |
+| Pause | einmal je Pause, 21 bis 45 Tage nach dem letzten Training (mindestens zwei Trainingstage), ab 18 Uhr; nicht, wer mit einem anderen Hund aktiv ist oder noch Trainingstag-Erinnerungen bekommt | Trainingstage |
 | Wochenrückblick | Sonntag ab 18 Uhr, nur mit Training in der Woche | Wochenrückblick |
 
 Gastkonten bekommen die Meldungen am Abend nicht; pausierte und archivierte
