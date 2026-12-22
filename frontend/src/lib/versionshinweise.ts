@@ -87,6 +87,10 @@ export const VERSIONSHINWEISE: Versionshinweis[] = [
       },
       {
         art: "neu",
+        text: uebersetzbar("Probeprüfung: Geht beim Ziel eures Hundes alle Übungen der Prüfung der Reihe nach durch und tragt die Punkte ein. Dogity rechnet zusammen und speichert es als Training, das für eure Prüfungsreife mitzählt."),
+      },
+      {
+        art: "neu",
         text: uebersetzbar("Fährte ansehen: Spiel den Ablauf deines Hundes auf der Karte ab, gerafft und mit allen Halten. Mit „Tempo“ siehst du, wo ihr langsamer oder schneller wart als sonst."),
       },
       {

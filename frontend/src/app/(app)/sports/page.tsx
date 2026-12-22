@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { api, ApiError } from "@/lib/api";
-import { getCachedData, setCachedData } from "@/lib/read-cache";
+import { getWithCache } from "@/lib/get-with-cache";
 import { useAuth } from "@/lib/auth-context";
 import type { Exercise, ExerciseDifficulty, Regulation, RegulationDetail, RegulationExerciseInfo, Sport } from "@/lib/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -43,21 +43,6 @@ const DIFFICULTIES: ExerciseDifficulty[] = [0, 1, 2];
 
 function apiError(err: unknown, fallback: string): string {
   return err instanceof ApiError ? err.message : fallback;
-}
-
-// GET mit Offline-Fallback: frische Daten laden und cachen; schlägt das
-// Netz fehl (offline auf dem Hundeplatz), die zuletzt gesehene Version aus
-// dem Read-Cache liefern. Wirft nur, wenn beides fehlschlägt.
-async function getWithCache<T>(path: string): Promise<T> {
-  try {
-    const fresh = await api.get<T>(path);
-    await setCachedData(path, fresh);
-    return fresh;
-  } catch (err) {
-    const cached = await getCachedData<T>(path);
-    if (cached) return cached;
-    throw err;
-  }
 }
 
 export default function SportsPage() {

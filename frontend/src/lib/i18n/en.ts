@@ -4001,4 +4001,16 @@ export const EN: Record<string, string> = {
   "Stelle im Ablauf": "Position in the search run",
   "{von} von {bis} Minuten": "{von} of {bis} minutes",
   "Fährte ansehen: Spiel den Ablauf deines Hundes auf der Karte ab, gerafft und mit allen Halten. Mit „Tempo“ siehst du, wo ihr langsamer oder schneller wart als sonst.": "Look at a track: play your dog’s search run on the map, sped up and with every stop. “Pace” shows where you were slower or faster than usual.",
+  // Probeprüfung
+  "Probeprüfung": "Mock exam",
+  "Probeprüfung {pruefung}": "Mock exam {pruefung}",
+  "Die Übungen der Prüfung konnten nicht geladen werden. Beim ersten Mal braucht es dafür Internet.": "The exercises of the exam could not be loaded. The first time, this needs an internet connection.",
+  "Geht die Übungen der Reihe nach durch und tragt die Punkte ein, auch halbe. Was ihr nicht zeigt, bleibt leer.": "Go through the exercises in order and enter the points; half points are fine. Leave out whatever you don’t show.",
+  "Gelungen": "Went well",
+  "Nicht gelungen": "Did not work",
+  "Bitte 0 bis {max} Punkte eintragen, ganze oder halbe.": "Please enter 0 to {max} points, whole or half.",
+  "Noch nichts eingetragen.": "Nothing entered yet.",
+  "{n} von {gesamt} Übungen": "{n} of {gesamt} exercises",
+  "Weiter zum Speichern": "Continue to save",
+  "Probeprüfung: Geht beim Ziel eures Hundes alle Übungen der Prüfung der Reihe nach durch und tragt die Punkte ein. Dogity rechnet zusammen und speichert es als Training, das für eure Prüfungsreife mitzählt.": "Mock exam: open your dog’s goal, go through every exercise of the exam in order and enter the points. Dogity adds them up and saves it as a training session that counts towards your exam readiness.",
 };

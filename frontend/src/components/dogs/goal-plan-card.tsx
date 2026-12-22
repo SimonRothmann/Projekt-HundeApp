@@ -5,9 +5,11 @@ import { api, ApiError } from "@/lib/api";
 import type { Goal, NextStage, TrainingPlanItem } from "@/lib/types";
 import { computeCurrentWeek, groupByWeek, istPausenwoche } from "@/lib/trainingsplan";
 import { pruefungsName, restzeitText, tageBisPruefung } from "@/lib/pruefung";
+import type { EintragEntwurf } from "@/lib/probepruefung";
 import { GoalManageSheet } from "@/components/dogs/goal-manage-sheet";
 import { PruefungsreifeKarte } from "@/components/dogs/pruefungsreife-karte";
 import { PlanWeekList } from "@/components/dogs/plan-week-list";
+import { Probepruefung } from "@/components/dogs/probepruefung";
 import { ZieldatumHinweis } from "@/components/dogs/zieldatum-hinweis";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -42,6 +44,7 @@ export function GoalPlanCard({
   goal,
   dogName,
   onEintragen,
+  onProbe,
   onChanged,
   onFolgeziel,
 }: {
@@ -49,6 +52,8 @@ export function GoalPlanCard({
   dogName: string;
   /** Eine Planübung wurde angetippt: das Eintragen-Fenster mit ihr öffnen. */
   onEintragen: (item: TrainingPlanItem) => void;
+  /** Eine Probeprüfung ist durch: das Eintragen-Fenster mit ihrem Ergebnis öffnen. */
+  onProbe: (entwurf: EintragEntwurf) => void;
   onChanged: () => Promise<void>;
   onFolgeziel?: (stufe: NextStage) => void;
 }) {
@@ -131,17 +136,20 @@ export function GoalPlanCard({
         />
 
         {aktiv && (
-          <Button
-            type="button"
-            size="sm"
-            variant={bearbeiten ? "default" : "ghost"}
-            className={cn("self-start coarse:min-h-11", !bearbeiten && "text-primary-text")}
-            aria-pressed={bearbeiten}
-            onClick={() => setBearbeiten((v) => !v)}
-          >
-            {bearbeiten ? <Check className="size-4" /> : <Pencil className="size-4" />}
-            {bearbeiten ? t("Fertig") : t("Plan bearbeiten")}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant={bearbeiten ? "default" : "ghost"}
+              className={cn("coarse:min-h-11", !bearbeiten && "text-primary-text")}
+              aria-pressed={bearbeiten}
+              onClick={() => setBearbeiten((v) => !v)}
+            >
+              {bearbeiten ? <Check className="size-4" /> : <Pencil className="size-4" />}
+              {bearbeiten ? t("Fertig") : t("Plan bearbeiten")}
+            </Button>
+            <Probepruefung goal={goal} hundName={dogName} onFertig={onProbe} />
+          </div>
         )}
       </CardContent>
     </Card>

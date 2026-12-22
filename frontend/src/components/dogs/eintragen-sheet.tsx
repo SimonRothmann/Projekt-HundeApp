@@ -47,6 +47,7 @@ import {
   type Tag,
   type Werte,
 } from "@/lib/eintragen";
+import type { EintragEntwurf } from "@/lib/probepruefung";
 import { istPlanZielFehler, ohnePlanVerknuepfung } from "@/lib/trainingsplan";
 import { REITER_PARAMETER } from "@/lib/hundeseite";
 import { heuteIso, plusTage } from "@/lib/kalendertag";
@@ -96,6 +97,7 @@ export function EintragenSheet({
   vorgabePlan,
   vorgabeUebung,
   startDatum = null,
+  vorgabeEntwurf = null,
   darfMerken = true,
   onSaved,
 }: {
@@ -117,6 +119,8 @@ export function EintragenSheet({
   vorgabeUebung?: { id: string; name: string; nameEn: string | null } | null;
   /** Der Tag (JJJJ-MM-TT), auf dem das Fenster aufgeht - z. B. "Übung hinzufügen" an einem Tag des Tagebuchs; sonst heute. */
   startDatum?: string | null;
+  /** Schon ausgefüllte Übungen und Notiz (Ergebnis einer Probeprüfung). */
+  vorgabeEntwurf?: EintragEntwurf | null;
   /**
    * Ob der Merkzettel des Hundes zugänglich ist (nur Besitzer:innen; betreuende Trainer:innen tragen ein,
    * merken aber nicht). Die Startseiten kennen nur eigene Hunde und lassen es bei ja.
@@ -163,6 +167,7 @@ export function EintragenSheet({
           vorgabePlan={vorgabePlan ?? null}
           vorgabeUebung={vorgabeUebung ?? null}
           startDatum={startDatum}
+          vorgabeEntwurf={vorgabeEntwurf}
           darfMerken={darfMerken}
           onEntwurf={meldeEntwurf}
           onClose={() => onOpenChange(false)}
@@ -191,6 +196,7 @@ function EintragenInhalt({
   vorgabePlan,
   vorgabeUebung,
   startDatum,
+  vorgabeEntwurf,
   darfMerken,
   onEntwurf,
   onClose,
@@ -204,6 +210,7 @@ function EintragenInhalt({
   vorgabePlan: TrainingPlanItem | null;
   vorgabeUebung: { id: string; name: string; nameEn: string | null } | null;
   startDatum: string | null;
+  vorgabeEntwurf: EintragEntwurf | null;
   darfMerken: boolean;
   /** Meldet der Hülle, ob schon etwas eingetragen ist (dann verwirft ein Tipp daneben das Fenster nicht). */
   onEntwurf: (vorhanden: boolean) => void;
@@ -222,12 +229,13 @@ function EintragenInhalt({
   );
   const [anderesDatum, setAnderesDatum] = useState(() => startDatum ?? plusTage(heuteIso(), -2));
   const [zeilen, setZeilen] = useState<EintragZeile[]>(() =>
-    vorgabePlan ? [zeileAusPlanItem(vorgabePlan)] : vorgabeUebung ? [katalogZeile(vorgabeUebung)] : [],
+    vorgabeEntwurf ? vorgabeEntwurf.zeilen : vorgabePlan ? [zeileAusPlanItem(vorgabePlan)] : vorgabeUebung ? [katalogZeile(vorgabeUebung)] : [],
   );
   const [bewertung, setBewertung] = useState<Bewertung>(VORGABE_BEWERTUNG);
   const [offeneDetails, setOffeneDetails] = useState<ReadonlySet<string>>(new Set());
   const [ansicht, setAnsicht] = useState<Ansicht>("haupt");
-  const [mehrOffen, setMehrOffen] = useState(false);
+  // Mit einer mitgebrachten Notiz gleich offen: Sie soll man sehen, bevor man speichert.
+  const [mehrOffen, setMehrOffen] = useState(!!vorgabeEntwurf);
   // Wenig Höhe (kleines Telefon, große Schrift): Der feste Fuß nähme fast die Hälfte
   // ein. Dann rollen Uhrzeit, Ort, Dauer und "Mehr" mit dem Inhalt, nur "Speichern"
   // bleibt fest. Einmal beim Öffnen gemessen: Die Tastatur verkleinert die Höhe
@@ -236,7 +244,7 @@ function EintragenInhalt({
     () => typeof window !== "undefined" && window.innerHeight / parseFloat(getComputedStyle(document.documentElement).fontSize) < 32,
   );
   const [verfassung, setVerfassung] = useState<DogCondition | null>(null);
-  const [notiz, setNotiz] = useState("");
+  const [notiz, setNotiz] = useState(vorgabeEntwurf?.notiz ?? "");
   const [speichert, setSpeichert] = useState(false);
   // Die Rückfrage "Entwurf verwerfen?" nach einem Tipp auf das X.
   const [verwerfenFrage, setVerwerfenFrage] = useState(false);
