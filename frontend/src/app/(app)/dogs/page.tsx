@@ -23,6 +23,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 import { useSprache, useT } from "@/lib/i18n";
+import { Ladefehler } from "@/components/ui/ladefehler";
 
 /**
  * Der Reiter "Hunde": führt immer gleich auf die Hundeseite (zuletzt angesehener, sonst erster
@@ -45,6 +46,7 @@ export default function DogsPage() {
   );
   // Offline ohne zwischengespeicherte Hundeseite: dann ist die Liste das Bessere.
   const [bleibt, setBleibt] = useState(false);
+  const [ladeFehler, setLadeFehler] = useState(false);
   const [neuerHundOffen, setNeuerHundOffen] = useState(false);
   // Aus einer angenommenen Kurs-Einladung: das Formular öffnet vorausgefüllt (siehe lib/kurs.ts).
   const [vorbelegung, setVorbelegung] = useState<HundVorbelegung | null>(null);
@@ -78,10 +80,13 @@ export default function DogsPage() {
 
     try {
       const data = await api.get<Dog[]>("/api/dogs");
+      setLadeFehler(false);
       setDogs(data);
       await setCachedData("dogs-list", data);
     } catch (err) {
-      if (!cached) toast.error(err instanceof ApiError ? err.message : t("Hunde konnten nicht geladen werden."));
+      if (cached) return;
+      setLadeFehler(true);
+      toast.error(err instanceof ApiError ? err.message : t("Hunde konnten nicht geladen werden."));
     }
   }
 
@@ -182,7 +187,9 @@ export default function DogsPage() {
         }}
       />
 
-      {entscheidet || dogs === null ? (
+      {dogs === null && ladeFehler ? (
+        <Ladefehler text={t("Hunde konnten nicht geladen werden.")} onNochmal={() => void loadDogs()} />
+      ) : entscheidet || dogs === null ? (
         <div aria-busy="true" className="platzhalter-verzoegert flex flex-col gap-3">
           <span className="sr-only">{t("Lädt…")}</span>
           <div className="h-20 rounded-xl bg-card motion-safe:animate-pulse" />

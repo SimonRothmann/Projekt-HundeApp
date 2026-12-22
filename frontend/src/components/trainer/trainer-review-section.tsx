@@ -14,8 +14,9 @@ import { useSprache, useT } from "@/lib/i18n";
 import { uebungName } from "@/lib/katalog-name";
 import { ortsformat } from "@/lib/ortsformat";
 import { TEXTLAENGE } from "@/lib/textlaengen";
-import { istDurchBewertungErledigt, kannSelbsteinschaetzungUebernehmen } from "@/lib/trainer-bewertung";
+import { istDurchBewertungErledigt, kannSelbsteinschaetzungUebernehmen, offenesFeedback } from "@/lib/trainer-bewertung";
 import { tagAlsDatum } from "@/lib/kalendertag";
+import { Ladefehler } from "@/components/ui/ladefehler";
 
 /**
  * Trainerseite: alle offenen Trainings der betreuten Hunde in EINER Ansicht -
@@ -43,8 +44,8 @@ export function TrainerReviewSection() {
   const t = useT();
   const sprache = useSprache();
   const [sessions, setSessions] = useState<TrainerSessionToRate[] | null>(null);
-  const [openFeedbackId, setOpenFeedbackId] = useState<string | null>(null);
-  const [feedbackText, setFeedbackText] = useState("");
+  // Entwurf je Training: Ein zweites Feldöffnen überschreibt keinen offenen Text.
+  const [entwuerfe, setEntwuerfe] = useState<Record<string, string>>({});
   const [savingFeedback, setSavingFeedback] = useState(false);
   // Das Training, dessen Knopf gerade arbeitet - sperrt beide Knöpfe der Karte
   // gegen Doppeltippen, ohne die anderen Karten festzuhalten.
@@ -56,44 +57,63 @@ export function TrainerReviewSection() {
   // mehr. Abhaken ("Fertig" / "Passt so") oder Feedback räumt sie weg.
   const bleibtStehen = useRef(new Set<string>());
 
+  const [ladeFehler, setLadeFehler] = useState(false);
+
   async function load() {
     try {
       const data = await api.get<TrainerSessionToRate[]>("/api/trainings/trainer/sessions");
+      setLadeFehler(false);
       setSessions((alt) => {
         if (!alt) return data;
         const imServer = new Set(data.map((x) => x.sessionId));
         return [...data, ...alt.filter((x) => bleibtStehen.current.has(x.sessionId) && !imServer.has(x.sessionId))];
       });
     } catch (err) {
+      setLadeFehler(true);
       toast.error(err instanceof ApiError ? err.message : t("Trainings konnten nicht geladen werden."));
     }
   }
 
   useEffect(() => {
     // Initialer Datenabruf bei Mount (externe Quelle: REST API).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     load();
   }, []);
 
   function startFeedback(sessionId: string, current: string | null) {
-    setOpenFeedbackId(sessionId);
-    setFeedbackText(current ?? "");
+    setEntwuerfe((alt) => ({ ...alt, [sessionId]: alt[sessionId] ?? current ?? "" }));
+  }
+
+  function verwerfeEntwurf(sessionId: string) {
+    setEntwuerfe((alt) => {
+      const rest = { ...alt };
+      delete rest[sessionId];
+      return rest;
+    });
+  }
+
+  async function sendeFeedback(sessionId: string, text: string): Promise<boolean> {
+    try {
+      await api.put(`/api/trainings/${sessionId}/feedback`, { feedback: text });
+      verwerfeEntwurf(sessionId);
+      return true;
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : t("Feedback konnte nicht gespeichert werden."));
+      return false;
+    }
   }
 
   async function saveFeedback(sessionId: string) {
-    if (!feedbackText.trim()) return;
+    const text = entwuerfe[sessionId] ?? "";
+    if (!text.trim()) return;
     setSavingFeedback(true);
-    try {
-      await api.put(`/api/trainings/${sessionId}/feedback`, { feedback: feedbackText });
+    if (await sendeFeedback(sessionId, text)) {
       toast.success(t("Feedback gespeichert."));
-      setOpenFeedbackId(null);
       // Mit Feedback ist das Training bewusst abgeschlossen - es darf gehen.
       bleibtStehen.current.delete(sessionId);
       await load();
-    } catch (err) {
-      toast.error(err instanceof ApiError ? err.message : t("Feedback konnte nicht gespeichert werden."));
-    } finally {
-      setSavingFeedback(false);
     }
+    setSavingFeedback(false);
   }
 
   // Die Karte verschwindet sofort; der Abruf danach gleicht mit dem Server ab
@@ -133,15 +153,23 @@ export function TrainerReviewSection() {
     await load();
   }
 
-  async function fertig(sessionId: string) {
+  async function fertig(session: TrainerSessionToRate) {
+    const sessionId = session.sessionId;
     setArbeitetId(sessionId);
+    // Offenes Feedback zuerst: Scheitert es, bleibt die Karte samt Text stehen.
+    const offen = offenesFeedback(entwuerfe[sessionId], session.trainerFeedback);
+    if (offen && !(await sendeFeedback(sessionId, offen))) {
+      setArbeitetId(null);
+      return;
+    }
     ausblenden(sessionId);
     try {
       await api.put(`/api/trainings/${sessionId}/trainer-reviewed`);
-      toast.success(t("Training abgehakt."), {
-        action: { label: t("Rückgängig"), onClick: () => void rueckgaengig(sessionId) },
-        duration: 8000,
-      });
+      // Mit Feedback holt "Rückgängig" die Karte nicht zurück - dann ohne den Knopf.
+      toast.success(
+        t("Training abgehakt."),
+        offen ? undefined : { action: { label: t("Rückgängig"), onClick: () => void rueckgaengig(sessionId) }, duration: 8000 },
+      );
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : t("Das Training konnte nicht abgehakt werden."));
     } finally {
@@ -150,8 +178,14 @@ export function TrainerReviewSection() {
     await load();
   }
 
-  async function passtSo(sessionId: string) {
+  async function passtSo(session: TrainerSessionToRate) {
+    const sessionId = session.sessionId;
     setArbeitetId(sessionId);
+    const offen = offenesFeedback(entwuerfe[sessionId], session.trainerFeedback);
+    if (offen && !(await sendeFeedback(sessionId, offen))) {
+      setArbeitetId(null);
+      return;
+    }
     ausblenden(sessionId);
     try {
       await api.put(`/api/trainings/${sessionId}/accept-self-ratings`);
@@ -196,7 +230,9 @@ export function TrainerReviewSection() {
         )}
       </CardHeader>
       <CardContent>
-        {sessions === null ? (
+        {sessions === null && ladeFehler ? (
+          <Ladefehler text={t("Trainings konnten nicht geladen werden.")} onNochmal={() => void load()} />
+        ) : sessions === null ? (
           <div aria-busy="true">
             <span className="sr-only">{t("Lädt…")}</span>
             <div className="h-36 rounded-xl bg-muted motion-safe:animate-pulse" />
@@ -266,13 +302,13 @@ export function TrainerReviewSection() {
                       )}
 
                       <div className="mt-2 border-t pt-2">
-                        {openFeedbackId === s.sessionId ? (
+                        {entwuerfe[s.sessionId] !== undefined ? (
                           <div className="flex flex-col gap-2">
                             <textarea
                               className="min-h-16 rounded-md border border-input bg-transparent px-3 py-2 text-sm"
-                              value={feedbackText}
+                              value={entwuerfe[s.sessionId]}
                               maxLength={TEXTLAENGE.trainerRueckmeldung}
-                              onChange={(e) => setFeedbackText(e.target.value)}
+                              onChange={(e) => setEntwuerfe((alt) => ({ ...alt, [s.sessionId]: e.target.value }))}
                               placeholder={t("Gesamt-Feedback zu diesem Training…")}
                               autoFocus
                             />
@@ -280,7 +316,7 @@ export function TrainerReviewSection() {
                               <Button size="sm" onClick={() => saveFeedback(s.sessionId)} disabled={savingFeedback}>
 {t("Speichern & fertig")}
                               </Button>
-                              <Button size="sm" variant="ghost" onClick={() => setOpenFeedbackId(null)}>
+                              <Button size="sm" variant="ghost" onClick={() => verwerfeEntwurf(s.sessionId)}>
 {t("Abbrechen")}
                               </Button>
                             </div>
@@ -321,7 +357,7 @@ export function TrainerReviewSection() {
                             <Button
                               className="min-w-0 flex-1"
                               disabled={arbeitetId === s.sessionId}
-                              onClick={() => void passtSo(s.sessionId)}
+                              onClick={() => void passtSo(s)}
                             >
                               <CheckCheck />
                               {t("Passt so")}
@@ -331,7 +367,7 @@ export function TrainerReviewSection() {
                             variant="ghost"
                             className="min-w-0 flex-1"
                             disabled={arbeitetId === s.sessionId}
-                            onClick={() => void fertig(s.sessionId)}
+                            onClick={() => void fertig(s)}
                           >
                             <Check />
                             {t("Nur abhaken")}

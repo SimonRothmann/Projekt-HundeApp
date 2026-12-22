@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Sheet, BottomSheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { useEingabeSchutz } from "@/components/ui/eingabe-schutz";
 
 type Eingabe = {
   vorname: string;
@@ -56,9 +57,10 @@ export function RegistrationEditSheet({
   onGespeichert: () => Promise<void> | void;
 }) {
   const t = useT();
+  const schutz = useEingabeSchutz(offen, onOffenChange);
   return (
-    <Sheet open={offen} onOpenChange={onOffenChange}>
-      <BottomSheetContent>
+    <Sheet open={offen} onOpenChange={schutz.onOpenChange}>
+      <BottomSheetContent onChange={schutz.onEingabe}>
         {/* Der Inhalt hängt am Schlüssel: Jedes Öffnen beginnt mit frischem Zustand. */}
         <Formular
           key={registrierung?.id ?? "neu"}

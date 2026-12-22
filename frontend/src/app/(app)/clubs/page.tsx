@@ -20,6 +20,7 @@ import { toast } from "sonner";
 import { useRueckfrage } from "@/components/ui/rueckfrage";
 import { useSprache, useT } from "@/lib/i18n";
 import { useProfil } from "@/lib/use-profil";
+import { Ladefehler } from "@/components/ui/ladefehler";
 function membershipFor(memberships: ClubMembership[], clubId: string): ClubMembership | undefined {
   // Bei mehrfachen Anfragen (z.B. nach Ablehnung erneut angefragt) zählt
   // die jüngste Zeile.
@@ -34,6 +35,7 @@ export default function ClubsPage() {
   const sprache = useSprache();
   const { profil } = useProfil();
   const [clubs, setClubs] = useState<ClubSummary[] | null>(null);
+  const [ladeFehler, setLadeFehler] = useState(false);
   const [memberships, setMemberships] = useState<ClubMembership[]>([]);
   const [groupsByClub, setGroupsByClub] = useState<Record<string, Group[]>>({});
   // Die Vereine, in denen ich eine Rolle habe - samt Rechten (für den Link "Verein verwalten").
@@ -64,6 +66,7 @@ export default function ClubsPage() {
         api.get<ClubSummary[]>("/api/clubs"),
         api.get<ClubMembership[]>("/api/clubs/my-memberships"),
       ]);
+      setLadeFehler(false);
       setClubs(clubsData);
       setMemberships(membershipsData);
 
@@ -76,6 +79,7 @@ export default function ClubsPage() {
       );
       if (visibleIds.length > 0) await loadGroups(visibleIds);
     } catch (err) {
+      setLadeFehler(true);
       toast.error(err instanceof ApiError ? err.message : t("Vereine konnten nicht geladen werden."));
     }
   }
@@ -170,7 +174,9 @@ export default function ClubsPage() {
 
       <MeineGruppenSection key={gruppenStand} onChanged={loadAll} />
 
-      {clubs === null ? (
+      {clubs === null && ladeFehler ? (
+        <Ladefehler text={t("Vereine konnten nicht geladen werden.")} onNochmal={() => void loadAll()} />
+      ) : clubs === null ? (
         <div aria-busy="true" className="flex flex-col gap-4">
           <span className="sr-only">{t("Lädt…")}</span>
           <div className="h-32 rounded-xl bg-card motion-safe:animate-pulse" />

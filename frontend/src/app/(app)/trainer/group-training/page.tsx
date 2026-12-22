@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import { useRueckfrage } from "@/components/ui/rueckfrage";
 import { useT } from "@/lib/i18n";
 import { uebersetzbar } from "@/lib/i18n/sprachen";
+import { Ladefehler } from "@/components/ui/ladefehler";
 const CATS: GroupTrainingCategory[] = [0, 1, 2];
 const categoryLabel: Record<GroupTrainingCategory, string> = { 0: uebersetzbar("Welpen"), 1: uebersetzbar("Junghunde"), 2: uebersetzbar("Basis") };
 const categoryVariant: Record<GroupTrainingCategory, "default" | "secondary" | "outline"> = { 0: "default", 1: "secondary", 2: "outline" };
@@ -53,6 +54,8 @@ export default function GroupTrainingPage() {
   const t = useT();
   const rueckfrage = useRueckfrage();
   const [clubs, setClubs] = useState<Club[] | null>(null);
+  const [clubsFehler, setClubsFehler] = useState(false);
+  const [bibliothekFehler, setBibliothekFehler] = useState(false);
   const [clubId, setClubId] = useState("");
   const [library, setLibrary] = useState<GroupTrainingLibrary | null>(null);
 
@@ -85,7 +88,9 @@ export default function GroupTrainingPage() {
     try {
       const data = await api.get<GroupTrainingLibrary>(`/api/group-training/clubs/${id}/library`);
       setLibrary(data);
+      setBibliothekFehler(false);
     } catch (err) {
+      setBibliothekFehler(true);
       toast.error(err instanceof ApiError ? err.message : t("Bibliothek konnte nicht geladen werden."));
     }
   // t bewusst nicht in der Liste - siehe die Effekte oben: Der
@@ -101,7 +106,7 @@ export default function GroupTrainingPage() {
         setClubs(data);
         if (data.length > 0) setClubId((prev) => prev || data[0].id);
       })
-      .catch(() => setClubs([]));
+      .catch(() => setClubsFehler(true));
   }, []);
 
   useEffect(() => {
@@ -277,7 +282,9 @@ export default function GroupTrainingPage() {
         </p>
       </div>
 
-      {clubs === null ? (
+      {clubs === null && clubsFehler ? (
+        <Ladefehler text={t("Vereine konnten nicht geladen werden.")} />
+      ) : clubs === null ? (
         <div className="flex flex-col gap-4" aria-busy="true">
           <span className="sr-only">{t("Lädt…")}</span>
           <div className="h-36 rounded-xl bg-card motion-safe:animate-pulse" />
@@ -308,7 +315,9 @@ export default function GroupTrainingPage() {
             </div>
           )}
 
-          {library === null ? (
+          {library === null && bibliothekFehler ? (
+            <Ladefehler text={t("Bibliothek konnte nicht geladen werden.")} onNochmal={() => void loadLibrary(clubId)} />
+          ) : library === null ? (
             <div className="flex flex-col gap-4" aria-busy="true">
               <span className="sr-only">{t("Lädt…")}</span>
               <div className="h-36 rounded-xl bg-card motion-safe:animate-pulse" />

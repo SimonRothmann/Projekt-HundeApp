@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
 import { PruefungSheet } from "@/components/pruefungen/pruefung-sheet";
+import { Ladefehler } from "@/components/ui/ladefehler";
 
 /**
  * Die Prüfungstage des Vereins (Ausbildungswart:in, Verwaltung): kommende oben mit Datum, Ordnungen
@@ -26,6 +27,9 @@ export default function PruefungenPage() {
   const sprache = useSprache();
   const router = useRouter();
   const [vereine, setVereine] = useState<Club[] | null>(null);
+  const [vereineFehler, setVereineFehler] = useState(false);
+  // Wofür der Abruf der Liste gescheitert ist: Nach einem Wechsel gilt der Fehler nicht mehr.
+  const [fehlerFuer, setFehlerFuer] = useState<string | null>(null);
   const [gewaehlt, setGewaehlt] = useState("");
   const [liste, setListe] = useState<VereinsPruefungListe[] | null>(null);
   const [neu, setNeu] = useState(false);
@@ -36,7 +40,7 @@ export default function PruefungenPage() {
       .get<Club[]>("/api/clubs/mine")
       .then((alle) => setVereine(alle.filter((c) => c.canManageExams)))
       .catch((err) => {
-        setVereine([]);
+        setVereineFehler(true);
         toast.error(err instanceof ApiError ? err.message : t("Vereine konnten nicht geladen werden."));
       });
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -53,7 +57,7 @@ export default function PruefungenPage() {
     try {
       setListe(await api.get<VereinsPruefungListe[]>(`/api/clubs/${vereinId}/exams`));
     } catch (err) {
-      setListe((alt) => alt ?? []);
+      setFehlerFuer(vereinId);
       toast.error(err instanceof ApiError ? err.message : t("Prüfungen konnten nicht geladen werden."));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -65,6 +69,15 @@ export default function PruefungenPage() {
     setListe(null);
     void laden();
   }, [laden]);
+
+  if (vereine === null && vereineFehler) {
+    return (
+      <div className="flex flex-col gap-4">
+        <h1 className="text-2xl font-semibold tracking-tight">{t("Prüfungen")}</h1>
+        <Ladefehler text={t("Vereine konnten nicht geladen werden.")} />
+      </div>
+    );
+  }
 
   if (vereine === null) {
     return (
@@ -116,7 +129,9 @@ export default function PruefungenPage() {
         </div>
       )}
 
-      {liste === null ? (
+      {liste === null && fehlerFuer === vereinId ? (
+        <Ladefehler text={t("Prüfungen konnten nicht geladen werden.")} onNochmal={() => void laden()} />
+      ) : liste === null ? (
         <div aria-busy="true">
           <span className="sr-only">{t("Lädt…")}</span>
           <div className="h-36 rounded-xl bg-card motion-safe:animate-pulse" />

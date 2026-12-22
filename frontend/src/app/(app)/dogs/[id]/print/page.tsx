@@ -15,6 +15,7 @@ import { uebersetzbar } from "@/lib/i18n/sprachen";
 import { groupByWeek, istPausenwoche, planItemName } from "@/lib/trainingsplan";
 import { katalogName, uebungName } from "@/lib/katalog-name";
 import { tagAlsDatum } from "@/lib/kalendertag";
+import { Ladefehler } from "@/components/ui/ladefehler";
 
 const GOAL_STATUS_LABEL: Record<number, string> = { 0: uebersetzbar("Aktiv"), 1: uebersetzbar("Erreicht"), 2: uebersetzbar("Abgebrochen") };
 
@@ -26,6 +27,8 @@ export default function DogPrintPage() {
   const [dog, setDog] = useState<Dog | null>(null);
   const [goals, setGoals] = useState<Goal[] | null>(null);
   const [sessions, setSessions] = useState<TrainingSession[] | null>(null);
+  const [nichtGefunden, setNichtGefunden] = useState(false);
+  const [ladeFehler, setLadeFehler] = useState(false);
 
   useEffect(() => {
     Promise.all([
@@ -38,7 +41,11 @@ export default function DogPrintPage() {
         setGoals(goalData);
         setSessions(sessionData);
       })
-      .catch((err) => toast.error(err instanceof ApiError ? err.message : t("Daten konnten nicht geladen werden.")));
+      .catch((err) => {
+        if (err instanceof ApiError && (err.status === 404 || err.status === 403)) return setNichtGefunden(true);
+        setLadeFehler(true);
+        toast.error(err instanceof ApiError ? err.message : t("Daten konnten nicht geladen werden."));
+      });
     // t bewusst nicht in der Liste: Der Uebersetzer wird hier nur im
     // Fehlerfall gebraucht. Stuende er drin, liefe der ganze Abruf bei
     // jedem Sprachwechsel erneut - Daten neu laden, weil ein Toast
@@ -46,6 +53,14 @@ export default function DogPrintPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
+  if (nichtGefunden) return <p className="p-6 text-muted-foreground">{t("Diesen Hund gibt es nicht.")}</p>;
+  if (ladeFehler) {
+    return (
+      <div className="p-6">
+        <Ladefehler text={t("Daten konnten nicht geladen werden.")} />
+      </div>
+    );
+  }
   if (!dog || !goals || !sessions) {
     return <p className="p-6 text-muted-foreground">{t("Lädt…")}</p>;
   }
@@ -120,7 +135,7 @@ export default function DogPrintPage() {
                 <table className="mt-3 w-full text-sm">
                   <thead>
                     <tr className="border-b text-left text-muted-foreground">
-                      <th className="py-1 pr-2">{t("KW")}</th>
+                      <th className="py-1 pr-2">{t("Woche")}</th>
                       <th className="py-1 pr-2">{t("Übung")}</th>
                       <th className="py-1 pr-2">{t("Ziel")}</th>
                       <th className="py-1">{t("Fortschritt")}</th>

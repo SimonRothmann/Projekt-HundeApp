@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Zuklappbar } from "@/components/ui/zuklappbar";
 import { useRueckfrage } from "@/components/ui/rueckfrage";
-import { gewichte, kgText, kurvenPunkte, parseKg, pruefeGewicht, veraenderung, veraenderungText } from "@/lib/gewicht";
+import { achsenbereich, gewichte, kgText, kurvenPunkte, parseKg, pruefeGewicht, veraenderung, veraenderungText } from "@/lib/gewicht";
 import { datumKurz } from "@/lib/pruefung";
 import { datumTagMonat } from "@/lib/pausen";
 import { heuteIso } from "@/lib/kalendertag";
@@ -152,6 +152,8 @@ function Kurve({ sortiert }: { sortiert: DogHealthRecord[] }) {
   const werte = sortiert.map((e) => e.weightKg!);
   const lo = Math.min(...werte);
   const hi = Math.max(...werte);
+  // Oben und unten an der Achse stehen ihre Grenzen, nicht der höchste und tiefste Wert.
+  const achse = achsenbereich(werte);
   const pfad = punkte.map((p) => `${p.x + RAND_L},${p.y + RAND_O}`).join(" ");
   const beschreibung = t("Gewichtskurve von {von} bis {bis}, zwischen {min} und {max}", {
     von: datumKurz(sortiert[0].date, sprache),
@@ -163,8 +165,8 @@ function Kurve({ sortiert }: { sortiert: DogHealthRecord[] }) {
   return (
     <svg viewBox={`0 0 ${B} ${H}`} className="h-auto w-full text-primary-text" role="img" aria-label={beschreibung}>
       <g className="fill-muted-foreground text-[10px]">
-        <text x={RAND_L - 4} y={RAND_O + 3} textAnchor="end">{hi.toLocaleString(ortsformat(sprache), { maximumFractionDigits: 1 })}</text>
-        <text x={RAND_L - 4} y={H - RAND_U + 3} textAnchor="end">{lo.toLocaleString(ortsformat(sprache), { maximumFractionDigits: 1 })}</text>
+        <text x={RAND_L - 4} y={RAND_O + 3} textAnchor="end">{achse.max.toLocaleString(ortsformat(sprache))}</text>
+        <text x={RAND_L - 4} y={H - RAND_U + 3} textAnchor="end">{achse.min.toLocaleString(ortsformat(sprache))}</text>
         <text x={RAND_L} y={H - 4} textAnchor="start">{datumTagMonat(sortiert[0].date, sprache)}</text>
         <text x={B - RAND_R} y={H - 4} textAnchor="end">{datumTagMonat(sortiert[sortiert.length - 1].date, sprache)}</text>
       </g>

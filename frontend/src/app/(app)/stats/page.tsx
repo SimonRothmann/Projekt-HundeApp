@@ -17,6 +17,7 @@ import { useSprache, useT } from "@/lib/i18n";
 import { uebungName } from "@/lib/katalog-name";
 import { zahlText } from "@/lib/ortsformat";
 import { wochenBeschriftungen } from "@/lib/wochenachse";
+import { Ladefehler } from "@/components/ui/ladefehler";
 
 /**
  * Übungs-Aufschlüsselung eines Hundes: lädt bei Aufklappen die Kennzahlen pro
@@ -92,6 +93,7 @@ export default function StatsPage() {
   const [stats, setStats] = useState<DashboardStats | null>(() => getCachedDataSync<DashboardStats>("stats-dashboard"));
   // Einblenden nur, wenn die Seite erst nach dem Platzhalter erscheint - nicht bei Daten aus dem Speicher.
   const [ladeteZuerst] = useState(stats === null);
+  const [ladeFehler, setLadeFehler] = useState(false);
   // #hund-{id} (Link von der Hundeseite): Karte des Hundes mit aufgeklappten Übungen.
   const [sprungHund] = useState<string | null>(() =>
     typeof window === "undefined" ? null : (/^#hund-(.+)$/.exec(window.location.hash)?.[1] ?? null),
@@ -119,7 +121,9 @@ export default function StatsPage() {
         setStats(fresh);
         await setCachedData("stats-dashboard", fresh);
       } catch (err) {
-        if (!cached) toast.error(err instanceof ApiError ? err.message : t("Statistiken konnten nicht geladen werden."));
+        if (cached) return;
+        setLadeFehler(true);
+        toast.error(err instanceof ApiError ? err.message : t("Statistiken konnten nicht geladen werden."));
       }
     }
     load();
@@ -148,7 +152,9 @@ export default function StatsPage() {
         <p className="text-muted-foreground">{t("Trainingsfortschritt im Überblick.")}</p>
       </div>
 
-      {stats === null ? (
+      {stats === null && ladeFehler ? (
+        <Ladefehler text={t("Statistiken konnten nicht geladen werden.")} />
+      ) : stats === null ? (
         <div aria-busy="true" className="platzhalter-verzoegert flex flex-col gap-4">
           <span className="sr-only">{t("Lädt…")}</span>
           <div className="h-48 rounded-xl bg-card motion-safe:animate-pulse" />

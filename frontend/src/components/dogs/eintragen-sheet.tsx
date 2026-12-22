@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, ChevronDown, CirclePause, History, Plus, StickyNote, X } from "lucide-react";
 import { toast } from "sonner";
@@ -71,6 +71,7 @@ import { useTastatur } from "@/lib/use-tastatur";
 import type { DogCondition, Dog, Exercise, GroupTrainingSession, MerkzettelEintrag, TrainingPlanItem, TrainingSession } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useGeradeAn } from "@/lib/use-gerade-an";
+import { useEingabeSchutz } from "@/components/ui/eingabe-schutz";
 
 /**
  * EIN Fenster zum Eintragen jedes Trainings - von der Startseite, von der
@@ -130,25 +131,14 @@ export function EintragenSheet({
   onSaved: (offline: boolean) => Promise<void>;
 }) {
   const t = useT();
-  // Ob im Fenster schon etwas steht, das beim Schließen verloren ginge. Ein
-  // Ref statt Zustand: Der Inhalt meldet es, ohne dass die Hülle neu rendert.
-  const entwurfRef = useRef(false);
-  const meldeEntwurf = useCallback((vorhanden: boolean) => {
-    entwurfRef.current = vorhanden;
-  }, []);
+  // Ein Tipp daneben oder Escape verwirft nichts Eingetragenes; Schließen geht dann über das X.
+  const schutz = useEingabeSchutz(open, onOpenChange);
   const tastatur = useTastatur(open);
 
   return (
     <Sheet
       open={open}
-      onOpenChange={(offen, details) => {
-        // Ein Tipp daneben oder Escape verwirft nichts, was schon eingetragen
-        // ist: Mit dem Daumen am Rand ist der Tipp daneben schnell passiert, und
-        // die Übungen dieser Einheit stehen nicht noch einmal irgendwo. Schließen
-        // geht dann über das X.
-        if (!offen && entwurfRef.current && (details.reason === "outside-press" || details.reason === "escape-key")) return;
-        onOpenChange(offen);
-      }}
+      onOpenChange={schutz.onOpenChange}
     >
       <SheetContent
         side="bottom"
@@ -169,7 +159,7 @@ export function EintragenSheet({
           startDatum={startDatum}
           vorgabeEntwurf={vorgabeEntwurf}
           darfMerken={darfMerken}
-          onEntwurf={meldeEntwurf}
+          onEntwurf={schutz.meldeEntwurf}
           onClose={() => onOpenChange(false)}
           onSaved={onSaved}
         />
@@ -298,9 +288,11 @@ function EintragenInhalt({
   }, [mehrOffen]);
 
   const hatEntwurf = zeilen.length > 0 || notiz !== "" || verfassung !== null;
+  // Die Merken-Ansicht liegt im selben Fenster: Ihr Text zählt genauso als Entwurf.
+  const [merkenEntwurf, setMerkenEntwurf] = useState(false);
   useEffect(() => {
-    onEntwurf(hatEntwurf);
-  }, [onEntwurf, hatEntwurf]);
+    onEntwurf(hatEntwurf || merkenEntwurf);
+  }, [onEntwurf, hatEntwurf, merkenEntwurf]);
 
   useEffect(() => {
     if (!daten.vorschlaegeLaden) return;
@@ -584,7 +576,11 @@ function EintragenInhalt({
         hunde={hund ? [hund] : []}
         vorab={vorab}
         eintrag={null}
-        onClose={() => setAnsicht("haupt")}
+        onEntwurf={setMerkenEntwurf}
+        onClose={() => {
+          setMerkenEntwurf(false);
+          setAnsicht("haupt");
+        }}
         onSaved={(offline) => {
           if (!offline) merkzettel.reload();
         }}

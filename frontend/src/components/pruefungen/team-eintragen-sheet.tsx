@@ -15,6 +15,7 @@ import { Label } from "@/components/ui/label";
 import { SegmentUmschalter } from "@/components/ui/segment-umschalter";
 import { Sheet, BottomSheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { OrdnungsWahl, useOrdnungen } from "@/components/pruefungen/ordnungen";
+import { useEingabeSchutz } from "@/components/ui/eingabe-schutz";
 
 type Modus = "mitglied" | "gast";
 
@@ -40,9 +41,10 @@ export function TeamEintragenSheet({
   onEingetragen: () => Promise<void>;
 }) {
   const t = useT();
+  const schutz = useEingabeSchutz(open, onOpenChange);
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <BottomSheetContent>
+    <Sheet open={open} onOpenChange={schutz.onOpenChange}>
+      <BottomSheetContent onChange={schutz.onEingabe}>
         <SheetHeader>
           <SheetTitle>{t("Team eintragen")}</SheetTitle>
           <SheetDescription>{t("Ein Mitglied mit Hund oder ein Gast.")}</SheetDescription>

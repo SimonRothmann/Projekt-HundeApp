@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Ladefehler } from "@/components/ui/ladefehler";
 
 /**
  * "Meine Gruppen" auf der Trainer-Übersicht: eine Zeile je Gruppe, Antippen
@@ -39,6 +40,7 @@ export function MyGroupsSection({
   const t = useT();
   const clubListe = clubs ?? [];
   const [groups, setGroups] = useState<Group[] | null>(null);
+  const [ladeFehler, setLadeFehler] = useState(false);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [clubId, setClubId] = useState("");
@@ -49,7 +51,9 @@ export function MyGroupsSection({
   async function loadGroups() {
     try {
       setGroups(await api.get<Group[]>("/api/groups"));
+      setLadeFehler(false);
     } catch (err) {
+      setLadeFehler(true);
       toast.error(err instanceof ApiError ? err.message : t("Gruppen konnten nicht geladen werden."));
     }
   }
@@ -132,7 +136,9 @@ export function MyGroupsSection({
         </Card>
       )}
 
-      {groups === null ? (
+      {groups === null && ladeFehler ? (
+        <Ladefehler text={t("Gruppen konnten nicht geladen werden.")} onNochmal={() => void loadGroups()} />
+      ) : groups === null ? (
         <div aria-busy="true">
           <span className="sr-only">{t("Lädt…")}</span>
           <div className="h-28 rounded-xl bg-card motion-safe:animate-pulse" />

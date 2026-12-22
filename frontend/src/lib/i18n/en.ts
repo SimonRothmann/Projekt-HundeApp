@@ -1413,7 +1413,6 @@ export const EN: Record<string, string> = {
   "Gelegt {von}–{bis}": "Laid {von}–{bis}",
   "Gemessen wird die Linie des Hundeführers – der Hund kann bis Leinenlänge abweichen, ohne dass es hier sichtbar wird.": "What is measured is the handler's line – the dog can stray up to the length of the lead without it showing here.",
   "Gewitter": "thunderstorm",
-  "KW": "Wk",
   "Kein Kommentar": "No comment",
   "Letzte 30 Tage": "Last 30 days",
   "Name & Avatar": "Name & avatar",
@@ -4016,4 +4015,8 @@ export const EN: Record<string, string> = {
   "{n} von {gesamt} Übungen": "{n} of {gesamt} exercises",
   "Weiter zum Speichern": "Continue to save",
   "Probeprüfung: Geht beim Ziel eures Hundes alle Übungen der Prüfung der Reihe nach durch und tragt die Punkte ein. Dogity rechnet zusammen und speichert es als Training, das für eure Prüfungsreife mitzählt.": "Mock exam: open your dog’s goal, go through every exercise of the exam in order and enter the points. Dogity adds them up and saves it as a training session that counts towards your exam readiness.",
+  "Von vorne anfangen?": "Start over?",
+  "Dein Lernstand und der Fehlerspeicher für diesen Katalog werden zurückgesetzt.": "Your progress and mistake list for this catalogue will be reset.",
+  "Zurücksetzen": "Reset",
+  "Diesen Hund gibt es nicht.": "This dog does not exist.",
 };

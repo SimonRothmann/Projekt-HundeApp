@@ -22,6 +22,8 @@ import { cn } from "@/lib/utils";
 
 import { mitBausteinen, useT } from "@/lib/i18n";
 import { uebersetzbar } from "@/lib/i18n/sprachen";
+import { useRueckfrage } from "@/components/ui/rueckfrage";
+import { Ladefehler } from "@/components/ui/ladefehler";
 /**
  * Fragentrainer nach dem Muster der Führerschein-Apps.
  *
@@ -55,6 +57,7 @@ type Auswertung = { correct: boolean; correctOptionIds: string[]; termResults: R
 
 export function QuizTrainer({ catalog, anfangsModus = "learn" }: { catalog: QuizCatalog; anfangsModus?: QuizMode }) {
   const t = useT();
+  const rueckfrage = useRueckfrage();
   const { user } = useAuth();
   const angemeldet = user !== null;
 
@@ -64,6 +67,7 @@ export function QuizTrainer({ catalog, anfangsModus = "learn" }: { catalog: Quiz
   const [index, setIndex] = useState(0);
   const [progress, setProgress] = useState<QuizProgress | null>(null);
   const [rundeDurch, setRundeDurch] = useState(false);
+  const [ladeFehler, setLadeFehler] = useState(false);
   const [gewaehlt, setGewaehlt] = useState<string[]>([]);
   const [auswertung, setAuswertung] = useState<Auswertung | null>(null);
   const [loesungOffen, setLoesungOffen] = useState(false);
@@ -75,6 +79,7 @@ export function QuizTrainer({ catalog, anfangsModus = "learn" }: { catalog: Quiz
   const laden = useCallback(
     async (gewuenschterModus: QuizMode) => {
       setQueue(null);
+      setLadeFehler(false);
       setIndex(0);
       setGewaehlt([]);
       setBelegung({});
@@ -104,6 +109,7 @@ export function QuizTrainer({ catalog, anfangsModus = "learn" }: { catalog: Quiz
         setRundeDurch(false);
       } catch (err) {
         setQueue([]);
+        setLadeFehler(true);
         toast.error(err instanceof ApiError ? err.message : t("Die Fragen konnten nicht geladen werden."));
       }
     },
@@ -242,6 +248,7 @@ export function QuizTrainer({ catalog, anfangsModus = "learn" }: { catalog: Quiz
       await laden(mode);
       return;
     }
+    if (!(await rueckfrage({ titel: t("Von vorne anfangen?"), text: t("Dein Lernstand und der Fehlerspeicher für diesen Katalog werden zurückgesetzt."), bestaetigen: t("Zurücksetzen"), gefaehrlich: true }))) return;
     try {
       await api.post(`/api/sachkunde/catalogs/${catalog.code}/reset`);
       toast.success(t("Lernstand zurückgesetzt – es geht von vorne los."));
@@ -297,11 +304,14 @@ export function QuizTrainer({ catalog, anfangsModus = "learn" }: { catalog: Quiz
         </p>
       )}
 
-      {durch ? (
+      {ladeFehler ? (
+        <Ladefehler text={t("Die Fragen konnten nicht geladen werden.")} onNochmal={() => void laden(mode)} />
+      ) : durch ? (
         <Rundenende
           bilanz={bilanz}
           rundeDurch={rundeDurch && mode === "learn"}
           mode={mode}
+          fehlerOffen={progress?.inMistakes ?? 0}
           angemeldet={angemeldet}
           onWeiter={() => laden(mode)}
           onVonVorne={vonVorne}
@@ -570,6 +580,7 @@ function Rundenende({
   bilanz,
   rundeDurch,
   mode,
+  fehlerOffen,
   angemeldet,
   onWeiter,
   onVonVorne,
@@ -577,6 +588,8 @@ function Rundenende({
   bilanz: { richtig: number; falsch: number };
   rundeDurch: boolean;
   mode: QuizMode;
+  /** Fragen, die noch im Fehlerspeicher liegen. */
+  fehlerOffen: number;
   angemeldet: boolean;
   onWeiter: () => void;
   onVonVorne: () => void;
@@ -587,7 +600,7 @@ function Rundenende({
   return (
     <div className="min-w-0 rounded-xl border border-border/60 bg-card p-5 text-center">
       <p className="text-lg font-semibold">
-        {rundeDurch ? t("Alles durch.") : mode === "mistakes" ? t("Fehlerspeicher leer.") : t("Runde geschafft.")}
+        {rundeDurch ? t("Alles durch.") : mode === "mistakes" && fehlerOffen === 0 ? t("Fehlerspeicher leer.") : t("Runde geschafft.")}
       </p>
       <p className="mt-1 text-sm text-muted-foreground">
         {gesamt === 0

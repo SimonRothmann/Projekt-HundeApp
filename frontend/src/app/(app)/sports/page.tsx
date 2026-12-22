@@ -36,6 +36,7 @@ import { VORGABE_LAND } from "@/lib/i18n/laender";
 import { ordnungenPfad, sportartenPfad } from "@/lib/katalog-land";
 import { tagAlsDatum } from "@/lib/kalendertag";
 import { sportartenCacheLeeren } from "@/lib/sportarten";
+import { Ladefehler } from "@/components/ui/ladefehler";
 const textareaClass =
   "w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1.5 text-base outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/85 dark:focus-visible:ring-ring/60 md:text-sm dark:bg-input/30";
 
@@ -53,6 +54,7 @@ export default function SportsPage() {
   const isAdmin = user?.roles.includes("ADMIN") ?? false;
 
   const [sports, setSports] = useState<Sport[] | null>(null);
+  const [ladeFehler, setLadeFehler] = useState(false);
   const [uncategorized, setUncategorized] = useState<Exercise[]>([]);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [showUncategorized, setShowUncategorized] = useState(false);
@@ -69,7 +71,10 @@ export default function SportsPage() {
     // Sportarten ihres Landes - der Server grenzt sie ein.
     getWithCache<Sport[]>(sportartenPfad(isAdmin))
       .then(setSports)
-      .catch((err) => toast.error(apiError(err, t("Sportarten konnten nicht geladen werden."))));
+      .catch((err) => {
+        setLadeFehler(true);
+        toast.error(apiError(err, t("Sportarten konnten nicht geladen werden.")));
+      });
     getWithCache<Exercise[]>("/api/exercises/uncategorized")
       .then(setUncategorized)
       .catch(() => {
@@ -165,7 +170,9 @@ export default function SportsPage() {
         </p>
       </div>
 
-      {sports === null ? (
+      {sports === null && ladeFehler ? (
+        <Ladefehler text={t("Sportarten konnten nicht geladen werden.")} />
+      ) : sports === null ? (
         <p className="text-muted-foreground">{t("Lädt…")}</p>
       ) : (
         <div className="flex flex-col gap-3">

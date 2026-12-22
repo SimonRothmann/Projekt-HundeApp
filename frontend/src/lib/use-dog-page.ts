@@ -116,9 +116,9 @@ export function useDogPage(id: string, eintragId: string | null) {
       // zurückfallen, damit ein lange nicht trainierter Hund nicht
       // fälschlich "Noch keine Trainingseinheiten" anzeigt.
       let sessionData = sessionDataRaw;
+      const alleGeladen = all || sessionData.length === 0;
       if (!all && sessionData.length === 0) {
         sessionData = await api.get<TrainingSession[]>(`/api/trainings?dogId=${id}`);
-        setShowAllHistory(true);
       }
       const fresh: DogPageCache = {
         dog: dogData,
@@ -130,6 +130,8 @@ export function useDogPage(id: string, eintragId: string | null) {
         owners: ownersData,
       };
       applyPageData(fresh);
+      // Erst nach dem Erfolg: Scheitert der Abruf, bleibt "Ältere Trainings anzeigen" stehen.
+      if (alleGeladen) setShowAllHistory(true);
       setFrischGeladen(true);
       await setCachedData(cacheKey, fresh);
       // Die Hundeliste im Lesecache gleich mit auffrischen: Der Reiter "Hunde" entscheidet
@@ -149,7 +151,8 @@ export function useDogPage(id: string, eintragId: string | null) {
       // Sonst nur Fehler melden wenn kein Cache vorhanden - mit Cache sind die
       // alten Daten bereits sichtbar und ein Toast wäre verwirrend.
       const cachedAvailable = cached !== null;
-      if (!cachedAvailable) toast.error(err instanceof ApiError ? err.message : t("Daten konnten nicht geladen werden."));
+      // Wer "Ältere" angetippt hat, erfährt es auch mit Cache - sonst geschähe scheinbar nichts.
+      if (!cachedAvailable || (all && !showAllHistory)) toast.error(err instanceof ApiError ? err.message : t("Daten konnten nicht geladen werden."));
     }
   }
 
@@ -163,7 +166,6 @@ export function useDogPage(id: string, eintragId: string | null) {
   }, [id]);
 
   async function loadOlderSessions() {
-    setShowAllHistory(true);
     await loadAll(true);
   }
 

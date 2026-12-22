@@ -326,4 +326,16 @@ public class SachkundeServiceTests
         Assert.Equal(1, abschnitt.Correct);
         Assert.Equal(5, abschnitt.Total);
     }
+
+    [Fact]
+    public async Task ModusAlle_LiefertDenGanzenKatalogDerReiheNach_OhneGrenze()
+    {
+        var (dienst, code, _) = MitKatalog(72);
+
+        var alle = await dienst.GetSessionAsync(Guid.NewGuid(), code, "all", 20);
+        var lernen = await dienst.GetSessionAsync(Guid.NewGuid(), code, "learn", 20);
+
+        Assert.Equal(Enumerable.Range(1, 72).Select(i => $"A{i}"), alle.Value!.Questions.Select(q => q.Number));
+        Assert.Equal(20, lernen.Value!.Questions.Count);
+    }
 }

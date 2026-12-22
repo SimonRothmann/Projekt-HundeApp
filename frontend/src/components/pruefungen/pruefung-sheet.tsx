@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Sheet, BottomSheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { OrdnungsWahl, useOrdnungen } from "@/components/pruefungen/ordnungen";
+import { useEingabeSchutz } from "@/components/ui/eingabe-schutz";
 
 /**
  * Prüfungstag anlegen oder bearbeiten (Ausbildungswart:in, Verwaltung): Datum, Uhrzeit, Ort,
@@ -34,9 +35,10 @@ export function PruefungSheet({
   onGespeichert: (gespeichert: VereinsPruefung) => void;
 }) {
   const t = useT();
+  const schutz = useEingabeSchutz(open, onOpenChange);
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <BottomSheetContent>
+    <Sheet open={open} onOpenChange={schutz.onOpenChange}>
+      <BottomSheetContent onChange={schutz.onEingabe}>
         <SheetHeader>
           <SheetTitle>{pruefung ? t("Prüfung bearbeiten") : t("Neue Prüfung")}</SheetTitle>
           <SheetDescription>{t("Datum, Ort und die Ordnungen, die an diesem Tag geprüft werden.")}</SheetDescription>

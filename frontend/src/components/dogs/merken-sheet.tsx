@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Plus, X } from "lucide-react";
 import { toast } from "sonner";
 import { api, ApiError, istVoruebergehendUnerreichbar } from "@/lib/api";
@@ -36,6 +36,7 @@ import { merkeWeggeklickt, warWeggeklickt } from "@/lib/weggeklickt";
 import { MERKZETTEL_ZIEL, TRAININGS_QUELLE } from "@/lib/types";
 import type { Dog, Exercise, GroupTrainingSession, MerkzettelEintrag, MerkzettelZiel, NaechstesTraining } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { useEingabeSchutz } from "@/components/ui/eingabe-schutz";
 
 /**
  * Das Merken-Fenster: "das machen wir nächstes Training" in Sekunden festhalten. Ein Textfeld (die Tastatur
@@ -71,20 +72,14 @@ export function MerkenSheet({
   onSaved: (offline: boolean) => void | Promise<void>;
 }) {
   const t = useT();
-  // Ob schon etwas im Fenster steht, das beim Schließen verloren ginge (siehe EintragenSheet).
-  const entwurfRef = useRef(false);
-  const meldeEntwurf = useCallback((vorhanden: boolean) => {
-    entwurfRef.current = vorhanden;
-  }, []);
+  // Ein Tipp daneben oder Escape verwirft nichts Eingetragenes; Schließen geht dann über das X.
+  const schutz = useEingabeSchutz(open, onOpenChange);
   const tastatur = useTastatur(open);
 
   return (
     <Sheet
       open={open}
-      onOpenChange={(offen, details) => {
-        if (!offen && entwurfRef.current && (details.reason === "outside-press" || details.reason === "escape-key")) return;
-        onOpenChange(offen);
-      }}
+      onOpenChange={schutz.onOpenChange}
     >
       <SheetContent
         side="bottom"
@@ -98,7 +93,7 @@ export function MerkenSheet({
           hunde={hunde}
           vorab={vorab ?? null}
           eintrag={eintrag ?? null}
-          onEntwurf={meldeEntwurf}
+          onEntwurf={schutz.meldeEntwurf}
           onClose={() => onOpenChange(false)}
           onSaved={onSaved}
         />

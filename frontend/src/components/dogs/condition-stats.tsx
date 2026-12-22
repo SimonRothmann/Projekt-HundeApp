@@ -69,7 +69,7 @@ export function ConditionStats({ dogId }: { dogId: string }) {
           <ul className="flex flex-col divide-y text-xs">
             {stats.byCondition.map((row) => (
               <li key={row.condition} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 py-1.5">
-                <span className="font-medium">{conditionLabel(row.condition) ?? t("unbekannt")}</span>
+                <span className="font-medium">{conditionLabel(row.condition) ? t(conditionLabel(row.condition)!) : t("unbekannt")}</span>
                 <span className="flex items-center gap-2 text-muted-foreground">
                   {row.avgRating !== null && (
                     <span className="text-primary-text tabular-nums" title={t("Ø {wert} von 5", { wert: zahlText(row.avgRating, sprache) })}>

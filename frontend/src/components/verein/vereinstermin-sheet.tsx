@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Sheet, BottomSheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { useEingabeSchutz } from "@/components/ui/eingabe-schutz";
 
 /** Vorgabe im Formular: Abendtermin von zwei Stunden (wie die Vorgabe des Servers). */
 const STANDARD_UHR = "19:00";
@@ -37,9 +38,10 @@ export function VereinsterminSheet({
   onGespeichert: () => void;
 }) {
   const t = useT();
+  const schutz = useEingabeSchutz(open, onOpenChange);
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <BottomSheetContent>
+    <Sheet open={open} onOpenChange={schutz.onOpenChange}>
+      <BottomSheetContent onChange={schutz.onEingabe}>
         <SheetHeader>
           <SheetTitle>{eintrag ? t("Vereinstermin ändern") : t("Vereinstermin anlegen")}</SheetTitle>
           <SheetDescription>{t("Mitgliederversammlung, Fest … Alle Mitglieder sehen ihn im Kalender und können zu- oder absagen.")}</SheetDescription>

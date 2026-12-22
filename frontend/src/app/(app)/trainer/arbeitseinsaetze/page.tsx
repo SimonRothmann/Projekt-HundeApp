@@ -18,6 +18,7 @@ import { SegmentUmschalter } from "@/components/ui/segment-umschalter";
 import { Auswertung } from "@/components/arbeitseinsaetze/auswertung";
 import { EinsatzSheet } from "@/components/arbeitseinsaetze/einsatz-sheet";
 import { SollEinstellung } from "@/components/arbeitseinsaetze/soll-einstellung";
+import { Ladefehler } from "@/components/ui/ladefehler";
 
 type Ansicht = "einsaetze" | "auswertung";
 
@@ -31,6 +32,9 @@ export default function ArbeitseinsaetzePage() {
   const sprache = useSprache();
   const router = useRouter();
   const [vereine, setVereine] = useState<Club[] | null>(null);
+  const [vereineFehler, setVereineFehler] = useState(false);
+  // Wofür der Abruf der Liste gescheitert ist: Nach einem Wechsel gilt der Fehler nicht mehr.
+  const [fehlerFuer, setFehlerFuer] = useState<string | null>(null);
   const [gewaehlt, setGewaehlt] = useState("");
   const [ansicht, setAnsicht] = useState<Ansicht>("einsaetze");
   const [liste, setListe] = useState<ArbeitseinsatzListe[] | null>(null);
@@ -45,7 +49,7 @@ export default function ArbeitseinsaetzePage() {
       .get<Club[]>("/api/clubs/mine")
       .then((alle) => setVereine(alle.filter((c) => c.canViewWork)))
       .catch((err) => {
-        setVereine([]);
+        setVereineFehler(true);
         toast.error(err instanceof ApiError ? err.message : t("Vereine konnten nicht geladen werden."));
       });
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -62,7 +66,7 @@ export default function ArbeitseinsaetzePage() {
     try {
       setListe(await api.get<ArbeitseinsatzListe[]>(`/api/clubs/${vereinId}/work-events`));
     } catch (err) {
-      setListe((alt) => alt ?? []);
+      setFehlerFuer(vereinId);
       toast.error(err instanceof ApiError ? err.message : t("Arbeitseinsätze konnten nicht geladen werden."));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -74,6 +78,15 @@ export default function ArbeitseinsaetzePage() {
     setListe(null);
     void laden();
   }, [laden]);
+
+  if (vereine === null && vereineFehler) {
+    return (
+      <div className="flex flex-col gap-4">
+        <h1 className="text-2xl font-semibold tracking-tight">{t("Arbeitseinsätze")}</h1>
+        <Ladefehler text={t("Vereine konnten nicht geladen werden.")} />
+      </div>
+    );
+  }
 
   if (vereine === null) {
     return (
@@ -147,7 +160,9 @@ export default function ArbeitseinsaetzePage() {
         </div>
       ) : (
         <div role="tabpanel" aria-labelledby="arbeit-ansicht-einsaetze">
-          {liste === null ? (
+          {liste === null && fehlerFuer === vereinId ? (
+            <Ladefehler text={t("Arbeitseinsätze konnten nicht geladen werden.")} onNochmal={() => void laden()} />
+          ) : liste === null ? (
             <div aria-busy="true">
               <span className="sr-only">{t("Lädt…")}</span>
               <div className="h-36 rounded-xl bg-card motion-safe:animate-pulse" />

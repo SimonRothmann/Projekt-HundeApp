@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useRueckfrage } from "@/components/ui/rueckfrage";
 import { Sheet, BottomSheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { useEingabeSchutz } from "@/components/ui/eingabe-schutz";
 
 /**
  * Eine Person der Vereinsliste: ansehen (Vorstand), ändern (Mitgliederverwaltung, Verwaltung) oder - ohne `person` -
@@ -39,9 +40,10 @@ export function PersonSheet({
   onGeaendert: () => Promise<void>;
 }) {
   const t = useT();
+  const schutz = useEingabeSchutz(open, onOpenChange);
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <BottomSheetContent>
+    <Sheet open={open} onOpenChange={schutz.onOpenChange}>
+      <BottomSheetContent onChange={schutz.onEingabe}>
         <SheetHeader>
           <SheetTitle>{person ? person.displayName : t("Person ohne Konto hinzufügen")}</SheetTitle>
           <SheetDescription>

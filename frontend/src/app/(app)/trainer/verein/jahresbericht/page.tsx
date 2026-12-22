@@ -67,7 +67,8 @@ export default function JahresberichtPage() {
     void laden(verein, gewuenscht > 0 ? gewuenscht : standardJahr(new Date()), !(gewuenscht > 0));
   }, [laden]);
 
-  if (fehler) return <p className="p-6 text-muted-foreground">{t("Der Jahresbericht konnte nicht geladen werden.")}</p>;
+  // Ein gescheiterter Jahreswechsel lässt Bericht und Jahreswahl stehen (die Meldung kommt als Toast).
+  if (fehler && !bericht) return <p className="p-6 text-muted-foreground">{t("Der Jahresbericht konnte nicht geladen werden.")}</p>;
   if (!bericht) return <p className="p-6 text-muted-foreground">{t("Lädt…")}</p>;
 
   const jahre = Array.from({ length: new Date().getFullYear() - bericht.firstYear + 1 }, (_, i) => bericht.firstYear + i);

@@ -36,6 +36,7 @@ import { ortsformat } from "@/lib/ortsformat";
 import { heuteIso, plusTage } from "@/lib/kalendertag";
 import { useVorschauVereinsleben } from "@/lib/system-features";
 import { serieStandardEnde, serienAenderung, vereinszeitUhr, wochentagVon } from "@/lib/termin-serie";
+import { Ladefehler } from "@/components/ui/ladefehler";
 const CATS: GroupTrainingCategory[] = [0, 1, 2];
 const categoryLabel: Record<GroupTrainingCategory, string> = { 0: uebersetzbar("Welpen"), 1: uebersetzbar("Junghunde"), 2: uebersetzbar("Basis") };
 const categoryVariant: Record<GroupTrainingCategory, "default" | "secondary" | "outline"> = { 0: "default", 1: "secondary", 2: "outline" };
@@ -104,6 +105,8 @@ export default function SchedulePage() {
   const { user } = useAuth();
   const vorschau = useVorschauVereinsleben();
   const [clubs, setClubs] = useState<Club[] | null>(null);
+  const [clubsFehler, setClubsFehler] = useState(false);
+  const [termineFehler, setTermineFehler] = useState(false);
   const [clubId, setClubId] = useState("");
   const [groups, setGroups] = useState<Group[]>([]);
   // Für welchen Verein die Gruppen geladen sind ("" = noch nicht oder gescheitert): Eine leere Liste heißt nur dann "keine Gruppe", wenn sie auch da ist.
@@ -144,6 +147,7 @@ export default function SchedulePage() {
       const liste = await api.get<GroupTrainingSession[]>(`/api/group-training/schedule/clubs/${clubId}?${params}`);
       // Vergangene Termine bleiben nur, wenn die Anwesenheit noch geht.
       const tagesbeginn = new Date(`${heuteIso()}T00:00:00`).getTime();
+      setTermineFehler(false);
       setSessions(liste.filter((x) => x.presentCount != null || new Date(x.startsAt).getTime() >= tagesbeginn));
       const gesucht = oeffneTerminRef.current;
       if (gesucht) {
@@ -153,6 +157,7 @@ export default function SchedulePage() {
         if (s?.kannVerwalten) openEdit(s);
       }
     } catch (err) {
+      setTermineFehler(true);
       toast.error(err instanceof ApiError ? err.message : t("Termine konnten nicht geladen werden."));
     }
   // t bewusst nicht in der Liste - siehe die Effekte oben: Der
@@ -176,7 +181,7 @@ export default function SchedulePage() {
       }
       const start = data.find((c) => c.id === gewuenscht)?.id ?? data[0]?.id;
       if (start) setClubId((prev) => prev || start);
-    }).catch(() => setClubs([]));
+    }).catch(() => setClubsFehler(true));
   }, []);
 
   useEffect(() => {
@@ -481,7 +486,9 @@ export default function SchedulePage() {
         )}
       </div>
 
-      {clubs === null ? (
+      {clubs === null && clubsFehler ? (
+        <Ladefehler text={t("Vereine konnten nicht geladen werden.")} />
+      ) : clubs === null ? (
         <div className="flex flex-col gap-4" aria-busy="true">
           <span className="sr-only">{t("Lädt…")}</span>
           <div className="h-36 rounded-xl bg-card motion-safe:animate-pulse" />
@@ -689,7 +696,9 @@ export default function SchedulePage() {
           )}
 
           {/* Agenda */}
-          {sessions === null ? (
+          {sessions === null && termineFehler ? (
+            <Ladefehler text={t("Termine konnten nicht geladen werden.")} onNochmal={() => void loadSchedule()} />
+          ) : sessions === null ? (
             <div aria-busy="true">
               <span className="sr-only">{t("Lädt…")}</span>
               <div className="h-36 rounded-xl bg-card motion-safe:animate-pulse" />

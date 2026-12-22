@@ -20,6 +20,7 @@ import { EinsatzSheet } from "@/components/arbeitseinsaetze/einsatz-sheet";
 import { GaesteSheet } from "@/components/arbeitseinsaetze/gaeste-sheet";
 import { HelferSheet } from "@/components/arbeitseinsaetze/helfer-sheet";
 import { MinutenSheet } from "@/components/arbeitseinsaetze/minuten-sheet";
+import { Ladefehler } from "@/components/ui/ladefehler";
 
 /**
  * Ein Arbeitseinsatz: Kopf mit Datum, Titel, Dauer und Notiz, die abgehakten Helfer:innen mit ihren Minuten
@@ -36,6 +37,7 @@ export default function ArbeitseinsatzDetailPage() {
   const [darfAendern, setDarfAendern] = useState(false);
   const [einsatz, setEinsatz] = useState<Arbeitseinsatz | null>(null);
   const [nichtGefunden, setNichtGefunden] = useState(false);
+  const [ladeFehler, setLadeFehler] = useState(false);
   const [bearbeiten, setBearbeiten] = useState(false);
   const [hinzufuegen, setHinzufuegen] = useState(false);
   const [gaesteOffen, setGaesteOffen] = useState(false);
@@ -64,7 +66,10 @@ export default function ArbeitseinsatzDetailPage() {
       setEinsatz(await api.get<Arbeitseinsatz>(`/api/clubs/${vereinId}/work-events/${eventId}`));
     } catch (err) {
       if (err instanceof ApiError && err.status === 404) setNichtGefunden(true);
-      else toast.error(err instanceof ApiError ? err.message : t("Arbeitseinsatz konnte nicht geladen werden."));
+      else {
+        setLadeFehler(true);
+        toast.error(err instanceof ApiError ? err.message : t("Arbeitseinsatz konnte nicht geladen werden."));
+      }
     }
     // t bewusst nicht in der Liste: nur für die Fehlermeldung, ein Sprachwechsel soll nicht neu laden.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -83,6 +88,7 @@ export default function ArbeitseinsatzDetailPage() {
       </Card>
     );
   }
+  if (!einsatz && ladeFehler) return <Ladefehler text={t("Arbeitseinsatz konnte nicht geladen werden.")} onNochmal={() => void laden()} />;
   if (!einsatz || !vereinId) {
     return (
       <div className="flex flex-col gap-4" aria-busy="true">

@@ -21,6 +21,7 @@ import { ClubOverviewSection } from "@/components/trainer/club-overview-section"
 import { ClubRolesSection } from "@/components/trainer/club-roles-section";
 import { ClubStammdatenSection } from "@/components/trainer/club-stammdaten-section";
 import { VereinspaketHinweis } from "@/components/trainer/vereinspaket-hinweis";
+import { Ladefehler } from "@/components/ui/ladefehler";
 
 /**
  * Alles, was zum Verein gehört - je nach Rolle: Vereinsübersicht (Vorstand,
@@ -40,15 +41,18 @@ export default function TrainerVereinPage() {
   const vereinsleben = useVorschauVereinsleben();
   const [clubs, setClubs] = useState<Club[] | null>(null);
   const [gewaehlt, setGewaehlt] = useState("");
+  const [ladeFehler, setLadeFehler] = useState(false);
   // Zählen hoch, wenn die jeweils andere Liste veraltet ist (Rolle vergeben -> Mitgliederliste; Mitglied befördert -> Rollenliste).
   const [mitgliederStand, setMitgliederStand] = useState(0);
   const [rollenStand, setRollenStand] = useState(0);
+  // Zählt nach dem Speichern der Stammdaten hoch: Die Checkliste "Verein einrichten" lädt dann neu.
+  const [stammdatenStand, setStammdatenStand] = useState(0);
 
   const laden = useCallback(async () => {
     try {
       setClubs(await api.get<Club[]>("/api/clubs/mine"));
     } catch (err) {
-      setClubs((alt) => alt ?? []);
+      setLadeFehler(true);
       toast.error(err instanceof ApiError ? err.message : t("Vereine konnten nicht geladen werden."));
     }
     // t bewusst nicht in der Liste: nur für die Fehlermeldung, ein Sprachwechsel soll nicht neu laden.
@@ -62,6 +66,15 @@ export default function TrainerVereinPage() {
     // Der Link von der Vereinsseite nennt den Verein (?verein=...); ein unbekannter fällt auf den ersten zurück.
     setGewaehlt(new URLSearchParams(window.location.search).get("verein") ?? "");
   }, [laden]);
+
+  if (clubs === null && ladeFehler) {
+    return (
+      <div className="flex flex-col gap-4">
+        <h1 className="text-2xl font-semibold tracking-tight">{t("Verein")}</h1>
+        <Ladefehler text={t("Vereine konnten nicht geladen werden.")} onNochmal={() => void laden()} />
+      </div>
+    );
+  }
 
   if (clubs === null) {
     return (
@@ -154,7 +167,7 @@ export default function TrainerVereinPage() {
         </Card>
       )}
 
-      {vereinsleben && club.canManage && <ClubEinrichtungKarte key={`einrichtung-${club.id}`} clubId={club.id} />}
+      {vereinsleben && club.canManage && <ClubEinrichtungKarte key={`einrichtung-${club.id}-${stammdatenStand}`} clubId={club.id} />}
       {vereinsleben && club.canManage && <ClubOeffentlicheSeite key={`oeffentlich-${club.id}`} clubId={club.id} clubName={club.name} />}
       {/* key: Jeder Verein bekommt frische Abschnitte - sonst zeigt die
           Mitgliederliste beim Wechsel noch den vorigen Verein, bis die neue geladen ist. */}
@@ -181,7 +194,10 @@ export default function TrainerVereinPage() {
       {vereinsleben && club.canViewOverview && !club.canManageMembers && <MitgliederlisteLink clubId={club.id} />}
       {club.canManage && (
         <div id="verein-stammdaten" className="scroll-mt-20">
-          <ClubStammdatenSection key={`stammdaten-${club.id}`} club={club} onGespeichert={laden} />
+          <ClubStammdatenSection key={`stammdaten-${club.id}`} club={club} onGespeichert={async () => {
+              await laden();
+              setStammdatenStand((n) => n + 1);
+            }} />
           {vereinsleben && <VereinspaketHinweis key={`paket-${club.id}`} clubId={club.id} />}
         </div>
       )}
