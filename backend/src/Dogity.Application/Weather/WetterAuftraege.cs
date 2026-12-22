@@ -47,18 +47,17 @@ internal static class WetterAuftraege
         {
             auftraege.Add(new(WetterZiel.FaehrteGesucht, track.Id, start.Latitude, start.Longitude, AufSekunden(gesucht)));
 
-            // Schweißfährte und Trail stehen Stunden bis Tage: Regen und Kälte dazwischen zählen mehr als die
-            // zwei Einzelwerte. Die Sportfährte (bis 4 h) braucht das nicht; unter einer Stunde lohnt es nicht.
-            if (track.Kind != GpsTrackKind.Faehrte)
-            {
-                var ende = track.Points.Count > 0
-                    ? track.Points.Where(p => p.PointType != GpsPointType.Manual).Max(p => p.Timestamp)
-                    : await db.GpsPoints
-                        .Where(p => p.TrackId == track.Id && p.PointType != GpsPointType.Manual)
-                        .MaxAsync(p => p.Timestamp, ct);
-                if (gesucht - ende >= TimeSpan.FromHours(1))
-                    auftraege.Add(new(WetterZiel.FaehrteStehzeit, track.Id, start.Latitude, start.Longitude, AufSekunden(ende), AufSekunden(gesucht)));
-            }
+            // Regen und Kälte zwischen Legen und Suchen sagen mehr als die zwei Einzelwerte. Die Grenze ist je Art
+            // verschieden: Sportfährten liegen 20 Minuten bis 3 Stunden, Schweißfährte und Trail Stunden bis Tage.
+            // Dieselbe Regel steht im Frontend (stehzeitWetterOffen).
+            var mindestens = track.Kind == GpsTrackKind.Faehrte ? TimeSpan.FromMinutes(30) : TimeSpan.FromHours(1);
+            var ende = track.Points.Count > 0
+                ? track.Points.Where(p => p.PointType != GpsPointType.Manual).Max(p => p.Timestamp)
+                : await db.GpsPoints
+                    .Where(p => p.TrackId == track.Id && p.PointType != GpsPointType.Manual)
+                    .MaxAsync(p => p.Timestamp, ct);
+            if (gesucht - ende >= mindestens)
+                auftraege.Add(new(WetterZiel.FaehrteStehzeit, track.Id, start.Latitude, start.Longitude, AufSekunden(ende), AufSekunden(gesucht)));
         }
 
         return auftraege;

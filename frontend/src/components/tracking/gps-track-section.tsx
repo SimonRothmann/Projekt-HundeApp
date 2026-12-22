@@ -585,7 +585,7 @@ function TrackWeather({ track, onLoaded }: { track: GpsTrack; onLoaded: () => Pr
   }
 
   const wetter = weatherLabel(track.laidWeatherCode);
-  const stehzeit = stehzeitWetterText(t, sprache, istMantrailing(track), track.standRegenMm, track.standTempMinC, track.standTempMaxC);
+  const stehzeit = stehzeitWetterText(t, sprache, istMantrailing(track), track.standRegenMm, track.standTempMinC, track.standTempMaxC, !track.kind);
 
   // Lose Prüfung (== null): ältere Backend-Stände/Cache kennen die Felder nicht.
   if (track.laidTemperatureC == null) {

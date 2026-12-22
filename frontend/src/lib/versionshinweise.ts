@@ -106,6 +106,10 @@ export const VERSIONSHINWEISE: Versionshinweis[] = [
         text: uebersetzbar("Besser mit Vorleseprogrammen: Formularfelder, Knöpfe und Überschriften haben jetzt überall einen klaren Namen, und Schrift auf farbigem Grund ist besser lesbar."),
       },
       {
+        art: "verbessert",
+        text: uebersetzbar("Bei der Fährte siehst du jetzt auch Regen und Temperatur während der Liegezeit, ab 30 Minuten. Bei älteren Fährten tippst du auf „Wetter laden“."),
+      },
+      {
         art: "behoben",
         text: uebersetzbar("Die Zeile „Tritt einem Verein bei“ auf der Startseite verschwindet, sobald du eine Anfrage gestellt hast."),
       },

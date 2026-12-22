@@ -22,6 +22,11 @@ describe("stehzeitWetterText", () => {
     expect(stehzeitWetterText(t, "de", false, 0, -0.3, 0.2)).toBe("Während der Stehzeit: kein Regen · 0 °C");
   });
 
+  it("sagt bei der Fährte: Liegezeit und etwa", () => {
+    expect(stehzeitWetterText(t, "de", false, 1.2, 6, 9, true)).toBe("Während der Liegezeit: etwa 1,2 mm Regen, 6 bis 9 °C");
+    expect(stehzeitWetterText(t, "de", false, 0, 6, 9, true)).toBe("Während der Liegezeit: kein Regen, 6 bis 9 °C");
+  });
+
   it("ist leer, solange ein Wert fehlt", () => {
     expect(stehzeitWetterText(t, "de", false, null, 3, 9)).toBeNull();
     expect(stehzeitWetterText(t, "de", false, 1, undefined, 9)).toBeNull();

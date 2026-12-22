@@ -165,7 +165,7 @@ public class WetterImHintergrundTests
     }
 
     [Fact]
-    public async Task ErsterAblauf_ReihtNurDasSuchenEin_WennLegenSchonWetterHat()
+    public async Task ErsterAblauf_ReihtSuchenUndLiegezeitEin_WennLegenSchonWetterHat()
     {
         var a = new Aufsetzen();
         var start = Jetzt.AddHours(-3);
@@ -177,8 +177,8 @@ public class WetterImHintergrundTests
         var lauf = await a.Fahrten.AddWalkRunAsync(a.Nutzer, track.Id, Aufsetzen.Ablauf(sucheStart));
 
         Assert.True(lauf.Succeeded);
-        var auftrag = Assert.Single(a.Queue.Auftraege);
-        Assert.Equal(WetterZiel.FaehrteGesucht, auftrag.Ziel);
+        Assert.Equal([WetterZiel.FaehrteGesucht, WetterZiel.FaehrteStehzeit], a.Queue.Auftraege.Select(x => x.Ziel));
+        var auftrag = a.Queue.Auftraege[0];
         Assert.Equal(sucheStart, auftrag.Zeitpunkt);
 
         a.Wetterdienst.Antwort = _ => Regen;
@@ -288,13 +288,15 @@ public class WetterImHintergrundTests
         Assert.Equal(48.9, auftrag.Breite);
     }
 
-    [Fact]
-    public async Task Sportfaehrte_BekommtKeineStehzeit()
+    [Theory]
+    [InlineData(39, false)] // Legen endet +10 min: 29 Minuten Liegezeit
+    [InlineData(40, true)]  // genau 30 Minuten
+    public async Task Sportfaehrte_BekommtDieLiegezeitAb30Minuten(int minutenBisZumAblauf, bool erwartet)
     {
         var a = new Aufsetzen();
-        await SpurMitAblaufAsync(a, GpsTrackKind.Faehrte, TimeSpan.FromHours(3));
+        await SpurMitAblaufAsync(a, GpsTrackKind.Faehrte, TimeSpan.FromMinutes(minutenBisZumAblauf));
 
-        Assert.DoesNotContain(a.Queue.Auftraege, x => x.Ziel == WetterZiel.FaehrteStehzeit);
+        Assert.Equal(erwartet, a.Queue.Auftraege.Any(x => x.Ziel == WetterZiel.FaehrteStehzeit));
     }
 
     [Fact]

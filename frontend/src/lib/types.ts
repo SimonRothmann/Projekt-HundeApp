@@ -925,6 +925,11 @@ export type AdminCohort = {
   cameBack: number;
   /** Davon in den letzten 30 Tagen an mindestens 2 Tagen aktiv. */
   regularLast30Days: number;
+  /** Konten mit Training, bei denen feststeht, ob innerhalb von 14 Tagen ein zweiter Trainingstag folgte. */
+  secondTrainingDecided: number;
+  secondTrainingWithin14Days: number;
+  /** Die Frist läuft noch. */
+  secondTrainingOpen: number;
 };
 
 export type AdminUsageActivity = {

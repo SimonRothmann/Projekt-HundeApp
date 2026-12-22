@@ -139,9 +139,15 @@ describe("stehzeitWetterOffen", () => {
     expect(stehzeitWetterOffen(spur(1, [laufUm(600)]))).toBe(true);
   });
 
-  it("steht nicht aus bei der Sportfährte, ohne Ablauf oder unter einer Stunde", () => {
-    expect(stehzeitWetterOffen(spur(0, [laufUm(600)]))).toBe(false);
-    expect(stehzeitWetterOffen(spur(undefined, [laufUm(600)]))).toBe(false);
+  it("steht bei der Fährte ab 30 Minuten Liegezeit aus (Legen endet bei Minute 10)", () => {
+    expect(stehzeitWetterOffen(spur(0, [laufUm(40)]))).toBe(true);
+    expect(stehzeitWetterOffen(spur(undefined, [laufUm(40)]))).toBe(true);
+    expect(stehzeitWetterOffen(spur(0, [laufUm(39)]))).toBe(false);
+  });
+
+  it("steht nicht aus ohne Ablauf oder bei Trail und Schweißfährte unter einer Stunde", () => {
+    expect(stehzeitWetterOffen(spur(0, []))).toBe(false);
+    expect(stehzeitWetterOffen(spur(1, [laufUm(65)]))).toBe(false);
     expect(stehzeitWetterOffen(spur(2, []))).toBe(false);
     expect(stehzeitWetterOffen(spur(2, [laufUm(65)]))).toBe(false);
   });

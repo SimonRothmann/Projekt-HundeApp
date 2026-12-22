@@ -249,6 +249,7 @@ public class AdminUsageService(
         var aktivJemals = new HashSet<Guid>();
         var aktiveEintraege = new List<Eintrag>();
         var wannEintraege = new List<Eintrag>();
+        var trainings = new List<Eintrag>();
 
         foreach (var funktion in Funktionen())
         {
@@ -285,6 +286,8 @@ public class AdminUsageService(
                 aktiveEintraege.AddRange(eintraege);
             }
             if (funktion.Wann) wannEintraege.AddRange(eintraege);
+            // Reicht für die Kohorten: Ihr erstes Training liegt nie vor der Anlage des Kontos und damit nie vor seitGeladen.
+            if (funktion.Key == "training") trainings = eintraege;
         }
 
         // Die verschiedenen deutschen Kalendertage je Konto, an denen es etwas angelegt hat.
@@ -323,6 +326,21 @@ public class AdminUsageService(
             konten.Count(k => Anzahl(tage30, k) is 2 or 3),
             konten.Count(k => Anzahl(tage30, k) >= 4));
 
+        // Zweites Training in 14 Tagen: gezählt werden die deutschen Kalendertage, an denen ein Training
+        // ANGELEGT wurde - drei nachgetragene Trainings an einem Abend sind kein Wiederkommen.
+        var trainingsTage = trainings
+            .SelectMany(e => e.Konten.Select(konto => (konto, tag: Vereinszeit.Tag(e.At))))
+            .GroupBy(x => x.konto, x => x.tag)
+            .ToDictionary(g => g.Key, g => g.Distinct().Order().ToArray());
+        // null: nie ein Training. Sonst true/false, sobald entschieden - offen bleibt es, solange Tag 14 noch läuft.
+        (bool Entschieden, bool Wieder)? ZweitesTraining(Guid konto)
+        {
+            if (!trainingsTage.TryGetValue(konto, out var t)) return null;
+            var frist = t[0].AddDays(14);
+            var wieder = t.Length > 1 && t[1] <= frist;
+            return (wieder || heute > frist, wieder);
+        }
+
         var kohorten = (await userLookup.ListUserCreatedAtSinceAsync(seitKohorten, ct))
             .Where(k => konten.Contains(k.Key))
             .GroupBy(k => { var d = Vereinszeit.Tag(k.Value); return new DateOnly(d.Year, d.Month, 1); })
@@ -331,13 +349,17 @@ public class AdminUsageService(
         {
             var monat = ersterMonat.AddMonths(i);
             var ids = kohorten.GetValueOrDefault(monat) ?? [];
+            var zweites = ids.Select(ZweitesTraining).OfType<(bool Entschieden, bool Wieder)>().ToList();
             return new AdminCohortDto(
                 monat,
                 ids.Count,
                 ids.Count(k => Anzahl(tage, k) == 0),
                 ids.Count(k => Anzahl(tage, k) == 1),
                 ids.Count(k => Anzahl(tage, k) >= 2),
-                ids.Count(k => Anzahl(tage30, k) >= 2));
+                ids.Count(k => Anzahl(tage30, k) >= 2),
+                zweites.Count(z => z.Entschieden),
+                zweites.Count(z => z.Wieder),
+                zweites.Count(z => !z.Entschieden));
         }).ToList();
 
         return Result<AdminUsageDto>.Success(new AdminUsageDto(
