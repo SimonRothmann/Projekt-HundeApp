@@ -58,6 +58,8 @@ public class TrainingService(IApplicationDbContext db, INotificationService noti
             .AsNoTracking()
             .ToListAsync(ct);
 
+        await GeloeschteUebungenNachladenAsync(sessions, ct);
+
         // EIN Lookup für alle geladenen Sessions statt eines GPS-Requests pro
         // Trainings-Karte im Frontend (HTTP-N+1). Er liefert nebenbei Länge und
         // Untergrund der ersten Fährte des Tages für die Tageszeile des Tagebuchs.
@@ -157,6 +159,9 @@ public class TrainingService(IApplicationDbContext db, INotificationService noti
         if (planItemError is not null)
             return Result<TrainingSessionDto>.Failure(planItemError);
 
+        // Übungen, deren Stand nach dem Speichern neu berechnet werden muss (Datum vor dem letzten Training).
+        var nachgetragen = new HashSet<Guid>();
+
         // Tages-Zusammenfassung: Existiert für diesen Hund an diesem Datum
         // bereits eine Trainingseinheit, werden die Übungen ANGEHÄNGT statt
         // eine neue Einheit anzulegen - das Tagebuch soll pro Trainingstag
@@ -209,8 +214,9 @@ public class TrainingService(IApplicationDbContext db, INotificationService noti
 
                     // Wiedervorlage-Zustand der Katalog-Übung mitziehen (P2) - wird
                     // vom gemeinsamen SaveChanges unten mitgespeichert.
-                    if (exercise.ExerciseId is { } exId)
-                        await mastery.ApplyLogAsync(request.DogId, exId, exercise.Rating, exercise.Success, request.Date, ct);
+                    if (exercise.ExerciseId is { } exId
+                        && !await mastery.ApplyLogAsync(request.DogId, exId, exercise.Rating, exercise.Success, request.Date, ct))
+                        nachgetragen.Add(exId);
                 }
 
                 // Verfassung nur eintragen, wenn der Tag noch keine hat. Ein
@@ -264,6 +270,8 @@ public class TrainingService(IApplicationDbContext db, INotificationService noti
                     return schnellere;
                 }
 
+                await NeuBerechnenAsync(request.DogId, nachgetragen, ct);
+
                 if (wetterNeu)
                     weather.EnqueueSession(daySession);
 
@@ -307,8 +315,9 @@ public class TrainingService(IApplicationDbContext db, INotificationService noti
             kennungDerErsten = null;
 
             // Wiedervorlage-Zustand der Katalog-Übung mitziehen (P2).
-            if (exercise.ExerciseId is { } exId)
-                await mastery.ApplyLogAsync(request.DogId, exId, exercise.Rating, exercise.Success, request.Date, ct);
+            if (exercise.ExerciseId is { } exId
+                && !await mastery.ApplyLogAsync(request.DogId, exId, exercise.Rating, exercise.Success, request.Date, ct))
+                nachgetragen.Add(exId);
         }
 
         db.TrainingSessions.Add(session);
@@ -323,6 +332,7 @@ public class TrainingService(IApplicationDbContext db, INotificationService noti
             if (await BereitsVerarbeitetAsync(userId, request.DogId, request.ClientRequestId.Value, ct) is not { } schnellere) throw;
             return schnellere;
         }
+        await NeuBerechnenAsync(request.DogId, nachgetragen, ct);
 
         // Wetter automatisch nachziehen, sofern Ort UND Uhrzeit vorliegen - im
         // Hintergrund, damit das Speichern nicht auf den Wetterdienst wartet.
@@ -331,6 +341,13 @@ public class TrainingService(IApplicationDbContext db, INotificationService noti
         var created = await GetOwnedSessionAsync(userId, session.Id, ct, track: false);
         // Frisch angelegtes Training kann noch keine Fährte haben.
         return Result<TrainingSessionDto>.Success(ToDto(created!, hasGpsTrack: false));
+    }
+
+    private async Task NeuBerechnenAsync(Guid dogId, IReadOnlyCollection<Guid> exerciseIds, CancellationToken ct)
+    {
+        foreach (var exerciseId in exerciseIds)
+            await mastery.RecomputeAsync(dogId, exerciseId, ct);
+        if (exerciseIds.Count > 0) await db.SaveChangesAsync(ct);
     }
 
     private static bool IstDoppelteKennung(DbUpdateException e) =>
@@ -975,6 +992,7 @@ public class TrainingService(IApplicationDbContext db, INotificationService noti
             .ThenInclude(e => e.Exercise)
             .AsNoTracking()
             .ToListAsync(ct);
+        await GeloeschteUebungenNachladenAsync(sessions, ct);
 
         var dogNames = await db.Dogs
             .Where(d => assignedDogIds.Contains(d.Id))
@@ -1033,9 +1051,23 @@ public class TrainingService(IApplicationDbContext db, INotificationService noti
             .Include(s => s.Exercises)
             .ThenInclude(e => e.Exercise);
 
-        if (!track) query = query.AsNoTracking();
+        if (track) return await query.FirstOrDefaultAsync(ct);
 
-        return await query.FirstOrDefaultAsync(ct);
+        var session = await query.AsNoTracking().FirstOrDefaultAsync(ct);
+        if (session is not null) await GeloeschteUebungenNachladenAsync([session], ct);
+        return session;
+    }
+
+    // Gelöschte Katalog-Übungen blendet der globale Filter auch über die Navigation aus; für die Anzeige
+    // hängen sie wieder dran. Nur für Abfragen ohne Change-Tracking.
+    private async Task GeloeschteUebungenNachladenAsync(IEnumerable<TrainingSession> sessions, CancellationToken ct)
+    {
+        var fehlende = sessions.SelectMany(s => s.Exercises).Where(e => e.ExerciseId is not null && e.Exercise is null).ToList();
+        if (fehlende.Count == 0) return;
+
+        var uebungen = await db.UebungenMitGeloeschtenAsync(fehlende.Select(e => e.ExerciseId!.Value), ct);
+        foreach (var e in fehlende)
+            e.Exercise = uebungen.GetValueOrDefault(e.ExerciseId!.Value);
     }
 
     // Für Ändern und Löschen: Trainer:innen nur selbst eingetragene Trainings

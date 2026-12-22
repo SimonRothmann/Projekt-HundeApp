@@ -208,7 +208,7 @@ Offen - Logik und mögliche Fehler:
 - [x] **[mittel]** Gelöschte GPS-Punkte und Benachrichtigungen blieben für immer in der Datenbank (nur als gelöscht markiert bzw. ohne Löschlauf). Entscheidung des Betreibers 16.11.: gelöschte GPS-Daten 30 Tage nach dem Löschen, Benachrichtigungen 90 Tage nach dem Anlegen. Umgesetzt 16.11.: `AufbewahrungBackgroundService` (jede Nacht 03:30 Uhr Vereinszeit, Log „Aufräumen: …“) ruft `AufbewahrungCleanup` (`Aufbewahrungsfristen`, Stapel zu 100); Datenschutzerklärung DE/EN (Abschnitt 11) und Verarbeitungsverzeichnis (2.3, 2.5) nennen die Fristen; `docs/BETRIEB.md` das Log.
 - [x] **[niedrig]** Eine Drossel-Antwort (429) kam im Browser als Netzwerkfehler an - seit 15.11. läuft CORS vor der Drossel (`Program.cs`).
 - [x] **[niedrig]** Zwei Geräte, die gleichzeitig das erste Training eines Tages speichern: Ein eindeutiger Index (Hund, Datum) ist nicht möglich - ein Hund hat am Tag mehrere Einheiten (Trainer:innen und Familie getrennt, überlange Notizen). Die Oberfläche fasst sie weiter zusammen; neu ist nur ein normaler Index (Hund, Datum) (16.11.).
-- [x] **[niedrig]** Die nächtliche Plan-Neuberechnung lief alle 24 Stunden ab Neustart - seit 15.11. beim Start und dann um 03:00 Uhr Vereinszeit (`PlanRegenerationBackgroundService.NaechsterLauf`).
+- [x] **[niedrig]** Die nächtliche Plan-Neuberechnung lief alle 24 Stunden ab Neustart - seit 15.11. beim Start und dann um 03:00 Uhr Vereinszeit (`PlanRegenerationBackgroundService.NaechsterLauf`); seit 22.12. um 08:00 Uhr, damit keine Meldung in die Ruhezeit (22-8 Uhr) fällt.
 
 Offen - Betrieb und Stand der Technik:
 

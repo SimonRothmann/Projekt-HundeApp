@@ -14,10 +14,7 @@ public class StatsService(IApplicationDbContext db, TimeProvider timeProvider) :
 {
     public async Task<Result<DashboardStatsDto>> GetDashboardAsync(Guid userId, CancellationToken ct = default)
     {
-        var dogIds = await db.DogOwners
-            .Where(o => o.UserId == userId)
-            .Select(o => o.DogId)
-            .ToListAsync(ct);
+        var dogIds = await db.EigeneHundeIds(userId).ToListAsync(ct);
 
         // Stichtage in der Zone der Person: Die Tage der Einheiten sind Kalendertage
         // der Person, nicht UTC-Tage.
@@ -76,7 +73,8 @@ public class StatsService(IApplicationDbContext db, TimeProvider timeProvider) :
 
         var planItemIds = activePlanItems.Select(i => i.Id).ToList();
         var completedCountsByItem = await db.TrainingExercises
-            .Where(e => e.TrainingPlanItemId != null && planItemIds.Contains(e.TrainingPlanItemId.Value))
+            .Where(e => e.TrainingPlanItemId != null && planItemIds.Contains(e.TrainingPlanItemId.Value)
+                && e.Success && e.TrainingSession!.DeletedAt == null)
             .GroupBy(e => e.TrainingPlanItemId!.Value)
             .Select(g => new { ItemId = g.Key, Count = g.Count() })
             .ToDictionaryAsync(g => g.ItemId, g => g.Count, ct);
@@ -115,6 +113,7 @@ public class StatsService(IApplicationDbContext db, TimeProvider timeProvider) :
         var rows = await db.TrainingExercises
             .Where(e => e.TrainingSession!.DogId == dogId)
             .Select(e => new ExerciseRow(
+                e.ExerciseId,
                 e.Exercise != null ? e.Exercise.Name : e.FreeTextLabel!,
                 e.Exercise != null ? e.Exercise.NameEn : null,
                 e.Rating,
@@ -122,6 +121,14 @@ public class StatsService(IApplicationDbContext db, TimeProvider timeProvider) :
                 e.TrainingSession!.Date))
             .AsNoTracking()
             .ToListAsync(ct);
+
+        var geloeschte = await db.UebungenMitGeloeschtenAsync(
+            rows.Where(r => r.Name is null && r.ExerciseId is not null).Select(r => r.ExerciseId!.Value), ct);
+        rows = rows
+            .Select(r => r.Name is null && r.ExerciseId is { } id && geloeschte.TryGetValue(id, out var u)
+                ? r with { Name = u.Name, NameEn = u.NameEn }
+                : r)
+            .ToList();
 
         var stats = rows
             .GroupBy(r => r.Name)
@@ -506,7 +513,7 @@ public class StatsService(IApplicationDbContext db, TimeProvider timeProvider) :
 
     private record TrackRunRow(Guid RunId, DogTrackRunDto Run);
 
-    private record ExerciseRow(string Name, string? NameEn, int Rating, bool Success, DateOnly Date);
+    private record ExerciseRow(Guid? ExerciseId, string Name, string? NameEn, int Rating, bool Success, DateOnly Date);
 
     private static IReadOnlyList<WeeklyActivityDto> BuildWeeklyActivity(List<DateOnly> dates, DateOnly heute)
     {

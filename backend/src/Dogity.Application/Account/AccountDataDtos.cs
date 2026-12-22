@@ -38,7 +38,26 @@ public record AccountExportDto(
     IReadOnlyList<GruppenanwesenheitExportDto>? Gruppenanwesenheit = null,
     IReadOnlyList<KursanmeldungExportDto>? Kursanmeldungen = null,
     IReadOnlyList<ArbeitszusageExportDto>? Arbeitszusagen = null,
-    IReadOnlyList<MitgliedsdatenExportDto>? Mitgliedsdaten = null);
+    IReadOnlyList<MitgliedsdatenExportDto>? Mitgliedsdaten = null,
+    IReadOnlyList<VereinsantragExportDto>? Vereinsantraege = null,
+    IReadOnlyList<GruppentrainerExportDto>? Gruppentrainer = null,
+    IReadOnlyList<BetreuungExportDto>? Betreuungen = null);
+
+/// <summary>Mein Antrag, einen Verein anzulegen.</summary>
+public record VereinsantragExportDto(
+    string Name,
+    string? Beschreibung,
+    string Status,
+    DateTimeOffset BeantragtAm,
+    DateTimeOffset? EntschiedenAm,
+    string? Begruendung);
+
+/// <summary>Eine Gruppe, die ich als Trainer:in führe.</summary>
+/// <param name="Rolle">"Hauptverantwortlich", "Trainer:in" oder "eingeladen".</param>
+public record GruppentrainerExportDto(string Gruppe, string Rolle, DateTimeOffset Seit);
+
+/// <summary>Eine Betreuung, in der ich Trainer:in oder betreutes Mitglied bin - ohne Namen der anderen Person, wie bei der Trainer-Rückmeldung.</summary>
+public record BetreuungExportDto(string MeineRolle, Guid HundId, DateOnly Seit);
 
 public record KontoExportDto(
     Guid Id,
@@ -213,7 +232,8 @@ public record TrainingExportDto(
     string? RueckfrageZurRueckmeldung = null,
     DateTimeOffset? RueckfrageAm = null,
     // Wann die Trainer:in das Training als erledigt abgehakt hat.
-    DateTimeOffset? VonTrainerAbgehaktAm = null);
+    DateTimeOffset? VonTrainerAbgehaktAm = null,
+    string? VerfassungDesHundes = null);
 
 public record TrainingsuebungExportDto(
     string Uebung,
@@ -298,7 +318,9 @@ public record ZielExportDto(
     DateOnly? Pruefungstag = null,
     int? Punkte = null,
     string? Pruefungsnotiz = null,
-    IReadOnlyList<UebungPunkteExportDto>? Einzelpunkte = null);
+    IReadOnlyList<UebungPunkteExportDto>? Einzelpunkte = null,
+    string? Sportart = null,
+    string? Pruefungsordnung = null);
 
 public record PlanUebungExportDto(
     int Woche,

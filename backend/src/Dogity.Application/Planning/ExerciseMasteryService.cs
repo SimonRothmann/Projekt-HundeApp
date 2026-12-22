@@ -11,7 +11,7 @@ public class ExerciseMasteryService(IApplicationDbContext db) : IExerciseMastery
     // schwach (Box 1) alle 2 Tage fällig, gemeistert (Box 5) erst nach 28 Tagen.
     private static readonly int[] IntervalDaysByBox = [2, 4, 7, 14, 28];
 
-    public async Task ApplyLogAsync(Guid dogId, Guid exerciseId, int rating, bool success, DateOnly date, CancellationToken ct = default)
+    public async Task<bool> ApplyLogAsync(Guid dogId, Guid exerciseId, int rating, bool success, DateOnly date, CancellationToken ct = default)
     {
         // Erst im lokalen Change-Tracker suchen (falls dieselbe Übung mehrfach in
         // einer Einheit vorkommt und die Zeile in diesem Request neu angelegt
@@ -24,7 +24,12 @@ public class ExerciseMasteryService(IApplicationDbContext db) : IExerciseMastery
             db.ExerciseMasteries.Add(mastery);
         }
 
+        // Nachgetragen: Fortschreiben setzte Wiedervorlage und Schnitt auf den alten Tag zurück.
+        if (mastery.LastTrainedAt is { } zuletzt && date < DateOnly.FromDateTime(zuletzt.UtcDateTime))
+            return false;
+
         ApplyOutcome(mastery, rating, success, date);
+        return true;
     }
 
     public async Task RecomputeAsync(Guid dogId, Guid exerciseId, CancellationToken ct = default)
