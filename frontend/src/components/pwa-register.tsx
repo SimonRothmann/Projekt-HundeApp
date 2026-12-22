@@ -4,6 +4,10 @@ import { useEffect } from "react";
 
 export function PwaRegister() {
   useEffect(() => {
+    // Als App installiert: den Browser bitten, die gespeicherten Daten (auch noch nicht gesendete Einträge)
+    // bei knappem Speicher nicht zu löschen. Nur installiert - im Tab würde Firefox danach fragen.
+    if (window.matchMedia("(display-mode: standalone)").matches) navigator.storage?.persist?.().catch(() => {});
+
     if (!("serviceWorker" in navigator)) return;
 
     if (process.env.NODE_ENV === "production") {

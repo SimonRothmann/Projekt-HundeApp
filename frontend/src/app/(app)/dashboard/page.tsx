@@ -22,7 +22,7 @@ import { Button } from "@/components/ui/button";
 import { OnboardingGuide } from "@/components/onboarding/onboarding-guide";
 import { ErsterHundKarte } from "@/components/onboarding/erster-hund-karte";
 import { ErstesTrainingKarte } from "@/components/onboarding/erstes-training-karte";
-import { erststartZustand } from "@/lib/erststart";
+import { erststartZustand, zeigeVereinsweg } from "@/lib/erststart";
 import { usePreferences } from "@/lib/preferences-context";
 import { MODULE } from "@/lib/types";
 import { hauptSpurArt, laeuftFaehrte, nichtAbgelaufeneFaehrten, spurArten, type SpurArten } from "@/lib/faehrte";
@@ -353,7 +353,8 @@ export default function DashboardPage() {
   // Mitgliedschaften - und Vereinstrainer:innen haben keine, sie stehen in
   // einer eigenen Tabelle. Sie bekamen deshalb die Aufforderung, einem Verein
   // beizutreten, den sie leiten.
-  const hasNoClub = daten?.onboarding != null && !daten.onboarding.hasClubMembership;
+  // Wer schon angefragt hat, wartet auf die Antwort und braucht die Aufforderung nicht.
+  const hasNoClub = daten?.onboarding != null && zeigeVereinsweg(daten.onboarding);
 
   const erststartKarte = daten === null ? null : erststartZustand(daten.onboarding);
   const erststart = erststartKarte !== null;
