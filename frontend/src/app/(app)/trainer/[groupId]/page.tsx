@@ -82,7 +82,12 @@ export default function TrainerGroupPage() {
       </div>
 
       {vorschau && (
-        <Link href={`/trainer/${groupId}/plan`} className="min-h-9 self-start py-1 text-sm text-primary-text underline-offset-4 hover:underline coarse:min-h-11">{t("Gruppenplan ansehen")}</Link>
+        <div className="flex flex-wrap gap-x-4">
+          <Link href={`/trainer/${groupId}/plan`} className="min-h-9 py-1 text-sm text-primary-text underline-offset-4 hover:underline coarse:min-h-11">{t("Gruppenplan ansehen")}</Link>
+          {detail.group.clubId && (
+            <Link href={`/verein/mitteilungen?verein=${detail.group.clubId}&from=/trainer/${groupId}`} className="min-h-9 py-1 text-sm text-primary-text underline-offset-4 hover:underline coarse:min-h-11">{t("Neuigkeiten")}</Link>
+          )}
+        </div>
       )}
 
       {liste !== null && (

@@ -536,6 +536,8 @@ export type Group = {
   myRelation: GroupRelation;
   /** Höchstalter der Hunde in Wochen (Welpengruppe); null = keine Grenze. */
   maxAgeWeeks: number | null;
+  /** Nur in "meine Gruppen" (/api/groups). */
+  clubName?: string | null;
 };
 
 // Offenes bei einer Trainer:in (Backend: TrainerOpenCountsDto) - nur Zahlen,

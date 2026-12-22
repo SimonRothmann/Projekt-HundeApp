@@ -10,7 +10,7 @@ import { useSprache, useT } from "@/lib/i18n";
 import { ladeVereineUeberGruppen } from "@/lib/kurs";
 import { ortsformat } from "@/lib/ortsformat";
 import { useSystemFeatures } from "@/lib/system-features";
-import type { Club, ClubMembership, Mitteilung, MitteilungsZiele } from "@/lib/types";
+import type { Club, ClubMembership, Group, Mitteilung, MitteilungsZiele } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useRueckfrage } from "@/components/ui/rueckfrage";
@@ -20,7 +20,7 @@ import { WichtigKennzeichen, mitteilungsZeile } from "@/components/verein/neuigk
 /**
  * Alle Neuigkeiten des Vereins (Vorschau "Vereinsleben"): die Mitteilungen der letzten 365 Tage an den Verein und
  * die eigenen Gruppen, neueste zuerst, mit vollem Text. Wer schreiben darf, sieht den Knopf (`?neu=1` öffnet das
- * Formular gleich); Verfasser:in und Verwaltung können löschen. Ohne Vorschau oder Mitgliedschaft zurück zur Vereinsliste.
+ * Formular gleich); Verfasser:in und Verwaltung können löschen. Ohne Vorschau, Mitgliedschaft oder betreute Gruppe zurück zur Vereinsliste.
  */
 export default function VereinMitteilungenPage() {
   const t = useT();
@@ -28,15 +28,16 @@ export default function VereinMitteilungenPage() {
   const router = useRouter();
   const rueckfrage = useRueckfrage();
   const features = useSystemFeatures();
-  const { clubMember } = useAuth();
+  const { clubMember, isTrainer } = useAuth();
   const [verein, setVerein] = useState<{ id: string; name: string } | null>(null);
   const [liste, setListe] = useState<Mitteilung[] | null>(null);
   const [ziele, setZiele] = useState<MitteilungsZiele | null>(null);
   const [fehler, setFehler] = useState(false);
   const [schreiben, setSchreiben] = useState(false);
 
-  const freigegeben = features?.vorschauVereinsleben === true && clubMember === true;
-  const weg = (features !== null && !features.vorschauVereinsleben) || clubMember === false;
+  // Mit-Trainer:innen einer Gruppe gehören nicht zwingend zum Verein, dürfen dort aber lesen und schreiben.
+  const freigegeben = features?.vorschauVereinsleben === true && (clubMember === true || isTrainer === true);
+  const weg = (features !== null && !features.vorschauVereinsleben) || (clubMember === false && isTrainer === false);
 
   useEffect(() => {
     if (weg) router.replace("/clubs");
@@ -68,14 +69,16 @@ export default function VereinMitteilungenPage() {
       api.get<ClubMembership[]>("/api/clubs/my-memberships"),
       api.get<Club[]>("/api/clubs/mine").catch(() => [] as Club[]),
       ladeVereineUeberGruppen(),
+      isTrainer ? api.get<Group[]>("/api/groups").catch(() => [] as Group[]) : ([] as Group[]),
     ])
-      .then(([mitgliedschaften, meine, ueberGruppen]) => {
+      .then(([mitgliedschaften, meine, ueberGruppen, alsTrainerin]) => {
         if (!aktuell) return;
         const vereine = mitgliedschaften
           .filter((m) => m.status === 1)
           .map((m) => ({ id: m.clubId, name: m.clubName }))
           .concat(meine.map((c) => ({ id: c.id, name: c.name })))
-          .concat(ueberGruppen);
+          .concat(ueberGruppen)
+          .concat(alsTrainerin.flatMap((g) => (g.clubId && g.clubName ? [{ id: g.clubId, name: g.clubName }] : [])));
         const suche = new URLSearchParams(window.location.search);
         const gewaehlt = vereine.find((v) => v.id === suche.get("verein")) ?? vereine[0];
         if (!gewaehlt) {
@@ -90,7 +93,7 @@ export default function VereinMitteilungenPage() {
     return () => {
       aktuell = false;
     };
-  }, [freigegeben, router, laden]);
+  }, [freigegeben, isTrainer, router, laden]);
 
   async function loeschen(m: Mitteilung) {
     if (!verein) return;

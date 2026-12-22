@@ -113,7 +113,7 @@ export function KontoLoeschen() {
           <form onSubmit={handleKontoLoeschen} className="flex flex-col gap-3">
             <p className="text-sm text-destructive">
               {t(
-                "Das lässt sich nicht rückgängig machen. Einen Hund, den du dir mit jemandem teilst, behält die andere Person.",
+                "Das lässt sich nicht rückgängig machen. Einen Hund, den du dir mit jemandem teilst, behält die andere Person, samt deinen Trainings und Fährten mit ihm.",
               )}
             </p>
             <div className="flex flex-col gap-2">

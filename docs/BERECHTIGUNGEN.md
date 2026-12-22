@@ -95,6 +95,8 @@ mit `isAdmin`).
   desselben Vereins beenden; verlässt das Mitglied die Gruppe, enden auch diese
   Betreuungen, sofern keine andere gemeinsame Gruppe sie trägt.
 - **Besitzer:in / Mitbesitzer:in** (`DogOwner`): sieht und ändert alles am Hund.
+  Löscht eine von ihnen ihr Konto, gehen ihre Trainings und Fährten mit dem Hund an
+  die Person über, die am längsten Mitbesitzer:in ist (Entscheidung des Betreibers 2026-12-22).
 
 ## Wer sieht was
 

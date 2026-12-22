@@ -676,12 +676,30 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
         var einheiten = await db.TrainingSessions.IgnoreQueryFilters()
             .Where(s => s.UserId == userId || alleinMeineHunde.Contains(s.DogId))
             .ToListAsync(ct);
+
+        // Meine Einheiten am geteilten Hund gehören zu seinem Tagebuch (auch die Einträge der anderen vom selben
+        // Tag stehen darin): Sie gehen an die andere Person, bei mehreren an die, die am längsten dabei ist
+        // (Entscheidung des Betreibers 2026-12-22). Gelöschtes wird nicht übergeben, sondern geht unten mit weg.
+        var nachfolge = (await db.DogOwners
+                .Where(o => nochAndereBesitzer.Contains(o.DogId) && o.UserId != userId && o.Dog!.DeletedAt == null)
+                .OrderBy(o => o.CreatedAt).ThenBy(o => o.Id)
+                .Select(o => new { o.DogId, o.UserId })
+                .ToListAsync(ct))
+            .GroupBy(o => o.DogId)
+            .ToDictionary(g => g.Key, g => g.First().UserId);
+        var uebergeben = einheiten.Where(s => s.DeletedAt == null && nachfolge.ContainsKey(s.DogId)).ToList();
+        foreach (var s in uebergeben) s.UserId = nachfolge[s.DogId];
+        var uebergebenIds = uebergeben.Select(s => s.Id).ToList();
+        einheiten = einheiten.Except(uebergeben).ToList();
+
         var einheitIds = einheiten.Select(s => s.Id).ToList();
         var trainingsuebungen = await db.TrainingExercises.IgnoreQueryFilters()
-            .Where(x => einheitIds.Contains(x.TrainingSessionId)).ToListAsync(ct);
+            .Where(x => einheitIds.Contains(x.TrainingSessionId)
+                || (x.DeletedAt != null && uebergebenIds.Contains(x.TrainingSessionId))).ToListAsync(ct);
 
         var faehrten = await db.GpsTracks.IgnoreQueryFilters()
-            .Where(t => einheitIds.Contains(t.TrainingSessionId)).ToListAsync(ct);
+            .Where(t => einheitIds.Contains(t.TrainingSessionId)
+                || (t.DeletedAt != null && uebergebenIds.Contains(t.TrainingSessionId))).ToListAsync(ct);
         var faehrtenIds = faehrten.Select(t => t.Id).ToList();
         var faehrtenpunkte = await db.GpsPoints.IgnoreQueryFilters()
             .Where(p => faehrtenIds.Contains(p.TrackId)).ToListAsync(ct);

@@ -112,6 +112,10 @@ export const NEUESTE_VERSION: Versionshinweis = {
     },
     {
       art: "verbessert",
+      text: uebersetzbar("Gemeinsamer Hund: Löscht jemand von euch das Konto, bleiben alle Trainings und Fährten im Tagebuch des Hundes."),
+    },
+    {
+      art: "verbessert",
       text: uebersetzbar("Verein: Verschiebt sich ein Prüfungstag oder Arbeitseinsatz, bekommen alle Beteiligten Bescheid. Wer eine Gruppe leitet, gibt sie vor dem Austritt ab."),
     },
     {

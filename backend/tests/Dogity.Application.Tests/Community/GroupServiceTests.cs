@@ -401,6 +401,22 @@ public class GroupServiceTests
     }
 
     [Fact]
+    public async Task GetMyGroups_NenntDenVerein_AuchMitTrainerinnenOhneVereinszugehoerigkeit()
+    {
+        var service = MakeService(out var db, out var lookup);
+        var (_, helper, groupId) = await SetupGroupWithHelperAsync(db, lookup);
+        var verein = new Club { Name = "Nord" };
+        db.Clubs.Add(verein);
+        (await db.Groups.SingleAsync(g => g.Id == groupId)).ClubId = verein.Id;
+        db.GroupTrainers.Add(new GroupTrainer { GroupId = groupId, UserId = helper, Status = GroupTrainerStatus.Active });
+        await db.SaveChangesAsync();
+
+        var gruppe = Assert.Single((await service.GetMyGroupsAsync(helper)).Value!);
+
+        Assert.Equal((verein.Id, "Nord"), (gruppe.ClubId, gruppe.ClubName));
+    }
+
+    [Fact]
     public async Task RemoveCoTrainer_RevokesRightsAndTrainerRole()
     {
         var service = MakeService(out var db, out var lookup);

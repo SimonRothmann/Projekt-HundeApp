@@ -141,7 +141,12 @@ internal static class VerwaisteKontodaten
         var hunde = await MitgehendeHundeAsync(db, verwaist, ct);
 
         var trainings = await db.TrainingSessions.IgnoreQueryFilters()
-            .CountAsync(s => verwaist.Contains(s.UserId) || hunde.Contains(s.DogId), ct);
+            .CountAsync(s => verwaist.Contains(s.UserId) || hunde.Contains(s.DogId), ct)
+            // Trainings an einem Hund, den noch jemand hat, bleiben: PurgeAsync übergibt sie dieser Person.
+            - await db.TrainingSessions.CountAsync(s => verwaist.Contains(s.UserId)
+                && db.Dogs.Any(d => d.Id == s.DogId)
+                && db.DogOwners.IgnoreQueryFilters().Any(o => o.DogId == s.DogId && verwaist.Contains(o.UserId) && o.Status == DogOwnerStatus.Active)
+                && db.DogOwners.Any(o => o.DogId == s.DogId && !verwaist.Contains(o.UserId)), ct);
         var ziele = await db.Goals.IgnoreQueryFilters().CountAsync(g => hunde.Contains(g.DogId), ct);
         var benachrichtigungen = await db.Notifications.IgnoreQueryFilters().CountAsync(n => verwaist.Contains(n.UserId), ct);
 

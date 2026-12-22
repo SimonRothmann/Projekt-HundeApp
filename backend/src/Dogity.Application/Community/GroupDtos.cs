@@ -28,7 +28,9 @@ public record GroupDto(
     string? TrainerName = null,
     GroupRelation MyRelation = GroupRelation.None,
     /// <summary>Höchstalter der Hunde in Wochen (Welpengruppe); null = keine Grenze.</summary>
-    int? MaxAgeWeeks = null);
+    int? MaxAgeWeeks = null,
+    /// <summary>Nur in "meine Gruppen": Mit-Trainer:innen ohne Vereinszugehörigkeit kennen den Verein sonst nicht.</summary>
+    string? ClubName = null);
 
 public record GroupMemberDto(Guid UserId, string Email, string FirstName, string LastName, GroupMemberRole Role, DateTimeOffset JoinedAt);
 

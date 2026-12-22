@@ -77,6 +77,24 @@ public class OrphanedDataTests
     }
 
     [Fact]
+    public async Task Zaehlung_TrainingsAmHundMitVerbleibenderPerson_WerdenUebergebenUndNichtGezaehlt()
+    {
+        var (dienst, db, lookup, admin) = Aufsetzen();
+        var vorhanden = Guid.NewGuid();
+        lookup.Register(vorhanden, "da@test.de");
+        var weg = Guid.NewGuid();
+        var hund = HundMitAllem(db, weg);
+        db.DogOwners.Add(new DogOwner { DogId = hund, UserId = vorhanden });
+        await db.SaveChangesAsync();
+
+        Assert.Equal(0, (await dienst.GetOrphanedDataAsync(admin)).Value!.Trainings);
+        Assert.True((await dienst.PurgeOrphanedDataAsync(admin)).Succeeded);
+
+        Assert.Equal(vorhanden, Assert.Single(db.TrainingSessions.IgnoreQueryFilters()).UserId);
+        Assert.Equal(0, (await dienst.GetOrphanedDataAsync(admin)).Value!.Konten);
+    }
+
+    [Fact]
     public async Task Zaehlung_OhneAltdaten_AllesNull()
     {
         var (dienst, db, lookup, admin) = Aufsetzen();

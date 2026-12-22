@@ -33,6 +33,7 @@ public class GroupService(IApplicationDbContext db, IUserLookupService userLooku
                 g.TrainerId,
                 g.ClubId,
                 g.MaxAgeWeeks,
+                ClubName = db.Clubs.Where(c => c.Id == g.ClubId).Select(c => c.Name).FirstOrDefault(),
                 MemberCount = g.Members.Count(m => m.Status == GroupMemberStatus.Active)
             })
             .AsNoTracking()
@@ -40,7 +41,7 @@ public class GroupService(IApplicationDbContext db, IUserLookupService userLooku
 
         var trainerLookup = await userLookup.FindByIdsAsync(rows.Select(r => r.TrainerId).Distinct().ToList(), ct);
         var groups = rows
-            .Select(r => new GroupDto(r.Id, r.Name, r.Description, r.TrainerId, r.ClubId, r.MemberCount, TrainerDisplayName(trainerLookup, r.TrainerId), MaxAgeWeeks: r.MaxAgeWeeks))
+            .Select(r => new GroupDto(r.Id, r.Name, r.Description, r.TrainerId, r.ClubId, r.MemberCount, TrainerDisplayName(trainerLookup, r.TrainerId), MaxAgeWeeks: r.MaxAgeWeeks, ClubName: r.ClubName))
             .ToList();
 
         return Result<IReadOnlyList<GroupDto>>.Success(groups);
