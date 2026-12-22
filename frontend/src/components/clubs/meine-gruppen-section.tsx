@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
+import { useAuth } from "@/lib/auth-context";
 import type { MyGroupMembership } from "@/lib/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -29,6 +30,7 @@ import { useT } from "@/lib/i18n";
 export function MeineGruppenSection({ onChanged }: { onChanged?: () => void }) {
   const t = useT();
   const rueckfrage = useRueckfrage();
+  const { refreshTrainerStatus } = useAuth();
   const [eintraege, setEintraege] = useState<MyGroupMembership[] | null>(null);
   const [laeuft, setLaeuft] = useState<string | null>(null);
 
@@ -53,6 +55,7 @@ export function MeineGruppenSection({ onChanged }: { onChanged?: () => void }) {
     try {
       await aufruf();
       toast.success(erfolg);
+      refreshTrainerStatus();
       await laden();
       onChanged?.();
     } catch (err) {
