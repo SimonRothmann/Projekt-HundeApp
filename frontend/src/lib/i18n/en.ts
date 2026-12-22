@@ -3564,6 +3564,8 @@ export const EN: Record<string, string> = {
   "Nächste Prüfung": "Next exam",
   "Für dein Amt": "For your role",
   "Alle Vereine": "All clubs",
+  "Alle Vereinsfunktionen sind zurzeit kostenlos. Dogity entsteht in der Freizeit und läuft auf selbst bezahlten Servern. Wenn es euch im Verein hilft, freue ich mich über einen kleinen Beitrag.": "All club features are currently free. Dogity is built in my spare time and runs on servers I pay for myself. If it helps your club, I would be happy about a small contribution.",
+  "Freiwillig und bitte privat, nicht aus der Vereinskasse. Ein Beitrag schaltet nichts frei.": "Voluntary, and please from you personally, not from club funds. A contribution does not unlock anything.",
   "Leitung: {name}": "Led by {name}",
   "Kein Termin geplant": "No date planned",
   "Beitrittsanfragen an Verein und Gruppen": "Join requests to the club and groups",

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CalendarDays, ClipboardCheck, ClipboardList, HandHelping, ListChecks, Building2, Users } from "lucide-react";
+import { CalendarDays, ClipboardCheck, ClipboardList, HandHelping, Heart, ListChecks, Building2, Users } from "lucide-react";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { SupportButton } from "@/components/support-button";
 import { NaechsteTermine } from "@/components/verein/naechste-termine";
 import { Neuigkeiten } from "@/components/verein/neuigkeiten";
 import { MeineArbeitseinsaetzeKarte } from "@/components/arbeitseinsaetze/meine-karte";
@@ -211,6 +212,20 @@ export default function VereinPage() {
       {!nurGruppe.has(gewaehlt) && <NaechsteTermine clubId={gewaehlt} />}
 
       <Neuigkeiten clubId={gewaehlt} vereinsname={verein.name} />
+
+      {/* Freiwillig und ohne Gegenleistung: Sobald ein Beitrag etwas freischaltet, wäre er rechtlich ein Verkauf. */}
+      <section className="flex flex-col gap-3">
+        <SectionHeading icon={Heart} title={t("Dogity unterstützen")} />
+        <Card className="items-start px-(--card-spacing)">
+          <p className="text-sm">
+            {t("Alle Vereinsfunktionen sind zurzeit kostenlos. Dogity entsteht in der Freizeit und läuft auf selbst bezahlten Servern. Wenn es euch im Verein hilft, freue ich mich über einen kleinen Beitrag.")}
+          </p>
+          <SupportButton />
+          <p className="text-xs text-muted-foreground">
+            {t("Freiwillig und bitte privat, nicht aus der Vereinskasse. Ein Beitrag schaltet nichts frei.")}
+          </p>
+        </Card>
+      </section>
 
       {meineGruppen.length > 0 && (
         <section className="flex flex-col gap-3">
