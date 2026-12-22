@@ -376,8 +376,17 @@ export function FahrteRecorder({
     sicherungLoeschen(schluessel);
   }
 
+  // Die Position eines eben getippten Markers kommt erst Sekunden später. Wer direkt danach beendet, beendet
+  // nach dem Marker - sonst fehlte der letzte Gegenstand, obwohl "markiert" dasteht. Ohne Position endet das
+  // Warten mit der Frist in markPoint.
+  const [beendenNachMarker, setBeendenNachMarker] = useState(false);
+  useEffect(() => {
+    if (beendenNachMarker && !isMarking) void stopRecording();
+  });
+
   async function stopRecording() {
     stop();
+    setBeendenNachMarker(false);
     setZuruecknehmbar(null);
     const laufend = laufendRef.current;
     laufendRef.current = null;
@@ -403,6 +412,7 @@ export function FahrteRecorder({
       trackId: laufend?.trackId ?? crypto.randomUUID(),
       begonnen: laufend?.begonnen ?? Date.now(),
       seite: laufend?.seite ?? window.location.pathname,
+      beendet: true,
     };
     // Den letzten Stand festhalten, bevor die Anfrage losgeht: Scheitert sie,
     // ist genau das hier der Stand, den "So speichern" später schickt.
@@ -647,7 +657,7 @@ export function FahrteRecorder({
             </label>
             <Button onClick={startRecording} disabled={speichert || mlWert === undefined} className="w-full coarse:min-h-11">
               <MapPin className="size-4" />
-              {t("Legen starten")}
+              {speichert ? t("Speichert…") : t("Legen starten")}
             </Button>
           </>
         )}
@@ -729,7 +739,7 @@ export function FahrteRecorder({
           ))}
         </div>
       }
-      abschlussLabel={t("Legen beenden")}
+      abschlussLabel={beendenNachMarker ? t("Marker wird noch gesetzt…") : t("Legen beenden")}
       abschlussFrage={
         trailModus
           ? t("Legen beenden und den Trail speichern?")
@@ -737,7 +747,7 @@ export function FahrteRecorder({
             ? t("Legen beenden und die Schweißfährte speichern?")
             : t("Legen beenden und die Fährte speichern?")
       }
-      onAbschluss={stopRecording}
+      onAbschluss={() => (isMarking ? setBeendenNachMarker(true) : void stopRecording())}
       onAbbrechen={abbrechen}
     >
       <TrackMap points={points} live fill />

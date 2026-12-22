@@ -99,3 +99,38 @@ describe("Service Worker: Karten-Stil", () => {
     expect(neu.has(STIL)).toBe(true);
   });
 });
+
+describe("Service Worker: Seiten ohne Netz", () => {
+  function oeffne(speicher: Speicher, adresse: string): Promise<Response> {
+    let antwort: Promise<Response> | undefined;
+    const fetchListener = baue(speicher, () => Promise.reject(new TypeError("kein Netz"))).fetch;
+    fetchListener({
+      // Ein Request mit mode "navigate" lässt sich nicht selbst erzeugen.
+      request: { url: adresse, method: "GET", mode: "navigate" },
+      respondWith: (p: Promise<Response>) => {
+        antwort = p;
+      },
+      waitUntil: () => {},
+    });
+    return antwort!;
+  }
+  const gespeichert = (): Speicher =>
+    new Map([
+      [
+        "dogity-build-neu",
+        new Map([
+          ["https://dogity.test/dashboard", new Response("Startseite")],
+          ["https://dogity.test/dashboard?_rsc=1", new Response("RSC")],
+          ["https://dogity.test/offline", new Response("Keine Verbindung")],
+        ]),
+      ],
+    ]);
+
+  it("zeigt die gespeicherte Seite auch mit Parametern (Schnellzugriff am App-Symbol)", async () => {
+    expect(await (await oeffne(gespeichert(), "https://dogity.test/dashboard?eintragen=faehrte")).text()).toBe("Startseite");
+  });
+
+  it("zeigt sonst die Offline-Seite", async () => {
+    expect(await (await oeffne(gespeichert(), "https://dogity.test/stats")).text()).toBe("Keine Verbindung");
+  });
+});

@@ -486,3 +486,9 @@ Ablauf läuft bewusst mit den Standardwerten (25 m, ohne Glättung), bis ein
 Feldtest anderes zeigt: strengere Filter könnten bei schlechtem Empfang leere
 Läufe ergeben. Beide Profile stehen mit den Farbgrenzen der Genauigkeitsanzeige
 in `frontend/src/lib/gps-profil.ts`.
+
+Die Glättung rechnet seit 2026-12-22 mit 2 m Bewegung je Sekunde und dem
+echten Abstand der Messungen (vorher fest 0,5 m je Messung): Die gelegte Linie
+hinkte beim Gehen rund 10 m hinterher (±5 m Genauigkeit) und schnitt Winkel ab,
+nach einer Lücke noch viel länger. Nachgerechnet sind es jetzt etwa 2 m; ein
+Feldtest steht aus.

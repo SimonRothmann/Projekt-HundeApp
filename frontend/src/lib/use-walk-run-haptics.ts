@@ -15,13 +15,13 @@ const TRIGGER_RADIUS_M = 8;
 // Kein Cooldown pro POI - stattdessen einmalig pro Ablauf-Versuch: ein POI
 // wurde entweder gemeldet oder nicht. Zurückgesetzt beim Neustart.
 
-// Winkeländerung zwischen zwei aufeinanderfolgenden Segmenten der Legung,
-// ab der wir eine "Abbiegung" annehmen. 30° reicht, um eine echte Richtungs-
-// änderung von einem GPS-typischen Zittern zu unterscheiden.
-const TURN_ANGLE_THRESHOLD_DEG = 30;
-// Mindestlänge der beiden Nachbarsegmente einer Abbiegung, damit Rauschen
-// bei kurzen Punktabständen keine falschen Abbiegungen vortäuscht.
-const TURN_SEGMENT_MIN_LENGTH_M = 5;
+// Richtungsänderung der Legung, ab der wir eine "Abbiegung" annehmen, und die
+// Strecke davor und danach, über die die Richtung gemessen wird. Aufgezeichnet
+// wird alle 2 bis 4 m: Über so kurze Stücke wäre die Richtung nur GPS-Zittern.
+// Mit 8 m und 45° fand die Nachrechnung beide Winkel einer Fährte und fast nie
+// einen falschen.
+const TURN_ANGLE_THRESHOLD_DEG = 45;
+const TURN_BASIS_M = 8;
 
 // Vibrationsmuster (ms; abwechselnd Vibration/Pause). navigator.vibrate
 // ignoriert unbekannte Werte still, daher überall der Optional-Aufruf.
@@ -97,26 +97,39 @@ type Poi = {
   kind: "object" | "turn";
 };
 
-// Abbiegungen aus der Legung extrahieren: für jedes innere Punktpaar
-// prüfen, ob die Peilung zwischen den beiden Segmenten (davor / danach)
-// stark abknickt. Bei kleinen Segmenten ignorieren wir das Ergebnis
-// (Rauschen). Manuell gesetzte Marker (pointType=1) fließen hier nicht ein,
-// die kommen als "object"-POIs separat.
+/** Der nächste Punkt ab `i` in Richtung `schritt`, der mindestens TURN_BASIS_M entfernt ist. */
+function punktImAbstand(punkte: GpsPoint[], i: number, schritt: 1 | -1): GpsPoint | undefined {
+  let j = i + schritt;
+  while (punkte[j] && haversineMeters(punkte[j], punkte[i]) < TURN_BASIS_M) j += schritt;
+  return punkte[j];
+}
+
+// Abbiegungen aus der Legung extrahieren: für jeden Punkt prüfen, ob die
+// Richtung davor und danach (über je TURN_BASIS_M) stark abknickt. Rund um
+// einen Winkel trifft das auf mehrere Punkte zu - gemeldet wird der stärkste.
+// Manuell gesetzte Marker (pointType=1) fließen hier nicht ein, die kommen
+// als "object"-POIs separat.
 // Exportiert für Unit-Tests (reine Geometrie-Logik ohne Hook-Kontext).
 export function findTurnPoints(points: GpsPoint[]): Poi[] {
   const auto = automatischePunkte(points);
-  const turns: Poi[] = [];
+  const turns: (Poi & { diff: number })[] = [];
+  let letzter: GpsPoint | null = null;
   for (let i = 1; i < auto.length - 1; i++) {
-    const prev = auto[i - 1];
     const cur = auto[i];
-    const next = auto[i + 1];
-    if (haversineMeters(prev, cur) < TURN_SEGMENT_MIN_LENGTH_M) continue;
-    if (haversineMeters(cur, next) < TURN_SEGMENT_MIN_LENGTH_M) continue;
+    const prev = punktImAbstand(auto, i, -1);
+    const next = punktImAbstand(auto, i, 1);
+    if (!prev || !next) continue;
     let diff = Math.abs(bearingDegrees(prev, cur) - bearingDegrees(cur, next));
     if (diff > 180) diff = 360 - diff;
-    if (diff >= TURN_ANGLE_THRESHOLD_DEG) {
-      turns.push({ key: `turn-${i}`, latitude: cur.latitude, longitude: cur.longitude, kind: "turn" });
+    if (diff < TURN_ANGLE_THRESHOLD_DEG) continue;
+    const poi = { key: `turn-${i}`, latitude: cur.latitude, longitude: cur.longitude, kind: "turn" as const, diff };
+    // Noch derselbe Winkel wie beim vorigen Treffer: nur der stärkere bleibt.
+    if (letzter && haversineMeters(letzter, cur) < TURN_BASIS_M) {
+      if (diff > turns[turns.length - 1].diff) turns[turns.length - 1] = poi;
+    } else {
+      turns.push(poi);
     }
+    letzter = cur;
   }
   return turns;
 }

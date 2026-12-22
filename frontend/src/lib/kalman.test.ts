@@ -64,4 +64,26 @@ describe("kalmanStep", () => {
     const sigmaMeters = Math.sqrt(s.P_lat) * M_PER_DEG_LAT;
     expect(sigmaMeters).toBeLessThan(8);
   });
+
+  /** Geradeaus nach Norden gehen, eine Messung je Sekunde; Rückstand der Schätzung in Metern. */
+  function rueckstandBeimGehen(tempo: number, accuracyM: number, luecke = 0) {
+    let s = kalmanInit(LAT, LON, accuracyM);
+    for (let t = 1; t <= 60; t++) s = kalmanStep(s, LAT + (t * tempo) / M_PER_DEG_LAT, LON, accuracyM);
+    let ziel = LAT + (60 * tempo) / M_PER_DEG_LAT;
+    if (luecke > 0) {
+      ziel += (luecke * tempo) / M_PER_DEG_LAT;
+      s = kalmanStep(s, ziel, LON, accuracyM, luecke);
+    }
+    return (ziel - s.lat) * M_PER_DEG_LAT;
+  }
+
+  it("hinkt beim Gehen kaum hinterher", () => {
+    expect(rueckstandBeimGehen(1, 3)).toBeLessThan(1.5);
+    expect(rueckstandBeimGehen(1, 5)).toBeLessThan(2.5);
+    expect(rueckstandBeimGehen(1.2, 8)).toBeLessThan(5);
+  });
+
+  it("holt nach einer Lücke sofort auf", () => {
+    expect(rueckstandBeimGehen(1.2, 5, 60)).toBeLessThan(1);
+  });
 });

@@ -73,7 +73,7 @@ export function WalkRunRecorder({
 }: {
   trackId: string;
   onSaved: () => Promise<void>;
-  /** Meldet, ob gerade aufgezeichnet wird - für Aufrufer, die währenddessen nicht verschwinden dürfen. */
+  /** Meldet, ob gerade aufgezeichnet, gespeichert oder das Ergebnis gezeigt wird - für Aufrufer, die währenddessen nicht verschwinden dürfen. */
   onAufzeichnung?: (laeuft: boolean) => void;
   // (trackId, points): der Aufrufer kann so EINEN stabilen Callback für alle
   // Tracks nutzen, statt pro Track eine neue Funktion zu erzeugen - Letzteres
@@ -171,8 +171,8 @@ export function WalkRunRecorder({
   }
 
   useEffect(() => {
-    onAufzeichnung?.(isRecording);
-  }, [isRecording, onAufzeichnung]);
+    onAufzeichnung?.(isRecording || speichert || ergebnis !== null);
+  }, [isRecording, speichert, ergebnis, onAufzeichnung]);
 
   useEffect(() => {
     // EMPTY_WALK_POINTS ist eine stabile Referenz (Modul-Konstante), damit der
@@ -281,6 +281,7 @@ export function WalkRunRecorder({
       ablaufId: laufend?.ablaufId ?? crypto.randomUUID(),
       begonnen: laufend?.begonnen ?? Date.now(),
       seite: laufend?.seite ?? window.location.pathname,
+      beendet: true,
     };
     if (user) sicherungSchreiben(sicherung);
     await speichern(sicherung);
@@ -358,7 +359,7 @@ export function WalkRunRecorder({
           onClick={() => aufzeichnen()}
         >
           <Footprints className="size-4" />
-          {label ?? (trail ? t("Trail suchen") : schweiss ? t("Fährte arbeiten") : t("Fährte ablaufen"))}
+          {speichert ? t("Speichert…") : label ?? (trail ? t("Trail suchen") : schweiss ? t("Fährte arbeiten") : t("Fährte ablaufen"))}
         </Button>
         {ergebnisFenster}
       </>

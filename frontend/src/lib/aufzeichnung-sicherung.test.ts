@@ -304,7 +304,7 @@ describe("Speichern einer Sicherung", () => {
     const ergebnis = await sicherungSpeichern(ablauf(), "Ablauf-Versuch");
     expect(ergebnis).toEqual({ ausgang: "offline", grund: "netz" });
     expect(enqueueRequest).toHaveBeenCalledWith(
-      expect.objectContaining({ path: "/api/gps-tracks/fährte-1/walk-runs", method: "POST", label: "Ablauf-Versuch" }),
+      expect.objectContaining({ path: "/api/gps-tracks/fährte-1/walk-runs", method: "POST", label: "Ablauf-Versuch", userId: "nutzer-a" }),
     );
     expect(sicherungenAuflisten("nutzer-a")).toEqual([]);
   });

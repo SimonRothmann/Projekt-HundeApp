@@ -37,7 +37,10 @@ export function DogFaehrteSheet({
   onSaved: () => Promise<void>;
 }) {
   const t = useT();
-  const [aufzeichnet, setAufzeichnet] = useState(false);
+  // Die Art der laufenden Aufzeichnung. Sie steht fest, bis sie endet: Laden währenddessen die Sportarten des
+  // Hundes nach, wechselte sonst der key des Recorders und nähme die Aufzeichnung mit.
+  const [laufendeArt, setLaufendeArt] = useState<SpurArtName | null>(null);
+  const aufzeichnet = laufendeArt !== null;
   // Abgeleitet statt einmal beim ersten Rendern gemerkt: Auf der Hundeseite steht
   // das Fenster schon, bevor die Sportarten des Hundes geladen sind. Gewählt wird
   // nur, wenn der Hund mehrere Arten legen kann.
@@ -49,7 +52,7 @@ export function DogFaehrteSheet({
     ] as const
   ).filter((wahl) => wahl.moeglich);
   const [gewaehlt, setGewaehlt] = useState<SpurArtName>("faehrte");
-  const art = moegliche.length > 1 && moegliche.some((m) => m.art === gewaehlt) ? gewaehlt : hauptSpurArt(arten);
+  const art = laufendeArt ?? (moegliche.length > 1 && moegliche.some((m) => m.art === gewaehlt) ? gewaehlt : hauptSpurArt(arten));
 
   return (
     <Sheet
@@ -85,7 +88,7 @@ export function DogFaehrteSheet({
             </div>
           )}
           {/* key: Ein anderer Spur-Typ bekommt einen frischen Recorder statt des Zustands des vorigen. */}
-          <FahrteRecorder key={art} dogId={dogId} onSaved={onSaved} onAufzeichnung={setAufzeichnet} art={art} />
+          <FahrteRecorder key={art} dogId={dogId} onSaved={onSaved} onAufzeichnung={(laeuft) => setLaufendeArt(laeuft ? art : null)} art={art} />
         </div>
       </BottomSheetContent>
     </Sheet>

@@ -122,6 +122,9 @@ export function GpsTrackSection({
   // Karte des jeweiligen Tracks zeigt diese Punkte zusätzlich zur Legung -
   // so entsteht die neue Linie in der SELBEN Karte, statt in einer zweiten.
   const [liveWalkPoints, setLiveWalkPoints] = useState<Record<string, GpsWalkPoint[]>>({});
+  // Die Fährte, deren Ablauf gerade läuft: Ihr Recorder bleibt stehen, auch wenn die Ablauffrist unterwegs
+  // endet - sonst bräche die Aufzeichnung mitten in der Suche ab. Der Server misst die Frist am Beginn.
+  const [ablaufLaeuft, setAblaufLaeuft] = useState<string | null>(null);
 
   // EINE stabile Funktion für alle Tracks (trackId als Parameter statt
   // curried) - eine curried Variante `handleLivePoints(track.id)` erzeugte pro
@@ -310,7 +313,7 @@ export function GpsTrackSection({
                     der Fährte selbst nicht: Wer die Aufzeichnung abschaltet,
                     soll seine bereits gelaufenen Fährten weiter ansehen,
                     auswerten und löschen können. */}
-                {moduleEnabled(MODULE.faehrte) && track.walkRuns.length === 0 && kannNochAblaufen(track) && (
+                {moduleEnabled(MODULE.faehrte) && track.walkRuns.length === 0 && (kannNochAblaufen(track) || ablaufLaeuft === track.id) && (
                   <WalkRunRecorder
                     trackId={track.id}
                     onSaved={async () => {
@@ -318,6 +321,7 @@ export function GpsTrackSection({
                       await onChanged?.();
                     }}
                     onLivePointsChange={handleLivePoints}
+                    onAufzeichnung={(laeuft) => setAblaufLaeuft((id) => (laeuft ? track.id : id === track.id ? null : id))}
                     laidTrackPoints={track.points}
                     track={track}
                   />

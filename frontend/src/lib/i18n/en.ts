@@ -895,6 +895,9 @@ export const EN: Record<string, string> = {
   "Ablauf beenden und speichern?": "Finish the run and save it?",
   "Ablauf-Versuch": "Run attempt",
   "Die Aufzeichnung bleibt auf diesem Gerät gesichert.": "The recording stays saved on this device.",
+  "Die Aufzeichnung ist beendet, aber noch nicht gespeichert. Auf diesem Gerät ist sie gesichert.":
+    "The recording has ended but is not saved yet. It is backed up on this device.",
+  "Marker wird noch gesetzt…": "Setting marker…",
   "Die Aufzeichnung wurde nicht beendet, ist aber auf diesem Gerät gesichert.": "The recording wasn't finished, but it is saved on this device.",
   "Zum Weitermachen den Tag der Fährte im Tagebuch aufklappen.": "To carry on, open the day of the track in the diary.",
   "Eine abgebrochene Fährte ist nicht mehr verloren": "An interrupted track is no longer lost",
