@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/api";
-import { angeboteneSportarten, neuererCacheTeil, type CacheTeil } from "@/lib/eintragen";
+import { angeboteneSportarten, neuererCacheTeil, type CacheTeil, type UebungsVerlauf } from "@/lib/eintragen";
 import { heuteIso } from "@/lib/kalendertag";
 import { getCachedData, getCachedEntry, setCachedData } from "@/lib/read-cache";
 import type { Dog, Exercise, Goal, GroupTrainingSession, Regulation, RegulationDetail, Sport, TrainingSession } from "@/lib/types";
@@ -46,6 +46,8 @@ export type EintragenDaten = {
   offline: boolean;
   /** Ziele oder Einheiten stehen noch aus (und der Abruf ist nicht gescheitert): Vorschläge und Dauer sind noch nicht endgültig. */
   vorschlaegeLaden: boolean;
+  /** Für "Lange nicht geübt": immer frisch vom Server; offline oder bei Fehler leer. */
+  verlauf: UebungsVerlauf[];
 };
 
 /** Was die Hundeseite im Lesecache hält (siehe use-dog-page.ts) - hier nur die Teile, die gebraucht werden. */
@@ -60,6 +62,7 @@ type Geladen = {
   goals: Goal[] | null;
   sessions: TrainingSession[] | null;
   termine: GroupTrainingSession[] | null;
+  verlauf: UebungsVerlauf[] | null;
   /** Die Sportarten aus dem Lesecache - ungefiltert und nur für den Fall, dass kein frischer Abruf gelingt. */
   cacheSports: Sport[] | null;
   sportsFehlgeschlagen: boolean;
@@ -74,6 +77,7 @@ const leer = (dogId: string): Geladen => ({
   goals: null,
   sessions: null,
   termine: null,
+  verlauf: null,
   cacheSports: null,
   sportsFehlgeschlagen: false,
   zieleFehlgeschlagen: false,
@@ -84,6 +88,7 @@ const leer = (dogId: string): Geladen => ({
 // (useMemo) bei jedem Durchlauf neu rechnen.
 const KEINE_SPORTARTEN: Sport[] = [];
 const KEINE_TERMINE: GroupTrainingSession[] = [];
+const KEIN_VERLAUF: UebungsVerlauf[] = [];
 
 function vorDreiMonaten(): string {
   const d = new Date();
@@ -111,7 +116,6 @@ export function useEintragenDaten(
   if (geladen.dogId !== dogId) setGeladen(leer(dogId));
 
   useEffect(() => {
-    if (!brauchtSports && !brauchtGoals && !brauchtSessions && !brauchtTermine) return;
     let abgebrochen = false;
     const frisch = { sports: false, goals: false, sessions: false };
     const setze = (teil: Partial<Geladen>) => {
@@ -204,6 +208,15 @@ export function useEintragenDaten(
       }
     }
 
+    async function ladeVerlauf() {
+      try {
+        setze({ verlauf: await api.get<UebungsVerlauf[]>(`/api/trainings/exercise-history?dogId=${dogId}`) });
+      } catch {
+        setze({ verlauf: [] });
+      }
+    }
+
+    void ladeVerlauf();
     if (brauchtSports || brauchtGoals || brauchtSessions) void ladeCache();
     if (brauchtSports) void ladeSports();
     if (brauchtGoals) void ladeZiele();
@@ -231,6 +244,7 @@ export function useEintragenDaten(
       (goals === null && !geladen.zieleFehlgeschlagen) || (sessions === null && !geladen.einheitenFehlgeschlagen),
     termine: termineVonSeite ?? geladen.termine ?? KEINE_TERMINE,
     offline: sports.length === 0 && geladen.sportsFehlgeschlagen,
+    verlauf: geladen.verlauf ?? KEIN_VERLAUF,
   };
 }
 

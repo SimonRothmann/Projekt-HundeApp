@@ -17,6 +17,13 @@ public class TrainingController(ITrainingService trainingService) : ApiControlle
         return FromResult(result);
     }
 
+    [HttpGet("exercise-history")]
+    public async Task<ActionResult<IReadOnlyList<UebungsVerlaufDto>>> GetExerciseHistory([FromQuery] Guid dogId, CancellationToken ct)
+    {
+        var result = await trainingService.GetUebungsVerlaufAsync(CurrentUserId, dogId, ct);
+        return FromResult(result);
+    }
+
     [HttpPost]
     public async Task<ActionResult<TrainingSessionDto>> Create(CreateTrainingSessionRequest request, CancellationToken ct)
     {

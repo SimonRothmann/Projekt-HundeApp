@@ -262,3 +262,6 @@ public record CreateTrainingSessionRequest(
     /// Anders als <c>Id</c> verhindert sie das Zusammenfassen mit der Einheit des Tages nicht. Ältere Clients kennen sie nicht.
     /// </summary>
     Guid? ClientRequestId = null);
+
+/// <summary>Eine Übung im Verlauf eines Hundes: an wie vielen verschiedenen Tagen geübt und wann zuletzt.</summary>
+public record UebungsVerlaufDto(Guid? ExerciseId, string Name, string? NameEn, int Tage, DateOnly Zuletzt);

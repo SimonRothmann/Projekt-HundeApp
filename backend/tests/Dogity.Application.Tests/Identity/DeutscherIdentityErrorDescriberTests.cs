@@ -9,8 +9,8 @@ namespace Dogity.Application.Tests.Identity;
 /// <summary>
 /// Der Describer ersetzt nur Texte. Geprüft wird, dass jede Meldung deutsch ist,
 /// den Identity-Code behält (daran hängt die Fehlerauswertung) und dass die
-/// Passwortsätze zu den Regeln aus AddIdentity passen (8 Zeichen, Groß- und
-/// Kleinbuchstabe, Ziffer).
+/// Passwortsätze zu den Regeln aus AddIdentity passen (10 Zeichen, keine
+/// Zeichenklassen).
 /// </summary>
 public class DeutscherIdentityErrorDescriberTests
 {
@@ -19,10 +19,10 @@ public class DeutscherIdentityErrorDescriberTests
     [Fact]
     public void PasswordTooShort_NenntDieMindestlaenge()
     {
-        var fehler = _describer.PasswordTooShort(8);
+        var fehler = _describer.PasswordTooShort(10);
 
         Assert.Equal("PasswordTooShort", fehler.Code);
-        Assert.Equal("Das Passwort muss mindestens 8 Zeichen lang sein.", fehler.Description);
+        Assert.Equal("Das Passwort muss mindestens 10 Zeichen lang sein.", fehler.Description);
     }
 
     [Fact]
@@ -94,7 +94,7 @@ public class DeutscherIdentityErrorDescriberTests
             (_describer.InvalidEmail("x"), englisch.InvalidEmail("x")),
             (_describer.DuplicateUserName("x"), englisch.DuplicateUserName("x")),
             (_describer.DuplicateEmail("x"), englisch.DuplicateEmail("x")),
-            (_describer.PasswordTooShort(8), englisch.PasswordTooShort(8)),
+            (_describer.PasswordTooShort(10), englisch.PasswordTooShort(10)),
             (_describer.PasswordRequiresNonAlphanumeric(), englisch.PasswordRequiresNonAlphanumeric()),
             (_describer.PasswordRequiresDigit(), englisch.PasswordRequiresDigit()),
             (_describer.PasswordRequiresLower(), englisch.PasswordRequiresLower()),

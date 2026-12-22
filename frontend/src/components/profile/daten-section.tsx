@@ -1,5 +1,6 @@
 "use client";
 
+import { PasswortFeld } from "@/components/passwort-feld";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -11,7 +12,6 @@ import { useT } from "@/lib/i18n";
 import { heuteIso } from "@/lib/kalendertag";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 /**
@@ -118,9 +118,8 @@ export function KontoLoeschen() {
             </p>
             <div className="flex flex-col gap-2">
               <Label htmlFor="loeschPasswort">{t("Zur Bestätigung dein Passwort")}</Label>
-              <Input
+              <PasswortFeld
                 id="loeschPasswort"
-                type="password"
                 required
                 autoComplete="current-password"
                 value={loeschPasswort}

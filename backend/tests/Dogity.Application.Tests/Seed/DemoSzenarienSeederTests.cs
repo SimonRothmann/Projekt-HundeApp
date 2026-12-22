@@ -40,7 +40,10 @@ public class DemoSzenarienSeederTests
         services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<ApplicationDbContext>());
         services.AddIdentityCore<ApplicationUser>(o =>
             {
-                o.Password.RequiredLength = 8;
+                o.Password.RequiredLength = 10;
+                o.Password.RequireDigit = false;
+                o.Password.RequireUppercase = false;
+                o.Password.RequireLowercase = false;
                 o.Password.RequireNonAlphanumeric = false;
                 o.User.RequireUniqueEmail = true;
             })
@@ -618,7 +621,7 @@ public class DemoSzenarienSeederTests
             var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
             var nina = new ApplicationUser { UserName = DemoSzenarienSeeder.NeulingEmail, Email = DemoSzenarienSeeder.NeulingEmail, EmailConfirmed = true, FirstName = "Nina", LastName = "Neuling" };
-            Assert.True((await users.CreateAsync(nina, "Demo1234!")).Succeeded);
+            Assert.True((await users.CreateAsync(nina, "Nina uebt Fussarbeit")).Succeeded);
             var alt = new Dog { Name = "Alt", Breed = "Mischling", Gender = DogGender.Male, DeletedAt = DateTimeOffset.UtcNow };
             var hund = new Dog { Name = "Rex", Breed = "Beagle", Gender = DogGender.Male };
             hundId = hund.Id;
@@ -854,7 +857,7 @@ public class DemoSzenarienSeederTests
             var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
             var nina = new ApplicationUser { UserName = DemoSzenarienSeeder.NeulingEmail, Email = DemoSzenarienSeeder.NeulingEmail, EmailConfirmed = true, FirstName = "Nina", LastName = "Neuling" };
-            Assert.True((await users.CreateAsync(nina, "Demo1234!")).Succeeded);
+            Assert.True((await users.CreateAsync(nina, "Nina uebt Fussarbeit")).Succeeded);
             var hund = new Dog { Name = "Rex", Breed = "Beagle", Gender = DogGender.Male };
             db.Dogs.Add(hund);
             db.DogOwners.Add(new DogOwner { DogId = hund.Id, UserId = nina.Id });

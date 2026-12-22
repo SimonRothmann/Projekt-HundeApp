@@ -1,5 +1,6 @@
 "use client";
 
+import { PASSWORT_MINDESTLAENGE } from "@/lib/passwort";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronDown, ChevronLeft, ChevronRight, KeyRound, Lock, Trash2, Unlock } from "lucide-react";
@@ -137,8 +138,8 @@ export function NutzerSection({ fokusId = null }: { fokusId?: string | null }) {
   }
 
   async function handleSetPassword(user: AdminUser) {
-    if (newPassword.length < 8) {
-      toast.error(t("Passwort muss mindestens 8 Zeichen lang sein."));
+    if (newPassword.length < PASSWORT_MINDESTLAENGE) {
+      toast.error(t("Passwort muss mindestens {zahl} Zeichen lang sein.", { zahl: PASSWORT_MINDESTLAENGE }));
       return;
     }
     setSettingPassword(true);
@@ -351,7 +352,7 @@ function NutzerZeile({
               autoComplete="off"
               value={newPassword}
               onChange={(e) => onPasswortAendern(e.target.value)}
-              placeholder={t("Mindestens 8 Zeichen")}
+              placeholder={t("Mindestens {zahl} Zeichen", { zahl: PASSWORT_MINDESTLAENGE })}
               className="h-11"
             />
             <div className="flex flex-wrap gap-2">

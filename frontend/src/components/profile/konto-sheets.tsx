@@ -1,5 +1,7 @@
 "use client";
 
+import { PASSWORT_MINDESTLAENGE } from "@/lib/passwort";
+import { PasswortFeld } from "@/components/passwort-feld";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
@@ -171,9 +173,8 @@ function EmailFormular({ onSchliessen }: { onSchliessen: () => void }) {
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="emailPassword">{t("Aktuelles Passwort")}</Label>
-        <Input
+        <PasswortFeld
           id="emailPassword"
-          type="password"
           required
           value={emailPassword}
           onChange={(e) => setEmailPassword(e.target.value)}
@@ -220,9 +221,8 @@ function PasswortFormular({ onSchliessen }: { onSchliessen: () => void }) {
     <form onSubmit={handleChangePassword} className="flex flex-col gap-4 p-4 pt-0">
       <div className="flex flex-col gap-2">
         <Label htmlFor="currentPassword">{t("Aktuelles Passwort")}</Label>
-        <Input
+        <PasswortFeld
           id="currentPassword"
-          type="password"
           required
           value={currentPassword}
           onChange={(e) => setCurrentPassword(e.target.value)}
@@ -230,11 +230,10 @@ function PasswortFormular({ onSchliessen }: { onSchliessen: () => void }) {
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="newPassword">{t("Neues Passwort")}</Label>
-        <Input
+        <PasswortFeld
           id="newPassword"
-          type="password"
           required
-          minLength={8}
+          minLength={PASSWORT_MINDESTLAENGE}
           aria-describedby="newPassword-hinweis"
           value={newPassword}
           onChange={(e) => setNewPassword(e.target.value)}

@@ -30,6 +30,7 @@ import {
   istGueltigesDatum,
   katalogZeile,
   KEIN_ORT,
+  langeNichtChips,
   letzteEinheit,
   loeseZeilenAuf,
   uhrzeitText,
@@ -64,6 +65,7 @@ import {
   useUebungsKatalog,
   type EintragenVorab,
 } from "@/lib/use-eintragen-daten";
+import { speicherErgebnis } from "@/lib/speicher-ergebnis";
 import { useTastatur } from "@/lib/use-tastatur";
 import type { DogCondition, Dog, Exercise, GroupTrainingSession, MerkzettelEintrag, TrainingPlanItem, TrainingSession } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -297,6 +299,17 @@ function EintragenInhalt({
     () => zuletztChips(daten.sessions, new Set(wochen.map((c) => inhaltsSchluessel(c.item.exerciseId, c.name)))),
     [daten.sessions, wochen],
   );
+  const langeNicht = useMemo(
+    () =>
+      langeNichtChips(
+        daten.verlauf,
+        new Set([
+          ...wochen.map((c) => inhaltsSchluessel(c.item.exerciseId, c.name)),
+          ...zuletzt.map((c) => inhaltsSchluessel(c.exerciseId, c.name)),
+        ]),
+      ),
+    [daten.verlauf, wochen, zuletzt],
+  );
   const uebungen = useMemo(() => {
     const karte = new Map<string, Exercise>();
     for (const liste of Object.values(katalog)) for (const uebung of liste) karte.set(uebung.id, uebung);
@@ -427,7 +440,17 @@ function EintragenInhalt({
         gespeichert = await api.post<TrainingSession>("/api/trainings", ohne);
       }
       kurzeHaptik();
+      const ergebnis = speicherErgebnis(daten.sessions, gespeichert, heuteIso());
+      const name = { hund: hunde.find((h) => h.id === hundId)?.name ?? "" };
       toast.success(t("Training gespeichert."), {
+        description:
+          ergebnis === null
+            ? undefined
+            : ergebnis.art === "erstes"
+              ? t("Das erste Training mit {hund} steht im Tagebuch.", name)
+              : ergebnis.trainings === 1
+                ? t("Diese Woche mit {hund}: 1 Training, {minuten} Minuten.", { ...name, minuten: ergebnis.minuten })
+                : t("Diese Woche mit {hund}: {n} Trainings, {minuten} Minuten.", { ...name, n: ergebnis.trainings, minuten: ergebnis.minuten }),
         action: {
           label: t("Ansehen"),
           onClick: () => router.push(`/dogs/${hundId}?${REITER_PARAMETER}=tagebuch&eintrag=${gespeichert.id}`),
@@ -796,6 +819,30 @@ function EintragenInhalt({
           <Plus className="size-4 shrink-0" aria-hidden />
           {t("Andere Übung")}
         </Chip>
+
+        {/* Unter "Andere Übung": Der Verlauf kommt nach den anderen Vorschlägen und soll sie weder aufhalten noch verschieben. */}
+        {!laedt && langeNicht.length > 0 && (
+          <section className="flex flex-col gap-2" aria-labelledby="eintragen-lange-nicht">
+            <Abschnittsname id="eintragen-lange-nicht">{t("Lange nicht geübt")}</Abschnittsname>
+            <div className="flex flex-wrap gap-2">
+              {langeNicht.map(({ exerciseId, name, nameEn, wochen: her }) => {
+                const schluessel = inhaltsSchluessel(exerciseId, name);
+                return (
+                  <Chip
+                    key={schluessel}
+                    gewaehlt={gewaehlt.has(schluessel)}
+                    onClick={() => schalte(schluessel, () => (exerciseId ? katalogZeile({ id: exerciseId, name, nameEn }) : freitextZeile(name)))}
+                  >
+                    <span className="min-w-0">{katalogName({ name, nameEn }, sprache)}</span>
+                    <span className={cn("shrink-0 text-xs", !gewaehlt.has(schluessel) && "text-muted-foreground")}>
+                      {t("vor {anzahl} Wochen", { anzahl: her })}
+                    </span>
+                  </Chip>
+                );
+              })}
+            </div>
+          </section>
+        )}
 
         <EintragenZeilen
           zeilen={aufgeloest}

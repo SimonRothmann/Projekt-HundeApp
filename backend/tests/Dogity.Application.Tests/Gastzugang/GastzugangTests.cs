@@ -54,7 +54,10 @@ public class GastzugangTests
         services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<ApplicationDbContext>());
         services.AddIdentityCore<ApplicationUser>(o =>
             {
-                o.Password.RequiredLength = 8;
+                o.Password.RequiredLength = 10;
+                o.Password.RequireDigit = false;
+                o.Password.RequireUppercase = false;
+                o.Password.RequireLowercase = false;
                 o.Password.RequireNonAlphanumeric = false;
                 o.User.RequireUniqueEmail = true;
             })
@@ -90,7 +93,7 @@ public class GastzugangTests
         var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         var nutzer = new ApplicationUser { UserName = email, Email = email, FirstName = "Echt", LastName = "Person" };
-        Assert.True((await users.CreateAsync(nutzer, "Passwort123")).Succeeded);
+        Assert.True((await users.CreateAsync(nutzer, "Hund sucht Faehrte")).Succeeded);
         await users.AddToRolesAsync(nutzer, [Roles.User, Roles.Trainer]);
 
         var hund = new Dog { Name = "Bello", Gender = DogGender.Male };
@@ -199,9 +202,9 @@ public class GastzugangTests
         Assert.Equal(new AdminGastzugangDto(2, 0, 2, 0), (await admin.GetStatsAsync()).Value!.Gastzugang);
 
         // Ohne Banner: zählt nicht. Aus dem Banner: zählt einmal. Scheitert die Registrierung (E-Mail vergeben): zählt nicht.
-        Assert.IsType<OkObjectResult>((await controller.Register(new RegisterRequest("a@beispiel.de", "Passwort123", "A", "B"))).Result);
-        Assert.IsType<OkObjectResult>((await controller.Register(new RegisterRequest("b@beispiel.de", "Passwort123", "A", "B", FromGuest: true))).Result);
-        Assert.IsType<ConflictObjectResult>((await controller.Register(new RegisterRequest("b@beispiel.de", "Passwort123", "A", "B", FromGuest: true))).Result);
+        Assert.IsType<OkObjectResult>((await controller.Register(new RegisterRequest("a@beispiel.de", "Hund sucht Faehrte", "A", "B"))).Result);
+        Assert.IsType<OkObjectResult>((await controller.Register(new RegisterRequest("b@beispiel.de", "Hund sucht Faehrte", "A", "B", FromGuest: true))).Result);
+        Assert.IsType<ConflictObjectResult>((await controller.Register(new RegisterRequest("b@beispiel.de", "Hund sucht Faehrte", "A", "B", FromGuest: true))).Result);
         Assert.IsType<BadRequestObjectResult>((await controller.Register(new RegisterRequest("c@beispiel.de", "kurz", "A", "B", FromGuest: true))).Result);
         Assert.Equal(new AdminGastzugangDto(2, 1, 2, 1), (await admin.GetStatsAsync()).Value!.Gastzugang);
 

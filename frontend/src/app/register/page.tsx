@@ -1,5 +1,7 @@
 "use client";
 
+import { PASSWORT_MINDESTLAENGE } from "@/lib/passwort";
+import { PasswortFeld } from "@/components/passwort-feld";
 import { Suspense, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -99,12 +101,11 @@ function RegisterForm() {
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="password">{t("Passwort")}</Label>
-          <Input
+          <PasswortFeld
             id="password"
-            type="password"
             autoComplete="new-password"
             required
-            minLength={8}
+            minLength={PASSWORT_MINDESTLAENGE}
             aria-describedby="password-hinweis"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -172,7 +173,7 @@ export default function RegisterPage() {
       <div className="flex w-full max-w-sm flex-col gap-3">
         <AuthKopfzeile />
         <Card className="w-full">
-          <CardHeader className="items-center text-center">
+          <CardHeader className="justify-items-center text-center">
             <PawPrint className="size-8 text-primary-text" />
             <CardTitle className="text-xl"><h1>{t("Konto erstellen")}</h1></CardTitle>
             <CardDescription>{t("Starte dein Trainingstagebuch")}</CardDescription>

@@ -81,7 +81,7 @@ export function KursEinladungsseite({ code }: { code: string }) {
     <main className="flex min-h-full flex-1 items-center justify-center bg-muted/40 p-4">
       <div className="flex w-full max-w-sm min-w-0 flex-col gap-3">
         <Card className="w-full">
-          <CardHeader className="items-center text-center">
+          <CardHeader className="justify-items-center text-center">
             <PawPrint className="size-8 text-primary-text" />
             {aktuell.art === "gueltig" ? (
               <CardTitle className="text-xl [overflow-wrap:anywhere]">

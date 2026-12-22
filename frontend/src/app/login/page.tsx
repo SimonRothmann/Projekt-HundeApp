@@ -1,5 +1,6 @@
 "use client";
 
+import { PasswortFeld } from "@/components/passwort-feld";
 import { Suspense, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -115,9 +116,8 @@ function LoginForm() {
               {t("Passwort vergessen?")}
             </Link>
           </div>
-          <Input
+          <PasswortFeld
             id="password"
-            type="password"
             autoComplete="current-password"
             required
             value={password}
@@ -182,7 +182,7 @@ export default function LoginPage() {
         <AuthKopfzeile />
         <WartungsBanner />
         <Card className="w-full">
-          <CardHeader className="items-center text-center">
+          <CardHeader className="justify-items-center text-center">
             <PawPrint className="size-8 text-primary-text" />
             <div className="flex items-center gap-2">
               <CardTitle className="text-xl"><h1>{t("Bei Dogity anmelden")}</h1></CardTitle>

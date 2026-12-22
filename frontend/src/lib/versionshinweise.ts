@@ -58,6 +58,18 @@ export const VERSIONSHINWEISE: Versionshinweis[] = [
     titel: uebersetzbar("Besser lesbar und leichter zu bedienen"),
     aenderungen: [
       {
+        art: "neu",
+        text: uebersetzbar("Nach dem Speichern siehst du sofort, was ihr geschafft habt: wie viele Trainings und Minuten es diese Woche mit deinem Hund sind."),
+      },
+      {
+        art: "neu",
+        text: uebersetzbar("„Lange nicht geübt“ beim Eintragen: Dogity schlägt Übungen vor, die ihr öfter gemacht habt, aber seit Wochen nicht mehr."),
+      },
+      {
+        art: "verbessert",
+        text: uebersetzbar("Passwörter lassen sich beim Tippen anzeigen und brauchen keine Großbuchstaben und Ziffern mehr, dafür mindestens 10 Zeichen. Dein bisheriges Passwort gilt weiter."),
+      },
+      {
         art: "verbessert",
         text: uebersetzbar("Kurze Meldungen wie „Training gespeichert“ stehen jetzt über der unteren Leiste und verdecken die Reiter nicht mehr."),
       },

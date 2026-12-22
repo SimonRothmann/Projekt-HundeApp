@@ -13,6 +13,7 @@ import {
   katalogZeile,
   KEIN_ORT,
   letzteEinheit,
+  langeNichtChips,
   letzteUebungsdauer,
   loeseZeilenAuf,
   neuererCacheTeil,
@@ -28,7 +29,7 @@ import {
   zeilenAusEinheit,
   zuletztChips,
 } from "./eintragen";
-import { plusTage } from "./kalendertag";
+import { heuteIso, plusTage } from "./kalendertag";
 import type {
   Exercise,
   Goal,
@@ -724,5 +725,34 @@ describe("neuererCacheTeil", () => {
 
   it("liefert null ohne Quelle", () => {
     expect(neuererCacheTeil(null, null)).toBeNull();
+  });
+});
+
+describe("langeNichtChips", () => {
+  const jetzt = new Date(2026, 9, 7, 12, 0).getTime();
+  const uebung = (name: string, vorTagen: number, tage = 3) => ({
+    exerciseId: name,
+    name,
+    nameEn: null,
+    tage,
+    zuletzt: plusTage(heuteIso(jetzt), -vorTagen),
+  });
+
+  it("nimmt nur Pausen von 21 bis 180 Tagen bei mindestens drei Übungstagen", () => {
+    const verlauf = [uebung("frisch", 20), uebung("grenze", 21), uebung("alt", 180), uebung("uralt", 181), uebung("selten", 40, 2)];
+    expect(langeNichtChips(verlauf, new Set(), jetzt)).toEqual([
+      { exerciseId: "alt", name: "alt", nameEn: null, wochen: 25 },
+      { exerciseId: "grenze", name: "grenze", nameEn: null, wochen: 3 },
+    ]);
+  });
+
+  it("zeigt höchstens drei, längste Pause zuerst, und nichts, was schon angeboten wird", () => {
+    const verlauf = [uebung("a", 30), uebung("b", 60), uebung("c", 50), uebung("d", 40), uebung("e", 90)];
+    const chips = langeNichtChips(verlauf, new Set([inhaltsSchluessel("e", "e")]), jetzt);
+    expect(chips.map((c) => c.name)).toEqual(["b", "c", "d"]);
+  });
+
+  it("ist ohne Verlauf leer", () => {
+    expect(langeNichtChips(null)).toEqual([]);
   });
 });

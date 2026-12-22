@@ -201,7 +201,10 @@ public static class DemoDataSeeder
             FirstName = firstName,
             LastName = lastName
         };
-        var result = await userManager.CreateAsync(user, DemoPassword);
+        // Das Demo-Passwort erfüllt die Passwortregel bewusst nicht: Hash direkt setzen, damit keine Prüfung läuft.
+        // Nur für Demo-Konten.
+        user.PasswordHash = userManager.PasswordHasher.HashPassword(user, DemoPassword);
+        var result = await userManager.CreateAsync(user);
         if (!result.Succeeded)
             throw new InvalidOperationException($"Demo-Nutzer {email} konnte nicht angelegt werden: {string.Join(", ", result.Errors.Select(e => e.Description))}");
 

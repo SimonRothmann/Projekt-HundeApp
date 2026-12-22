@@ -307,8 +307,8 @@ describe("uebersetzeMeldung", () => {
   });
 
   it("zieht eingesetzte Werte aus dem fertigen Satz", () => {
-    expect(uebersetzeMeldung("en", "Das Passwort muss mindestens 8 Zeichen lang sein.")).toBe(
-      "The password must be at least 8 characters long.",
+    expect(uebersetzeMeldung("en", "Das Passwort muss mindestens 10 Zeichen lang sein.")).toBe(
+      "The password must be at least 10 characters long.",
     );
   });
 
@@ -433,7 +433,7 @@ describe("ladeEnglisch", () => {
     // (vitest.setup.ts hat sie nur für das bereits geladene Modul geholt).
     vi.resetModules();
     const frisch = await import("./index");
-    const meldung = "Das Passwort muss mindestens 8 Zeichen lang sein.";
+    const meldung = "Das Passwort muss mindestens 10 Zeichen lang sein.";
 
     expect(frisch.uebersetze("en", "Hund nicht gefunden.")).toBe("Hund nicht gefunden.");
     expect(frisch.uebersetzeMeldung("en", meldung)).toBe(meldung);
@@ -442,6 +442,6 @@ describe("ladeEnglisch", () => {
 
     expect(frisch.uebersetze("en", "Hund nicht gefunden.")).toBe("Dog not found.");
     // Auch die Vorlagen mit Platzhaltern - sie dürfen nicht leer gemerkt bleiben.
-    expect(frisch.uebersetzeMeldung("en", meldung)).toBe("The password must be at least 8 characters long.");
+    expect(frisch.uebersetzeMeldung("en", meldung)).toBe("The password must be at least 10 characters long.");
   });
 });

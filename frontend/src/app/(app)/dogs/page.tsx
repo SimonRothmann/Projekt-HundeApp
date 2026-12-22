@@ -132,9 +132,11 @@ export default function DogsPage() {
             <span className="text-base font-medium [overflow-wrap:anywhere]">{dog.name}</span>
             {archived && <Badge variant="secondary">{t("Archiviert")}</Badge>}
           </div>
-          <p className="text-sm text-muted-foreground">
-            {[dog.breed ?? t("Unbekannte Rasse"), formatDogAge(dog.birthday, new Date(), t)].filter(Boolean).join(" · ")}
-          </p>
+          {(dog.breed || dog.birthday) && (
+            <p className="text-sm text-muted-foreground">
+              {[dog.breed, formatDogAge(dog.birthday, new Date(), t)].filter(Boolean).join(" · ")}
+            </p>
+          )}
           {pause && (
             <p className="mt-0.5 flex items-start gap-1.5 text-sm font-medium text-warnung-text">
               <CirclePause className="mt-0.5 size-3.5 shrink-0" aria-hidden />

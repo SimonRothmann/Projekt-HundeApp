@@ -64,10 +64,13 @@ export default function DogPrintPage() {
 
       <header className="hidden border-b pb-4 print:block">
         <h1 className="text-2xl font-semibold">{dog.name}</h1>
-        <p className="text-sm text-muted-foreground">
-          {dog.breed ?? t("Rasse unbekannt")}
-          {dog.birthday && ` · ${t("geboren {datum}", { datum: tagAlsDatum(dog.birthday).toLocaleDateString(ort) })}`}
-        </p>
+        {(dog.breed || dog.birthday) && (
+          <p className="text-sm text-muted-foreground">
+            {[dog.breed, dog.birthday && t("geboren {datum}", { datum: tagAlsDatum(dog.birthday).toLocaleDateString(ort) })]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+        )}
       </header>
 
       {leistungen(goals).length > 0 && (

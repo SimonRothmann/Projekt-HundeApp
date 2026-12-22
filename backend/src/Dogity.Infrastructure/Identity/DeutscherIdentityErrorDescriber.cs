@@ -14,7 +14,7 @@ namespace Dogity.Infrastructure.Identity;
 /// vorher selbst ("E-Mail wird bereits verwendet.") preisgibt.
 ///
 /// Die Passwortsätze müssen zu den Regeln in <c>AddIdentity</c> passen
-/// (mindestens 8 Zeichen, Groß-, Kleinbuchstabe und Ziffer) und zur
+/// (mindestens 10 Zeichen, keine Zeichenklassen) und zur
 /// Hinweiszeile unter den Passwortfeldern im Frontend.
 /// </summary>
 public class DeutscherIdentityErrorDescriber : IdentityErrorDescriber

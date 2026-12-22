@@ -77,7 +77,7 @@ export function EmailAbmeldung() {
       <div className="flex w-full max-w-sm min-w-0 flex-col gap-3">
         <AuthBackLink />
         <Card className="w-full">
-          <CardHeader className="items-center text-center">
+          <CardHeader className="justify-items-center text-center">
             <PawPrint className="size-8 text-primary-text" />
             <CardTitle className="text-xl">
               <h1>{t("E-Mails abbestellen")}</h1>

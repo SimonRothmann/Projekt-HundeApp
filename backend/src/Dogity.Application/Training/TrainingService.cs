@@ -78,6 +78,35 @@ public class TrainingService(IApplicationDbContext db, INotificationService noti
                 : ToDto(s, hasGpsTrack: false, darfBearbeiten: TrainingsRechte.DarfBearbeiten(s.UserId, userId, istBesitzer), vonMir: s.UserId == userId)).ToList());
     }
 
+    public async Task<Result<IReadOnlyList<UebungsVerlaufDto>>> GetUebungsVerlaufAsync(Guid userId, Guid dogId, CancellationToken ct = default)
+    {
+        if (!await db.HasDogAccessAsync(userId, dogId, ct))
+            return Result<IReadOnlyList<UebungsVerlaufDto>>.NotFound("Hund nicht gefunden.");
+
+        var geuebt = await db.TrainingSessions
+            .Where(s => s.DogId == dogId)
+            .SelectMany(s => s.Exercises, (s, e) => new { e.ExerciseId, e.FreeTextLabel, e.Exercise!.Name, e.Exercise.NameEn, s.Date })
+            .AsNoTracking()
+            .ToListAsync(ct);
+
+        // Im Speicher gruppiert: Freitext zählt ohne Groß-/Kleinschreibung als dieselbe Übung.
+        return Result<IReadOnlyList<UebungsVerlaufDto>>.Success(geuebt
+            // Katalog-Übung ohne Namen = gelöscht (Query-Filter), sie lässt sich nicht mehr eintragen.
+            .Where(z => z.ExerciseId is null || z.Name is not null)
+            .GroupBy(z => z.ExerciseId?.ToString() ?? z.FreeTextLabel?.Trim().ToLowerInvariant())
+            .Select(g =>
+            {
+                var juengste = g.MaxBy(z => z.Date)!;
+                return new UebungsVerlaufDto(
+                    juengste.ExerciseId,
+                    juengste.Name ?? juengste.FreeTextLabel ?? string.Empty,
+                    juengste.NameEn,
+                    g.Select(z => z.Date).Distinct().Count(),
+                    juengste.Date);
+            })
+            .ToList());
+    }
+
     public async Task<Result<TrainingSessionDto>> GetByIdAsync(Guid userId, Guid sessionId, CancellationToken ct = default)
     {
         var session = await GetOwnedSessionAsync(userId, sessionId, ct, track: false);

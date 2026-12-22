@@ -1,11 +1,12 @@
 "use client";
 
+import { PASSWORT_MINDESTLAENGE } from "@/lib/passwort";
+import { PasswortFeld } from "@/components/passwort-feld";
 import { Suspense, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PawPrint } from "lucide-react";
@@ -59,12 +60,11 @@ function ResetPasswordForm() {
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
         <Label htmlFor="newPassword">{t("Neues Passwort")}</Label>
-        <Input
+        <PasswortFeld
           id="newPassword"
-          type="password"
           autoComplete="new-password"
           required
-          minLength={8}
+          minLength={PASSWORT_MINDESTLAENGE}
           aria-describedby="newPassword-hinweis"
           value={newPassword}
           onChange={(e) => setNewPassword(e.target.value)}
@@ -86,7 +86,7 @@ export default function ResetPasswordPage() {
       <div className="flex w-full max-w-sm flex-col gap-3">
         <AuthKopfzeile />
         <Card className="w-full">
-          <CardHeader className="items-center text-center">
+          <CardHeader className="justify-items-center text-center">
             <PawPrint className="size-8 text-primary-text" />
             <CardTitle className="text-xl"><h1>{t("Neues Passwort setzen")}</h1></CardTitle>
             <CardDescription>{t("Wähle ein neues Passwort für dein Konto")}</CardDescription>
