@@ -19,6 +19,9 @@ public class ClubEvent : Entity
     public string? Location { get; set; }
     public string? Notes { get; set; }
 
+    /// <summary>Auf der öffentlichen Vereinsseite zeigen (nur Titel, Zeit, Ort - keine Notizen, keine Zusagen).</summary>
+    public bool Oeffentlich { get; set; }
+
     public GroupTrainingSessionStatus Status { get; set; } = GroupTrainingSessionStatus.Planned;
     public Guid? CreatedByUserId { get; set; }
 

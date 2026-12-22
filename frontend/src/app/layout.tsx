@@ -1,15 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
-import { ThemeProvider } from "@/components/theme-provider";
-import { AuthProvider } from "@/lib/auth-context";
-import { PreferencesProvider } from "@/lib/preferences-context";
-import { SprachProvider } from "@/lib/i18n/provider";
-import { Toaster } from "@/components/ui/sonner";
-import { RueckfrageProvider } from "@/components/ui/rueckfrage";
-import { PwaRegister } from "@/components/pwa-register";
-import { PwaInstallPrompt } from "@/components/pwa-install-prompt";
-import { ChunkErrorReloader } from "@/components/chunk-error-reloader";
+import { AppAnbieter } from "@/components/app-anbieter";
 import { SITE } from "@/lib/seo";
 import {
   SCHRIFTGROESSEN,
@@ -122,21 +114,7 @@ export default function RootLayout({
               `document.documentElement.setAttribute(${JSON.stringify(FARBEN_ATTRIBUT)},${JSON.stringify(FARBEN_SICHER)})}catch(e){}`,
           }}
         />
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-          <AuthProvider>
-            <PreferencesProvider>
-              {/* Innerhalb der Einstellungen, weil die Sprache von dort
-                  kommt - und um alles herum, weil sie überall gilt. */}
-              <SprachProvider>
-                <RueckfrageProvider>{children}</RueckfrageProvider>
-                <Toaster />
-                <PwaRegister />
-                <PwaInstallPrompt />
-                <ChunkErrorReloader />
-              </SprachProvider>
-            </PreferencesProvider>
-          </AuthProvider>
-        </ThemeProvider>
+        <AppAnbieter>{children}</AppAnbieter>
       </body>
     </html>
   );

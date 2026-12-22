@@ -13,11 +13,14 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
 import { CatalogSection } from "@/components/sports/catalog-section";
 import { ClubAnfragenKarte } from "@/components/trainer/club-anfragen-karte";
+import { ClubEinrichtungKarte } from "@/components/trainer/club-einrichtung-karte";
+import { ClubOeffentlicheSeite } from "@/components/trainer/club-oeffentliche-seite";
 import { ClubInviteSection } from "@/components/trainer/club-invite-section";
 import { ClubMembersSection } from "@/components/trainer/club-members-section";
 import { ClubOverviewSection } from "@/components/trainer/club-overview-section";
 import { ClubRolesSection } from "@/components/trainer/club-roles-section";
 import { ClubStammdatenSection } from "@/components/trainer/club-stammdaten-section";
+import { VereinspaketHinweis } from "@/components/trainer/vereinspaket-hinweis";
 
 /**
  * Alles, was zum Verein gehört - je nach Rolle: Vereinsübersicht (Vorstand,
@@ -151,6 +154,8 @@ export default function TrainerVereinPage() {
         </Card>
       )}
 
+      {vereinsleben && club.canManage && <ClubEinrichtungKarte key={`einrichtung-${club.id}`} clubId={club.id} />}
+      {vereinsleben && club.canManage && <ClubOeffentlicheSeite key={`oeffentlich-${club.id}`} clubId={club.id} clubName={club.name} />}
       {/* key: Jeder Verein bekommt frische Abschnitte - sonst zeigt die
           Mitgliederliste beim Wechsel noch den vorigen Verein, bis die neue geladen ist. */}
       {club.canViewOverview && (
@@ -177,6 +182,7 @@ export default function TrainerVereinPage() {
       {club.canManage && (
         <div id="verein-stammdaten" className="scroll-mt-20">
           <ClubStammdatenSection key={`stammdaten-${club.id}`} club={club} onGespeichert={laden} />
+          {vereinsleben && <VereinspaketHinweis key={`paket-${club.id}`} clubId={club.id} />}
         </div>
       )}
       {club.canAppointTrainers && (

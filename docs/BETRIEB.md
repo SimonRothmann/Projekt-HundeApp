@@ -506,22 +506,19 @@ bauen.
 
 ## Vorschau-Schalter
 
-Dogity 2.0 ("Vereinsleben") entsteht in vielen Paketen auf master. Damit Prod
-dazwischen unverändert bleibt, hängt alles Neue an der Einstellung
-`Vorschau:Vereinsleben` (Umgebungsvariable `Vorschau__Vereinsleben`, Standard
-`false`):
+Dogity 2.0 ("Vereinsleben") hängt an der Einstellung `Vorschau:Vereinsleben`
+(Umgebungsvariable `Vorschau__Vereinsleben`, Standard `false`). Seit dem Release
+2.0 (2026-12-22) ist sie in `docker-compose.yml` für **Test und Prod** an, lokal
+im Startprofil `http` (`backend/src/Dogity.Api/Properties/launchSettings.json`).
 
-- **Test** schaltet ihn in `docker-compose.yml` an, **Prod** nicht (das Prod-
-  Backend bekommt die Variable nicht). Lokal schaltet ihn das Startprofil
-  `http` in `backend/src/Dogity.Api/Properties/launchSettings.json` an.
-- Aus: Neue Endpunkte antworten mit 404 (Attribut `[VorschauVereinsleben]`),
-  `GET /api/system/features` meldet `vorschauVereinsleben: false`, und das
-  Frontend blendet die neuen Einstiege aus.
-- **Migrationen nur additiv** (neue Spalte nullable oder mit Vorgabe, neue
-  Tabelle): Sie laufen bei jedem Deploy auch auf Prod, ohne dass dort etwas
-  zu sehen wäre.
-- Beim Release 2.0 den Schalter für Prod einschalten oder samt Attribut und
-  Frontend-Abfragen entfernen.
+- **Notausschalter:** Den Wert bei `backend-prod` auf `"false"` setzen und Prod
+  deployen blendet alles wieder aus: Die Endpunkte antworten mit 404 (Attribut
+  `[VorschauVereinsleben]`), `GET /api/system/features` meldet
+  `vorschauVereinsleben: false`, das Frontend blendet die Einstiege aus. Die
+  Daten bleiben erhalten.
+- Läuft 2.0 stabil, den Schalter samt Attribut und Frontend-Abfragen entfernen.
+- **Migrationen nur additiv**, wenn ein Paket hinter einem Schalter wächst: Sie
+  laufen bei jedem Deploy auch dort, wo der Schalter aus ist.
 
 ## Wartung
 
@@ -576,11 +573,12 @@ oder `prod` (auch in der GitHub-App). Per Kommandozeile:
 `gh workflow run deploy.yml -f ziel=test` bzw.
 `gh workflow run deploy.yml --ref prod -f ziel=prod`.
 
-**Seit 2026-12-20 werden master und prod getrennt gepflegt.** master (= Test)
-enthält Pakete, die noch nicht nach Prod sollen (Vereinsleben, auch nicht hinter
-dem Vorschau-Schalter). Was nach Prod soll, kommt per `git cherry-pick -x` von
-master auf den Branch `prod`; `scripts/promote-to-prod.sh` (master per
-Fast-Forward nach prod) passt dazu nicht mehr und bricht an der Divergenz ab.
+**master und prod werden seit 2026-12-20 getrennt gepflegt.** Mit dem Release 2.0
+(2026-12-22) sind beide wieder auf demselben Stand (master in `prod` gemergt).
+Soll alles von master nach Prod: `prod` auschecken, `git merge master`, CI
+abwarten. Soll nur ein Teil nach Prod: `git cherry-pick -x` auf `prod`.
+`scripts/promote-to-prod.sh` (Fast-Forward) bricht an der getrennten Historie ab
+und wird nicht mehr benutzt.
 
 - **Test** kommt aus master, startet sofort und ruft `deploy-test.sh` auf.
 - **Prod** kommt aus dem Branch `prod` (beim Klick den Branch `prod` wählen) und

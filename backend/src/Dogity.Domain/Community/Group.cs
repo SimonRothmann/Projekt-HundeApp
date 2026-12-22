@@ -36,6 +36,9 @@ public class Group : Entity
     /// </summary>
     public int? MaxAgeWeeks { get; set; }
 
+    /// <summary>Auf der öffentlichen Vereinsseite zeigen (Zeiten, bei Anmeldecode als Kurs); gilt nur bei aktiver Seite.</summary>
+    public bool Oeffentlich { get; set; }
+
     public ICollection<GroupMember> Members { get; set; } = new List<GroupMember>();
 
     /// <summary>Weitere Trainer:innen neben <see cref="TrainerId"/>.</summary>

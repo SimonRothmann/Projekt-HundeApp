@@ -106,6 +106,16 @@ public static class Textlaengen
     public const int MitgliedsNotiz = 1000;
     /// <summary>Wartungshinweis.Text: eigener Text des Banners.</summary>
     public const int WartungshinweisText = 300;
+    /// <summary>Club.PaketRechnungsname: Name auf der Rechnung des Vereinspakets.</summary>
+    public const int PaketRechnungsname = 200;
+    /// <summary>Club.PaketRechnungsanschrift: mehrzeilige Anschrift auf der Rechnung.</summary>
+    public const int PaketRechnungsanschrift = 500;
+    /// <summary>Club.PaketRechnungsEmail: Adresse für die Rechnung.</summary>
+    public const int PaketRechnungsEmail = 200;
+    /// <summary>Club.PaketNotiz: Notiz des Betreibers zum Vereinspaket.</summary>
+    public const int PaketNotiz = 1000;
+    /// <summary>Club.OeffentlichKontakt: Kontaktzeile der öffentlichen Vereinsseite.</summary>
+    public const int OeffentlichKontakt = 300;
     /// <summary>Suchbegriff der Admin-Nutzerliste (wird nicht gespeichert).</summary>
     public const int NutzerSuche = 100;
     /// <summary>ApplicationUser.FirstName und LastName: Vor- und Nachname einer Person; die Spalten selbst sind unbegrenzt, diese Grenze prüfen Registrierung und Profil.</summary>

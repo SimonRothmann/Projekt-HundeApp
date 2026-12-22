@@ -45,6 +45,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<TrainingNote> TrainingNotes => Set<TrainingNote>();
 
     public DbSet<Goal> Goals => Set<Goal>();
+    public DbSet<GoalExerciseScore> GoalExerciseScores => Set<GoalExerciseScore>();
     public DbSet<TrainingPlan> TrainingPlans => Set<TrainingPlan>();
     public DbSet<TrainingPlanItem> TrainingPlanItems => Set<TrainingPlanItem>();
     public DbSet<TrainingPlanWeekConfig> TrainingPlanWeekConfigs => Set<TrainingPlanWeekConfig>();
@@ -71,6 +72,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<ClubExam> ClubExams => Set<ClubExam>();
     public DbSet<ClubExamRegulation> ClubExamRegulations => Set<ClubExamRegulation>();
     public DbSet<ClubExamEntry> ClubExamEntries => Set<ClubExamEntry>();
+    public DbSet<ClubExamEntryExerciseScore> ClubExamEntryExerciseScores => Set<ClubExamEntryExerciseScore>();
     public DbSet<ClubEvent> ClubEvents => Set<ClubEvent>();
     public DbSet<ClubEventResponse> ClubEventResponses => Set<ClubEventResponse>();
     public DbSet<ClubAnnouncement> ClubAnnouncements => Set<ClubAnnouncement>();
@@ -180,6 +182,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         builder.Entity<TrainingSession>().HasQueryFilter(e => e.DeletedAt == null);
         builder.Entity<TrainingExercise>().HasQueryFilter(e => e.DeletedAt == null);
         builder.Entity<Goal>().HasQueryFilter(e => e.DeletedAt == null);
+        builder.Entity<GoalExerciseScore>().HasQueryFilter(e => e.DeletedAt == null);
         builder.Entity<TrainingPlan>().HasQueryFilter(e => e.DeletedAt == null);
         builder.Entity<TrainingPlanItem>().HasQueryFilter(e => e.DeletedAt == null);
         builder.Entity<TrainingPlanWeekConfig>().HasQueryFilter(e => e.DeletedAt == null);
@@ -215,6 +218,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         builder.Entity<ClubExam>().HasQueryFilter(e => e.DeletedAt == null);
         builder.Entity<ClubExamRegulation>().HasQueryFilter(e => e.DeletedAt == null && e.Exam!.DeletedAt == null);
         builder.Entity<ClubExamEntry>().HasQueryFilter(e => e.DeletedAt == null && e.Exam!.DeletedAt == null);
+        builder.Entity<ClubExamEntryExerciseScore>().HasQueryFilter(e => e.DeletedAt == null);
         builder.Entity<ClubWorkEvent>().HasQueryFilter(e => e.DeletedAt == null);
         builder.Entity<ClubWorkParticipation>().HasQueryFilter(e => e.DeletedAt == null && e.Event!.DeletedAt == null);
         builder.Entity<ClubWorkGuest>().HasQueryFilter(e => e.DeletedAt == null);

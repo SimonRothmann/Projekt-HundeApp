@@ -368,6 +368,11 @@ public class ClubExamService(
         eintrag.ResultEnteredAt = neu == ClubExamResult.Open ? null : timeProvider.GetUtcNow();
         eintrag.ResultByUserId = neu == ClubExamResult.Open ? null : userId;
         eintrag.UpdatedAt = timeProvider.GetUtcNow();
+        // Punkte je Übung (PE1): ohne Ergebnis oder ohne Antritt gibt es keine; bei "bestanden" bleibt das Ziel auf Stand.
+        if (neu is ClubExamResult.Open or ClubExamResult.NotStarted)
+            await PruefungsEinzelpunkte.ErsetzeAmEintragAsync(db, timeProvider, eintrag.Id, [], ct);
+        else if (neu == ClubExamResult.Passed && eintrag.GoalId is { } kopieZiel && eintrag.DogId is { } kopieHund)
+            await goals.SetzeVereinsEinzelpunkteAsync(kopieZiel, kopieHund, tag.Date, request.Score, request.Score, await EintragsPunkteAsync(eintrag.Id, ct), ct);
         await AktualisiereStatusAsync(tag, ct);
         await db.SaveChangesAsync(ct);
 
@@ -375,6 +380,54 @@ public class ClubExamService(
             await MeldeFamilieAsync(familienHund, await ErgebnisMeldungAsync(tag, eintrag, ct), ct);
         return Result.Success();
     }
+
+    // ---------- Punkte je Übung (Paket PE1) ----------
+
+    public async Task<Result<ClubExamUebungsergebnisseDto>> GetUebungsergebnisseAsync(Guid userId, Guid clubId, Guid examId, CancellationToken ct = default)
+    {
+        var tag = await LadeAsync(userId, clubId, examId, ct);
+        if (tag is null) return Result<ClubExamUebungsergebnisseDto>.NotFound("Prüfung nicht gefunden.");
+
+        var eintraege = await db.ClubExamEntries.Where(e => e.ExamId == tag.Id).Select(e => new { e.Id, e.RegulationId }).AsNoTracking().ToListAsync(ct);
+        var uebungen = await PruefungsEinzelpunkte.UebungenAsync(db, eintraege.Select(e => e.RegulationId).Distinct().ToList(), tag.Date, ct);
+        var eintragIds = eintraege.Select(e => e.Id).ToList();
+        var punkte = await db.ClubExamEntryExerciseScores
+            .Where(s => eintragIds.Contains(s.ClubExamEntryId))
+            .Select(s => new ClubExamEntryPunkteDto(s.ClubExamEntryId, s.RegulationExerciseId, s.Points))
+            .AsNoTracking().ToListAsync(ct);
+        return Result<ClubExamUebungsergebnisseDto>.Success(new ClubExamUebungsergebnisseDto(
+            uebungen.ToDictionary(kv => kv.Key, kv => (IReadOnlyList<PruefungsUebungDto>)kv.Value), punkte));
+    }
+
+    public async Task<Result> SetUebungsergebnisseAsync(Guid userId, Guid clubId, Guid examId, Guid entryId, SetUebungsergebnisseRequest request, CancellationToken ct = default)
+    {
+        var tag = await LadeAsync(userId, clubId, examId, ct, track: true);
+        if (tag is null) return Result.NotFound("Prüfung nicht gefunden.");
+        var eintrag = await db.ClubExamEntries.FirstOrDefaultAsync(e => e.Id == entryId && e.ExamId == tag.Id, ct);
+        if (eintrag is null) return Result.NotFound("Team nicht gefunden.");
+        if (eintrag.Result is not (ClubExamResult.Passed or ClubExamResult.Failed))
+            return Result.Failure("Punkte je Übung gibt es erst, wenn das Ergebnis eingetragen ist.");
+
+        var uebungen = (await PruefungsEinzelpunkte.UebungenAsync(db, [eintrag.RegulationId], tag.Date, ct)).GetValueOrDefault(eintrag.RegulationId) ?? [];
+        var punkte = request.Punkte ?? [];
+        if (PruefungsEinzelpunkte.Pruefe(uebungen, punkte) is { } fehler) return Result.Failure(fehler);
+
+        // Wie beim Ziel: Ist das Gesamtergebnis leer und alles eingetragen, wird es zur Summe.
+        var bisherGesamt = eintrag.Score;
+        if (eintrag.Score is null && eintrag.Result == ClubExamResult.Passed
+            && PruefungsEinzelpunkte.SummeWennVollstaendig(uebungen, punkte) is { } summe)
+            eintrag.Score = summe;
+        await PruefungsEinzelpunkte.ErsetzeAmEintragAsync(db, timeProvider, eintrag.Id, punkte, ct);
+        if (eintrag.Result == ClubExamResult.Passed && eintrag.GoalId is { } zielId && eintrag.DogId is { } hundId)
+            await goals.SetzeVereinsEinzelpunkteAsync(zielId, hundId, tag.Date, bisherGesamt, eintrag.Score, punkte, ct);
+        eintrag.UpdatedAt = timeProvider.GetUtcNow();
+        await db.SaveChangesAsync(ct);
+        return Result.Success();
+    }
+
+    private async Task<IReadOnlyList<UebungsPunkteDto>> EintragsPunkteAsync(Guid eintragId, CancellationToken ct) =>
+        await db.ClubExamEntryExerciseScores.Where(s => s.ClubExamEntryId == eintragId)
+            .Select(s => new UebungsPunkteDto(s.RegulationExerciseId, s.Points)).AsNoTracking().ToListAsync(ct);
 
     // ---------- Hilfen ----------
 

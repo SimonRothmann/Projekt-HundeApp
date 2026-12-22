@@ -1156,4 +1156,61 @@ public class ClubExamTests
         Assert.Equal((1, 2, 1), (oktober.Exams, oktober.ExamTeams, oktober.ExamsPassed));
         Assert.All(monate.Where(m => m != oktober), m => Assert.Equal(0, m.Exams));
     }
+
+    // ------------------------------------------------------------ Punkte je Übung (PE1)
+
+    private static async Task<List<RegulationExercise>> OrdnungsUebungenAsync(Welt w) =>
+        await w.Db.RegulationExercises.Where(re => re.MaxPoints > 0).OrderBy(re => re.SortOrder).ToListAsync();
+
+    [Fact]
+    public async Task Einzelpunkte_GehenAmEintragUndAmZiel_UndKommenMitDerRuecknahmeZurueck()
+    {
+        var w = await AufbauenAsync();
+        var tag = await TagAnlegenAsync(w, null, w.Pruefung.Id);
+        var eintrag = await TeamEintragenAsync(w, tag, w.Bello);
+        var ziel = await AktivesZielAsync(w, w.Bello);
+        var uebungen = await OrdnungsUebungenAsync(w);
+
+        // Vor dem Ergebnis gibt es keine Einzelpunkte.
+        Assert.False((await w.Dienst.SetUebungsergebnisseAsync(w.Leitung, w.Verein.Id, tag, eintrag, new SetUebungsergebnisseRequest([new(uebungen[0].Id, 80)]))).Succeeded);
+
+        await ErgebnisAsync(w, tag, eintrag, ClubExamResult.Passed, null);
+        var punkte = uebungen.Select((u, i) => new UebungsPunkteDto(u.Id, 80 + i)).ToList();
+        var ergebnis = await w.Dienst.SetUebungsergebnisseAsync(w.Leitung, w.Verein.Id, tag, eintrag, new SetUebungsergebnisseRequest(punkte));
+        Assert.True(ergebnis.Succeeded, string.Join(";", ergebnis.Errors));
+
+        // Gesamt war leer: Summe 243 am Eintrag und - da die Familie nichts geändert hat - am Ziel.
+        Assert.Equal(243, (await w.Db.ClubExamEntries.SingleAsync(e => e.Id == eintrag)).Score);
+        Assert.Equal(243, (await w.Db.Goals.SingleAsync(g => g.Id == ziel.Id)).ExamScore);
+        Assert.Equal(3, await w.Db.ClubExamEntryExerciseScores.CountAsync());
+        Assert.Equal(3, await w.Db.GoalExerciseScores.CountAsync());
+
+        var lesen = await w.Dienst.GetUebungsergebnisseAsync(w.Leitung, w.Verein.Id, tag);
+        Assert.Equal(3, lesen.Value!.Uebungen[w.Pruefung.Id].Count);
+        Assert.Equal(3, lesen.Value.Punkte.Count);
+
+        // Zurücknehmen: Ziel wieder aktiv ohne Einzelpunkte, am Eintrag ebenfalls weg.
+        await ErgebnisAsync(w, tag, eintrag, ClubExamResult.Open);
+        Assert.Equal(0, await w.Db.GoalExerciseScores.CountAsync());
+        Assert.Equal(0, await w.Db.ClubExamEntryExerciseScores.CountAsync());
+        Assert.Equal(GoalStatus.Active, (await w.Db.Goals.SingleAsync(g => g.Id == ziel.Id)).Status);
+    }
+
+    [Fact]
+    public async Task Einzelpunkte_Gast_NurAmEintrag_UndNurDieLeitung()
+    {
+        var w = await AufbauenAsync();
+        var tag = await TagAnlegenAsync(w, null, w.Pruefung.Id);
+        Assert.True((await w.Dienst.AddEntryAsync(w.Leitung, w.Verein.Id, tag, new AddClubExamEntryRequest(w.Pruefung.Id, null, null, "Gerd Gast", "Rex", null))).Succeeded);
+        var eintrag = (await w.Db.ClubExamEntries.SingleAsync(e => e.GuestHandlerName == "Gerd Gast")).Id;
+        await ErgebnisAsync(w, tag, eintrag, ClubExamResult.Failed, 120);
+        var uebungen = await OrdnungsUebungenAsync(w);
+
+        Assert.False((await w.Dienst.SetUebungsergebnisseAsync(w.Mitglied, w.Verein.Id, tag, eintrag, new SetUebungsergebnisseRequest([new(uebungen[0].Id, 50)]))).Succeeded);
+        Assert.False((await w.Dienst.SetUebungsergebnisseAsync(w.Leitung, w.Verein.Id, tag, eintrag, new SetUebungsergebnisseRequest([new(uebungen[0].Id, 101)]))).Succeeded);
+        Assert.True((await w.Dienst.SetUebungsergebnisseAsync(w.Leitung, w.Verein.Id, tag, eintrag, new SetUebungsergebnisseRequest([new(uebungen[0].Id, 50)]))).Succeeded);
+        Assert.Equal(1, await w.Db.ClubExamEntryExerciseScores.CountAsync());
+        Assert.Equal(0, await w.Db.GoalExerciseScores.CountAsync());
+        Assert.Equal(120, (await w.Db.ClubExamEntries.SingleAsync(e => e.Id == eintrag)).Score);
+    }
 }

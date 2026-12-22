@@ -63,27 +63,34 @@ function lokaleApiQuelle(): string[] {
   }
 }
 
-const contentSecurityPolicy = [
-  "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
-  "style-src 'self' 'unsafe-inline'",
-  // https: für die frei wählbaren Avatar-Adressen. Bilder können kein Skript
-  // ausführen. Die Kartenkacheln laufen über connect-src.
-  "img-src 'self' data: blob: https:",
-  "font-src 'self' data:",
-  [
-    "connect-src 'self' https://api.dogity.net https://api-test.dogity.net",
-    "https://vector.openstreetmap.org https://server.arcgisonline.com",
-    ...lokaleApiQuelle(),
-  ].join(" "),
-  "worker-src 'self'",
-  "manifest-src 'self'",
-  "frame-ancestors 'none'",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "report-uri /csp-report",
-].join("; ");
+/** Dieselbe Richtlinie für alle Seiten; nur wer die Seite einbetten darf, unterscheidet sich. */
+function baueRichtlinie(frameAncestors: string): string {
+  return [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline'",
+    "style-src 'self' 'unsafe-inline'",
+    // https: für die frei wählbaren Avatar-Adressen. Bilder können kein Skript
+    // ausführen. Die Kartenkacheln laufen über connect-src.
+    "img-src 'self' data: blob: https:",
+    "font-src 'self' data:",
+    [
+      "connect-src 'self' https://api.dogity.net https://api-test.dogity.net",
+      "https://vector.openstreetmap.org https://server.arcgisonline.com",
+      ...lokaleApiQuelle(),
+    ].join(" "),
+    "worker-src 'self'",
+    "manifest-src 'self'",
+    `frame-ancestors ${frameAncestors}`,
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "report-uri /csp-report",
+  ].join("; ");
+}
+
+const contentSecurityPolicy = baueRichtlinie("'none'");
+// Nur die Einbettung der öffentlichen Vereinsseite (/einbetten/*) darf in fremden Seiten stehen.
+const einbettRichtlinie = baueRichtlinie("https: http://localhost:*");
 
 const nextConfig: NextConfig = {
   // Eigenständiger Server für das Docker-Image: Next legt unter
@@ -113,12 +120,22 @@ const nextConfig: NextConfig = {
     if (process.env.NODE_ENV !== "production") return [];
     return [
       {
-        source: "/:path*",
+        // Alles außer /einbetten/*: nirgends einbettbar.
+        source: "/((?!einbetten/).*)",
         headers: [
           {
             key: "Content-Security-Policy",
             value: contentSecurityPolicy,
           },
+        ],
+      },
+      {
+        // Einbettung der öffentlichen Vereinsseite: Rest der Richtlinie gleich, nur frame-ancestors offen.
+        source: "/einbetten/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: einbettRichtlinie },
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "X-Robots-Tag", value: "noindex" },
         ],
       },
       {

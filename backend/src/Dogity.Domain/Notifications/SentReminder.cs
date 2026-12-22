@@ -27,7 +27,16 @@ public enum ReminderType
     TrainingNote,
 
     /// <summary>Einmaliger Anstoß, drei Tage nach dem ersten Hund noch ohne Training; je Konto nur einmal.</summary>
-    FirstTraining
+    FirstTraining,
+
+    /// <summary>Vereinspaket: Test- oder Bezahlzeit endet in 8 bis 30 Tagen; an die Admins.</summary>
+    VereinspaketFrist30,
+
+    /// <summary>Vereinspaket: Test- oder Bezahlzeit endet in höchstens 7 Tagen; an die Admins.</summary>
+    VereinspaketFrist7,
+
+    /// <summary>Vereinspaket: seit höchstens drei Tagen abgelaufen; an die Admins.</summary>
+    VereinspaketAbgelaufen
 }
 
 /// <summary>

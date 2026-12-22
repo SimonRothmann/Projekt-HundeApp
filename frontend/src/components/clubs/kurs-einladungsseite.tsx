@@ -31,7 +31,7 @@ type Stand =
 export function KursEinladungsseite({ code }: { code: string }) {
   const t = useT();
   const router = useRouter();
-  const { user, isLoading } = useAuth();
+  const { user, isLoading, refreshTrainerStatus } = useAuth();
   const formatOk = istGueltigerEinladungscode(code);
   const [stand, setStand] = useState<Stand>({ art: "laedt" });
   const [versuch, setVersuch] = useState(0);
@@ -63,6 +63,7 @@ export function KursEinladungsseite({ code }: { code: string }) {
     try {
       const r = await api.post<KursEinladungAngenommen>(`/api/group-registrations/invites/${code}/accept`, { joinClub: mitVerein });
       toast.success(t("Du bist jetzt in der Gruppe {gruppe}.", { gruppe: r.groupName }));
+      refreshTrainerStatus();
       // Hat sie den Hund schon, geht es direkt weiter; sonst öffnet "Hund anlegen" vorausgefüllt.
       router.replace(r.hatHundGleichenNamens ? "/dashboard" : hundVorbelegungUrl(r.hund));
     } catch (err) {

@@ -1,3 +1,4 @@
+using Dogity.Application.Planning;
 using Dogity.Application.Common;
 
 namespace Dogity.Application.Community;
@@ -33,6 +34,12 @@ public interface IClubExamService
 
     /// <summary>Trägt das Ergebnis ein (oder setzt es zurück) und zieht bei Mitglied-Teams das Ziel am Hund nach.</summary>
     Task<Result> SetResultAsync(Guid userId, Guid clubId, Guid examId, Guid entryId, SetClubExamResultRequest request, CancellationToken ct = default);
+
+    /// <summary>Die Übungen und eingetragenen Punkte je Übung des Prüfungstags (Paket PE1).</summary>
+    Task<Result<ClubExamUebungsergebnisseDto>> GetUebungsergebnisseAsync(Guid userId, Guid clubId, Guid examId, CancellationToken ct = default);
+
+    /// <summary>Setzt die Punkte je Übung eines Teams mit Ergebnis und zieht bei "bestanden" das Ziel am Hund nach.</summary>
+    Task<Result> SetUebungsergebnisseAsync(Guid userId, Guid clubId, Guid examId, Guid entryId, SetUebungsergebnisseRequest request, CancellationToken ct = default);
 
     /// <summary>Die anstehenden Meldungen eines Hundes ("Gemeldet: ...") - nur für seine Besitzer:innen.</summary>
     Task<Result<IReadOnlyList<DogExamRegistrationDto>>> GetForDogAsync(Guid userId, Guid dogId, CancellationToken ct = default);

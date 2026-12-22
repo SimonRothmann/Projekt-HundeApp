@@ -1,12 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
 import { useT } from "@/lib/i18n";
 import { hundName, pruefeTeamErgebnis, teamName } from "@/lib/pruefungen";
 import { TEXTLAENGE } from "@/lib/textlaengen";
 import { PRUEFUNG_ERGEBNIS, TEAM_ART, type PruefungErgebnis, type PruefungTeam, type VereinsPruefung } from "@/lib/types";
+import { pruefeEinzelpunkte, punkteAusWerten, werteAusPunkte, type EinzelpunkteWerte, type PruefungsUebung, type PruefungsUebungsergebnisse } from "@/lib/einzelpunkte";
+import { useSystemFeatures } from "@/lib/system-features";
+import { EinzelpunkteFelder } from "@/components/pruefungen/einzelpunkte-felder";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { Input } from "@/components/ui/input";
@@ -74,7 +77,29 @@ function Formular({
   const [notiz, setNotiz] = useState(team.resultNote ?? "");
   const [speichert, setSpeichert] = useState(false);
 
-  const fehler = pruefeTeamErgebnis(t, art, { punkte, notiz }, pruefung.date, hoechstens);
+  // Punkte je Übung (PE1, nur in der Vorschau): die Übungen der Fassung vom Prüfungstag und, was schon eingetragen ist.
+  const vorschau = useSystemFeatures()?.vorschauVereinsleben === true;
+  const [uebungen, setUebungen] = useState<PruefungsUebung[]>([]);
+  const [einzelWerte, setEinzelWerte] = useState<EinzelpunkteWerte>({});
+  useEffect(() => {
+    if (!vorschau) return;
+    let aktiv = true;
+    api.get<PruefungsUebungsergebnisse>(`/api/clubs/${clubId}/exams/${pruefung.id}/uebungsergebnisse`).then(
+      (daten) => {
+        if (!aktiv) return;
+        setUebungen(daten.uebungen[team.regulationId] ?? []);
+        setEinzelWerte(werteAusPunkte(daten.punkte.filter((p) => p.entryId === team.id)));
+      },
+      () => {},
+    );
+    return () => {
+      aktiv = false;
+    };
+  }, [vorschau, clubId, pruefung.id, team.id, team.regulationId]);
+
+  const mitEinzel = uebungen.length > 0 && (art === PRUEFUNG_ERGEBNIS.Bestanden || art === PRUEFUNG_ERGEBNIS.NichtBestanden);
+  const fehler =
+    pruefeTeamErgebnis(t, art, { punkte, notiz }, pruefung.date, hoechstens) ?? (mitEinzel ? pruefeEinzelpunkte(t, einzelWerte, uebungen) : null);
   const zeigePunkte = art !== PRUEFUNG_ERGEBNIS.NichtAngetreten && (hoechstens != null || punkte !== "");
   const hatErgebnis = team.result !== PRUEFUNG_ERGEBNIS.Offen;
 
@@ -89,6 +114,11 @@ function Formular({
         score: mitPunkten && zahl !== "" ? Number(zahl) : null,
         note: neu === PRUEFUNG_ERGEBNIS.Offen ? null : notiz.trim() || null,
       });
+      if (mitPunkten && mitEinzel) {
+        await api.put(`/api/clubs/${clubId}/exams/${pruefung.id}/entries/${team.id}/uebungsergebnisse`, {
+          punkte: punkteAusWerten(einzelWerte, uebungen),
+        });
+      }
       toast.success(neu === PRUEFUNG_ERGEBNIS.Offen ? t("Ergebnis zurückgesetzt.") : t("Ergebnis gespeichert."));
       await onGespeichert();
     } catch (err) {
@@ -130,6 +160,15 @@ function Formular({
             <span className="text-xs text-muted-foreground">{t("(optional)")}</span>
           </div>
         </div>
+      )}
+      {mitEinzel && (
+        <EinzelpunkteFelder
+          uebungen={uebungen}
+          werte={einzelWerte}
+          onChange={setEinzelWerte}
+          gesamt={punkte.trim() === "" ? null : Number(punkte)}
+          idPrefix="team-uebung"
+        />
       )}
       <div className="flex min-w-0 flex-col gap-2">
         <Label htmlFor="team-notiz">{t("Bemerkung")}</Label>

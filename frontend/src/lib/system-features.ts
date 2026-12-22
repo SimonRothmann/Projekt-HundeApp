@@ -13,7 +13,7 @@ export type SystemFeatures = {
   email: boolean;
   /** Öffentlicher VAPID-Schlüssel; null = Push nicht eingerichtet. */
   pushPublicKey: string | null;
-  /** Vorschau-Schalter "Vereinsleben" (Dogity 2.0): an auf Test, aus auf Prod - blendet die neuen Einstiege ein. */
+  /** Vorschau-Schalter "Vereinsleben" (Dogity 2.0): blendet die neuen Einstiege ein. */
   vorschauVereinsleben: boolean;
 };
 
@@ -42,6 +42,9 @@ function stand(): SystemFeatures | null {
   if (bekannt === undefined) {
     try {
       bekannt = JSON.parse(localStorage.getItem(SCHLUESSEL) ?? "null") as SystemFeatures | null;
+      // Ein gemerktes "aus" kann überholt sein (der Schalter ging inzwischen an): Die Vereinsseiten leiteten sonst weg,
+      // bevor der Server geantwortet hat. Dann lieber "unbekannt".
+      if (bekannt?.vorschauVereinsleben === false) bekannt = null;
     } catch {
       bekannt = null;
     }

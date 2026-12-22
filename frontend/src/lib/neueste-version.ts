@@ -46,37 +46,57 @@ export type Versionshinweis = {
 
 /** Der oberste Eintrag von VERSIONSHINWEISE (der Test hält beide gleich). */
 export const NEUESTE_VERSION: Versionshinweis = {
-  version: "1.12",
-  datum: "2026-12-09",
-  titel: uebersetzbar("Fährte: Prüfungsstufe, Verleitung und Hunde-GPS"),
+  version: "2.0",
+  datum: "2026-12-22",
+  titel: uebersetzbar("Vereinsleben: Termine, Mitteilungen und Mitglieder an einem Ort"),
   aenderungen: [
     {
       art: "neu",
-      text: uebersetzbar("Fährte nach Prüfungsstufe: Wähle beim Legen oder danach die Stufe (z. B. IGP 3 oder IFH 2) – die Fährte zeigt dann Schritte, Schenkel, Winkel, Gegenstände, Verleitungen, Liegezeit und Ausarbeitungszeit neben dem Soll."),
+      text: uebersetzbar("Der Reiter „Verein“ zeigt Termine, Prüfungstage, Arbeitseinsätze und Neuigkeiten deines Vereins auf einer Seite. Zu Terminen sagst du mit einem Tipp zu oder ab."),
     },
     {
       art: "neu",
-      text: uebersetzbar("Verleitungen werden ausgewertet: Je Ablauf siehst du, ob dein Hund die Fährte gehalten hat oder der Verleitung gefolgt ist. Beim Legen zählt der Leitfaden die Verleitungen mit."),
+      text: uebersetzbar("Mitteilungen: Die Verwaltung schreibt an den ganzen Verein, Trainer:innen an ihre Gruppen. Wichtiges kommt auch per E-Mail."),
     },
     {
       art: "neu",
-      text: uebersetzbar("Bedingungen: In der Entwicklung deines Hundes zeigt Dogity, wie Untergrund, Bodenzustand, Temperatur, Wind und Liegezeit mit Abweichung, Fundquote und Winkeln zusammenhängen – ab 3 Abläufen je Gruppe."),
+      text: uebersetzbar("Gruppentraining kommt ins Tagebuch: Deine Trainer:in hakt ab, wer da war, und du übernimmst das Training mit einem Tipp für deinen Hund."),
     },
     {
       art: "neu",
-      text: uebersetzbar("Jede Spur lässt sich als GPX-Datei speichern, samt Markern und Abläufen."),
+      text: uebersetzbar("Vom Kurs in den Verein: Mit einem persönlichen Link wechseln Kursteilnehmende in ihre Gruppe, sehen Termine und Neuigkeiten und legen ihren Hund an."),
     },
     {
       art: "neu",
-      text: uebersetzbar("Ablauf vom Hunde-GPS: Die GPX-Datei, z. B. vom Garmin Alpha, wird nur auf deinem Gerät gelesen und passend zugeschnitten. Hast du das Handy mitlaufen lassen, ersetzt die genauere Spur des Hundes dessen Linie – Kommentar und Angaben bleiben."),
+      text: uebersetzbar("Arbeitseinsätze: Sag mit „Ich helfe mit“ zu und lass dich am Vortag erinnern. Hat dein Verein ein Soll an Stunden, siehst du, wie weit du bist."),
+    },
+    {
+      art: "neu",
+      text: uebersetzbar("Mitgliederliste für den Verein: Nummer, Ein- und Austritt, Familie, Notiz und „Beitrag bezahlt“ je Jahr, auch für Personen ohne Dogity. Import aus Excel oder CSV, Export als CSV."),
+    },
+    {
+      art: "neu",
+      text: uebersetzbar("Öffentliche Vereinsseite mit Trainingszeiten, Kursen, Terminen und Prüfungen. Sie lässt sich auch in die eigene Webseite einbetten."),
+    },
+    {
+      art: "neu",
+      text: uebersetzbar("Prüfungsergebnis je Übung: Auf Wunsch trägst du die Punkte je Übung ein, und der Trainingsplan weist auf schwächere Übungen hin."),
+    },
+    {
+      art: "neu",
+      text: uebersetzbar("Für Verantwortliche: Die Checkliste „Verein einrichten“ führt durch die ersten Schritte, der Gruppenplan zeigt Schwerpunkte der letzten Wochen, Terminserien lassen sich als Ganzes ändern, und für die Hauptversammlung gibt es einen Jahresbericht zum Ausdrucken."),
     },
     {
       art: "verbessert",
-      text: uebersetzbar("Bei großer Schrift passen Trainingsformular, Kopfzeile und Rückfragen besser aufs Telefon, und der Wochenbalken der Zielkarte füllt sich schon nach der ersten Wiederholung anteilig."),
+      text: uebersetzbar("Im Profil unter „Untere Leiste“ wählst du, welche Reiter unten stehen. Der Wechsel zwischen den Reitern reagiert sofort."),
+    },
+    {
+      art: "verbessert",
+      text: uebersetzbar("Das Alter einer gelegten Fährte läuft auf der Startseite mit."),
     },
     {
       art: "behoben",
-      text: uebersetzbar("Auswahlfelder brechen in Safari nicht mehr in zwei Zeilen um, und die untere Leiste springt beim Start nicht mehr."),
+      text: uebersetzbar("Die Karte bleibt beim Ablaufen auch bei schwachem Empfang sichtbar, und die untere Leiste wird auf dem iPhone nicht mehr abgeschnitten."),
     },
   ],
 };

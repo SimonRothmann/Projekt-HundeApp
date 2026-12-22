@@ -8,13 +8,31 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Plus, UserPlus, Trash2, ChevronDown } from "lucide-react";
+import { Plus, UserPlus, Trash2, ChevronDown, Download, Package } from "lucide-react";
 import { toast } from "sonner";
 
-import { useT } from "@/lib/i18n";
+import { useSprache, useT } from "@/lib/i18n";
+import { useVorschauVereinsleben } from "@/lib/system-features";
+import {
+  RECHNUNGSLISTE_DATEI,
+  laeuftBald,
+  paketFarbe,
+  paketText,
+  paketZahlen,
+  paketZusammenfassung,
+  rechnungslisteAlsCsv,
+  type Vereinspaket,
+} from "@/lib/vereinspaket";
+import { Chip } from "@/components/ui/chip";
+import { VereinspaketSheet } from "@/components/admin/vereinspaket-sheet";
 import { ClubRolesSection } from "@/components/trainer/club-roles-section";
 export function ClubsSection() {
   const t = useT();
+  const sprache = useSprache();
+  const vereinsleben = useVorschauVereinsleben();
+  const [pakete, setPakete] = useState<Vereinspaket[]>([]);
+  const [nurBald, setNurBald] = useState(false);
+  const [paketOffen, setPaketOffen] = useState<Vereinspaket | null>(null);
   const [clubs, setClubs] = useState<Club[] | null>(null);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -58,6 +76,27 @@ export function ClubsSection() {
     }
   }
 
+  async function ladePakete() {
+    try {
+      setPakete(await api.get<Vereinspaket[]>("/api/admin/clubs/pakete"));
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : t("Vereinspakete konnten nicht geladen werden."));
+    }
+  }
+
+  function rechnungslisteSpeichern() {
+    const datei = new Blob([rechnungslisteAlsCsv(t, pakete, sprache)], { type: "text/csv;charset=utf-8" });
+    const adresse = URL.createObjectURL(datei);
+    const link = document.createElement("a");
+    link.href = adresse;
+    link.download = RECHNUNGSLISTE_DATEI;
+    // Safari lädt nur herunter, wenn das Element im Dokument hängt.
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(adresse);
+  }
+
   async function loadClubs() {
     try {
       const data = await api.get<Club[]>("/api/admin/clubs");
@@ -71,6 +110,14 @@ export function ClubsSection() {
     // Initialer Datenabruf bei Mount (externe Quelle: REST API).
     loadClubs();
   }, []);
+
+  useEffect(() => {
+    // Das Vereinspaket gibt es nur hinter dem Schalter Vereinsleben (sonst antwortet der Server mit 404).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (vereinsleben) ladePakete();
+    // t bewusst nicht in der Liste: nur für die Fehlermeldung.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vereinsleben]);
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
@@ -148,9 +195,25 @@ export function ClubsSection() {
       ) : clubs.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("Noch keine Vereine angelegt.")}</p>
       ) : (
+        <>
+        {vereinsleben && pakete.length > 0 && (
+          <div className="flex min-w-0 flex-col gap-2">
+            <p className="text-sm [overflow-wrap:anywhere]">{paketZusammenfassung(t, paketZahlen(pakete))}</p>
+            <div className="flex flex-wrap items-center gap-2">
+              <Chip kompakt gewaehlt={nurBald} haken onClick={() => setNurBald((v) => !v)}>
+                {t("Läuft bald aus")}
+              </Chip>
+              <Button type="button" size="sm" variant="ghost" onClick={rechnungslisteSpeichern}>
+                <Download className="size-4" />
+                {t("Rechnungsliste (CSV)")}
+              </Button>
+            </div>
+          </div>
+        )}
         <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-xl bg-card text-sm ring-1 ring-foreground/10">
-          {clubs.map((club) => {
+          {clubs.filter((c) => !nurBald || laeuftBald(pakete.find((p) => p.clubId === c.id) ?? { status: 0, giltBis: null })).map((club) => {
             const isOpen = expandedClubId === club.id;
+            const paket = pakete.find((p) => p.clubId === club.id);
             return (
               <li key={club.id}>
                 <button
@@ -175,6 +238,11 @@ export function ClubsSection() {
                         {club.groupCount === 1 ? t("1 Gruppe") : t("{n} Gruppen", { n: club.groupCount })}
                       </Badge>
                     </span>
+                    {vereinsleben && paket && (
+                      <span className={`mt-1 block font-medium [overflow-wrap:anywhere] ${paketFarbe(paket.status)}`}>
+                        {t("Paket: {stand}", { stand: paketText(t, paket, sprache) })}
+                      </span>
+                    )}
                   </span>
                   <ChevronDown
                     className={`size-5 shrink-0 text-muted-foreground transition-transform ${isOpen ? "rotate-180" : ""}`}
@@ -183,6 +251,12 @@ export function ClubsSection() {
                 </button>
                 {isOpen && detail && (
                   <div className="flex flex-col gap-4 border-t px-4 py-3">
+                    {vereinsleben && paket && (
+                      <Button type="button" variant="ghost" className="self-start" onClick={() => setPaketOffen(paket)}>
+                        <Package className="size-4" />
+                        {t("Vereinspaket bearbeiten")}
+                      </Button>
+                    )}
                     {/* Rollen vergeben und entziehen wie die Verwaltung des Vereins - der Admin darf zusätzlich
                         Personen ohne Mitgliedschaft berufen (der erste Eintrag eines neuen Vereins). Die Karte
                         lädt sich neu, sobald sich unten etwas ändert (key). */}
@@ -264,7 +338,17 @@ export function ClubsSection() {
             );
           })}
         </ul>
+        </>
       )}
+
+      <VereinspaketSheet
+        paket={paketOffen}
+        onOpenChange={(offen) => !offen && setPaketOffen(null)}
+        onGespeichert={() => {
+          setPaketOffen(null);
+          ladePakete();
+        }}
+      />
 
       <Card>
         <CardHeader>

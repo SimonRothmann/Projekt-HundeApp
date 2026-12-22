@@ -1,4 +1,6 @@
+using Dogity.Api.Hosting;
 using Dogity.Application.Community;
+using Dogity.Application.Planning;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Dogity.Api.Controllers;
@@ -53,6 +55,17 @@ public class ClubExamsController(IClubExamService service) : ApiControllerBase
     [HttpPut("api/clubs/{clubId:guid}/exams/{examId:guid}/entries/{entryId:guid}/result")]
     public async Task<ActionResult> SetResult(Guid clubId, Guid examId, Guid entryId, SetClubExamResultRequest request, CancellationToken ct) =>
         FromResult(await service.SetResultAsync(CurrentUserId, clubId, examId, entryId, request, ct));
+
+    /// <summary>Punkte je Übung (PE1), hinter dem Vorschau-Schalter.</summary>
+    [HttpGet("api/clubs/{clubId:guid}/exams/{examId:guid}/uebungsergebnisse")]
+    [VorschauVereinsleben]
+    public async Task<ActionResult<ClubExamUebungsergebnisseDto>> GetUebungsergebnisse(Guid clubId, Guid examId, CancellationToken ct) =>
+        FromResult(await service.GetUebungsergebnisseAsync(CurrentUserId, clubId, examId, ct));
+
+    [HttpPut("api/clubs/{clubId:guid}/exams/{examId:guid}/entries/{entryId:guid}/uebungsergebnisse")]
+    [VorschauVereinsleben]
+    public async Task<ActionResult> SetUebungsergebnisse(Guid clubId, Guid examId, Guid entryId, SetUebungsergebnisseRequest request, CancellationToken ct) =>
+        FromResult(await service.SetUebungsergebnisseAsync(CurrentUserId, clubId, examId, entryId, request, ct));
 
     /// <summary>Wo der Hund zu einem anstehenden Prüfungstag gemeldet ist - für die Hundeseite der Familie.</summary>
     [HttpGet("api/dogs/{dogId:guid}/club-exams")]

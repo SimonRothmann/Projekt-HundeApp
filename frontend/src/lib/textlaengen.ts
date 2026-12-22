@@ -102,6 +102,16 @@ export const TEXTLAENGE = {
   merkzettelText: 500,
   /** Wartungshinweis.Text: eigener Text des Banners */
   wartungshinweisText: 300,
+  /** Club.PaketRechnungsname: Name auf der Rechnung des Vereinspakets */
+  paketRechnungsname: 200,
+  /** Club.PaketRechnungsanschrift: mehrzeilige Anschrift auf der Rechnung */
+  paketRechnungsanschrift: 500,
+  /** Club.PaketRechnungsEmail: Adresse für die Rechnung */
+  paketRechnungsEmail: 200,
+  /** Club.PaketNotiz: Notiz des Betreibers zum Vereinspaket */
+  paketNotiz: 1000,
+  /** Club.OeffentlichKontakt: Kontaktzeile der öffentlichen Vereinsseite */
+  oeffentlichKontakt: 300,
   /** Suchbegriff der Admin-Nutzerliste (Textlaengen.NutzerSuche, wird nicht gespeichert) */
   nutzerSuche: 100,
 } as const;

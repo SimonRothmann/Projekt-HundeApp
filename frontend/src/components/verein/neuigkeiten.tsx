@@ -36,7 +36,7 @@ export function WichtigKennzeichen() {
  * "Neuigkeiten" der Vereinsseite: die neuesten Mitteilungen, Text auf drei Zeilen gekürzt. Ohne Mitteilungen
  * erscheint der Abschnitt nur für Schreibberechtigte (mit kurzem Hinweis), sonst gar nicht.
  */
-export function Neuigkeiten({ clubId, vereinsname }: { clubId: string; vereinsname: string }) {
+export function Neuigkeiten({ clubId, vereinsname, onGeladen }: { clubId: string; vereinsname: string; onGeladen?: (clubId: string) => void }) {
   const t = useT();
   const ort = ortsformat(useSprache());
   const [geladen, setGeladen] = useState<{ clubId: string; liste: Mitteilung[]; ziele: MitteilungsZiele | null } | null>(null);
@@ -46,11 +46,15 @@ export function Neuigkeiten({ clubId, vereinsname }: { clubId: string; vereinsna
     Promise.all([
       api.get<Mitteilung[]>(`/api/clubs/${clubId}/announcements`).catch(() => [] as Mitteilung[]),
       api.get<MitteilungsZiele>(`/api/clubs/${clubId}/announcements/targets`).catch(() => null),
-    ]).then(([liste, ziele]) => aktuell && setGeladen({ clubId, liste: liste.slice(0, ANZAHL), ziele }));
+    ]).then(([liste, ziele]) => {
+      if (!aktuell) return;
+      setGeladen({ clubId, liste: liste.slice(0, ANZAHL), ziele });
+      onGeladen?.(clubId);
+    });
     return () => {
       aktuell = false;
     };
-  }, [clubId]);
+  }, [clubId, onGeladen]);
 
   // Beim Vereinswechsel nichts vom vorigen Verein zeigen, bis der neue Stand da ist.
   if (geladen?.clubId !== clubId) return null;

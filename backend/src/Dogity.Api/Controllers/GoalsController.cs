@@ -1,3 +1,4 @@
+using Dogity.Api.Hosting;
 using Dogity.Application.Planning;
 using Microsoft.AspNetCore.Mvc;
 
@@ -44,6 +45,17 @@ public class GoalsController(IGoalService goalService) : ApiControllerBase
         var result = await goalService.UpdateExamResultAsync(CurrentUserId, id, request, ct);
         return FromResult(result);
     }
+
+    /// <summary>Punkte je Übung (PE1), hinter dem Vorschau-Schalter.</summary>
+    [HttpGet("{id:guid}/uebungsergebnisse")]
+    [VorschauVereinsleben]
+    public async Task<ActionResult<UebungsergebnisseDto>> GetUebungsergebnisse(Guid id, CancellationToken ct) =>
+        FromResult(await goalService.GetUebungsergebnisseAsync(CurrentUserId, id, ct));
+
+    [HttpPut("{id:guid}/uebungsergebnisse")]
+    [VorschauVereinsleben]
+    public async Task<ActionResult<UebungsergebnisseDto>> SetUebungsergebnisse(Guid id, SetUebungsergebnisseRequest request, CancellationToken ct) =>
+        FromResult(await goalService.SetUebungsergebnisseAsync(CurrentUserId, id, request, ct));
 
     [HttpPut("{id:guid}/target-date")]
     public async Task<ActionResult<GoalDto>> UpdateTargetDate(Guid id, UpdateGoalTargetDateRequest request, CancellationToken ct)

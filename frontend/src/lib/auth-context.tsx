@@ -27,6 +27,8 @@ type AuthContextValue = {
   clubMember: boolean | null;
   unreadNotificationCount: number;
   refreshUnreadNotificationCount: () => void;
+  // Trainer-/Mitgliedsstatus neu holen, z. B. nach dem Beitritt zu einer Gruppe.
+  refreshTrainerStatus: () => void;
   login: (email: string, password: string) => Promise<void>;
   register: (
     email: string,
@@ -61,6 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Zahl beim Öffnen (oder bei fehlendem Netz) zu löschen.
   const [zaehlerBekannt, setZaehlerBekannt] = useState(false);
   const [refreshTick, setRefreshTick] = useState(0);
+  const [statusTick, setStatusTick] = useState(0);
 
   useEffect(() => {
     // Eine offline begonnene Abmeldung geht dem Server zuerst zu: Sonst widerriefe sie später eine
@@ -77,7 +80,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           if (status?.userId === gespeichert.userId) {
             setIsTrainer(status.isTrainer);
             setManagesMembers(status.managesMembers);
-            setClubMember(status.clubMember);
+            // Ein gemerktes "nein" kann überholt sein (inzwischen aufgenommen); die Vereinsseiten leiteten sonst weg,
+            // bevor der Server geantwortet hat. Bis dahin gilt "unbekannt".
+            if (status.clubMember) setClubMember(true);
           }
         } catch {}
       }
@@ -117,7 +122,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       cancelled = true;
       clearTimeout(wiederholung);
     };
-  }, [user]);
+  }, [user, statusTick]);
 
   useEffect(() => {
     if (!user) return;
@@ -176,6 +181,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   function refreshUnreadNotificationCount() {
     setRefreshTick((t) => t + 1);
+  }
+
+  function refreshTrainerStatus() {
+    setStatusTick((t) => t + 1);
   }
 
   function updateUser(patch: Partial<Pick<AuthUser, "firstName" | "lastName" | "email">>) {
@@ -272,6 +281,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         clubMember,
         unreadNotificationCount,
         refreshUnreadNotificationCount,
+        refreshTrainerStatus,
         login,
         register,
         loginAlsGast,

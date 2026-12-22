@@ -17,7 +17,7 @@ const ANZAHL = 3;
  * derselben Zeile wie im Kalender. Der Abschnitt fehlt, wenn nichts ansteht - der Link zum ganzen Kalender
  * steht immer, damit auch die Verwaltung ohne Termine einen ersten anlegen kann.
  */
-export function NaechsteTermine({ clubId }: { clubId: string }) {
+export function NaechsteTermine({ clubId, onGeladen }: { clubId: string; onGeladen?: (clubId: string) => void }) {
   const t = useT();
   const [geladen, setGeladen] = useState<{ clubId: string; eintraege: KalenderEintrag[] } | null>(null);
 
@@ -25,8 +25,9 @@ export function NaechsteTermine({ clubId }: { clubId: string }) {
     api
       .get<KalenderEintrag[]>(`/api/clubs/${clubId}/kalender`)
       .then((liste) => setGeladen({ clubId, eintraege: liste.filter((e) => !e.abgesagt).slice(0, ANZAHL) }))
-      .catch(() => setGeladen({ clubId, eintraege: [] }));
-  }, [clubId]);
+      .catch(() => setGeladen({ clubId, eintraege: [] }))
+      .then(() => onGeladen?.(clubId));
+  }, [clubId, onGeladen]);
 
   useEffect(() => {
     laden();

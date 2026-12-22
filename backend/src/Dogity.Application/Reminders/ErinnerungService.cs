@@ -62,6 +62,7 @@ public class ErinnerungService(
         gesendet += await Abschnitt("Termine", () => TermineAsync(jetzt, ct));
         gesendet += await Abschnitt("Vereinstermine", () => VereinsTermineAsync(jetzt, ct));
         gesendet += await Abschnitt("Arbeitseinsätze", () => ArbeitseinsaetzeAsync(jetzt, ct));
+        gesendet += await Abschnitt("Vereinspaket", () => VereinspaketAsync(jetzt, ct));
         gesendet += await Abschnitt("Fährten", () => FaehrtenAsync(jetzt, ct));
         gesendet += await Abschnitt("Rückmeldungen", () => RueckmeldungenAsync(jetzt, ct));
         gesendet += await Abschnitt("Gesundheit", () => GesundheitAsync(jetzt, ct));
@@ -268,6 +269,36 @@ public class ErinnerungService(
 
         var gesendet = await GesendeteAsync(ReminderType.SessionDayBefore, einsatzIds, [folgetag], ct);
         return await VersendeAsync(Erinnerungsregeln.ArbeitseinsatzErinnerungen(jetzt, adressaten, gesendet, await db.ZonenAsync(nutzerIds, ct)), ct);
+    }
+
+    // ---- Vereinspaket: Hinweis an die Admins (Vorschau Vereinsleben) ----
+
+    private static readonly ReminderType[] PaketTypen =
+        [ReminderType.VereinspaketFrist30, ReminderType.VereinspaketFrist7, ReminderType.VereinspaketAbgelaufen];
+
+    private async Task<int> VereinspaketAsync(DateTimeOffset jetzt, CancellationToken ct)
+    {
+        if (!vorschau.Vereinsleben || !Erinnerungsregeln.ImVersandfenster(jetzt)) return 0;
+
+        // Nur Vereine, deren Ende höchstens 3 Tage zurückliegt oder noch kommt; die Stufe entscheiden die Regeln.
+        var grenze = Vereinszeit.Tag(jetzt).AddDays(-3);
+        var vereine = await db.Clubs
+            .Where(c => c.GuestUntil == null && (c.PaketTestBis >= grenze || c.PaketBezahltBis >= grenze))
+            .Select(c => new PaketKandidat(c.Id, c.Name, c.PaketTestBis, c.PaketBezahltBis))
+            .AsNoTracking()
+            .ToListAsync(ct);
+        if (vereine.Count == 0) return 0;
+
+        var admins = await userLookup.ListUserIdsInRoleAsync("ADMIN", ct);
+        if (admins.Count == 0) return 0;
+
+        var ids = vereine.Select(v => v.ClubId).ToList();
+        var gesendet = (await db.SentReminders
+                .Where(r => PaketTypen.Contains(r.Type) && ids.Contains(r.ReferenceId))
+                .Select(r => new ErinnerungsSchluessel(r.Type, r.UserId, r.ReferenceId, r.DayKey))
+                .ToListAsync(ct))
+            .ToHashSet();
+        return await VersendeAsync(Erinnerungsregeln.VereinspaketErinnerungen(jetzt, vereine, admins, gesendet), ct);
     }
 
     // ---- b) Fährte noch nicht abgelaufen ----

@@ -60,12 +60,14 @@ public class KursEinladungService(
             return Result<AcceptKursEinladungResultDto>.NotFound(CodeUngueltig);
 
         var jetzt = DateTimeOffset.UtcNow;
-        var mitglied = await db.GroupMembers.FirstOrDefaultAsync(m => m.GroupId == gruppe.Id && m.UserId == userId, ct);
+        // Auch entfernte Zeilen ansehen (Soft-Delete + eindeutiger Index): Wer früher in der Gruppe war, bekäme sonst einen 500er.
+        var (mitglied, istAktuell) = await db.GroupMembers.FindIncludingRemovedAsync(m => m.GroupId == gruppe.Id && m.UserId == userId, ct);
         if (mitglied is null)
             db.GroupMembers.Add(new GroupMember { GroupId = gruppe.Id, UserId = userId, Status = GroupMemberStatus.Active, JoinedAt = jetzt });
-        else if (mitglied.Status != GroupMemberStatus.Active)
+        else if (!istAktuell || mitglied.Status != GroupMemberStatus.Active)
         {
-            // Offene Anfrage oder Einladung: Die Person sagt mit dem Link selbst zu, die Trainer:in hat ihn erzeugt.
+            // Frühere Mitgliedschaft, offene Anfrage oder Einladung: Die Person sagt mit dem Link selbst zu, die Trainer:in hat ihn erzeugt.
+            mitglied.DeletedAt = null;
             mitglied.Status = GroupMemberStatus.Active;
             mitglied.JoinedAt = jetzt;
             mitglied.InvitedEmail = null;

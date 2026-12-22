@@ -101,6 +101,39 @@ namespace Dogity.Infrastructure.Persistence.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("character varying(150)");
 
+                    b.Property<bool>("OeffentlichAktiv")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("OeffentlichKontakt")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<string>("OeffentlichSlug")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<DateOnly?>("PaketBezahltBis")
+                        .HasColumnType("date");
+
+                    b.Property<string>("PaketNotiz")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("PaketRechnungsEmail")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("PaketRechnungsanschrift")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("PaketRechnungsname")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateOnly?>("PaketTestBis")
+                        .HasColumnType("date");
+
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -112,6 +145,10 @@ namespace Dogity.Infrastructure.Persistence.Migrations
                     b.HasIndex("InviteCode")
                         .IsUnique()
                         .HasFilter("\"InviteCode\" IS NOT NULL AND \"InviteCode\" <> ''");
+
+                    b.HasIndex("OeffentlichSlug")
+                        .IsUnique()
+                        .HasFilter("\"OeffentlichSlug\" IS NOT NULL");
 
                     b.ToTable("clubs", (string)null);
                 });
@@ -190,6 +227,9 @@ namespace Dogity.Infrastructure.Persistence.Migrations
                     b.Property<string>("Notes")
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
+
+                    b.Property<bool>("Oeffentlich")
+                        .HasColumnType("boolean");
 
                     b.Property<DateTimeOffset>("StartsAt")
                         .HasColumnType("timestamp with time zone");
@@ -284,6 +324,9 @@ namespace Dogity.Infrastructure.Persistence.Migrations
                     b.Property<string>("Note")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
+
+                    b.Property<bool>("Oeffentlich")
+                        .HasColumnType("boolean");
 
                     b.Property<DateOnly?>("RegistrationDeadline")
                         .HasColumnType("date");
@@ -385,6 +428,41 @@ namespace Dogity.Infrastructure.Persistence.Migrations
                     b.HasIndex("ExamId", "RegulationId", "StartOrder");
 
                     b.ToTable("club_exam_entries", (string)null);
+                });
+
+            modelBuilder.Entity("Dogity.Domain.Community.ClubExamEntryExerciseScore", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ClubExamEntryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Points")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("RegulationExerciseId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RegulationExerciseId");
+
+                    b.HasIndex("ClubExamEntryId", "RegulationExerciseId")
+                        .IsUnique()
+                        .HasFilter("\"DeletedAt\" IS NULL");
+
+                    b.ToTable("club_exam_entry_exercise_scores", (string)null);
                 });
 
             modelBuilder.Entity("Dogity.Domain.Community.ClubExamRegulation", b =>
@@ -842,6 +920,9 @@ namespace Dogity.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("character varying(150)");
+
+                    b.Property<bool>("Oeffentlich")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("RegistrationCode")
                         .HasMaxLength(32)
@@ -2279,6 +2360,41 @@ namespace Dogity.Infrastructure.Persistence.Migrations
                     b.HasIndex("DogId", "Status");
 
                     b.ToTable("goals", (string)null);
+                });
+
+            modelBuilder.Entity("Dogity.Domain.Planning.GoalExerciseScore", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("GoalId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Points")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("RegulationExerciseId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RegulationExerciseId");
+
+                    b.HasIndex("GoalId", "RegulationExerciseId")
+                        .IsUnique()
+                        .HasFilter("\"DeletedAt\" IS NULL");
+
+                    b.ToTable("goal_exercise_scores", (string)null);
                 });
 
             modelBuilder.Entity("Dogity.Domain.Planning.TrainingPlan", b =>
@@ -3902,6 +4018,21 @@ namespace Dogity.Infrastructure.Persistence.Migrations
                     b.Navigation("Regulation");
                 });
 
+            modelBuilder.Entity("Dogity.Domain.Community.ClubExamEntryExerciseScore", b =>
+                {
+                    b.HasOne("Dogity.Domain.Community.ClubExamEntry", null)
+                        .WithMany()
+                        .HasForeignKey("ClubExamEntryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Dogity.Domain.Sports.RegulationExercise", null)
+                        .WithMany()
+                        .HasForeignKey("RegulationExerciseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Dogity.Domain.Community.ClubExamRegulation", b =>
                 {
                     b.HasOne("Dogity.Domain.Community.ClubExam", "Exam")
@@ -4312,6 +4443,21 @@ namespace Dogity.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Regulation");
+                });
+
+            modelBuilder.Entity("Dogity.Domain.Planning.GoalExerciseScore", b =>
+                {
+                    b.HasOne("Dogity.Domain.Planning.Goal", null)
+                        .WithMany()
+                        .HasForeignKey("GoalId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Dogity.Domain.Sports.RegulationExercise", null)
+                        .WithMany()
+                        .HasForeignKey("RegulationExerciseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Dogity.Domain.Planning.TrainingPlan", b =>

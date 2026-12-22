@@ -1,9 +1,22 @@
 using Dogity.Application.Common;
 using Dogity.Domain.Planning;
+using Dogity.Domain.Sports;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Dogity.Infrastructure.Persistence.Configurations;
+
+public class GoalExerciseScoreConfiguration : IEntityTypeConfiguration<GoalExerciseScore>
+{
+    public void Configure(EntityTypeBuilder<GoalExerciseScore> builder)
+    {
+        builder.ToTable("goal_exercise_scores");
+        builder.HasOne<Goal>().WithMany().HasForeignKey(s => s.GoalId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne<RegulationExercise>().WithMany().HasForeignKey(s => s.RegulationExerciseId).OnDelete(DeleteBehavior.Restrict);
+        // Teilindex: Eine gelöschte Zeile blockiert die Übung nicht.
+        builder.HasIndex(s => new { s.GoalId, s.RegulationExerciseId }).IsUnique().HasFilter("\"DeletedAt\" IS NULL");
+    }
+}
 
 public class GoalConfiguration : IEntityTypeConfiguration<Goal>
 {
