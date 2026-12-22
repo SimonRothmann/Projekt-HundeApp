@@ -216,6 +216,9 @@ function DatenschutzDe() {
             "zur Anmeldung zwei technisch notwendige Cookies mit deinen Anmelde-Schlüsseln – Skripte im Browser können sie nicht lesen, sie gehen nur an Dogity; das eine gilt etwa eine Stunde, das andere bis zum Abmelden, höchstens 60 Tage; ohne sie wärst du bei jedem Seitenwechsel abgemeldet. Dazu merkt sich die App im lokalen Speicher, bis wann die Sitzung gilt",
             "dein Name, deine E-Mail-Adresse und deine Rolle, damit die App sie beim Start nicht erst nachladen muss",
             "die zuletzt gewählte Kartenart, beim Fährtelegen die zuletzt gewählte Leitfaden-Stufe je Hund, die Schriftgröße, ob die farbsichere Darstellung an ist, welchen Neuerungs-Hinweis du schon gesehen hast, welchen Verein du zuletzt geöffnet hast und ob du die Checkliste „Verein einrichten“ ausgeblendet hast",
+            "ob du die helle oder dunkle Darstellung gewählt hast, welche Hinweise du weggeklickt hast (App installieren, Push, Wartung), bei welchem Hund du die Frage nach den üblichen Trainingstagen übersprungen hast, welchen Hund du zuletzt angesehen hast und ob du Marker über Uhr oder Kopfhörer setzt",
+            "welche Rückmeldungen deiner Trainer:in du schon gesehen hast (nur interne Kennungen, kein Text), ob du Trainer:in bist, Mitglieder verwaltest oder einem Verein angehörst, und welche Funktionen Dogity gerade anbietet – damit die App gleich mit den richtigen Reitern startet",
+            "zwei technische Merker für kurze Zeit: dass ein Abmelden ohne Verbindung beim Server noch nachzuholen ist, und im Speicher des Browser-Tabs der Zeitpunkt, zu dem sich die App nach einem Update zuletzt selbst neu geladen hat",
             "wenn du ohne Konto die Sprache wählst (Deutsch oder English): diese Wahl, damit sie beim nächsten Besuch erhalten bleibt – eine reine Komforteinstellung, die nicht an den Server gesendet wird",
             "wenn du Push-Benachrichtigungen eingeschaltet hast: die Adresse deines Geräts beim Push-Dienst, damit das Abmelden sie wieder lösen kann",
             "zuletzt geladene Hunde, Trainings, Ziele, Statistik und Hundebilder als Zwischenspeicher, damit die App schnell startet und auch ohne Verbindung etwas zeigt – beim Abmelden und beim Anmelden einer anderen Person wird er gelöscht; dafür merkt sich die App die interne Kennung der zuletzt angemeldeten Person",
@@ -229,8 +232,9 @@ function DatenschutzDe() {
           Das alles dient ausschließlich dem Betrieb der App, die du selbst aufgerufen hast, und ist damit nach § 25
           Abs. 2 TDDDG ohne Einwilligung zulässig. Nichts davon verlässt dein Gerät in Richtung Dritter, nichts davon
           dient der Messung deines Verhaltens. Deshalb gibt es hier auch nichts zuzustimmen oder abzulehnen – ein
-          Banner wäre eine Frage ohne Gegenstand. Abmelden entfernt Anmeldung, Zwischenspeicher und laufende
-          Aufzeichnungen; noch nicht abgeschickte Einträge, Kartenart, Leitfaden-Stufe, Schriftgröße, farbsichere Darstellung, Neuerungs-Hinweis, zuletzt geöffneter Verein, ausgeblendete Checkliste und Sprachwahl bleiben.
+          Banner wäre eine Frage ohne Gegenstand. Abmelden entfernt Anmeldung, Zwischenspeicher, laufende
+          Aufzeichnungen, gesehene Rückmeldungen und deine Rolle im Verein; noch nicht abgeschickte Einträge, Kartenart, Leitfaden-Stufe, Schriftgröße, farbsichere Darstellung, Neuerungs-Hinweis, zuletzt geöffneter Verein, ausgeblendete Checkliste, Sprachwahl,
+          helle oder dunkle Darstellung, weggeklickte Hinweise, übersprungene Frage, zuletzt angesehener Hund, Marker über Uhr oder Kopfhörer, die angebotenen Funktionen und die interne Kennung der zuletzt angemeldeten Person bleiben.
           Das Löschen der Browserdaten entfernt alles.
         </p>
         <p>

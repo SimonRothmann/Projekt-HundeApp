@@ -211,6 +211,9 @@ export function DatenschutzEn() {
             "two technically necessary cookies for signing in, holding your sign-in keys – scripts in the browser cannot read them, and they are sent only to Dogity; one is valid for about an hour, the other until you log out, at most 60 days; without them you would be logged out on every page change. In addition, the app keeps in local storage until when the session is valid",
             "your name, your email address and your role, so that the app does not first have to load them at startup",
             "the map type you last chose, the guide level you last chose per dog when laying a track, the font size, whether colour-safe display is on, which notice about news you have already seen, which club you last opened and whether you have hidden the checklist “Set up the club”",
+            "whether you chose the light or dark display, which notices you have dismissed (install the app, push, maintenance), for which dog you skipped the question about your usual training days, which dog you last looked at and whether you set markers via watch or headphones",
+            "which feedback from your trainer you have already seen (only internal IDs, no text), whether you are a trainer, manage members or belong to a club, and which functions Dogity currently offers – so that the app starts with the right tabs straight away",
+            "two technical notes for a short time: that a logout without a connection still has to be completed at the server, and, in the memory of the browser tab, the time at which the app last reloaded itself after an update",
             "if you have switched on push notifications: your device’s address at the push service, so that switching push off can remove it there again",
             "if you choose the language without an account (German or English): this choice, so that it is kept for your next visit – a pure convenience setting that is not sent to the server",
             "most recently loaded dogs, training sessions, goals, statistics and dog pictures as a cache, so that the app starts quickly and shows something even without a connection – it is deleted on logout and when another person logs in; for this, the app remembers the internal ID of the person who last logged in",
@@ -224,8 +227,9 @@ export function DatenschutzEn() {
           All of this serves exclusively to operate the app you called up yourself, and is therefore permitted without
           consent under Section 25(2) TDDDG. None of it leaves your device towards third parties, and none of it serves
           to measure your behaviour. That is why there is nothing to accept or decline here – a banner would ask about
-          something that does not happen. Logging out removes login, cache and ongoing recordings; entries not yet sent, map
-          type, guide level, font size, colour-safe display, news notice, last opened club, hidden checklist and language choice remain. Clearing the browser data removes everything.
+          something that does not happen. Logging out removes login, cache, ongoing recordings, seen feedback and your role in the club; entries not yet sent, map
+          type, guide level, font size, colour-safe display, news notice, last opened club, hidden checklist, language choice,
+          light or dark display, dismissed notices, skipped question, last viewed dog, markers via watch or headphones, the functions offered and the internal ID of the person who last logged in remain. Clearing the browser data removes everything.
         </p>
         <p>
           It is different with the upstream protection service Cloudflare (see section 6): To distinguish automated
