@@ -28,7 +28,7 @@ import { usePreferences } from "@/lib/preferences-context";
 import { MODULE } from "@/lib/types";
 import { hauptSpurArt, laeuftFaehrte, nichtAbgelaufeneFaehrten, spurArten, type SpurArten } from "@/lib/faehrte";
 import { merkeGelesenImErststart } from "@/lib/neuerungen-gelesen";
-import { pausenOhneKarte, zeigeSachkundeZeile, zielAufteilung } from "@/lib/startseite";
+import { ergebnisFragen, pausenOhneKarte, zeigeSachkundeZeile, zielAufteilung } from "@/lib/startseite";
 import { fuerStartseite } from "@/lib/trainer-offen";
 import { ErfassenKarte } from "@/components/dashboard/erfassen-karte";
 import { PushHinweisKarte } from "@/components/dashboard/push-hinweis-karte";
@@ -41,7 +41,7 @@ import { FeedbackKarte } from "@/components/dashboard/feedback-karte";
 import { TerminKarte } from "@/components/dashboard/termin-karte";
 import { GruppentrainingEintragenKarte } from "@/components/dashboard/gruppentraining-eintragen-karte";
 import { ZuErledigenZeile } from "@/components/dashboard/zu-erledigen-zeile";
-import { AbgelaufeneZiele, OhneZielZeilen, PausenZeilen, ZielKarten } from "@/components/dashboard/ziel-karten";
+import { AbgelaufeneZiele, ErgebnisFrageKarten, OhneZielZeilen, PausenZeilen, ZielKarten } from "@/components/dashboard/ziel-karten";
 import { HeuteGelegtSection, type FaehrteMitHund } from "@/components/dashboard/heute-gelegt-section";
 import { GesundheitsHinweise } from "@/components/dashboard/gesundheit-hinweise";
 import { MerkzettelHeuteKarte } from "@/components/dashboard/merkzettel-heute-karte";
@@ -440,6 +440,9 @@ export default function DashboardPage() {
   const einladungen =
     daten !== null ? <EinladungenKarte gruppen={daten.einladungen} vereine={daten.vereinsEinladungen} onChanged={neuLaden} /> : null;
 
+  // Prüfungstag vorbei, Ergebnis fehlt: kurz danach als Frage weit oben, später als schmale Zeile.
+  const ergebnis = ergebnisFragen(daten?.ziele.abgelaufen ?? []);
+
   const erfassen =
     daten !== null && daten.hunde.length > 0 ? (
       <ErfassenKarte
@@ -518,6 +521,8 @@ export default function DashboardPage() {
         <div className={cn("flex flex-col gap-4", ladeteZuerst && "motion-safe:animate-einblenden")}>
           {einladungen}
 
+          <ErgebnisFrageKarten eintraege={ergebnis.frisch} onChanged={neuLaden} />
+
           {/* Der Erststart behält seine Reihenfolge: Ziele, Karte, Termine, Erfassen. */}
           <ZielKarten eintraege={daten.ziele.karten} sachkundeAn={sachkundeAn} onEintragen={oeffneEintragen} onChanged={neuLaden} />
 
@@ -550,7 +555,7 @@ export default function DashboardPage() {
           {erststartKarte === "erstesTraining" && <PushHinweisKarte />}
 
           <FeedbackKarte eintraege={daten.feedback} onChanged={neuLaden} />
-          <AbgelaufeneZiele eintraege={daten.ziele.abgelaufen} onChanged={neuLaden} />
+          <AbgelaufeneZiele eintraege={ergebnis.alt} onChanged={neuLaden} />
           <ZuErledigenZeile zahlen={fuerStartseite(trainerZahlen, trainerZeileAn)} />
         </div>
       ) : (
@@ -562,6 +567,8 @@ export default function DashboardPage() {
           {/* Überfällige Impfungen und Entwurmungen sind dringend: gleich hinter der
               wartenden Fährte, nicht erst nach den Zielkarten. */}
           {gesundheitAn && <GesundheitsHinweise hunde={daten.hunde} />}
+
+          <ErgebnisFrageKarten eintraege={ergebnis.frisch} onChanged={neuLaden} />
 
           {/* Nur mit einem Termin in den nächsten 7 Tagen - viele Vereine regeln
               Termine anders, dann bleibt hier alles leer. */}
@@ -587,7 +594,7 @@ export default function DashboardPage() {
 
           <ZielKarten eintraege={daten.ziele.karten} sachkundeAn={sachkundeAn} onEintragen={oeffneEintragen} onChanged={neuLaden} />
           <PausenZeilen eintraege={pausenOhneKarte(daten.hunde, daten.ziele.karten)} />
-          <AbgelaufeneZiele eintraege={daten.ziele.abgelaufen} onChanged={neuLaden} />
+          <AbgelaufeneZiele eintraege={ergebnis.alt} onChanged={neuLaden} />
           <OhneZielZeilen hunde={daten.ziele.ohneZiel.filter((hund) => hund.id !== weiter?.hund.id)} />
 
           <ZuErledigenZeile zahlen={fuerStartseite(trainerZahlen, trainerZeileAn)} />

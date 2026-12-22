@@ -126,9 +126,10 @@ export function ZielAbschliessen({
   onFolgeziel?: (stufe: NextStage) => void;
   /**
    * Eigener Auslöser statt des Knopfs "Ergebnis eintragen" - die Startseite öffnet
-   * den Dialog direkt aus der Zeile "Ergebnis fehlt", ohne Seitenwechsel.
+   * den Dialog direkt aus der Zeile "Ergebnis fehlt", ohne Seitenwechsel. Ihre
+   * Karte "Wie lief die Prüfung?" gibt die Antwort gleich mit (sonst "bestanden").
    */
-  ausloeser?: (oeffnen: () => void) => ReactNode;
+  ausloeser?: (oeffnen: (bestanden: boolean) => void) => ReactNode;
 }) {
   const t = useT();
   const sprache = useSprache();
@@ -142,8 +143,8 @@ export function ZielAbschliessen({
 
   const pruefung = pruefungsName(goal, sprache);
 
-  function oeffnen() {
-    setBestanden(true);
+  function oeffnen(vorgabe: boolean) {
+    setBestanden(vorgabe);
     setEingabe({ datum: vorgabePruefungstag(goal.targetDate), punkte: "", notiz: "" });
     setNeuerTermin("");
     setErgebnis(null);
@@ -203,7 +204,7 @@ export function ZielAbschliessen({
       {ausloeser ? (
         ausloeser(oeffnen)
       ) : (
-        <Button size="sm" variant="outline" className="coarse:min-h-11" onClick={oeffnen}>
+        <Button size="sm" variant="outline" className="coarse:min-h-11" onClick={() => oeffnen(true)}>
           {t("Ergebnis eintragen")}
         </Button>
       )}
@@ -281,6 +282,9 @@ export function ZielAbschliessen({
                       onChange={(e) => setNeuerTermin(e.target.value)}
                       className="min-w-0"
                     />
+                    <p className="text-xs text-muted-foreground">
+                      {t("Auch richtig, wenn die Prüfung ausgefallen ist: Das Ziel bleibt, und der Plan läuft bis zum neuen Termin weiter.")}
+                    </p>
                   </div>
                 )}
 

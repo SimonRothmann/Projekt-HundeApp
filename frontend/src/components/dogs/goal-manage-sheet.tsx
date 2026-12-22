@@ -213,7 +213,7 @@ export function GoalManageSheet({
                 onChanged={nachAenderung}
                 onFolgeziel={onFolgeziel}
                 ausloeser={(oeffnenErgebnis) => (
-                  <button type="button" className={ZEILE} onClick={oeffnenErgebnis}>
+                  <button type="button" className={ZEILE} onClick={() => oeffnenErgebnis(true)}>
                     <CheckCircle2 className="size-4 shrink-0" aria-hidden />
                     {t("Ergebnis eintragen")}
                   </button>

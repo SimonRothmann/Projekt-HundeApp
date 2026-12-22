@@ -72,6 +72,10 @@ export const NEUESTE_VERSION: Versionshinweis = {
     },
     {
       art: "neu",
+      text: uebersetzbar("Prüfungstag vorbei? Dogity fragt auf der Startseite „Wie lief die Prüfung?“, und du trägst das Ergebnis mit zwei Tipps ein."),
+    },
+    {
+      art: "neu",
       text: uebersetzbar("„Lange nicht geübt“ beim Eintragen: Dogity schlägt Übungen vor, die ihr öfter gemacht habt, aber seit Wochen nicht mehr."),
     },
     {

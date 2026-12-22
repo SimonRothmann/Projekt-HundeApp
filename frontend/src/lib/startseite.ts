@@ -156,6 +156,22 @@ export function zielAufteilung(
   return { karten, abgelaufen, ohneZiel };
 }
 
+/** So lange nach dem Prüfungstag fragt die Startseite groß nach dem Ergebnis. */
+const ERGEBNIS_FRAGE_TAGE = 14;
+
+/**
+ * Die abgelaufenen Ziele aufgeteilt: `frisch` bekommt die Frage "Wie lief die
+ * Prüfung?" weit oben, `alt` nur noch die schmale Zeile "Ergebnis fehlt". Wer
+ * zwei Wochen lang nicht antwortet, soll nicht jeden Tag gefragt werden.
+ */
+export function ergebnisFragen(
+  abgelaufen: readonly AbgelaufenesZiel[],
+  jetzt: number = Date.now(),
+): { frisch: AbgelaufenesZiel[]; alt: AbgelaufenesZiel[] } {
+  const istFrisch = ({ goal }: AbgelaufenesZiel) => tageBisPruefung(goal.targetDate, jetzt) >= -ERGEBNIS_FRAGE_TAGE;
+  return { frisch: abgelaufen.filter(istFrisch), alt: abgelaufen.filter((z) => !istFrisch(z)) };
+}
+
 /**
  * Hunde in einer Trainingspause, die keine Zielkarte haben - dort stünde die
  * Pause sonst nirgends auf der Startseite. Hunde mit Karte zeigen sie dort.
