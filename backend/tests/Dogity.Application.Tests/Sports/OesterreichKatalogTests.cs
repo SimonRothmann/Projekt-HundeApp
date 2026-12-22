@@ -35,7 +35,7 @@ public class OesterreichKatalogTests
     {
         var db = InMemoryDbContext.Create();
         var dienste = Dienste(db);
-        await SportCatalogSeeder.SeedAsync(dienste);
+        await Vorlage.Katalog.KopierenNachAsync(db);
         await CountrySeeder.SeedAsync(dienste);
         return db;
     }

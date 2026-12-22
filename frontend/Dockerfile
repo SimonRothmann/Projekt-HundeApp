@@ -53,9 +53,13 @@ ENV NODE_ENV=production
 # Build-Kennung für den Service Worker (NEXT_PUBLIC_BUILD_COMMIT) steckt schon
 # im Browser-Bundle und braucht zur Laufzeit nichts. Bewusst NICHT kopiert:
 # .next/cache (Build-Zwischenspeicher).
-COPY --from=build /app/.next/standalone ./
-COPY --from=build /app/.next/static ./.next/static
+#
+# Der Server läuft als "node" (Benutzer aus dem Basis-Image) statt als root. Ihm
+# gehört .next, weil Next dort zur Laufzeit neu erzeugte Seiten ablegt (ISR).
+COPY --from=build --chown=node:node /app/.next/standalone ./
+COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build /app/public ./public
+USER node
 
 # TLS übernimmt Caddy als Reverse Proxy (siehe Caddyfile) - der Container
 # selbst spricht nur unverschlüsseltes HTTP innerhalb des Docker-Netzwerks,

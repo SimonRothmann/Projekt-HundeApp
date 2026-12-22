@@ -82,7 +82,7 @@ public class GastzugangTests
 
         using var scope = provider.CreateScope();
         await RoleSeeder.SeedAsync(scope.ServiceProvider);
-        await SportCatalogSeeder.SeedAsync(scope.ServiceProvider);
+        await Vorlage.Katalog.KopierenNachAsync(scope.ServiceProvider.GetRequiredService<ApplicationDbContext>());
         await CountrySeeder.SeedAsync(scope.ServiceProvider);
         return (provider, uhr);
     }

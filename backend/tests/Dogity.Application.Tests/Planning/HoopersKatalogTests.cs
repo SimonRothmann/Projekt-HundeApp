@@ -29,7 +29,7 @@ public class HoopersKatalogTests
     {
         var db = InMemoryDbContext.Create();
         var services = new ServiceCollection().AddSingleton(db).BuildServiceProvider();
-        await SportCatalogSeeder.SeedAsync(services);
+        await Vorlage.Katalog.KopierenNachAsync(db);
         return db;
     }
 

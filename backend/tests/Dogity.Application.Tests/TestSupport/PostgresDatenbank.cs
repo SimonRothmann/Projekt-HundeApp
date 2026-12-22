@@ -62,6 +62,9 @@ public sealed class PostgresDatenbank : IAsyncLifetime
         await befehl.ExecuteNonQueryAsync();
     }
 
+    /// <summary>Verbindung auf die Testdatenbank (für die Tests, die die ganze Anwendung starten).</summary>
+    public string Verbindungszeichenfolge => _verbindung!;
+
     /// <summary>Ein neuer Kontext auf die Testdatenbank (je Test einer, wie im Backend je Anfrage).</summary>
     public ApplicationDbContext NeuerKontext() =>
         new(new DbContextOptionsBuilder<ApplicationDbContext>().UseNpgsql(_verbindung!).Options);

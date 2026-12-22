@@ -29,9 +29,9 @@ namespace Dogity.Application.Tests.Seed;
 /// sonst wüchse die Demo-Datenbank mit jedem Neustart oder fremde Daten
 /// bekämen Demo-Inhalte.
 /// </summary>
-public class DemoSzenarienSeederTests
+public abstract class DemoSzenarienTestBasis
 {
-    private static ServiceProvider BaueDienste(Action<IServiceCollection>? anpassen = null)
+    protected static ServiceProvider BaueDienste(Action<IServiceCollection>? anpassen = null)
     {
         var datenbank = Guid.NewGuid().ToString();
         var services = new ServiceCollection();
@@ -67,23 +67,31 @@ public class DemoSzenarienSeederTests
         return services.BuildServiceProvider();
     }
 
-    private static async Task MitDemoKontenAsync(IServiceProvider provider)
+    /// <summary>Katalog, Länder und Demo-Konten - der Stand, auf dem jeder Test die Szenarien ausführt.</summary>
+    protected static readonly Vorlage DemoKonten = new(async () =>
     {
-        using var scope = provider.CreateScope();
+        var scope = BaueDienste().CreateScope();
         await RoleSeeder.SeedAsync(scope.ServiceProvider);
         await SportCatalogSeeder.SeedAsync(scope.ServiceProvider);
         // Das Land (Tom: AT) wird nur angenommen, wenn es in der Länderliste steht.
         await CountrySeeder.SeedAsync(scope.ServiceProvider);
         await DemoDataSeeder.SeedAsync(scope.ServiceProvider);
+        return scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    });
+
+    protected static async Task MitDemoKontenAsync(IServiceProvider provider)
+    {
+        using var scope = provider.CreateScope();
+        await DemoKonten.KopierenNachAsync(scope.ServiceProvider.GetRequiredService<ApplicationDbContext>());
     }
 
-    private static async Task<IReadOnlyList<string>> SzenarienAsync(IServiceProvider provider)
+    protected static async Task<IReadOnlyList<string>> SzenarienAsync(IServiceProvider provider)
     {
         using var scope = provider.CreateScope();
         return await DemoSzenarienSeeder.SeedAsync(scope.ServiceProvider);
     }
 
-    private static async Task<int[]> ZaehleAsync(IServiceProvider provider)
+    protected static async Task<int[]> ZaehleAsync(IServiceProvider provider)
     {
         using var scope = provider.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
@@ -115,6 +123,42 @@ public class DemoSzenarienSeederTests
         ];
     }
 
+    protected static async Task<Guid> IdAsync(IServiceProvider scopeProvider, string email) =>
+        (await scopeProvider.GetRequiredService<UserManager<ApplicationUser>>().FindByEmailAsync(email))!.Id;
+
+    protected static DateTimeOffset GesternUm(int stunde)
+    {
+        var gestern = Vereinszeit.Heute().AddDays(-1);
+        return new DateTimeOffset(TimeZoneInfo.ConvertTimeToUtc(gestern.ToDateTime(new TimeOnly(stunde, 0), DateTimeKind.Unspecified), Vereinszeit.Zone), TimeSpan.Zero);
+    }
+
+    protected static async Task MitSachkundeAsync(IServiceProvider provider)
+    {
+        using var scope = provider.CreateScope();
+        await SachkundeSeeder.SeedAsync(scope.ServiceProvider);
+    }
+
+    /// <summary>Hält Warnungen des Seeders fest - ein still übergangenes Szenario darf keine auslösen.</summary>
+    protected sealed class WarnungsSammler : ILoggerProvider
+    {
+        public List<string> Zeilen { get; } = [];
+        public ILogger CreateLogger(string categoryName) => new Sammler(Zeilen);
+        public void Dispose() { }
+
+        private sealed class Sammler(List<string> zeilen) : ILogger
+        {
+            public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+            public bool IsEnabled(LogLevel logLevel) => true;
+            public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+            {
+                if (logLevel >= LogLevel.Warning) zeilen.Add(formatter(state, exception));
+            }
+        }
+    }
+}
+
+public class DemoSzenarienSeederTests : DemoSzenarienTestBasis
+{
     [Fact]
     public async Task OhneDemoKonten_PassiertNichts()
     {
@@ -261,7 +305,10 @@ public class DemoSzenarienSeederTests
         Assert.True(anmeldungen.Select(r => r.Attendances.Count).Distinct().Count() >= 3);
         Assert.Contains(await db.Notifications.Where(n => n.UserId == trainerId).ToListAsync(), n => n.Message.StartsWith("Neue Anmeldung"));
     }
+}
 
+public class DemoSzenarienVereinsrollenTests : DemoSzenarienTestBasis
+{
     // ---------------------------------------------------------------- Vereinsrollen: Tina Training (V3)
 
     [Fact]
@@ -377,15 +424,6 @@ public class DemoSzenarienSeederTests
     }
 
     // ---------------------------------------------------------------- Szenarien seit 2026-10-16
-
-    private static async Task<Guid> IdAsync(IServiceProvider scopeProvider, string email) =>
-        (await scopeProvider.GetRequiredService<UserManager<ApplicationUser>>().FindByEmailAsync(email))!.Id;
-
-    private static DateTimeOffset GesternUm(int stunde)
-    {
-        var gestern = Vereinszeit.Heute().AddDays(-1);
-        return new DateTimeOffset(TimeZoneInfo.ConvertTimeToUtc(gestern.ToDateTime(new TimeOnly(stunde, 0), DateTimeKind.Unspecified), Vereinszeit.Zone), TimeSpan.Zero);
-    }
 
     [Fact]
     public async Task NeueSzenarien_LegenDieErwartetenDatenAn()
@@ -638,14 +676,11 @@ public class DemoSzenarienSeederTests
         Assert.DoesNotContain(await pruefDb.Dogs.IgnoreQueryFilters().ToListAsync(), d => d.Name == "Flitzer");
         Assert.Equal(hundId, (await pruefDb.Goals.SingleAsync(g => g.Notes == DemoSzenarienSeeder.NotizHoopersZiel)).DogId);
     }
+}
 
+public class DemoSzenarienSachkundeUndPausenTests : DemoSzenarienTestBasis
+{
     // --- Sachkunde-Übungsprüfung ---------------------------------------------------
-
-    private static async Task MitSachkundeAsync(IServiceProvider provider)
-    {
-        using var scope = provider.CreateScope();
-        await SachkundeSeeder.SeedAsync(scope.ServiceProvider);
-    }
 
     [Fact]
     public async Task Sachkunde_MaxHatZweiUebungspruefungen_EineDurchEineBestanden()
@@ -1093,7 +1128,10 @@ public class DemoSzenarienSeederTests
         Assert.DoesNotContain(await pruefDb.ClubRegistrations.ToListAsync(), r => r.Name == DemoSzenarienSeeder.VereinsAntragName);
         Assert.Empty(warnungen.Zeilen);
     }
+}
 
+public class DemoSzenarienPruefungsreifeTests : DemoSzenarienTestBasis
+{
     // --- Prüfungsreife ----------------------------------------------------------------
 
     private sealed record ReifeAnsicht(Guid BelloId, Guid BelloZiel, Guid EmmaZiel, Guid SandroZiel, Guid MaxId, Guid SandroId, Guid TrainerId);
@@ -1422,7 +1460,10 @@ public class DemoSzenarienSeederTests
         Assert.Equal(2, ziele.Count);
         Assert.Equal("Mein eigenes Ziel", Assert.Single(ziele, g => g.Status == GoalStatus.Active).Notes);
     }
+}
 
+public class DemoSzenarienGesundheitUndPruefungTests : DemoSzenarienTestBasis
+{
     // --- Gesundheit ---------------------------------------------------------------------
 
     private static async Task<(Dog Bello, Dog Emma)> HundeFuerGesundheitAsync(ApplicationDbContext db) =>
@@ -1760,21 +1801,4 @@ public class DemoSzenarienSeederTests
         Assert.DoesNotContain(lauf.Stops, s => s.Kind == WalkStopKind.Unexplained);
     }
 
-    /// <summary>Hält Warnungen des Seeders fest - ein still übergangenes Szenario darf keine auslösen.</summary>
-    private sealed class WarnungsSammler : ILoggerProvider
-    {
-        public List<string> Zeilen { get; } = [];
-        public ILogger CreateLogger(string categoryName) => new Sammler(Zeilen);
-        public void Dispose() { }
-
-        private sealed class Sammler(List<string> zeilen) : ILogger
-        {
-            public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
-            public bool IsEnabled(LogLevel logLevel) => true;
-            public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
-            {
-                if (logLevel >= LogLevel.Warning) zeilen.Add(formatter(state, exception));
-            }
-        }
-    }
 }

@@ -22,7 +22,7 @@ public class JagdKatalogTests
     {
         var db = InMemoryDbContext.Create();
         var dienste = new ServiceCollection().AddSingleton(db).BuildServiceProvider();
-        await SportCatalogSeeder.SeedAsync(dienste);
+        await Vorlage.Katalog.KopierenNachAsync(db);
         return (db, dienste);
     }
 

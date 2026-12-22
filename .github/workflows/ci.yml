@@ -125,3 +125,75 @@ jobs:
         env:
           NEXT_PUBLIC_API_URL: https://api.example.invalid
         run: npx next build
+
+  bedienhilfen:
+    # Startet die ganze App mit den Demo-Daten und prüft jede wichtige Ansicht
+    # bei 375 px, hell und dunkel, mit axe (frontend/scripts/bedienhilfen.mjs):
+    # fehlende Namen, zu wenig Kontrast, falsche Überschriften, seitliches
+    # Scrollen. Nebenbei der einzige Lauf, in dem Frontend und Backend wirklich
+    # miteinander reden.
+    name: Bedienhilfen
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+      - name: Node-Version aus dem Dockerfile lesen
+        id: node
+        run: |
+          echo "version=$(grep -oE 'FROM node:[0-9]+' frontend/Dockerfile | head -1 | cut -d: -f2)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ steps.node.outputs.version }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Backend bauen und mit Demo-Daten starten
+        working-directory: backend/src/Dogity.Api
+        # Wie die Testumgebung (docker-compose.yml, backend-test). Das Geheimnis
+        # für die Anmelde-Tokens gilt nur für diesen Lauf.
+        env:
+          ASPNETCORE_ENVIRONMENT: Staging
+          ASPNETCORE_URLS: http://localhost:5080
+          ConnectionStrings__Default: Host=localhost;Port=5432;Database=dogity;Username=postgres;Password=ci
+          Cors__AllowedOrigins__0: http://localhost:3000
+          Frontend__BaseUrl: http://localhost:3000
+          Demo__Aktiv: "true"
+          Vorschau__Vereinsleben: "true"
+        run: |
+          dotnet build -c Release
+          export Jwt__Secret="$(openssl rand -hex 32)"
+          nohup dotnet bin/Release/net10.0/Dogity.Api.dll > "$RUNNER_TEMP/backend.log" 2>&1 &
+          timeout 180 bash -c 'until curl -sf http://localhost:5080/health; do sleep 2; done'
+      - name: Frontend bauen und starten
+        working-directory: frontend
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:5080
+          NEXT_PUBLIC_ENV_LABEL: TEST # Demo-Login-Knöpfe
+        # Gestartet wird der Standalone-Server wie im Container (Dockerfile).
+        run: |
+          npm ci
+          npx next build
+          cp -r .next/static .next/standalone/.next/static
+          cp -r public .next/standalone/public
+          PORT=3000 HOSTNAME=localhost nohup node .next/standalone/server.js > "$RUNNER_TEMP/frontend.log" 2>&1 &
+          timeout 60 bash -c 'until curl -sf -o /dev/null http://localhost:3000/login; do sleep 1; done'
+      - name: Ansichten prüfen
+        working-directory: frontend
+        run: npm run bedienhilfen
+      - name: Protokolle bei Fehlern
+        if: failure()
+        run: tail -n 60 "$RUNNER_TEMP/backend.log" "$RUNNER_TEMP/frontend.log"
