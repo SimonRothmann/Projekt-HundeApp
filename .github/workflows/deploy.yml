@@ -11,8 +11,8 @@
 #
 # Test kommt aus master, Prod aus dem Branch prod - beim Klick den passenden
 # Branch wählen (gh workflow run deploy.yml --ref prod -f ziel=prod). prod
-# wird getrennt gepflegt: master enthält Pakete, die noch nicht nach Prod
-# sollen (Vereinsleben); was nach Prod soll, kommt per Cherry-Pick dorthin.
+# wird getrennt gepflegt: per Merge von master oder, wenn nur ein Teil nach
+# Prod soll, per Cherry-Pick (docs/BETRIEB.md).
 name: Deploy
 
 on:

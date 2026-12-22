@@ -91,7 +91,7 @@ function DatenschutzDe() {
             "geübte Übungen mit deiner Bewertung, Erfolg und Notizen",
             "Rückmeldungen deiner Trainer:innen zu einzelnen Übungen",
             "deine Antwort auf eine Trainer-Rückmeldung: Danke, Verstanden oder eine kurze Rückfrage",
-            "Prüfungsergebnisse (Datum, Punkte, Notiz), wenn du ein Ziel abschließt",
+            "Prüfungsergebnisse (Datum, Punkte, auf Wunsch auch je Übung, Notiz), wenn du ein Ziel abschließt",
           ]}
         />
         <p className="font-medium text-foreground">Fährten und Trails (Standortdaten)</p>
@@ -114,12 +114,13 @@ function DatenschutzDe() {
             "Rollen im Verein (Training, Ausbildungswart:in, Mitgliederverwaltung, Vorstand, Verwaltung), Gruppenzugehörigkeit und die Zuordnung zwischen Trainer:in und Hund",
             "geplante Gruppentrainings, an denen du teilnimmst oder die du leitest",
             "deine Zu- oder Absage zu einem Gruppentermin samt Zeitpunkt der Antwort",
+            "Vereinsleben: deine Antworten zu Vereinsterminen und Arbeitseinsätzen, Mitteilungen, die Anwesenheit im Gruppentraining und die Mitgliederliste des Vereins – ausführlich in Abschnitt 11",
           ]}
         />
         <p className="font-medium text-foreground">Prüfungen des Vereins</p>
         <Liste
           punkte={[
-            "Meldungen zu Prüfungstagen deines Vereins: Name, dein Hund (Name, Rasse, Alter), Ordnung, Startreihenfolge und – nach der Prüfung – das Ergebnis mit Punkten und kurzer Bemerkung; ausführlich in Abschnitt 10",
+            "Meldungen zu Prüfungstagen deines Vereins: Name, dein Hund (Name, Rasse, Alter), Ordnung, Startreihenfolge und – nach der Prüfung – das Ergebnis mit Punkten, auf Wunsch auch je Übung, und kurzer Bemerkung; ausführlich in Abschnitt 10",
           ]}
         />
         <p className="font-medium text-foreground">Arbeitseinsätze des Vereins</p>
@@ -149,7 +150,7 @@ function DatenschutzDe() {
           punkte={[
             "dein Lernfortschritt im Sachkunde-Fragentrainer und die Ergebnisse deiner Übungsprüfungen",
             "Benachrichtigungen innerhalb der App",
-            "deine Einstellungen: Sprache, Land, Zeitzone (übernimmt Dogity von deinem Gerät, damit Tage, Fristen und Erinnerungen zu deiner Ortszeit passen), Schriftgröße, farbsichere Darstellung, Schrittlänge, ausgeblendete Bereiche, gewählte Sportarten, ob wichtige Benachrichtigungen auch per E-Mail kommen und welche Erinnerungen du bekommst (bei Trainer:innen mit gewählten Wochentagen und Uhrzeit)",
+            "deine Einstellungen: Sprache, Land, Zeitzone (übernimmt Dogity von deinem Gerät, damit Tage, Fristen und Erinnerungen zu deiner Ortszeit passen), Schriftgröße, farbsichere Darstellung, Schrittlänge, ausgeblendete Bereiche, welche Reiter die untere Leiste zeigt, gewählte Sportarten, ob wichtige Benachrichtigungen auch per E-Mail kommen und welche Erinnerungen du bekommst (bei Trainer:innen mit gewählten Wochentagen und Uhrzeit)",
             "welche Erinnerungen dir schon geschickt wurden (Art, Termin bzw. Fährte oder Tag, Zeitpunkt) – nur als Merkzettel, damit eine Erinnerung nicht zweimal kommt; ausführlich in Abschnitt 7",
             "Geräte, auf denen du Push-Benachrichtigungen eingeschaltet hast: die Adresse des Geräts beim Push-Dienst seines Herstellers, die Schlüssel des Geräts zur Verschlüsselung, eine Kurzbezeichnung wie „iPhone (Safari)“ sowie Zeitpunkt der Anmeldung und der letzten Zustellung – ausführlich in Abschnitt 7",
           ]}
@@ -194,8 +195,9 @@ function DatenschutzDe() {
             "Laufspur der Versteckperson beim Mantrailing: Art. 6 Abs. 1 lit. f DSGVO – mit der Versteckperson besteht kein Vertrag. Das berechtigte Interesse ist, dass die Person, die aufzeichnet, ihr Training dokumentieren kann; der Eingriff ist gering, weil die Versteckperson den Weg freiwillig geht und vorher davon weiß. Sie kann der Speicherung widersprechen; die Spur wird dann gelöscht.",
             "Anmeldung zu einer Gruppe über ein Anmeldeformular (ohne Konto): Art. 6 Abs. 1 lit. b DSGVO – siehe Abschnitt 9.",
             "Prüfungen des Vereins: Art. 6 Abs. 1 lit. b DSGVO für Meldung und Ergebnis, lit. f für die Prüfungsreife – siehe Abschnitt 10.",
-            "Arbeitseinsätze des Vereins: Art. 6 Abs. 1 lit. f DSGVO – berechtigtes Interesse des Vereins ist, die Mithilfe seiner Mitglieder festzuhalten und anzuerkennen; eine Pflicht dazu gibt es nicht. Du kannst nach Art. 21 DSGVO widersprechen (Abschnitt 12), dann trägt die Verwaltung dich aus. Dasselbe gilt auch für Helfer:innen ohne Konto.",
-            "E-Mails (Willkommen, Passwort zurücksetzen, Einladungen und Entscheidungen über Beitrittsanfragen): Art. 6 Abs. 1 lit. b DSGVO – sie gehören zu Konto und Vereinsfunktionen. Ob du die Mails zu Einladungen und Entscheidungen bekommst, wählst du schon bei der Registrierung (vorausgewählt); abbestellen kannst du sie jederzeit über den Link in der Mail, ohne Anmeldung, oder unter Profil → Funktionen.",
+            "Vereinsleben (Termine, Mitteilungen, Anwesenheit, Mitgliederliste, öffentliche Seite): siehe Abschnitt 11.",
+            "Arbeitseinsätze des Vereins: Art. 6 Abs. 1 lit. f DSGVO – berechtigtes Interesse des Vereins ist, die Mithilfe seiner Mitglieder festzuhalten und anzuerkennen; eine Pflicht dazu gibt es nicht. Du kannst nach Art. 21 DSGVO widersprechen (Abschnitt 13), dann trägt die Verwaltung dich aus. Dasselbe gilt auch für Helfer:innen ohne Konto.",
+            "E-Mails (Willkommen, Passwort zurücksetzen, Einladungen, Beitrittsanfragen und wichtige Mitteilungen deines Vereins): Art. 6 Abs. 1 lit. b DSGVO – sie gehören zu Konto und Vereinsfunktionen. Ob du die Mails zu Einladungen, Anfragen und Mitteilungen bekommst, wählst du schon bei der Registrierung (vorausgewählt); abbestellen kannst du sie jederzeit über den Link in der Mail, ohne Anmeldung, oder unter Profil → Funktionen.",
             "Push-Benachrichtigungen: Art. 6 Abs. 1 lit. a DSGVO und § 25 Abs. 1 TDDDG – sie beginnen erst, wenn du sie auf einem Gerät selbst einschaltest und der Browser oder das Betriebssystem dich um Erlaubnis gefragt hat. Du kannst sie jederzeit in der App ausschalten oder die Erlaubnis im Gerät zurücknehmen.",
             "Erinnerungen (Termin am Vortag, Fährte noch nicht abgelaufen, Gesundheit des Hundes, Merkzettel fürs Training, offene Rückmeldungen, einmaliger Anstoß zum ersten Training): Art. 6 Abs. 1 lit. b DSGVO – sie gehören zu den Funktionen, die du nutzt; die ersten fünf kannst du einzeln unter Profil → Funktionen abschalten. Kommen sie als Push, gilt zusätzlich die Einwilligung zu Push von oben.",
             "Schutz vor Missbrauch, Fehlersuche und Sicherheit des Betriebs: Art. 6 Abs. 1 lit. f DSGVO. Mein berechtigtes Interesse ist, dass der Dienst erreichbar bleibt und Konten nicht übernommen werden.",
@@ -213,7 +215,7 @@ function DatenschutzDe() {
           punkte={[
             "zur Anmeldung zwei technisch notwendige Cookies mit deinen Anmelde-Schlüsseln – Skripte im Browser können sie nicht lesen, sie gehen nur an Dogity; das eine gilt etwa eine Stunde, das andere bis zum Abmelden, höchstens 60 Tage; ohne sie wärst du bei jedem Seitenwechsel abgemeldet. Dazu merkt sich die App im lokalen Speicher, bis wann die Sitzung gilt",
             "dein Name, deine E-Mail-Adresse und deine Rolle, damit die App sie beim Start nicht erst nachladen muss",
-            "die zuletzt gewählte Kartenart, beim Fährtelegen die zuletzt gewählte Leitfaden-Stufe je Hund, die Schriftgröße, ob die farbsichere Darstellung an ist, und welchen Neuerungs-Hinweis du schon gesehen hast",
+            "die zuletzt gewählte Kartenart, beim Fährtelegen die zuletzt gewählte Leitfaden-Stufe je Hund, die Schriftgröße, ob die farbsichere Darstellung an ist, welchen Neuerungs-Hinweis du schon gesehen hast, welchen Verein du zuletzt geöffnet hast und ob du die Checkliste „Verein einrichten“ ausgeblendet hast",
             "wenn du ohne Konto die Sprache wählst (Deutsch oder English): diese Wahl, damit sie beim nächsten Besuch erhalten bleibt – eine reine Komforteinstellung, die nicht an den Server gesendet wird",
             "wenn du Push-Benachrichtigungen eingeschaltet hast: die Adresse deines Geräts beim Push-Dienst, damit das Abmelden sie wieder lösen kann",
             "zuletzt geladene Hunde, Trainings, Ziele, Statistik und Hundebilder als Zwischenspeicher, damit die App schnell startet und auch ohne Verbindung etwas zeigt – beim Abmelden und beim Anmelden einer anderen Person wird er gelöscht; dafür merkt sich die App die interne Kennung der zuletzt angemeldeten Person",
@@ -228,7 +230,7 @@ function DatenschutzDe() {
           Abs. 2 TDDDG ohne Einwilligung zulässig. Nichts davon verlässt dein Gerät in Richtung Dritter, nichts davon
           dient der Messung deines Verhaltens. Deshalb gibt es hier auch nichts zuzustimmen oder abzulehnen – ein
           Banner wäre eine Frage ohne Gegenstand. Abmelden entfernt Anmeldung, Zwischenspeicher und laufende
-          Aufzeichnungen; noch nicht abgeschickte Einträge, Kartenart, Leitfaden-Stufe, Schriftgröße, farbsichere Darstellung, Neuerungs-Hinweis und Sprachwahl bleiben.
+          Aufzeichnungen; noch nicht abgeschickte Einträge, Kartenart, Leitfaden-Stufe, Schriftgröße, farbsichere Darstellung, Neuerungs-Hinweis, zuletzt geöffneter Verein, ausgeblendete Checkliste und Sprachwahl bleiben.
           Das Löschen der Browserdaten entfernt alles.
         </p>
         <p>
@@ -320,8 +322,9 @@ function DatenschutzDe() {
         <p>
           Sobald der E-Mail-Versand eingerichtet ist, verschickt Dogity E-Mails nur in diesen Fällen: eine Willkommensmail nach der Registrierung, der Link zum
           Zurücksetzen deines Passworts auf Anfrage, und – wenn du es nicht abgeschaltet hast – Einladungen (in einen
-          Verein, in eine Gruppe, als Trainer:in einer Gruppe, zum Mitbesitz eines Hundes) und Entscheidungen über
-          Beitrittsanfragen. Alles andere erscheint nur in der App oder als Push. Bei der Registrierung wählst du, ob
+          Verein, in eine Gruppe, als Trainer:in einer Gruppe, zum Mitbesitz eines Hundes), Beitrittsanfragen an
+          die Verantwortlichen, die Entscheidung darüber und Mitteilungen deines Vereins oder deiner Gruppe, die als
+          wichtig markiert sind (nur Titel und Link, nicht der Text). Alles andere erscheint nur in der App oder als Push. Bei der Registrierung wählst du, ob
           du diese Mails bekommst (das Häkchen ist vorausgewählt). Die Sprache, die du dabei eingestellt hast (Deutsch oder
           English), merkt sich Dogity: Mails und Push-Mitteilungen kommen in dieser Sprache, bis du sie im Profil änderst. Die Willkommensmail und jede dieser Mails enthalten
           einen Link zum Abmelden, der ohne Anmeldung wirkt; er enthält nur eine signierte Kennung deines Kontos,
@@ -343,7 +346,8 @@ function DatenschutzDe() {
         <p>
           Dogity schickt sechs Arten von Erinnerungen von sich aus, als Meldung in der Glocke und – wo du Push
           eingeschaltet hast – als Push: am Vortag an einen Gruppentermin (wenn du Mitglied der Gruppe bist und nicht
-          abgesagt hast), an eine gelegte Fährte, die noch nicht abgelaufen wurde (etwa drei Stunden nach dem Legen,
+          abgesagt hast), an einen Vereinstermin (wenn du nicht abgesagt hast) und an einen Arbeitseinsatz, zu dem du
+          zugesagt hast, an eine gelegte Fährte, die noch nicht abgelaufen wurde (etwa drei Stunden nach dem Legen,
           solange der Ablauf noch möglich ist und dein Hund nicht in einer Trainingspause ist), an die Gesundheit
           deines Hundes (14 Tage vor Ablauf einer eingetragenen Frist wie einer Impfung und am Tag selbst, an einen
           Tierarzttermin am Vortag ab 18 Uhr – an dich und die Mitbesitzer:innen), an das, was du auf dem Merkzettel fürs
@@ -391,7 +395,7 @@ function DatenschutzDe() {
             "Gesundheitseinträge deines Hundes (Impfungen, Entwurmung, Parasitenschutz, Tierarzttermine, Gewicht) sehen nur du und die Mitbesitzer:innen. Trainer:innen, die den Hund betreuen, sehen nichts davon – auch nicht, dass es solche Einträge gibt. Alle anderen sehen ebenfalls nichts. Das stellt der Server sicher, nicht nur die Anzeige.",
             "Den Merkzettel fürs nächste Training deines Hundes sehen und ändern nur du und die Mitbesitzer:innen. Trainer:innen, die den Hund betreuen, und alle anderen sehen nichts davon. Das stellt der Server sicher, nicht nur die Anzeige.",
             "Deine Antwort auf das Feedback einer Trainer:in (Danke, Verstanden, Rückfrage) sehen die Trainer:in, die es gegeben hat, und die Besitzer:innen des Hundes; sie löst bei der Trainer:in eine Benachrichtigung aus. Schreibt die Trainer:in neues Feedback, wird deine Antwort zurückgesetzt.",
-            "Im Verein sehen die Rollen unterschiedlich viel, nie jedoch dein Trainingstagebuch: Trainer:innen sehen ihre Gruppen und deren Mitglieder. Ausbildungswart:in und Verwaltung sehen alle Gruppen des Vereins und die Meldelisten der Prüfungstage (Abschnitt 10). Die Mitgliederverwaltung und die Verwaltung sehen die Mitgliederliste mit Name und E-Mail-Adresse, die Beitrittsanfragen – darunter, ob sie über den Einladungslink des Vereins kamen – und die Einladungen. Der Vorstand und die Verwaltung sehen Name, Gruppenzugehörigkeit, Rollen und Mitglied-seit-Datum der Mitglieder sowie zusammengefasste Zahlen des Vereins (Mitglieder, Gruppen, Termine, Zusagen und Prüfungen als Summen) – keine Trainingstagebücher und keine E-Mail-Adressen.",
+            "Im Verein sehen die Rollen unterschiedlich viel, nie jedoch dein Trainingstagebuch: Trainer:innen sehen ihre Gruppen und deren Mitglieder. Ausbildungswart:in und Verwaltung sehen alle Gruppen des Vereins und die Meldelisten der Prüfungstage (Abschnitt 10). Die Mitgliederverwaltung und die Verwaltung sehen die Mitgliederliste mit Name und E-Mail-Adresse, die Beitrittsanfragen – darunter, ob sie über den Einladungslink des Vereins kamen – und die Einladungen; die Angaben, die der Verein dort selbst ergänzt, liest auch der Vorstand (Abschnitt 11). Der Vorstand und die Verwaltung sehen Name, Gruppenzugehörigkeit, Rollen und Mitglied-seit-Datum der Mitglieder sowie zusammengefasste Zahlen des Vereins (Mitglieder, Gruppen, Termine, Zusagen und Prüfungen als Summen) – keine Trainingstagebücher und keine E-Mail-Adressen.",
             "Arbeitseinsätze: Die Verwaltung des Vereins trägt ein, wer geholfen hat. Verwaltung und Vorstand sehen die Auswertung mit Namen, du siehst deine eigenen Einsätze, sonst niemand; die Vereinsübersicht zeigt nur Summen. Dieselben sehen die Einsätze der Helfer:innen ohne Konto; diese haben keine eigene Ansicht und wenden sich für Auskunft und Löschung an den Verein oder an die Kontaktadresse der Betreiber.",
             "Der Betreiber sieht in der Verwaltung zusammengezählte Kennzahlen, etwa wie viele der Konten der letzten 30 Tage einen Hund angelegt haben. Das sind Zahlen, keine Personen; dafür wird nichts im Browser gemessen.",
             "Wer dich in einen Verein, in eine Gruppe, als Trainer:in einer Gruppe oder als Mitbesitzer:in eines Hundes einlädt, sieht bis zu deiner Zusage nur die E-Mail-Adresse, die dabei eingegeben wurde – nicht deinen Namen. Lehnst du ab, bleibt es dabei.",
@@ -408,7 +412,7 @@ function DatenschutzDe() {
         <p>
           Gruppen eines Vereins – etwa eine Welpengruppe – können ein Anmeldeformular mit Link und QR-Code anbieten.
           Wer sich darüber anmeldet, braucht <span className="text-foreground">kein Dogity-Konto</span> und wird auch
-          keines. Für diese Anmeldungen gilt:
+          keines – es sei denn, du nimmst später einen persönlichen Link der Trainer:in an (Abschnitt 11). Für diese Anmeldungen gilt:
         </p>
         <p className="font-medium text-foreground">Welche Daten gespeichert werden</p>
         <Liste
@@ -459,7 +463,7 @@ function DatenschutzDe() {
           >
             {BETREIBER.email}
           </a>
-          . Die übrigen Rechte aus Abschnitt 12 gelten für dich genauso.
+          . Die übrigen Rechte aus Abschnitt 13 gelten für dich genauso.
         </p>
       </Abschnitt>
 
@@ -475,7 +479,7 @@ function DatenschutzDe() {
             "der Prüfungstag: Datum, Uhrzeit, Ort, Name der Richter:in, Meldeschluss und eine Bemerkung",
             "bei einem Mitglied-Team: der Name des Mitglieds, sein Hund (Name, Rasse, Alter), die Prüfungsordnung und die Startreihenfolge",
             "bei einem Gast-Team: Name von Hundeführer:in und Hund und – wenn die Prüfungsleitung sie einträgt – Verein und Rasse. Diese Angaben stammen von der Prüfungsleitung, nicht von den Gästen selbst, und stehen nur in dieser Prüfung",
-            "das Ergebnis je Team: bestanden, nicht bestanden oder nicht angetreten, die Punkte, wenn die Ordnung welche hat, eine kurze Bemerkung, wer es eingetragen hat und wann",
+            "das Ergebnis je Team: bestanden, nicht bestanden oder nicht angetreten, die Punkte, wenn die Ordnung welche hat, auf Wunsch auch je Übung, eine kurze Bemerkung, wer es eingetragen hat und wann",
             "die Prüfungsreife: Hat ein gemeldeter Hund ein laufendes Ziel zur selben Prüfungsordnung, sieht die Prüfungsleitung die Ampel, die Zählung (sicher, wackelig, offen) und die Liste der Übungen, die noch offen oder wackelig sind. Das Trainingstagebuch, Notizen, Bewertungen, Trainingspausen und der Stand im Sachkunde-Fragentrainer sind dabei nie zu sehen",
           ]}
         />
@@ -484,8 +488,8 @@ function DatenschutzDe() {
         <p className="font-medium text-foreground">Wer sie sieht</p>
         <p>
           Die Meldeliste samt Prüfungsreife und Ergebnissen sehen Ausbildungswart:in und Verwaltung des Vereins – sonst
-          niemand. Training und Vorstand sehen nur, dass es den nächsten Prüfungstag gibt: Datum, Ort und Ordnungen,
-          keine Teams. Für die Auswahl beim Eintragen sieht die Prüfungsleitung die Namen der Vereinsmitglieder und
+          niemand. Alle anderen im Verein sehen nur, dass es einen Prüfungstag gibt: Datum, Uhrzeit, Ort, Ordnungen und
+          Meldeschluss, keine Teams. Für die Auswahl beim Eintragen sieht die Prüfungsleitung die Namen der Vereinsmitglieder und
           deren Hunde (Name, Rasse, Alter) – nur im eigenen Verein und nur von Mitgliedern, deren Mitgliedschaft
           freigegeben ist oder die eine Rolle im Verein haben. Die Vereinsübersicht für Vorstand und Verwaltung enthält je Monat nur Summen (Prüfungen,
           Teams, bestanden), keine Namen.
@@ -516,7 +520,66 @@ function DatenschutzDe() {
         />
       </Abschnitt>
 
-      <Abschnitt titel="11. Wie lange gespeichert wird">
+      <Abschnitt titel="11. Vereinsleben">
+        <p>Mitglieder eines Vereins haben in Dogity gemeinsame Termine, Mitteilungen und eine Mitgliederliste. Dafür gilt:</p>
+        <p className="font-medium text-foreground">Vereinstermine und Arbeitseinsätze</p>
+        <Liste
+          punkte={[
+            "Sagst du zu einem Termin deines Vereins zu oder ab, speichert Dogity die Antwort mit dem Zeitpunkt. Die Verwaltung sieht nur Zahlen, keine Namen.",
+            "Bei Arbeitseinsätzen sehen Verwaltung und Vorstand, wer zugesagt hat, damit sie planen können. Absagen sehen sie nur als Zahl; alle anderen im Verein sehen nur Zahlen. Gezählt werden nur die Stunden, die die Verwaltung abhakt.",
+            "Hat dein Verein ein Soll an Arbeitsstunden festgelegt, sehen du, die Verwaltung und der Vorstand deinen Stand.",
+            "Deine Antworten werden gelöscht, wenn du dein Konto löschst. Verlässt du den Verein, verschwinden deine Antworten zu künftigen Terminen und zu allen Arbeitseinsätzen.",
+          ]}
+        />
+        <p className="font-medium text-foreground">Mitteilungen</p>
+        <Liste
+          punkte={[
+            "Mitteilungen an Verein oder Gruppe speichert Dogity mit Titel, Text, Zeitpunkt und Verfasser:in. Lesen können sie die Mitglieder des Vereins oder der Gruppe und die Trainer:innen der Gruppe.",
+            "Sie werden nach 365 Tagen gelöscht. Löscht die Verfasser:in ihr Konto, bleibt die Mitteilung bis dahin ohne Namen stehen.",
+          ]}
+        />
+        <p className="font-medium text-foreground">Anwesenheit im Gruppentraining</p>
+        <Liste
+          punkte={[
+            "Die Trainer:innen deiner Gruppe, Ausbildungswart:in und Verwaltung können abhaken, ob du dabei warst, und sehen das. Du bekommst daraus den Vorschlag, das Training in dein Tagebuch zu übernehmen. Ob du das tust, sehen sie nicht.",
+            "Mit deinem Konto wird auch die Anwesenheit gelöscht.",
+          ]}
+        />
+        <p className="font-medium text-foreground">Vom Kurs zum Konto</p>
+        <Liste
+          punkte={[
+            "Hast du dich ohne Konto zu einem Kurs angemeldet (Abschnitt 9), kann dir die Trainer:in einen persönlichen Link geben, der einmal und 14 Tage lang gilt. Nimmst du ihn an, wirst du Mitglied der Kursgruppe, und die Trainer:innen erfahren deinen Namen.",
+            "Telefonnummer, Notizen sowie Zahlungs- und Anwesenheitsstand aus der Anmeldung bleiben beim Verein. Löschst du dein Konto, wird nur die Verknüpfung mit der Anmeldung aufgehoben.",
+          ]}
+        />
+        <p className="font-medium text-foreground">Mitgliederliste des Vereins</p>
+        <Liste
+          punkte={[
+            "Mitgliederverwaltung und Verwaltung können zu jeder Person Mitgliedsnummer, Ein- und Austritt, Familie, eine Notiz und je Jahr „Beitrag bezahlt“ eintragen (kein Betrag, kein Zahlungsweg), bei Personen ohne Konto zusätzlich den Namen. Der Vorstand kann das lesen.",
+            "Für diese Liste ist dein Verein verantwortlich; Dogity speichert sie in seinem Auftrag (Art. 28 DSGVO).",
+            "Die Angaben werden gelöscht, wenn du den Verein verlässt oder dein Konto löschst, bei Personen ohne Konto mit dem Ende des zweiten Kalenderjahres nach dem Austritt.",
+            "Mit Konto findest du deine Angaben in deinem Datenexport, sonst gibt der Verein Auskunft.",
+          ]}
+        />
+        <p className="font-medium text-foreground">Öffentliche Vereinsseite</p>
+        <Liste
+          punkte={[
+            "Ein Verein kann Trainingszeiten, Kurse, Termine, Prüfungstage und eine Kontaktzeile öffentlich zeigen, auch eingebettet in seine Webseite. Was erscheint, entscheidet die Verwaltung.",
+            "Namen von Mitgliedern und Trainer:innen zeigt Dogity dort nicht; ein Name erscheint nur, wenn der Verein ihn selbst in einen der Texte schreibt.",
+            "Wer die Seite oder die Einbettung öffnet, verbindet sich mit Dogity. Dabei fallen nur die Verbindungsdaten aus Abschnitt 6 an.",
+          ]}
+        />
+        <p className="font-medium text-foreground">Rechtsgrundlage</p>
+        <Liste
+          punkte={[
+            "Antworten zu Terminen und Einsätzen, Mitteilungen, Anwesenheit und persönlicher Link: Art. 6 Abs. 1 lit. b DSGVO – ohne diese Angaben gibt es die Funktion nicht.",
+            "Abgehakte Arbeitsstunden und der Stand zum Soll: Art. 6 Abs. 1 lit. f DSGVO, wie in Abschnitt 4 beschrieben.",
+            "Mitgliederliste: Auf welcher Grundlage der Verein sie führt, bestimmt er selbst; in der Regel ist es die Mitgliedschaft.",
+          ]}
+        />
+      </Abschnitt>
+
+      <Abschnitt titel="12. Wie lange gespeichert wird">
         <Liste
           punkte={[
             "Kontodaten und alles, was daran hängt: bis du das Konto löschst.",
@@ -526,6 +589,9 @@ function DatenschutzDe() {
             "Anmeldungen zu einer Gruppe ohne Konto (Abschnitt 9): bis die Trainer:innen sie löschen, spätestens zwölf Monate nach der letzten Anwesenheit, Änderung oder Anmeldung.",
             "Prüfungstage des Vereins mit Meldelisten (Abschnitt 10): bis die Prüfungsleitung sie löscht; Gastdaten mit der Prüfung bzw. dem Team. Die Ergebnisse bleiben ohne Personenbezug für die Zahlen des Vereins.",
             "Arbeitseinsätze des Vereins: bis die Verwaltung dich austrägt oder den Einsatz löscht, spätestens bis zum Ende des zweiten Kalenderjahres nach dem Einsatz (ältere werden automatisch endgültig gelöscht). Verlässt du den Verein oder löschst du dein Konto, bleiben nur die Stunden, ohne Bezug zu dir. Helfer:innen ohne Konto: bis die Verwaltung sie löscht, spätestens wenn ihr letzter Einsatz gelöscht ist.",
+            "Antworten zu Vereinsterminen und Anwesenheit im Gruppentraining: bis du dein Konto löschst. Antworten zu Arbeitseinsätzen: bis du sie zurückziehst, den Verein verlässt oder dein Konto löschst, spätestens mit dem Einsatz (Abschnitt 11).",
+            "Mitteilungen an Verein oder Gruppe: 365 Tage.",
+            "Mitgliederliste des Vereins: bis du den Verein verlässt oder dein Konto löschst; Personen ohne Konto bis zum Ende des zweiten Kalenderjahres nach dem Austritt, früher, wenn der Verein sie löscht.",
             "Anmelde-Token auf dem Server: der kurzlebige nach einer Stunde, der Erneuerungs-Token spätestens nach 60 Tagen.",
             "Geräte für Push-Benachrichtigungen: bis du Push dort ausschaltest, dich abmeldest oder dein Konto löschst; ein Gerät, das der Push-Dienst nicht mehr kennt, wird beim nächsten Versand entfernt.",
             "Merkzettel „Erinnerung versendet“: 60 Tage, spätestens bis du dein Konto löschst.",
@@ -536,7 +602,7 @@ function DatenschutzDe() {
         />
         <p>
           Löschst du dein Konto, werden dein Zugang, deine Hunde samt Trainingspausen, Gesundheitseinträgen und Merkzettel fürs Training, Trainings, Fährten, Ziele, Einstellungen, dein
-          Lernfortschritt samt Ergebnissen der Übungsprüfungen, deine Zusagen zu Gruppenterminen, die Geräte für Push-Benachrichtigungen, die Merkzettel zu versendeten Erinnerungen und deine Vereins- und Gruppenzugehörigkeiten entfernt; in den Meldelisten der Prüfungen deines Vereins bleibt nur das Ergebnis ohne dich und deinen Hund. Hunde, die du dir mit jemandem
+          Lernfortschritt samt Ergebnissen der Übungsprüfungen, deine Zusagen zu Gruppenterminen, Vereinsterminen und Arbeitseinsätzen, deine Anwesenheiten, deine Angaben in der Mitgliederliste deines Vereins, die Geräte für Push-Benachrichtigungen, die Merkzettel zu versendeten Erinnerungen und deine Vereins- und Gruppenzugehörigkeiten entfernt; in den Meldelisten der Prüfungen deines Vereins bleibt nur das Ergebnis ohne dich und deinen Hund. Hunde, die du dir mit jemandem
           teilst, bleiben bei der anderen Person – nur deine Verknüpfung damit verschwindet. Wo du als Trainer:in
           Inhalte für einen Verein angelegt hast, bleiben diese Inhalte dem Verein erhalten, die Angabe deiner
           Urheberschaft wird aber entfernt. Anmeldungen zu Gruppen, die du als Trainer:in verwaltet hast, gehören dem
@@ -545,7 +611,7 @@ function DatenschutzDe() {
         </p>
       </Abschnitt>
 
-      <Abschnitt titel="12. Deine Rechte">
+      <Abschnitt titel="13. Deine Rechte">
         <p>Nach der DSGVO stehen dir zu:</p>
         <Liste
           punkte={[
@@ -585,7 +651,7 @@ function DatenschutzDe() {
         </p>
       </Abschnitt>
 
-      <Abschnitt titel="13. Sicherheit">
+      <Abschnitt titel="14. Sicherheit">
         <p>
           Die Verbindung ist durchgehend mit TLS verschlüsselt, auch zwischen Cloudflare und dem Server. Passwörter
           werden nur als Hash gespeichert. Anmeldungen laufen über kurzlebige Token, die sich serverseitig widerrufen
@@ -597,7 +663,7 @@ function DatenschutzDe() {
         </p>
       </Abschnitt>
 
-      <Abschnitt titel="14. Automatisierte Entscheidungen">
+      <Abschnitt titel="15. Automatisierte Entscheidungen">
         <p>
           Eine automatisierte Entscheidung mit rechtlicher Wirkung findet nicht statt. Dogity erstellt allerdings aus
           deinen eigenen Bewertungen einen Trainingsvorschlag: Übungen, die du schwächer bewertest, plant es häufiger
@@ -605,14 +671,14 @@ function DatenschutzDe() {
         </p>
       </Abschnitt>
 
-      <Abschnitt titel="15. Kinder und Jugendliche">
+      <Abschnitt titel="16. Kinder und Jugendliche">
         <p>
           Dogity richtet sich an Erwachsene. Wer jünger als 16 Jahre ist, sollte ein Konto nur mit Zustimmung der
           Eltern anlegen. Erfahre ich, dass ein Konto ohne diese Zustimmung besteht, lösche ich es.
         </p>
       </Abschnitt>
 
-      <Abschnitt titel="16. Änderungen">
+      <Abschnitt titel="17. Änderungen">
         <p>
           Kommt eine Funktion dazu, die Daten anders verarbeitet, ändert sich dieser Text mit. Über nennenswerte
           Änderungen informiert die Seite{" "}

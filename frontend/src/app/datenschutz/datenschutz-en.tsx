@@ -87,7 +87,7 @@ export function DatenschutzEn() {
             "Exercises practised with your rating, success and notes",
             "Feedback from your trainers on individual exercises",
             "Your reply to a trainer’s feedback: “Thanks”, “Understood” or a short question",
-            "Exam results (date, points, note) when you complete a goal",
+            "Exam results (date, points, if you wish also per exercise, note) when you complete a goal",
           ]}
         />
         <p className="font-medium text-foreground">Tracks and mantrailing trails (location data)</p>
@@ -110,12 +110,13 @@ export function DatenschutzEn() {
             "Roles in the club (training, training officer, membership management, board, administration), group membership and the assignment between trainer and dog",
             "planned group sessions that you take part in or lead",
             "your acceptance or decline of a group session including the time of your reply",
+            "Club life: your replies to club events and work sessions, announcements, attendance at group training and the member list of the club – described in detail in section 11",
           ]}
         />
         <p className="font-medium text-foreground">Club exams</p>
         <Liste
           punkte={[
-            "Entries for exam days of your club: name, your dog (name, breed, age), regulation, starting order and – after the exam – the result with points and a short remark; described in detail in section 10",
+            "Entries for exam days of your club: name, your dog (name, breed, age), regulation, starting order and – after the exam – the result with points, if wanted also per exercise, and a short remark; described in detail in section 10",
           ]}
         />
         <p className="font-medium text-foreground">Work sessions of the club</p>
@@ -144,7 +145,7 @@ export function DatenschutzEn() {
           punkte={[
             "your learning progress in the theory-test question trainer (Sachkunde) and the results of your practice exams",
             "Notifications within the app",
-            "your settings: language, country, time zone (Dogity takes it from your device so that days, deadlines and reminders match your local time), font size, colour-safe display, step length, hidden areas, chosen sports, whether important notifications are also sent by email and which reminders you receive (for trainers, with the weekdays and time they chose)",
+            "your settings: language, country, time zone (Dogity takes it from your device so that days, deadlines and reminders match your local time), font size, colour-safe display, step length, hidden areas, which tabs the bottom bar shows, chosen sports, whether important notifications are also sent by email and which reminders you receive (for trainers, with the weekdays and time they chose)",
             "which reminders have already been sent to you (kind, session or track or day, time) – only as a note so that a reminder does not arrive twice; described in detail in section 7",
             "Devices on which you have switched on push notifications: the device’s address at its manufacturer’s push service, the device’s keys for encryption, a short label such as “iPhone (Safari)” as well as the time of registration and of the last delivery – described in detail in section 7",
           ]}
@@ -189,8 +190,9 @@ export function DatenschutzEn() {
             "Path of the person being searched for in mantrailing: Art. 6(1)(f) GDPR – there is no contract with that person. The legitimate interest is that the person who records can document their training; the intrusion is small because the person walks the path voluntarily and knows about it beforehand. They can object to the storage; the track is then deleted.",
             "Sign-up to a group through a sign-up form (without an account): Art. 6(1)(b) GDPR – see section 9.",
             "Club exams: Art. 6(1)(b) GDPR for the entry and the result, point (f) for the exam readiness – see section 10.",
-            "Work sessions of the club: Art. 6(1)(f) GDPR – the club’s legitimate interest is to record and recognise the help of its members; there is no obligation to take part. You can object under Art. 21 GDPR (section 12), then the administration removes you. The same applies to helpers without an account.",
-            "Emails (welcome, password reset, invitations and decisions on join requests): Art. 6(1)(b) GDPR – they belong to the account and club functions. Whether you receive the emails about invitations and decisions, you choose at registration (preselected); you can unsubscribe at any time via the link in the email, without signing in, or under Profile → Features.",
+            "Club life (events, announcements, attendance, member list, public page): see section 11.",
+            "Work sessions of the club: Art. 6(1)(f) GDPR – the club’s legitimate interest is to record and recognise the help of its members; there is no obligation to take part. You can object under Art. 21 GDPR (section 13), then the administration removes you. The same applies to helpers without an account.",
+            "Emails (welcome, password reset, invitations, join requests and important announcements of your club): Art. 6(1)(b) GDPR – they belong to the account and club functions. Whether you receive the emails about invitations, requests and announcements, you choose at registration (preselected); you can unsubscribe at any time via the link in the email, without signing in, or under Profile → Features.",
             "Push notifications: Art. 6(1)(a) GDPR and Section 25(1) TDDDG (the German Telecommunications Digital Services Data Protection Act) – they only begin once you have switched them on yourself on a device and the browser or operating system has asked you for permission. You can switch them off in the app at any time or withdraw the permission in the device.",
             "Reminders (session the day before, track not yet walked, health of the dog, note pad for training, open feedback, one-time nudge towards the first training session): Art. 6(1)(b) GDPR – they belong to the functions you use; you can switch off the first five individually under Profile → Features. If they arrive as push, your consent to push from above applies in addition.",
             "Protection against abuse, troubleshooting and operational security: Art. 6(1)(f) GDPR. My legitimate interest is that the service stays available and accounts are not taken over.",
@@ -208,7 +210,7 @@ export function DatenschutzEn() {
           punkte={[
             "two technically necessary cookies for signing in, holding your sign-in keys – scripts in the browser cannot read them, and they are sent only to Dogity; one is valid for about an hour, the other until you log out, at most 60 days; without them you would be logged out on every page change. In addition, the app keeps in local storage until when the session is valid",
             "your name, your email address and your role, so that the app does not first have to load them at startup",
-            "the map type you last chose, the guide level you last chose per dog when laying a track, the font size, whether colour-safe display is on, and which notice about news you have already seen",
+            "the map type you last chose, the guide level you last chose per dog when laying a track, the font size, whether colour-safe display is on, which notice about news you have already seen, which club you last opened and whether you have hidden the checklist “Set up the club”",
             "if you have switched on push notifications: your device’s address at the push service, so that switching push off can remove it there again",
             "if you choose the language without an account (German or English): this choice, so that it is kept for your next visit – a pure convenience setting that is not sent to the server",
             "most recently loaded dogs, training sessions, goals, statistics and dog pictures as a cache, so that the app starts quickly and shows something even without a connection – it is deleted on logout and when another person logs in; for this, the app remembers the internal ID of the person who last logged in",
@@ -223,7 +225,7 @@ export function DatenschutzEn() {
           consent under Section 25(2) TDDDG. None of it leaves your device towards third parties, and none of it serves
           to measure your behaviour. That is why there is nothing to accept or decline here – a banner would ask about
           something that does not happen. Logging out removes login, cache and ongoing recordings; entries not yet sent, map
-          type, guide level, font size, colour-safe display, news notice and language choice remain. Clearing the browser data removes everything.
+          type, guide level, font size, colour-safe display, news notice, last opened club, hidden checklist and language choice remain. Clearing the browser data removes everything.
         </p>
         <p>
           It is different with the upstream protection service Cloudflare (see section 6): To distinguish automated
@@ -310,8 +312,9 @@ export function DatenschutzEn() {
         <p>
           Once email sending is set up, Dogity sends emails only in these cases: a welcome email after registration, the
           link to reset your password on request, and – if you have not switched it off – invitations (to a club, to a
-          group, as a trainer of a group, to co-ownership of a dog) and decisions on join requests. Everything else
-          appears only in the app or as push. At registration you choose whether you receive these emails (the tick is
+          group, as a trainer of a group, to co-ownership of a dog), join requests to those in charge, the
+          decision on them, and announcements of your club or group that are marked as important (only title and link, not
+          the text). Everything else appears only in the app or as push. At registration you choose whether you receive these emails (the tick is
           preselected). Dogity remembers the language you set there (German or English): emails and push messages come
           in that language until you change it in your profile. The welcome email and each of these emails contain a
           link to unsubscribe that works without logging in; it contains only a signed identifier of your account, no
@@ -332,7 +335,7 @@ export function DatenschutzEn() {
         <p>
           Dogity sends six kinds of reminders on its own, as a message in the bell and – where you have switched on
           push – as a push message: the day before, for a group session (if you are a member of the group and have not
-          declined), for a laid track that has not been walked yet (about three hours after laying, as long as walking
+          declined), for a club event (if you have not declined) and for a work session you have accepted, for a laid track that has not been walked yet (about three hours after laying, as long as walking
           it is still possible and your dog is not on a training break), for your dog’s health (14 days before a
           deadline you entered, such as a vaccination, and on the day itself, and for a vet appointment on the day
           before from 6 pm – to you and the co-owners), for what you noted on the note pad for the next training session (on the day of the training, two hours before – to you and the co-owners; Dogity recognises when your dog trains from your group sessions, your entry or your diary), and – for trainers only – a summary of how many
@@ -374,7 +377,7 @@ export function DatenschutzEn() {
             "Health entries of your dog (vaccinations, deworming, parasite protection, vet appointments, weight) are seen only by you and the co-owners. Trainers who look after the dog see none of it – not even that such entries exist. Nobody else sees them either. The server ensures this, not just the display.",
             "The note pad for your dog’s next training session is seen and changed only by you and the co-owners. Trainers who look after the dog and everybody else see none of it. The server ensures this, not just the display.",
             "Your reply to a trainer’s feedback (“Thanks”, “Understood”, “Question”) is seen by the trainer who gave it and by the owners of the dog; it triggers a notification for the trainer. If the trainer writes new feedback, your reply is reset.",
-            "Within a club the roles see different amounts, but never your training diary: Trainers see their groups and the members of those groups. The training officer and the administration see all groups of the club and the entry lists of the exam days (section 10). Membership management and the administration see the member list with name and email address, the join requests – including whether they came through the club’s invitation link – and the invitations. The board and the administration see name, group membership, roles and member-since date of the members as well as aggregated figures for the club (members, groups, sessions, acceptances and exams as totals) – no training diaries and no email addresses.",
+            "Within a club the roles see different amounts, but never your training diary: Trainers see their groups and the members of those groups. The training officer and the administration see all groups of the club and the entry lists of the exam days (section 10). Membership management and the administration see the member list with name and email address, the join requests – including whether they came through the club’s invitation link – and the invitations; the information the club adds there itself can also be read by the board (section 11). The board and the administration see name, group membership, roles and member-since date of the members as well as aggregated figures for the club (members, groups, sessions, acceptances and exams as totals) – no training diaries and no email addresses.",
             "Work sessions: The administration of the club records who helped. Administration and board see the evaluation with names, you see your own sessions, nobody else; the club overview only shows totals. The same people see the sessions of helpers without an account; they have no view of their own and contact the club or the operators’ contact address for access and deletion.",
             "In the administration, the operator sees aggregated key figures, such as how many of the accounts of the last 30 days have created a dog. These are numbers, not persons; nothing is measured in the browser for this.",
             "Anyone who invites you to a club, to a group, as a trainer of a group or as a co-owner of a dog sees, until you accept, only the email address entered for that – not your name. If you decline, it stays that way.",
@@ -391,7 +394,7 @@ export function DatenschutzEn() {
         <p>
           Groups of a club – for example a puppy group – can offer a sign-up form with a link and QR code. Anyone who
           signs up this way does <span className="text-foreground">not need a Dogity account</span> and does not become
-          one. The following applies to these sign-ups:
+          one – unless you later accept a personal link from the trainer (section 11). The following applies to these sign-ups:
         </p>
         <p className="font-medium text-foreground">What data is stored</p>
         <Liste
@@ -441,7 +444,7 @@ export function DatenschutzEn() {
           >
             {BETREIBER.email}
           </a>
-          . The other rights from section 12 apply to you in the same way.
+          . The other rights from section 13 apply to you in the same way.
         </p>
       </Abschnitt>
 
@@ -457,7 +460,7 @@ export function DatenschutzEn() {
             "the exam day: date, time, place, name of the judge, registration deadline and a remark",
             "for a member team: the member’s name, their dog (name, breed, age), the exam regulation and the starting order",
             "for a guest team: name of handler and dog and – if the exam organisers enter them – club and breed. This information comes from the exam organisers, not from the guests themselves, and is stored only in this exam",
-            "the result of each team: passed, not passed or did not start, the points if the regulation has any, a short remark, who entered it and when",
+            "the result of each team: passed, not passed or did not start, the points if the regulation has any, if wanted also per exercise, a short remark, who entered it and when",
             "the exam readiness: If an entered dog has a current goal for the same exam regulation, the exam organisers see the traffic light, the count (secure, wobbly, open) and the list of exercises that are still open or wobbly. The training diary, notes, ratings, training breaks and the state in the theory-test question trainer are never visible in this",
           ]}
         />
@@ -466,8 +469,8 @@ export function DatenschutzEn() {
         <p className="font-medium text-foreground">Who sees it</p>
         <p>
           The entry list including exam readiness and results is seen by the training officer and the administration of
-          the club – nobody else. Training and board only see that the next exam day exists: date, place and
-          regulations, no teams. For the selection when entering a team, the exam organisers see the names of the club
+          the club – nobody else. Everybody else in the club only sees that there is an exam day: date, time, place,
+          regulations and registration deadline, no teams. For the selection when entering a team, the exam organisers see the names of the club
           members and their dogs (name, breed, age) – only in their own club and only for members whose membership has
           been approved or who hold a role in the club. The club overview for board and administration contains only totals per month (exams, teams,
           passed), no names.
@@ -498,7 +501,66 @@ export function DatenschutzEn() {
         />
       </Abschnitt>
 
-      <Abschnitt titel="11. How long data is stored">
+      <Abschnitt titel="11. Club life">
+        <p>Members of a club share events, announcements and a member list in Dogity. The following applies:</p>
+        <p className="font-medium text-foreground">Club events and work sessions</p>
+        <Liste
+          punkte={[
+            "If you accept or decline an event of your club, Dogity stores the reply with its time. The administration sees only numbers, no names.",
+            "For work sessions, the administration and the board see who has accepted, so that they can plan. They see declines only as a number; everybody else in the club sees only numbers. Only the hours that the administration ticks off are counted.",
+            "If your club has set a target for work hours, you, the administration and the board see how far you are.",
+            "Your replies are deleted when you delete your account. If you leave the club, your replies to future events and to all work sessions disappear.",
+          ]}
+        />
+        <p className="font-medium text-foreground">Announcements</p>
+        <Liste
+          punkte={[
+            "Announcements to the club or a group are stored with title, text, time and author. They can be read by the members of the club or the group and by the trainers of the group.",
+            "They are deleted after 365 days. If the author deletes their account, the announcement remains until then without a name.",
+          ]}
+        />
+        <p className="font-medium text-foreground">Attendance at group training</p>
+        <Liste
+          punkte={[
+            "The trainers of your group, the training officer and the administration can tick off whether you were there, and they see this. From this you receive a suggestion to add the training session to your diary. They do not see whether you do so.",
+            "The attendance is deleted together with your account.",
+          ]}
+        />
+        <p className="font-medium text-foreground">From course to account</p>
+        <Liste
+          punkte={[
+            "If you signed up for a course without an account (section 9), the trainer can give you a personal link that works once and for 14 days. If you accept it, you become a member of the course group, and the trainers learn your name.",
+            "Phone number, notes, and payment and attendance status from the sign-up stay with the club. If you delete your account, only the link to the sign-up is removed.",
+          ]}
+        />
+        <p className="font-medium text-foreground">Member list of the club</p>
+        <Liste
+          punkte={[
+            "Membership management and the administration can enter for each person the member number, joining and leaving date, family, a note and, for each year, “fee paid” (no amount, no payment method), and for people without an account also the name. The board can read this.",
+            "Your club is responsible for this list; Dogity stores it on the club’s behalf (Art. 28 GDPR).",
+            "The information is deleted when you leave the club or delete your account; for people without an account, at the end of the second calendar year after they left.",
+            "With an account, you find your information in your data export; otherwise the club provides access.",
+          ]}
+        />
+        <p className="font-medium text-foreground">Public club page</p>
+        <Liste
+          punkte={[
+            "A club can show training times, courses, events, exam days and a contact line publicly, also embedded in its own website. The administration decides what appears.",
+            "Dogity does not show names of members or trainers there; a name appears only if the club itself writes it in one of the texts.",
+            "Anyone who opens the page or the embedded version connects to Dogity. Only the connection data described in section 6 is generated.",
+          ]}
+        />
+        <p className="font-medium text-foreground">Legal basis</p>
+        <Liste
+          punkte={[
+            "Replies to events and work sessions, announcements, attendance and the personal link: Art. 6(1)(b) GDPR – without this information the function does not exist.",
+            "Work hours ticked off and the status against the target: Art. 6(1)(f) GDPR, as described in section 4.",
+            "Member list: the club itself determines on what basis it keeps the list; as a rule, this is the membership.",
+          ]}
+        />
+      </Abschnitt>
+
+      <Abschnitt titel="12. How long data is stored">
         <Liste
           punkte={[
             "Account data and everything attached to it: until you delete the account.",
@@ -508,6 +570,9 @@ export function DatenschutzEn() {
             "Sign-ups to a group without an account (section 9): until the trainers delete them, at the latest twelve months after the last attendance, change or sign-up.",
             "Exam days of the club with entry lists (section 10): until the exam organisers delete them; guest data with the exam or the team. The results remain without a personal reference for the club’s figures.",
             "Work sessions of the club: until the administration removes you or deletes the session, at the latest until the end of the second calendar year after the session (older ones are deleted automatically and for good). If you leave the club or delete your account, only the hours remain, without a link to you. Helpers without an account: until the administration deletes them, at the latest once their last session has been deleted.",
+            "Replies to club events and attendance at group training: until you delete your account. Replies to work sessions: until you withdraw them, leave the club or delete your account, at the latest together with the session (section 11).",
+            "Announcements to the club or a group: 365 days.",
+            "Member list of the club: until you leave the club or delete your account; people without an account until the end of the second calendar year after they left, earlier if the club deletes them.",
             "Login tokens on the server: the short-lived one after one hour, the renewal token after 60 days at the latest.",
             "Devices for push notifications: until you switch off push there, log out or delete your account; a device that the push service no longer knows is removed on the next send.",
             "The note “reminder sent”: 60 days, at the latest until you delete your account.",
@@ -518,7 +583,7 @@ export function DatenschutzEn() {
         />
         <p>
           If you delete your account, your access, your dogs including training breaks, health entries and note pad for training, training sessions, tracks, goals, settings, your learning
-          progress including the results of practice exams, your acceptances of group sessions, the devices for push notifications, the notes on reminders sent and your club and group
+          progress including the results of practice exams, your acceptances of group sessions, club events and work sessions, your attendances, your information in the member list of your club, the devices for push notifications, the notes on reminders sent and your club and group
           memberships are removed; in the entry lists of your club’s exams only the result remains, without you and your dog. Dogs that you share with someone remain with the other person – only your link to
           them disappears. Where you, as a trainer, have created content for a club, this content remains with the
           club, but the indication of your authorship is removed. Sign-ups to groups that you managed as a trainer
@@ -526,7 +591,7 @@ export function DatenschutzEn() {
         </p>
       </Abschnitt>
 
-      <Abschnitt titel="12. Your rights">
+      <Abschnitt titel="13. Your rights">
         <p>Under the GDPR you are entitled to:</p>
         <Liste
           punkte={[
@@ -568,7 +633,7 @@ export function DatenschutzEn() {
         </p>
       </Abschnitt>
 
-      <Abschnitt titel="13. Security">
+      <Abschnitt titel="14. Security">
         <p>
           The connection is encrypted with TLS throughout, also between Cloudflare and the server. Passwords are stored
           only as a hash. Logins run via short-lived tokens that can be revoked on the server side; if a token that has
@@ -580,7 +645,7 @@ export function DatenschutzEn() {
         </p>
       </Abschnitt>
 
-      <Abschnitt titel="14. Automated decisions">
+      <Abschnitt titel="15. Automated decisions">
         <p>
           No automated decision with legal effect takes place. However, Dogity creates a training suggestion from your
           own ratings: Exercises that you rate lower are planned more often. This is a suggestion that you can change
@@ -588,14 +653,14 @@ export function DatenschutzEn() {
         </p>
       </Abschnitt>
 
-      <Abschnitt titel="15. Children and young people">
+      <Abschnitt titel="16. Children and young people">
         <p>
           Dogity is aimed at adults. Anyone younger than 16 years should only create an account with the consent of
           their parents. If I learn that an account exists without this consent, I delete it.
         </p>
       </Abschnitt>
 
-      <Abschnitt titel="16. Changes">
+      <Abschnitt titel="17. Changes">
         <p>
           If a function is added that processes data differently, this text changes with it. The page{" "}
           <a href="/neuerungen" className="text-primary-text underline-offset-4 hover:underline">
