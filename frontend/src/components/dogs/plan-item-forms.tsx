@@ -77,7 +77,7 @@ function UebungFelder({
       <div className="flex min-w-0 flex-col gap-2">
         <Label className={kompakt ? "text-xs" : undefined}>{frei ? t("Freitext") : t("Übung")}</Label>
         {frei ? (
-          <Input
+          <Input aria-label={t("Freitext")}
             value={text}
             onChange={(e) => onText(e.target.value)}
             placeholder={t("z.B. Kopfarbeit ausprobieren")}
@@ -85,7 +85,7 @@ function UebungFelder({
           />
         ) : (
           <Select value={uebungId} onValueChange={(wert) => onUebungId(wert ?? "")}>
-            <SelectTrigger>
+            <SelectTrigger aria-label={t("Übung")}>
               <SelectValue placeholder={t("Auswählen…")} />
             </SelectTrigger>
             {/* max-h-[60vh] + touch-pan-y: Base-UI errechnet die max-height
@@ -173,17 +173,17 @@ export function PlanAddForm({
         {mitWochenfeld && (
           <div className="flex flex-col gap-2">
             <Label>{t("Woche")}</Label>
-            <Input type="number" min={1} max={12} value={woche} onChange={(e) => setWoche(Number(e.target.value))} />
+            <Input aria-label={t("Woche")} type="number" min={1} max={12} value={woche} onChange={(e) => setWoche(Number(e.target.value))} />
           </div>
         )}
         <div className="flex flex-col gap-2">
           <Label>{t("Zielwert (x diese Woche)")}</Label>
-          <Input type="number" min={1} max={10} value={ziel} onChange={(e) => setZiel(Number(e.target.value))} />
+          <Input aria-label={t("Zielwert (x diese Woche)")} type="number" min={1} max={10} value={ziel} onChange={(e) => setZiel(Number(e.target.value))} />
         </div>
         {tage > 1 && (
           <div className="flex flex-col gap-2">
             <Label>{t("Trainingstag")}</Label>
-            <Input type="number" min={1} max={tage} value={tag} onChange={(e) => setTag(Number(e.target.value))} />
+            <Input aria-label={t("Trainingstag")} type="number" min={1} max={tage} value={tag} onChange={(e) => setTag(Number(e.target.value))} />
           </div>
         )}
       </div>
@@ -261,16 +261,16 @@ export function PlanItemEditForm({
       <div className="grid grid-cols-2 gap-2">
         <div className="flex flex-col gap-1">
           <Label className="text-xs">{t("Woche")}</Label>
-          <Input type="number" min={1} max={12} value={woche} onChange={(e) => setWoche(Number(e.target.value))} />
+          <Input aria-label={t("Woche")} type="number" min={1} max={12} value={woche} onChange={(e) => setWoche(Number(e.target.value))} />
         </div>
         <div className="flex flex-col gap-1">
           <Label className="text-xs">{t("Zielwert (x diese Woche)")}</Label>
-          <Input type="number" min={1} max={10} value={ziel} onChange={(e) => setZiel(Number(e.target.value))} />
+          <Input aria-label={t("Zielwert (x diese Woche)")} type="number" min={1} max={10} value={ziel} onChange={(e) => setZiel(Number(e.target.value))} />
         </div>
         {tage > 1 && (
           <div className="flex flex-col gap-1">
             <Label className="text-xs">{t("Trainingstag")}</Label>
-            <Input type="number" min={1} max={tage} value={tag} onChange={(e) => setTag(Number(e.target.value))} />
+            <Input aria-label={t("Trainingstag")} type="number" min={1} max={tage} value={tag} onChange={(e) => setTag(Number(e.target.value))} />
           </div>
         )}
       </div>

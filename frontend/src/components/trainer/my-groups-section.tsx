@@ -109,7 +109,7 @@ export function MyGroupsSection({
                 <div className="flex flex-col gap-2 sm:w-48">
                   <Label>{t("Verein (optional)")}</Label>
                   <Select value={clubId} onValueChange={(value) => setClubId(value ?? "")}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label={t("Verein (optional)")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

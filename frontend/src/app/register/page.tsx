@@ -140,7 +140,7 @@ function RegisterForm() {
       <p className="mt-4 text-center text-xs text-muted-foreground">
         {mitBausteinen(t("Mit dem Anlegen eines Kontos bestätigst du, die {datenschutz} gelesen zu haben."), {
           datenschutz: (
-            <Link href="/datenschutz" className="text-primary-text underline-offset-4 hover:underline">
+            <Link href="/datenschutz" className="text-primary-text underline underline-offset-4">
               {t("Datenschutzerklärung")}
             </Link>
           ),
@@ -156,7 +156,7 @@ function RegisterForm() {
                 ? `/login?kurs=${encodeURIComponent(kurs)}`
                 : "/login"
           }
-          className="text-primary-text underline-offset-4 hover:underline"
+          className="text-primary-text underline underline-offset-4"
         >
           {t("Anmelden")}
         </Link>
@@ -174,7 +174,7 @@ export default function RegisterPage() {
         <Card className="w-full">
           <CardHeader className="items-center text-center">
             <PawPrint className="size-8 text-primary-text" />
-            <CardTitle className="text-xl">{t("Konto erstellen")}</CardTitle>
+            <CardTitle className="text-xl"><h1>{t("Konto erstellen")}</h1></CardTitle>
             <CardDescription>{t("Starte dein Trainingstagebuch")}</CardDescription>
           </CardHeader>
           <CardContent>

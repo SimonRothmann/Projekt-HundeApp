@@ -53,6 +53,25 @@ export const NACHTRAEGLICH_BIS = "0.9";
 
 export const VERSIONSHINWEISE: Versionshinweis[] = [
   {
+    version: "2.1",
+    datum: "2026-12-22",
+    titel: uebersetzbar("Besser lesbar und leichter zu bedienen"),
+    aenderungen: [
+      {
+        art: "verbessert",
+        text: uebersetzbar("Kurze Meldungen wie „Training gespeichert“ stehen jetzt über der unteren Leiste und verdecken die Reiter nicht mehr."),
+      },
+      {
+        art: "verbessert",
+        text: uebersetzbar("Besser mit Vorleseprogrammen: Formularfelder, Knöpfe und Überschriften haben jetzt überall einen klaren Namen, und Schrift auf farbigem Grund ist besser lesbar."),
+      },
+      {
+        art: "behoben",
+        text: uebersetzbar("Die Zeile „Tritt einem Verein bei“ auf der Startseite verschwindet, sobald du eine Anfrage gestellt hast."),
+      },
+    ],
+  },
+  {
     version: "2.0",
     datum: "2026-12-22",
     titel: uebersetzbar("Vereinsleben: Termine, Mitteilungen und Mitglieder an einem Ort"),

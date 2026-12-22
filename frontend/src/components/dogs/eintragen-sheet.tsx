@@ -730,7 +730,7 @@ function EintragenInhalt({
                 return (
                   <Chip key={item.id} gewaehlt={gewaehlt.has(schluessel)} onClick={() => schalte(schluessel, () => zeileAusPlanItem(item))}>
                     <span className="min-w-0">{katalogName({ name, nameEn }, sprache)}</span>
-                    <span className="shrink-0 tabular-nums text-muted-foreground">
+                    <span className={cn("shrink-0 tabular-nums", !gewaehlt.has(schluessel) && "text-muted-foreground")}>
                       {erledigt}/{ziel}
                     </span>
                   </Chip>

@@ -281,7 +281,7 @@ function BeitragAnzeige({ m, canWrite, laeuft, onSetzen }: { m: VereinsMitglied;
       size="sm"
       disabled={laeuft}
       aria-pressed={bezahlt}
-      aria-label={bezahlt ? t("Beitrag von {name} als offen markieren", { name: m.displayName }) : t("Beitrag von {name} als bezahlt markieren", { name: m.displayName })}
+      aria-label={`${text} · ${bezahlt ? t("Beitrag von {name} als offen markieren", { name: m.displayName }) : t("Beitrag von {name} als bezahlt markieren", { name: m.displayName })}`}
       onClick={() => onSetzen(!bezahlt)}
       className={`mr-2 shrink-0 coarse:min-h-11 ${bezahlt ? "text-erfolg-text" : "text-warnung-text"}`}
     >

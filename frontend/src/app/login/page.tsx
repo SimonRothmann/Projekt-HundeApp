@@ -139,7 +139,7 @@ function LoginForm() {
                 ? `/register?kurs=${encodeURIComponent(kurs)}`
                 : "/register"
           }
-          className="text-primary-text underline-offset-4 hover:underline"
+          className="text-primary-text underline underline-offset-4"
         >
           {t("Registrieren")}
         </Link>
@@ -185,7 +185,7 @@ export default function LoginPage() {
           <CardHeader className="items-center text-center">
             <PawPrint className="size-8 text-primary-text" />
             <div className="flex items-center gap-2">
-              <CardTitle className="text-xl">{t("Bei Dogity anmelden")}</CardTitle>
+              <CardTitle className="text-xl"><h1>{t("Bei Dogity anmelden")}</h1></CardTitle>
               <EnvBadge />
             </div>
             <CardDescription>{t("Trainingstagebuch & Hundesport-Plattform")}</CardDescription>

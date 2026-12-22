@@ -71,7 +71,6 @@ export function TrainerReviewSection() {
 
   useEffect(() => {
     // Initialer Datenabruf bei Mount (externe Quelle: REST API).
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     load();
   }, []);
 
@@ -187,8 +186,8 @@ export function TrainerReviewSection() {
     <Card>
       <CardHeader className="items-center">
         <CardTitle className="flex items-center gap-2 text-base">
-          <ClipboardCheck className="size-5" />
-{t("Trainings bewerten")}
+          <ClipboardCheck className="size-5" aria-hidden />
+          <h1>{t("Trainings bewerten")}</h1>
         </CardTitle>
         {totalOpen > 0 && (
           <CardAction>

@@ -43,7 +43,7 @@ export function SprachUmschalter({ className }: { className?: string }) {
       type="button"
       variant="ghost"
       size="sm"
-      aria-label={beschreibung}
+      aria-label={`${sprache.toUpperCase()} · ${beschreibung}`}
       title={beschreibung}
       onClick={() => speichereLokaleSprache(ziel)}
       className={cn("min-h-11 min-w-11 px-2 font-semibold uppercase", className)}

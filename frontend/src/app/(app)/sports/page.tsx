@@ -746,16 +746,16 @@ function RegExerciseRow({
           </label>
           <div className="flex flex-col gap-1">
             <Label className="text-xs">{t("Punkte")}</Label>
-            <Input type="number" min={0} max={1000} className="w-24" value={points} onChange={(e) => setPoints(e.target.value)} />
+            <Input aria-label={t("Punkte")} type="number" min={0} max={1000} className="w-24" value={points} onChange={(e) => setPoints(e.target.value)} />
           </div>
         </div>
         <div className="flex flex-col gap-1">
           <Label className="text-xs">{t("Bewertungshinweise (optional)")}</Label>
-          <textarea className={textareaClass} rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} />
+          <textarea aria-label={t("Bewertungshinweise (optional)")} className={textareaClass} rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} />
         </div>
         <div className="flex flex-col gap-1">
           <Label className="text-xs">{t("Englische Bewertungshinweise (optional)")}</Label>
-          <textarea className={textareaClass} rows={2} value={notesEn} onChange={(e) => setNotesEn(e.target.value)} maxLength={TEXTLAENGE.ordnungsuebungHinweisEn} />
+          <textarea aria-label={t("Englische Bewertungshinweise (optional)")} className={textareaClass} rows={2} value={notesEn} onChange={(e) => setNotesEn(e.target.value)} maxLength={TEXTLAENGE.ordnungsuebungHinweisEn} />
         </div>
         <div className="flex gap-2">
           <Button type="button" size="sm" disabled={saving} onClick={save}>
@@ -855,7 +855,7 @@ function AddRegExerciseForm({
       <div className="flex flex-col gap-1.5">
         <Label className="text-xs">{t("Übung")}</Label>
         <Select value={exerciseId} onValueChange={(v) => setExerciseId(v ?? "")}>
-          <SelectTrigger>
+          <SelectTrigger aria-label={t("Übung")}>
             <SelectValue placeholder={t("Übung wählen…")} />
           </SelectTrigger>
           <SelectContent className="max-h-[60vh] touch-pan-y overscroll-contain">
@@ -874,16 +874,16 @@ function AddRegExerciseForm({
         </label>
         <div className="flex flex-col gap-1">
           <Label className="text-xs">{t("Punkte")}</Label>
-          <Input type="number" min={0} max={1000} className="w-24" value={points} onChange={(e) => setPoints(e.target.value)} />
+          <Input aria-label={t("Punkte")} type="number" min={0} max={1000} className="w-24" value={points} onChange={(e) => setPoints(e.target.value)} />
         </div>
       </div>
       <div className="flex flex-col gap-1">
         <Label className="text-xs">{t("Bewertungshinweise (optional)")}</Label>
-        <textarea className={textareaClass} rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} />
+        <textarea aria-label={t("Bewertungshinweise (optional)")} className={textareaClass} rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} />
       </div>
       <div className="flex flex-col gap-1">
         <Label className="text-xs">{t("Englische Bewertungshinweise (optional)")}</Label>
-        <textarea className={textareaClass} rows={2} value={notesEn} onChange={(e) => setNotesEn(e.target.value)} maxLength={TEXTLAENGE.ordnungsuebungHinweisEn} />
+        <textarea aria-label={t("Englische Bewertungshinweise (optional)")} className={textareaClass} rows={2} value={notesEn} onChange={(e) => setNotesEn(e.target.value)} maxLength={TEXTLAENGE.ordnungsuebungHinweisEn} />
       </div>
       <div className="flex gap-2">
         <Button type="button" size="sm" disabled={saving} onClick={submit}>
@@ -951,17 +951,17 @@ function ExerciseRow({
       <li className="flex flex-col gap-3 rounded-md border border-surface-border bg-surface p-3">
         <div className="flex flex-col gap-1.5">
           <Label className="text-xs">{t("Name")}</Label>
-          <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={200} />
+          <Input aria-label={t("Name")} value={name} onChange={(e) => setName(e.target.value)} maxLength={200} />
         </div>
         <div className="flex flex-col gap-1.5">
           <Label className="text-xs">{t("Englischer Name (optional)")}</Label>
-          <Input value={nameEn} onChange={(e) => setNameEn(e.target.value)} maxLength={TEXTLAENGE.uebungNameEn} />
+          <Input aria-label={t("Englischer Name (optional)")} value={nameEn} onChange={(e) => setNameEn(e.target.value)} maxLength={TEXTLAENGE.uebungNameEn} />
         </div>
         <div className="flex flex-wrap gap-3">
           <div className="flex flex-col gap-1.5">
             <Label className="text-xs">{t("Schwierigkeit")}</Label>
             <Select value={String(difficulty)} onValueChange={(v) => setDifficulty(Number(v ?? "0") as ExerciseDifficulty)}>
-              <SelectTrigger className="w-40">
+              <SelectTrigger aria-label={t("Schwierigkeit")} className="w-40">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -975,24 +975,24 @@ function ExerciseRow({
           </div>
           <div className="flex flex-1 flex-col gap-1.5">
             <Label className="text-xs">{t("Kategorie (optional)")}</Label>
-            <Input value={category} onChange={(e) => setCategory(e.target.value)} maxLength={80} />
+            <Input aria-label={t("Kategorie (optional)")} value={category} onChange={(e) => setCategory(e.target.value)} maxLength={80} />
           </div>
         </div>
         <div className="flex flex-col gap-1.5">
           <Label className="text-xs">{t("Beschreibung (optional)")}</Label>
-          <textarea className={textareaClass} rows={2} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={2000} />
+          <textarea aria-label={t("Beschreibung (optional)")} className={textareaClass} rows={2} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={2000} />
         </div>
         <div className="flex flex-col gap-1.5">
           <Label className="text-xs">{t("Englische Beschreibung (optional)")}</Label>
-          <textarea className={textareaClass} rows={2} value={descriptionEn} onChange={(e) => setDescriptionEn(e.target.value)} maxLength={TEXTLAENGE.uebungBeschreibungEn} />
+          <textarea aria-label={t("Englische Beschreibung (optional)")} className={textareaClass} rows={2} value={descriptionEn} onChange={(e) => setDescriptionEn(e.target.value)} maxLength={TEXTLAENGE.uebungBeschreibungEn} />
         </div>
         <div className="flex flex-col gap-1.5">
           <Label className="text-xs">{t("Bewertungskriterien (optional)")}</Label>
-          <textarea className={textareaClass} rows={2} value={scoring} onChange={(e) => setScoring(e.target.value)} maxLength={2000} />
+          <textarea aria-label={t("Bewertungskriterien (optional)")} className={textareaClass} rows={2} value={scoring} onChange={(e) => setScoring(e.target.value)} maxLength={2000} />
         </div>
         <div className="flex flex-col gap-1.5">
           <Label className="text-xs">{t("Englische Bewertungskriterien (optional)")}</Label>
-          <textarea className={textareaClass} rows={2} value={scoringEn} onChange={(e) => setScoringEn(e.target.value)} maxLength={TEXTLAENGE.uebungBewertungEn} />
+          <textarea aria-label={t("Englische Bewertungskriterien (optional)")} className={textareaClass} rows={2} value={scoringEn} onChange={(e) => setScoringEn(e.target.value)} maxLength={TEXTLAENGE.uebungBewertungEn} />
         </div>
         <div className="flex gap-2">
           <Button type="button" size="sm" disabled={saving} onClick={save}>

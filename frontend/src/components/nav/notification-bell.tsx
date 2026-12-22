@@ -91,7 +91,7 @@ export function NotificationBell() {
           </Button>
         }
       />
-      <PopoverContent>
+      <PopoverContent aria-label={t("Benachrichtigungen")}>
         <div className="flex items-center justify-between border-b p-3">
           <span className="text-sm font-medium">{t("Benachrichtigungen")}</span>
           {notifications && notifications.some((n) => !n.isRead) && (

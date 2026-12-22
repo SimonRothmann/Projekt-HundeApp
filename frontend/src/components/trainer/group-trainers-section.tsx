@@ -163,7 +163,7 @@ export function GroupTrainersSection({ groupId, detail, onGeaendert }: { groupId
           <div className="flex min-w-0 flex-col gap-1.5 sm:flex-1">
             <Label>{t("Hauptverantwortliche:n wechseln")}</Label>
             <Select value={selectedTrainerId} onValueChange={(v) => setSelectedTrainerId(v ?? "")}>
-              <SelectTrigger>
+              <SelectTrigger aria-label={t("Hauptverantwortliche:n wechseln")}>
                 <SelectValue placeholder={t("Trainer:in wählen…")} />
               </SelectTrigger>
               <SelectContent>

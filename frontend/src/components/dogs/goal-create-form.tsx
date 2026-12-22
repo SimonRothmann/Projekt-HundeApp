@@ -222,7 +222,7 @@ export function GoalCreateForm({
             <div className="flex flex-col gap-2">
               <Label>{t("Sportart")}</Label>
               <Select required value={sportId} onValueChange={(value) => handleSportChange(value ?? "")}>
-                <SelectTrigger>
+                <SelectTrigger aria-label={t("Sportart")}>
                   <SelectValue placeholder={t("Auswählen…")} />
                 </SelectTrigger>
                 <SelectContent>
@@ -261,7 +261,7 @@ export function GoalCreateForm({
             <div className="flex flex-col gap-2">
               <Label>{t("Prüfung")}</Label>
               <Select required value={regulationId} onValueChange={(value) => setRegulationId(value ?? "")}>
-                <SelectTrigger>
+                <SelectTrigger aria-label={t("Prüfung")}>
                   <SelectValue placeholder={t("Prüfung wählen…")} />
                 </SelectTrigger>
                 <SelectContent>

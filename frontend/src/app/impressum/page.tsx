@@ -57,7 +57,7 @@ export default function ImpressumPage() {
             E-Mail:{" "}
             <a
               href={`mailto:${BETREIBER.email}`}
-              className="text-primary-text underline-offset-4 hover:underline [overflow-wrap:anywhere]"
+              className="text-primary-text underline underline-offset-4 [overflow-wrap:anywhere]"
             >
               {BETREIBER.email}
             </a>
@@ -65,7 +65,7 @@ export default function ImpressumPage() {
           <p>
             Anfragen zum Datenschutz – Auskunft, Berichtigung, Löschung – gehen an dieselbe Adresse. Was du selbst
             erledigen kannst, ohne zu schreiben, steht in der{" "}
-            <a href="/datenschutz" className="text-primary-text underline-offset-4 hover:underline">
+            <a href="/datenschutz" className="text-primary-text underline underline-offset-4">
               Datenschutzerklärung
             </a>
             .

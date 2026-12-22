@@ -502,7 +502,7 @@ export default function SchedulePage() {
                   setMineOnly(false);
                 }}
               >
-                <SelectTrigger className="w-56 max-w-full"><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label={t("Verein")} className="w-56 max-w-full"><SelectValue /></SelectTrigger>
                 <SelectContent>{clubs.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
               </Select>
             </div>
@@ -526,14 +526,14 @@ export default function SchedulePage() {
                   <div className="flex flex-col gap-1">
                     <Label className="text-xs">{t("Gruppe")}</Label>
                     <Select value={form.groupId} onValueChange={(v) => patch({ groupId: v ?? "" })}>
-                      <SelectTrigger className="w-52 max-w-full"><SelectValue placeholder={t("Gruppe…")} /></SelectTrigger>
+                      <SelectTrigger aria-label={t("Gruppe")} className="w-52 max-w-full"><SelectValue placeholder={t("Gruppe…")} /></SelectTrigger>
                       <SelectContent>{groups.map((g) => <SelectItem key={g.id} value={g.id}>{g.name}</SelectItem>)}</SelectContent>
                     </Select>
                   </div>
                   <div className="flex flex-col gap-1">
                     <Label className="text-xs">{t("Stufe")}</Label>
                     <Select value={String(form.category)} onValueChange={(v) => patch({ category: Number(v ?? "0") as GroupTrainingCategory })}>
-                      <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
+                      <SelectTrigger aria-label={t("Stufe")} className="w-36"><SelectValue /></SelectTrigger>
                       <SelectContent>{CATS.map((c) => <SelectItem key={c} value={String(c)}>{t(categoryLabel[c])}</SelectItem>)}</SelectContent>
                     </Select>
                   </div>
@@ -555,23 +555,23 @@ export default function SchedulePage() {
 
                 {form.mode === "single" ? (
                   <div className="flex flex-wrap gap-3">
-                    <div className="flex flex-col gap-1"><Label className="text-xs">{t("Datum")}</Label><Input type="date" className="w-40" value={form.date} onChange={(e) => patch({ date: e.target.value })} /></div>
-                    <div className="flex flex-col gap-1"><Label className="text-xs">{t("Uhrzeit")}</Label><Input type="time" className="w-28" value={form.time} onChange={(e) => patch({ time: e.target.value })} /></div>
-                    <div className="flex flex-col gap-1"><Label className="text-xs">{t("Dauer (Min)")}</Label><Input type="number" min={15} max={240} className="w-24" value={form.durationMinutes} onChange={(e) => patch({ durationMinutes: e.target.value })} /></div>
+                    <div className="flex flex-col gap-1"><Label className="text-xs">{t("Datum")}</Label><Input aria-label={t("Datum")} type="date" className="w-40" value={form.date} onChange={(e) => patch({ date: e.target.value })} /></div>
+                    <div className="flex flex-col gap-1"><Label className="text-xs">{t("Uhrzeit")}</Label><Input aria-label={t("Uhrzeit")} type="time" className="w-28" value={form.time} onChange={(e) => patch({ time: e.target.value })} /></div>
+                    <div className="flex flex-col gap-1"><Label className="text-xs">{t("Dauer (Min)")}</Label><Input aria-label={t("Dauer (Min)")} type="number" min={15} max={240} className="w-24" value={form.durationMinutes} onChange={(e) => patch({ durationMinutes: e.target.value })} /></div>
                   </div>
                 ) : (
                   <div className="flex flex-wrap gap-3">
                     <div className="flex flex-col gap-1">
                       <Label className="text-xs">{t("Wochentag")}</Label>
                       <Select value={String(form.weekday)} onValueChange={(v) => patch({ weekday: Number(v ?? "2") })}>
-                        <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
+                        <SelectTrigger aria-label={t("Wochentag")} className="w-36"><SelectValue /></SelectTrigger>
                         <SelectContent>{[1, 2, 3, 4, 5, 6, 0].map((d) => <SelectItem key={d} value={String(d)}>{wochentagName(d)}</SelectItem>)}</SelectContent>
                       </Select>
                     </div>
-                    <div className="flex flex-col gap-1"><Label className="text-xs">{t("Uhrzeit")}</Label><Input type="time" className="w-28" value={form.time} onChange={(e) => patch({ time: e.target.value })} /></div>
-                    <div className="flex flex-col gap-1"><Label className="text-xs">{t("Von")}</Label><Input type="date" className="w-40" value={form.fromDate} onChange={(e) => aendereBeginn(e.target.value)} /></div>
-                    <div className="flex flex-col gap-1"><Label className="text-xs">{t("Bis")}</Label><Input type="date" className="w-40" value={form.toDate} onChange={(e) => patch({ toDate: e.target.value })} /></div>
-                    <div className="flex flex-col gap-1"><Label className="text-xs">{t("Dauer (Min)")}</Label><Input type="number" min={15} max={240} className="w-24" value={form.durationMinutes} onChange={(e) => patch({ durationMinutes: e.target.value })} /></div>
+                    <div className="flex flex-col gap-1"><Label className="text-xs">{t("Uhrzeit")}</Label><Input aria-label={t("Uhrzeit")} type="time" className="w-28" value={form.time} onChange={(e) => patch({ time: e.target.value })} /></div>
+                    <div className="flex flex-col gap-1"><Label className="text-xs">{t("Von")}</Label><Input aria-label={t("Von")} type="date" className="w-40" value={form.fromDate} onChange={(e) => aendereBeginn(e.target.value)} /></div>
+                    <div className="flex flex-col gap-1"><Label className="text-xs">{t("Bis")}</Label><Input aria-label={t("Bis")} type="date" className="w-40" value={form.toDate} onChange={(e) => patch({ toDate: e.target.value })} /></div>
+                    <div className="flex flex-col gap-1"><Label className="text-xs">{t("Dauer (Min)")}</Label><Input aria-label={t("Dauer (Min)")} type="number" min={15} max={240} className="w-24" value={form.durationMinutes} onChange={(e) => patch({ durationMinutes: e.target.value })} /></div>
                   </div>
                 )}
                 {form.mode === "series" && (serieTermine === 0
@@ -580,12 +580,12 @@ export default function SchedulePage() {
 
                 <div className="flex flex-col gap-1">
                   <Label className="text-xs">{t("Ort (optional, z.B. Wald / Parkplatz)")}</Label>
-                  <Input value={form.location} onChange={(e) => patch({ location: e.target.value })} maxLength={200} placeholder={t("Üblicher Platz, wenn leer")} />
+                  <Input aria-label={t("Ort (optional, z.B. Wald / Parkplatz)")} value={form.location} onChange={(e) => patch({ location: e.target.value })} maxLength={200} placeholder={t("Üblicher Platz, wenn leer")} />
                 </div>
                 {form.mode === "single" && (
                   <div className="flex flex-col gap-1">
                     <Label className="text-xs">{t("Notiz (optional)")}</Label>
-                    <textarea className={textareaClass} rows={2} value={form.notes} onChange={(e) => patch({ notes: e.target.value })} maxLength={2000} />
+                    <textarea aria-label={t("Notiz (optional)")} className={textareaClass} rows={2} value={form.notes} onChange={(e) => patch({ notes: e.target.value })} maxLength={2000} />
                   </div>
                 )}
 
@@ -608,7 +608,7 @@ export default function SchedulePage() {
                       </Button>
                       {library && library.units.filter((u) => u.category === form.category).length > 0 && (
                         <Select value="" onValueChange={(v) => v && applyUnit(v)}>
-                          <SelectTrigger className="w-44 max-w-full"><SelectValue placeholder={t("Einheit übernehmen…")} /></SelectTrigger>
+                          <SelectTrigger aria-label={t("Einheit übernehmen…")} className="w-44 max-w-full"><SelectValue placeholder={t("Einheit übernehmen…")} /></SelectTrigger>
                           <SelectContent>{library.units.filter((u) => u.category === form.category).map((u) => <SelectItem key={u.id} value={u.id}>{u.title}</SelectItem>)}</SelectContent>
                         </Select>
                       )}
@@ -638,7 +638,7 @@ export default function SchedulePage() {
 
                   <div className="flex flex-wrap gap-2">
                     <Select value={addBausteinId} onValueChange={(v) => { if (v) { patch({ content: [...form.content, exDraft(v)] }); } setAddBausteinId(""); }}>
-                      <SelectTrigger className="min-w-40 flex-1"><SelectValue placeholder={t("Baustein hinzufügen…")} /></SelectTrigger>
+                      <SelectTrigger aria-label={t("Baustein hinzufügen…")} className="min-w-40 flex-1"><SelectValue placeholder={t("Baustein hinzufügen…")} /></SelectTrigger>
                       <SelectContent className="max-h-[60vh] touch-pan-y overscroll-contain">
                         {(library?.exercises ?? []).map((e) => <SelectItem key={e.id} value={e.id}>{t(categoryLabel[e.category])} · {e.title}</SelectItem>)}
                       </SelectContent>
@@ -676,7 +676,7 @@ export default function SchedulePage() {
               <div className="flex flex-col gap-1">
                 <Label className="text-xs">{t("Gruppe")}</Label>
                 <Select value={filterGroup} onValueChange={(v) => setFilterGroup(v ?? "")}>
-                  <SelectTrigger className="h-8 w-44 max-w-full"><SelectValue placeholder={t("Alle Gruppen")} /></SelectTrigger>
+                  <SelectTrigger aria-label={t("Gruppe")} className="h-8 w-44 max-w-full"><SelectValue placeholder={t("Alle Gruppen")} /></SelectTrigger>
                   <SelectContent><SelectItem value="">{t("Alle Gruppen")}</SelectItem>{groups.map((g) => <SelectItem key={g.id} value={g.id}>{g.name}</SelectItem>)}</SelectContent>
                 </Select>
               </div>

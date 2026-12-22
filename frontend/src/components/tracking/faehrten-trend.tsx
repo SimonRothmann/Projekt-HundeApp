@@ -162,7 +162,7 @@ function Bedingungen({ bedingungen }: { bedingungen: DogTrackConditions | null |
               {f.groups.map((g) => (
                 <li key={g.key} className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 py-1 [overflow-wrap:anywhere]">
                   <span className="font-medium text-foreground">{gruppenName(f.feature, g.key, t)}</span>
-                  <span>{t("{n} Abläufe", { n: g.runs })}</span>
+                  <span>{g.runs === 1 ? t("1 Ablauf") : t("{n} Abläufe", { n: g.runs })}</span>
                   <span>{t("Ø {meter} m", { meter: zahl(g.avgDeviationMeters) })}</span>
                   {g.foundPercent != null && <span>{t("Fundquote {prozent} %", { prozent: g.foundPercent })}</span>}
                   {g.cleanCornerPercent != null && <span>{t("Winkel sauber {prozent} %", { prozent: g.cleanCornerPercent })}</span>}
@@ -256,7 +256,7 @@ export function FaehrtenTrend({
       {/* flex-wrap: Der Trend steht jetzt in Worten und passt bei 375 px nicht immer daneben. */}
       <div className="mb-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs">
         <span className="min-w-0 font-medium text-muted-foreground">
-          {t("Fährte · {n} Abläufe", { n: runs.length })}
+          {runs.length === 1 ? t("Fährte · 1 Ablauf") : t("Fährte · {n} Abläufe", { n: runs.length })}
         </span>
         {stats.deviationTrend !== null && <AbweichungsTrend aenderung={stats.deviationTrend} />}
       </div>

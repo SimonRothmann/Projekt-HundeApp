@@ -84,7 +84,7 @@ export function PruefungsordnungQuelleSection({ sports }: { sports: Sport[] | nu
             <div className="flex min-w-0 flex-col gap-2 sm:w-56">
               <Label>{t("Sportart")}</Label>
               <Select value={selectedSportId} onValueChange={(value) => handleSportChange(value ?? "")}>
-                <SelectTrigger>
+                <SelectTrigger aria-label={t("Sportart")}>
                   <SelectValue placeholder={t("Auswählen…")} />
                 </SelectTrigger>
                 <SelectContent>
@@ -103,7 +103,7 @@ export function PruefungsordnungQuelleSection({ sports }: { sports: Sport[] | nu
                 disabled={!selectedSportId}
                 onValueChange={(value) => handleRegulationChange(value ?? "")}
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label={t("Prüfungsordnung")}>
                   <SelectValue placeholder={t("Auswählen…")} />
                 </SelectTrigger>
                 <SelectContent>

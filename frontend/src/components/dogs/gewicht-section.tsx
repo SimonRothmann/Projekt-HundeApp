@@ -65,7 +65,7 @@ export function GewichtSection({
   return (
     <Card size="sm" aria-label={t("Gewicht")}>
       <CardContent className="flex min-w-0 flex-col gap-3">
-        <h3 className="text-sm font-medium">{t("Gewicht")}</h3>
+        <h2 className="text-sm font-medium">{t("Gewicht")}</h2>
 
         {letzter ? (
           <div className="flex min-w-0 flex-col gap-0.5">

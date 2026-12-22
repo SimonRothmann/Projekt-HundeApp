@@ -52,6 +52,7 @@ export function EintragenFuss({
 }) {
   const t = useT();
   const [dauerOffen, setDauerOffen] = useState(false);
+  const dauerText = dauerLaedt ? t("{minuten} Min.", { minuten: "…" }) : Number.isFinite(dauer) ? t("{minuten} Min.", { minuten: dauer }) : "-";
 
   // Drei Zeilen statt einer gedrängten: Bei 390 px bliebe neben Dauer und "Mehr"
   // für den Speichern-Knopf kaum Platz, und "Speichern · 3 Übungen" würde
@@ -92,11 +93,11 @@ export function EintragenFuss({
           <div className="flex flex-wrap items-center gap-2">
             <Chip
               aria-expanded={dauerOffen}
-              aria-label={`${t("Dauer in Minuten")}: ${dauerLaedt || !Number.isFinite(dauer) ? "-" : dauer}`}
+              aria-label={`${t("Dauer")}: ${dauerText}`}
               onClick={() => setDauerOffen((offen) => !offen)}
             >
               <Timer className="size-4" aria-hidden />
-              {dauerLaedt ? t("{minuten} Min.", { minuten: "…" }) : Number.isFinite(dauer) ? t("{minuten} Min.", { minuten: dauer }) : "-"}
+              {dauerText}
             </Chip>
             <Chip aria-expanded={mehrOffen} onClick={onMehr}>
               <Ellipsis className="size-4" aria-hidden />

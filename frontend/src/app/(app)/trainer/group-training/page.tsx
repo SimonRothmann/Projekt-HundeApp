@@ -294,7 +294,7 @@ export default function GroupTrainingPage() {
             <div className="flex flex-col gap-2">
               <Label>{t("Verein")}</Label>
               <Select value={clubId} onValueChange={(v) => setClubId(v ?? "")}>
-                <SelectTrigger className="w-full sm:w-72">
+                <SelectTrigger aria-label={t("Verein")} className="w-full sm:w-72">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -356,7 +356,7 @@ export default function GroupTrainingPage() {
                       >
                         {t(categoryLabel[cat])}
                         {count > 0 && (
-                          <span className={cn("rounded-full px-1.5 text-xs tabular-nums", active ? "bg-primary/10 text-primary-text" : "bg-foreground/10 text-muted-foreground")}>
+                          <span className={cn("rounded-full px-1.5 text-xs tabular-nums", active ? "bg-primary/10 text-primary-text" : "bg-foreground/10 text-foreground")}>
                             {count}
                           </span>
                         )}
@@ -390,7 +390,7 @@ export default function GroupTrainingPage() {
                         <div className="flex flex-col gap-1">
                           <Label className="text-xs">{t("Kategorie")}</Label>
                           <Select value={String(exForm.category)} onValueChange={(v) => setExForm({ ...exForm, category: Number(v ?? "0") as GroupTrainingCategory })}>
-                            <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+                            <SelectTrigger aria-label={t("Kategorie")} className="w-40"><SelectValue /></SelectTrigger>
                             <SelectContent>
                               {CATS.map((c) => (
                                 <SelectItem key={c} value={String(c)}>{t(categoryLabel[c])}</SelectItem>
@@ -400,20 +400,20 @@ export default function GroupTrainingPage() {
                         </div>
                         <div className="flex flex-col gap-1">
                           <Label className="text-xs">{t("Dauer (Min)")}</Label>
-                          <Input type="number" min={1} max={180} className="w-24" value={exForm.durationMinutes} onChange={(e) => setExForm({ ...exForm, durationMinutes: e.target.value })} />
+                          <Input aria-label={t("Dauer (Min)")} type="number" min={1} max={180} className="w-24" value={exForm.durationMinutes} onChange={(e) => setExForm({ ...exForm, durationMinutes: e.target.value })} />
                         </div>
                       </div>
                       <div className="flex flex-col gap-1">
                         <Label className="text-xs">{t("Titel")}</Label>
-                        <Input value={exForm.title} onChange={(e) => setExForm({ ...exForm, title: e.target.value })} maxLength={200} />
+                        <Input aria-label={t("Titel")} value={exForm.title} onChange={(e) => setExForm({ ...exForm, title: e.target.value })} maxLength={200} />
                       </div>
                       <div className="flex flex-col gap-1">
                         <Label className="text-xs">{t("Fokus (z.B. Leinenführigkeit)")}</Label>
-                        <Input value={exForm.focus} onChange={(e) => setExForm({ ...exForm, focus: e.target.value })} maxLength={80} />
+                        <Input aria-label={t("Fokus (z.B. Leinenführigkeit)")} value={exForm.focus} onChange={(e) => setExForm({ ...exForm, focus: e.target.value })} maxLength={80} />
                       </div>
                       <div className="flex flex-col gap-1">
                         <Label className="text-xs">{t("Ablauf / Beschreibung")}</Label>
-                        <textarea className={textareaClass} rows={2} value={exForm.description} onChange={(e) => setExForm({ ...exForm, description: e.target.value })} maxLength={2000} />
+                        <textarea aria-label={t("Ablauf / Beschreibung")} className={textareaClass} rows={2} value={exForm.description} onChange={(e) => setExForm({ ...exForm, description: e.target.value })} maxLength={2000} />
                       </div>
                       <div className="flex flex-col gap-1.5">
                         <Label className="text-xs">{t("Bereitet auf Prüfung vor (optional)")}</Label>
@@ -481,7 +481,7 @@ export default function GroupTrainingPage() {
                         <div className="flex flex-col gap-1">
                           <Label className="text-xs">{t("Kategorie")}</Label>
                           <Select value={String(unitForm.category)} onValueChange={(v) => setUnitForm({ ...unitForm, category: Number(v ?? "0") as GroupTrainingCategory })}>
-                            <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+                            <SelectTrigger aria-label={t("Kategorie")} className="w-40"><SelectValue /></SelectTrigger>
                             <SelectContent>
                               {CATS.map((c) => (
                                 <SelectItem key={c} value={String(c)}>{t(categoryLabel[c])}</SelectItem>
@@ -491,12 +491,12 @@ export default function GroupTrainingPage() {
                         </div>
                         <div className="flex flex-1 flex-col gap-1">
                           <Label className="text-xs">{t("Titel")}</Label>
-                          <Input value={unitForm.title} onChange={(e) => setUnitForm({ ...unitForm, title: e.target.value })} maxLength={200} />
+                          <Input aria-label={t("Titel")} value={unitForm.title} onChange={(e) => setUnitForm({ ...unitForm, title: e.target.value })} maxLength={200} />
                         </div>
                       </div>
                       <div className="flex flex-col gap-1">
                         <Label className="text-xs">{t("Beschreibung (optional)")}</Label>
-                        <textarea className={textareaClass} rows={2} value={unitForm.description} onChange={(e) => setUnitForm({ ...unitForm, description: e.target.value })} maxLength={2000} />
+                        <textarea aria-label={t("Beschreibung (optional)")} className={textareaClass} rows={2} value={unitForm.description} onChange={(e) => setUnitForm({ ...unitForm, description: e.target.value })} maxLength={2000} />
                       </div>
 
                       <div className="flex flex-col gap-1.5">
@@ -545,7 +545,7 @@ export default function GroupTrainingPage() {
                               setAddExerciseId("");
                             }}
                           >
-                            <SelectTrigger className="flex-1">
+                            <SelectTrigger aria-label={t("Baustein hinzufügen…")} className="flex-1">
                               <SelectValue placeholder={t("Baustein hinzufügen…")} />
                             </SelectTrigger>
                             <SelectContent className="max-h-[60vh] touch-pan-y overscroll-contain">

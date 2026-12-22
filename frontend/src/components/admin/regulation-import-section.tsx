@@ -104,7 +104,7 @@ export function RegulationImportSection({ sports }: { sports: Sport[] }) {
               <div className="flex flex-col gap-2 sm:w-56">
                 <Label>{t("Sportart")}</Label>
                 <Select value={selectedSportId} onValueChange={(value) => handleSportChange(value ?? "")}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label={t("Sportart")}>
                     <SelectValue placeholder={t("Auswählen…")} />
                   </SelectTrigger>
                   <SelectContent>
@@ -123,7 +123,7 @@ export function RegulationImportSection({ sports }: { sports: Sport[] }) {
                   disabled={!selectedSportId}
                   onValueChange={(value) => setSelectedRegulationId(value ?? "")}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label={t("Prüfungsordnung")}>
                     <SelectValue placeholder={t("Auswählen…")} />
                   </SelectTrigger>
                   <SelectContent>

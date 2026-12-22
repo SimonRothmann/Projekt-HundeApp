@@ -164,9 +164,9 @@ export function RegistrationAttendance({
         </div>
 
         <div className="flex items-baseline justify-between gap-2 border-t pt-3">
-          <h3 className="min-w-0 text-sm font-semibold [overflow-wrap:anywhere]">
+          <h2 className="min-w-0 text-sm font-semibold [overflow-wrap:anywhere]">
             {datum === heute ? t("Heute") : datumMitWochentag(datum, sprache)}
-          </h3>
+          </h2>
           <p className="shrink-0 text-sm font-medium" aria-live="polite">
             {anwesend ? t("{x} von {n} da", { x: da, n: zeilen.length }) : ""}
           </p>

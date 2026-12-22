@@ -46,57 +46,21 @@ export type Versionshinweis = {
 
 /** Der oberste Eintrag von VERSIONSHINWEISE (der Test hält beide gleich). */
 export const NEUESTE_VERSION: Versionshinweis = {
-  version: "2.0",
+  version: "2.1",
   datum: "2026-12-22",
-  titel: uebersetzbar("Vereinsleben: Termine, Mitteilungen und Mitglieder an einem Ort"),
+  titel: uebersetzbar("Besser lesbar und leichter zu bedienen"),
   aenderungen: [
     {
-      art: "neu",
-      text: uebersetzbar("Der Reiter „Verein“ zeigt Termine, Prüfungstage, Arbeitseinsätze und Neuigkeiten deines Vereins auf einer Seite. Zu Terminen sagst du mit einem Tipp zu oder ab."),
-    },
-    {
-      art: "neu",
-      text: uebersetzbar("Mitteilungen: Die Verwaltung schreibt an den ganzen Verein, Trainer:innen an ihre Gruppen. Wichtiges kommt auch per E-Mail."),
-    },
-    {
-      art: "neu",
-      text: uebersetzbar("Gruppentraining kommt ins Tagebuch: Deine Trainer:in hakt ab, wer da war, und du übernimmst das Training mit einem Tipp für deinen Hund."),
-    },
-    {
-      art: "neu",
-      text: uebersetzbar("Vom Kurs in den Verein: Mit einem persönlichen Link wechseln Kursteilnehmende in ihre Gruppe, sehen Termine und Neuigkeiten und legen ihren Hund an."),
-    },
-    {
-      art: "neu",
-      text: uebersetzbar("Arbeitseinsätze: Sag mit „Ich helfe mit“ zu und lass dich am Vortag erinnern. Hat dein Verein ein Soll an Stunden, siehst du, wie weit du bist."),
-    },
-    {
-      art: "neu",
-      text: uebersetzbar("Mitgliederliste für den Verein: Nummer, Ein- und Austritt, Familie, Notiz und „Beitrag bezahlt“ je Jahr, auch für Personen ohne Dogity. Import aus Excel oder CSV, Export als CSV."),
-    },
-    {
-      art: "neu",
-      text: uebersetzbar("Öffentliche Vereinsseite mit Trainingszeiten, Kursen, Terminen und Prüfungen. Sie lässt sich auch in die eigene Webseite einbetten."),
-    },
-    {
-      art: "neu",
-      text: uebersetzbar("Prüfungsergebnis je Übung: Auf Wunsch trägst du die Punkte je Übung ein, und der Trainingsplan weist auf schwächere Übungen hin."),
-    },
-    {
-      art: "neu",
-      text: uebersetzbar("Für Verantwortliche: Die Checkliste „Verein einrichten“ führt durch die ersten Schritte, der Gruppenplan zeigt Schwerpunkte der letzten Wochen, Terminserien lassen sich als Ganzes ändern, und für die Hauptversammlung gibt es einen Jahresbericht zum Ausdrucken."),
+      art: "verbessert",
+      text: uebersetzbar("Kurze Meldungen wie „Training gespeichert“ stehen jetzt über der unteren Leiste und verdecken die Reiter nicht mehr."),
     },
     {
       art: "verbessert",
-      text: uebersetzbar("Im Profil unter „Untere Leiste“ wählst du, welche Reiter unten stehen. Der Wechsel zwischen den Reitern reagiert sofort."),
-    },
-    {
-      art: "verbessert",
-      text: uebersetzbar("Das Alter einer gelegten Fährte läuft auf der Startseite mit."),
+      text: uebersetzbar("Besser mit Vorleseprogrammen: Formularfelder, Knöpfe und Überschriften haben jetzt überall einen klaren Namen, und Schrift auf farbigem Grund ist besser lesbar."),
     },
     {
       art: "behoben",
-      text: uebersetzbar("Die Karte bleibt beim Ablaufen auch bei schwachem Empfang sichtbar, und die untere Leiste wird auf dem iPhone nicht mehr abgeschnitten."),
+      text: uebersetzbar("Die Zeile „Tritt einem Verein bei“ auf der Startseite verschwindet, sobald du eine Anfrage gestellt hast."),
     },
   ],
 };

@@ -128,7 +128,7 @@ export function ExerciseEditorSheet({
           <div className="flex flex-col gap-2">
             <Label>{t("Sportart")}</Label>
             <Select value={sportId} onValueChange={(v) => v && setSportId(v)}>
-              <SelectTrigger>
+              <SelectTrigger aria-label={t("Sportart")}>
                 <SelectValue placeholder={t("Auswählen…")} />
               </SelectTrigger>
               <SelectContent>
@@ -170,7 +170,7 @@ export function ExerciseEditorSheet({
             <div className="flex flex-col gap-2">
               <Label>{t("Schwierigkeit")}</Label>
               <Select value={String(difficulty)} onValueChange={(v) => v && setDifficulty(Number(v) as ExerciseDifficulty)}>
-                <SelectTrigger>
+                <SelectTrigger aria-label={t("Schwierigkeit")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

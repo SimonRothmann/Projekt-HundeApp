@@ -51,7 +51,7 @@ function DatenschutzDe() {
           <br />
           <a
             href={`mailto:${BETREIBER.email}`}
-            className="text-primary-text underline-offset-4 hover:underline [overflow-wrap:anywhere]"
+            className="text-primary-text underline underline-offset-4 [overflow-wrap:anywhere]"
           >
             {BETREIBER.email}
           </a>
@@ -463,7 +463,7 @@ function DatenschutzDe() {
           per Nachricht an{" "}
           <a
             href={`mailto:${BETREIBER.email}`}
-            className="text-primary-text underline-offset-4 hover:underline [overflow-wrap:anywhere]"
+            className="text-primary-text underline underline-offset-4 [overflow-wrap:anywhere]"
           >
             {BETREIBER.email}
           </a>
@@ -636,7 +636,7 @@ function DatenschutzDe() {
           Für alles Übrige genügt eine Nachricht an{" "}
           <a
             href={`mailto:${BETREIBER.email}`}
-            className="text-primary-text underline-offset-4 hover:underline [overflow-wrap:anywhere]"
+            className="text-primary-text underline underline-offset-4 [overflow-wrap:anywhere]"
           >
             {BETREIBER.email}
           </a>
@@ -686,7 +686,7 @@ function DatenschutzDe() {
         <p>
           Kommt eine Funktion dazu, die Daten anders verarbeitet, ändert sich dieser Text mit. Über nennenswerte
           Änderungen informiert die Seite{" "}
-          <a href="/neuerungen" className="text-primary-text underline-offset-4 hover:underline">
+          <a href="/neuerungen" className="text-primary-text underline underline-offset-4">
             Neuerungen
           </a>
           .

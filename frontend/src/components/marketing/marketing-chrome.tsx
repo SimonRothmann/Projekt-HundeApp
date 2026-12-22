@@ -28,7 +28,7 @@ export function MarketingHeader() {
         <Link href="/" className="text-lg font-extrabold tracking-tight text-primary-text">
           {SITE.name}
         </Link>
-        <nav className="flex items-center gap-1 text-sm">
+        <nav aria-label={t("Hauptmenü")} className="flex items-center gap-1 text-sm">
           <Link
             href="/sachkunde"
             className="hidden text-sm font-medium text-muted-foreground transition-colors hover:text-foreground sm:inline"

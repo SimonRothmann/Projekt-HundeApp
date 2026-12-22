@@ -88,7 +88,7 @@ export default function ResetPasswordPage() {
         <Card className="w-full">
           <CardHeader className="items-center text-center">
             <PawPrint className="size-8 text-primary-text" />
-            <CardTitle className="text-xl">{t("Neues Passwort setzen")}</CardTitle>
+            <CardTitle className="text-xl"><h1>{t("Neues Passwort setzen")}</h1></CardTitle>
             <CardDescription>{t("Wähle ein neues Passwort für dein Konto")}</CardDescription>
           </CardHeader>
           <CardContent>

@@ -119,7 +119,7 @@ function DogSwitcher({ hunde, aktuellId, onNeuerHund }: { hunde: Dog[]; aktuellI
       })}
       <button
         type="button"
-        aria-label={t("Weiteren Hund anlegen")}
+        aria-label={`${t("Neu")}: ${t("Weiteren Hund anlegen")}`}
         aria-haspopup="dialog"
         onClick={onNeuerHund}
         className="flex min-h-11 w-16 min-w-0 flex-col items-center gap-1"

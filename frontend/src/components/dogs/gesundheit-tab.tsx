@@ -174,7 +174,7 @@ export function GesundheitTab({ dog, aktiv, onChanged }: { dog: Dog; aktiv: bool
       ) : (
         <>
           <section className="flex min-w-0 flex-col gap-2" aria-label={t("Als Nächstes")}>
-            <h3 className="text-sm font-medium">{t("Als Nächstes")}</h3>
+            <h2 className="text-sm font-medium">{t("Als Nächstes")}</h2>
             {zeilen.length === 0 ? (
               <p className="text-sm text-muted-foreground">{t("Nichts Dringendes in den nächsten {tage} Tagen.", { tage: BALD_TAGE })}</p>
             ) : (
@@ -195,7 +195,7 @@ export function GesundheitTab({ dog, aktiv, onChanged }: { dog: Dog; aktiv: bool
           {aktuell.map((gruppe) => (
             <Card key={gruppe.art} size="sm" aria-label={t(ART_UEBERSCHRIFT[gruppe.art])}>
               <CardContent className="flex min-w-0 flex-col gap-2">
-                <h3 className="text-sm font-medium">{t(ART_UEBERSCHRIFT[gruppe.art])}</h3>
+                <h2 className="text-sm font-medium">{t(ART_UEBERSCHRIFT[gruppe.art])}</h2>
                 <ul className="flex flex-col divide-y">
                   {gruppe.eintraege.map((e) => (
                     <EintragZeile key={e.id} eintrag={e} heute={heute} onBearbeiten={() => setFormular(e)} onLoeschen={() => loeschen(e)} />
@@ -260,9 +260,9 @@ function NaechstesZeileEintrag({ zeile }: { zeile: NaechstesZeile }) {
       <div className="flex min-w-0 flex-col">
         <p className="font-medium [overflow-wrap:anywhere]">
           {zeile.titel}
-          <span className="font-normal text-muted-foreground"> · {wort}</span>
+          <span className="font-normal"> · {wort}</span>
         </p>
-        <p className="text-muted-foreground [overflow-wrap:anywhere]">{zeile.text}</p>
+        <p className="[overflow-wrap:anywhere]">{zeile.text}</p>
       </div>
     </li>
   );
