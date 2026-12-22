@@ -53,3 +53,6 @@ public record NextTrainingDto(DateOnly? Date, TimeOnly? Time, TrainingsQuelle So
 
 /// <summary>Wann ein Hund meistens trainiert: Wochentage als Bitmaske (Mo = 1 ... So = 64), Stunde wahlweise (0 bis 23).</summary>
 public record SaveTrainingRhythmRequest(int Days, int? Hour);
+
+/// <summary>Der gespeicherte Rhythmus; <c>Days</c> = 0 heißt: keiner.</summary>
+public record TrainingRhythmDto(int Days, int? Hour);

@@ -192,6 +192,39 @@ public class MerkzettelService(IApplicationDbContext db, TimeProvider timeProvid
         return Result<NextTrainingDto>.Success(await NaechstesTrainingAsync(userId, dogId, ct));
     }
 
+    public async Task<Result<TrainingRhythmDto>> GetRhythmAsync(Guid userId, Guid dogId, CancellationToken ct = default)
+    {
+        if (!await db.IstBesitzerAsync(userId, dogId, ct))
+            return Result<TrainingRhythmDto>.NotFound("Hund nicht gefunden.");
+
+        var rhythmus = await db.DogTrainingRhythms.AsNoTracking().FirstOrDefaultAsync(r => r.DogId == dogId, ct);
+        return Result<TrainingRhythmDto>.Success(new TrainingRhythmDto(rhythmus?.Days ?? 0, rhythmus?.Hour));
+    }
+
+    public async Task<Result> DeleteRhythmAsync(Guid userId, Guid dogId, CancellationToken ct = default)
+    {
+        if (!await db.IstBesitzerAsync(userId, dogId, ct))
+            return Result.NotFound("Hund nicht gefunden.");
+
+        // Endgültig statt Soft Delete: Der eindeutige Index je Hund ließe sonst kein neues Setzen zu.
+        var rhythmus = await db.DogTrainingRhythms.FirstOrDefaultAsync(r => r.DogId == dogId, ct);
+        if (rhythmus is not null)
+        {
+            db.DogTrainingRhythms.Remove(rhythmus);
+            await db.SaveChangesAsync(ct);
+        }
+        return Result.Success();
+    }
+
+    public async Task<Result<IReadOnlySet<Guid>>> GetHundeMitRhythmusAsync(Guid userId, IReadOnlyCollection<Guid> dogIds, CancellationToken ct = default)
+    {
+        var ids = await db.DogTrainingRhythms
+            .Where(r => dogIds.Contains(r.DogId) && db.EigeneHundeIds(userId).Contains(r.DogId))
+            .Select(r => r.DogId)
+            .ToListAsync(ct);
+        return Result<IReadOnlySet<Guid>>.Success(ids.ToHashSet());
+    }
+
     private async Task<NextTrainingDto> NaechstesTrainingAsync(
         Guid userId, Guid dogId, CancellationToken ct, DateOnly? datum = null, TimeOnly? uhrzeit = null)
     {

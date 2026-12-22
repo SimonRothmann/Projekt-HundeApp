@@ -94,6 +94,7 @@ export function EintragenSheet({
   termine,
   sportIdsJeHund,
   vorgabePlan,
+  vorgabeUebung,
   startDatum = null,
   darfMerken = true,
   onSaved,
@@ -112,6 +113,8 @@ export function EintragenSheet({
   sportIdsJeHund?: Record<string, string[]>;
   /** Eine Planübung, die schon gewählt sein soll (Antippen einer Planzeile). */
   vorgabePlan?: TrainingPlanItem | null;
+  /** Eine Katalog-Übung, die schon gewählt sein soll ("Weiter mit" auf der Startseite). */
+  vorgabeUebung?: { id: string; name: string; nameEn: string | null } | null;
   /** Der Tag (JJJJ-MM-TT), auf dem das Fenster aufgeht - z. B. "Übung hinzufügen" an einem Tag des Tagebuchs; sonst heute. */
   startDatum?: string | null;
   /**
@@ -158,6 +161,7 @@ export function EintragenSheet({
           termine={termine}
           sportIdsJeHund={sportIdsJeHund}
           vorgabePlan={vorgabePlan ?? null}
+          vorgabeUebung={vorgabeUebung ?? null}
           startDatum={startDatum}
           darfMerken={darfMerken}
           onEntwurf={meldeEntwurf}
@@ -185,6 +189,7 @@ function EintragenInhalt({
   termine,
   sportIdsJeHund,
   vorgabePlan,
+  vorgabeUebung,
   startDatum,
   darfMerken,
   onEntwurf,
@@ -197,6 +202,7 @@ function EintragenInhalt({
   termine: GroupTrainingSession[] | undefined;
   sportIdsJeHund: Record<string, string[]> | undefined;
   vorgabePlan: TrainingPlanItem | null;
+  vorgabeUebung: { id: string; name: string; nameEn: string | null } | null;
   startDatum: string | null;
   darfMerken: boolean;
   /** Meldet der Hülle, ob schon etwas eingetragen ist (dann verwirft ein Tipp daneben das Fenster nicht). */
@@ -215,7 +221,9 @@ function EintragenInhalt({
     startDatum === null || startDatum === heuteIso() ? "heute" : startDatum === plusTage(heuteIso(), -1) ? "gestern" : "anderer",
   );
   const [anderesDatum, setAnderesDatum] = useState(() => startDatum ?? plusTage(heuteIso(), -2));
-  const [zeilen, setZeilen] = useState<EintragZeile[]>(() => (vorgabePlan ? [zeileAusPlanItem(vorgabePlan)] : []));
+  const [zeilen, setZeilen] = useState<EintragZeile[]>(() =>
+    vorgabePlan ? [zeileAusPlanItem(vorgabePlan)] : vorgabeUebung ? [katalogZeile(vorgabeUebung)] : [],
+  );
   const [bewertung, setBewertung] = useState<Bewertung>(VORGABE_BEWERTUNG);
   const [offeneDetails, setOffeneDetails] = useState<ReadonlySet<string>>(new Set());
   const [ansicht, setAnsicht] = useState<Ansicht>("haupt");

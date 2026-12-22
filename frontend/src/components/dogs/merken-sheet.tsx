@@ -13,7 +13,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { DogAvatar } from "@/components/dogs/dog-avatar";
 import { Abschnittsname } from "@/components/dogs/abschnittsname";
 import { EintragenSuche } from "@/components/dogs/eintragen-suche";
-import { WOCHENTAGE, STUNDEN, stundeText, tagGewaehlt } from "@/lib/erinnerungen";
+import { RhythmusAuswahl } from "@/components/dogs/rhythmus-auswahl";
 import { inhaltsSchluessel } from "@/lib/eintragen";
 import { heuteIso } from "@/lib/kalendertag";
 import { useSprache, useT } from "@/lib/i18n";
@@ -25,13 +25,14 @@ import {
   erinnerungsText,
   naechstesTrainingText,
   rhythmusNutzlast,
-  schalteTag,
   uebungsChips,
   vorgabeZielDatum,
 } from "@/lib/merkzettel";
 import { TEXTLAENGE } from "@/lib/textlaengen";
+import { trainingstageSchluessel } from "@/lib/trainingstage";
 import { useEintragenDaten, useUebungsKatalog, type EintragenVorab } from "@/lib/use-eintragen-daten";
 import { useTastatur } from "@/lib/use-tastatur";
+import { merkeWeggeklickt, warWeggeklickt } from "@/lib/weggeklickt";
 import { MERKZETTEL_ZIEL, TRAININGS_QUELLE } from "@/lib/types";
 import type { Dog, Exercise, GroupTrainingSession, MerkzettelEintrag, MerkzettelZiel, NaechstesTraining } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -109,27 +110,6 @@ export function MerkenSheet({
 
 /** Stabil, damit der Hook für die Gruppentermine nicht nachlädt: Das Fenster braucht sie nicht. */
 const OHNE_TERMINE: GroupTrainingSession[] = [];
-
-/** Merkt sich pro Hund, dass "Wann trainierst du meistens?" übersprungen wurde - nur ein Komfort, nie nötig. */
-function uebersprungenSchluessel(dogId: string): string {
-  return `dogity-rhythmus-uebersprungen-${dogId}`;
-}
-
-function leseUebersprungen(dogId: string): boolean {
-  try {
-    return window.localStorage.getItem(uebersprungenSchluessel(dogId)) === "1";
-  } catch {
-    return false;
-  }
-}
-
-function merkeUebersprungen(dogId: string) {
-  try {
-    window.localStorage.setItem(uebersprungenSchluessel(dogId), "1");
-  } catch {
-    // Ohne Speicher fragt das Fenster beim nächsten Mal noch einmal - kein Schaden.
-  }
-}
 
 type Ansicht = "haupt" | "suche";
 
@@ -211,7 +191,7 @@ export function MerkenInhalt({
 
   // Einmalig fragen, wann der Hund meistens trainiert - nur, wenn nichts erkannt wurde.
   const [neuUebersprungen, setNeuUebersprungen] = useState<ReadonlySet<string>>(new Set());
-  const uebersprungen = neuUebersprungen.has(hundId) || leseUebersprungen(hundId);
+  const uebersprungen = neuUebersprungen.has(hundId) || warWeggeklickt(trainingstageSchluessel(hundId));
   const fragtRhythmus = aktuellesNaechstes?.source === TRAININGS_QUELLE.Unbekannt && !uebersprungen && !eintrag;
 
   useEffect(() => {
@@ -458,7 +438,7 @@ export function MerkenInhalt({
             dogId={hundId}
             onGespeichert={(wert) => setNaechstes({ dogId: hundId, wert })}
             onUeberspringen={() => {
-              merkeUebersprungen(hundId);
+              merkeWeggeklickt(trainingstageSchluessel(hundId));
               setNeuUebersprungen((vorher) => new Set(vorher).add(hundId));
             }}
           />
@@ -544,37 +524,7 @@ function RhythmusFrage({
         </h3>
         <p className="text-xs text-muted-foreground">{t("Dann weiß Dogity, wann es dich erinnern soll. Du kannst es überspringen.")}</p>
       </div>
-      <div role="group" aria-label={t("Wochentage")} className="flex flex-wrap gap-2">
-        {WOCHENTAGE.map((tag) => (
-          <Chip
-            key={tag.bit}
-            gewaehlt={tagGewaehlt(tage, tag.bit)}
-            aria-label={t(tag.lang)}
-            onClick={() => setTage((vorher) => schalteTag(vorher, tag.bit))}
-            className="size-11 shrink-0 justify-center px-0 text-center"
-          >
-            {t(tag.kurz)}
-          </Chip>
-        ))}
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="merken-stunde" className="text-xs text-muted-foreground">
-          {t("Uhrzeit")}
-        </Label>
-        <select
-          id="merken-stunde"
-          value={stunde === null ? "" : String(stunde)}
-          onChange={(e) => setStunde(e.target.value === "" ? null : Number(e.target.value))}
-          className="h-11 w-40 max-w-full rounded-md border border-input bg-transparent px-3 text-base md:text-sm"
-        >
-          <option value="">{t("wechselt")}</option>
-          {STUNDEN.map((h) => (
-            <option key={h} value={h}>
-              {stundeText(h)}
-            </option>
-          ))}
-        </select>
-      </div>
+      <RhythmusAuswahl id="merken-stunde" tage={tage} stunde={stunde} ohneStunde={t("wechselt")} onTage={setTage} onStunde={setStunde} />
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="outline" className="min-h-11" disabled={!nutzlast || speichert} onClick={speichern}>
           {t("Speichern")}

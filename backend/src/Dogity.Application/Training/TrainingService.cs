@@ -380,6 +380,37 @@ public class TrainingService(IApplicationDbContext db, INotificationService noti
     /// <summary>So viele offene Feedbacks liefert die Startseite höchstens (die Karte zeigt eines, der Rest wird gezählt).</summary>
     private const int MaxOpenFeedback = 20;
 
+    public async Task<Result<IReadOnlyDictionary<Guid, LetztesTrainingDto>>> GetLetzteAsync(Guid userId, IReadOnlyCollection<Guid> dogIds, CancellationToken ct = default)
+    {
+        // Eine Abfrage für alle Hunde: die Einheiten, zu denen es keine jüngere desselben Hundes gibt.
+        var letzte = await db.TrainingSessions
+            .Where(s => dogIds.Contains(s.DogId) && db.ZugaenglicheHundeIds(userId).Contains(s.DogId)
+                        && !db.TrainingSessions.Any(n => n.DogId == s.DogId
+                            && (n.Date > s.Date || (n.Date == s.Date && n.CreatedAt > s.CreatedAt))))
+            .Select(s => new
+            {
+                s.Id,
+                s.DogId,
+                s.Date,
+                Uebungen = s.Exercises
+                    .OrderBy(e => e.CreatedAt)
+                    .Select(e => new { e.ExerciseId, Name = e.Exercise != null ? e.Exercise.Name : e.FreeTextLabel, NameEn = e.Exercise != null ? e.Exercise.NameEn : null })
+                    .ToList(),
+            })
+            .ToListAsync(ct);
+
+        return Result<IReadOnlyDictionary<Guid, LetztesTrainingDto>>.Success(letzte
+            .GroupBy(s => s.DogId)
+            .ToDictionary(g => g.Key, g => g.Select(s => new LetztesTrainingDto(
+                s.Id,
+                s.Date,
+                s.Uebungen
+                    .Where(u => !string.IsNullOrWhiteSpace(u.Name))
+                    .DistinctBy(u => u.Name)
+                    .Select(u => new LetzteUebungDto(u.ExerciseId, u.Name!, u.NameEn))
+                    .ToList())).First()));
+    }
+
     public async Task<Result<IReadOnlyList<OpenFeedbackDto>>> GetOpenFeedbackAsync(Guid userId, IReadOnlyCollection<Guid> dogIds, CancellationToken ct = default)
     {
         if (dogIds.Count == 0)

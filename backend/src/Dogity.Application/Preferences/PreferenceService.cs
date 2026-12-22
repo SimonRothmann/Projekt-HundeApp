@@ -43,7 +43,9 @@ public class PreferenceService(IApplicationDbContext db) : IPreferenceService
                 eintrag.ReminderTrainingNotes,
                 eintrag.ColorSafe,
                 eintrag.TimeZone,
-                Leiste.Lesen(eintrag.BottomNavItems)));
+                Leiste.Lesen(eintrag.BottomNavItems),
+                eintrag.ReminderTrainingDays,
+                eintrag.ReminderWeeklyReview));
     }
 
     public async Task<Result> UpdateBottomNavAsync(Guid userId, UpdateBottomNavRequest request, CancellationToken ct = default)
@@ -239,6 +241,8 @@ public class PreferenceService(IApplicationDbContext db) : IPreferenceService
         eintrag.ReminderTrainerSummary = request.TrainerSummary;
         if (request.Health is { } gesundheit) eintrag.ReminderHealth = gesundheit;
         if (request.TrainingNotes is { } merkzettel) eintrag.ReminderTrainingNotes = merkzettel;
+        if (request.TrainingDays is { } trainingstage) eintrag.ReminderTrainingDays = trainingstage;
+        if (request.WeeklyReview is { } rueckblick) eintrag.ReminderWeeklyReview = rueckblick;
         eintrag.TrainerSummaryDays = request.TrainerSummaryDays;
         eintrag.TrainerSummaryHour = request.TrainerSummaryHour;
         eintrag.UpdatedAt = DateTimeOffset.UtcNow;

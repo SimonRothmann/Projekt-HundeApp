@@ -150,6 +150,18 @@ public static partial class Uebersetzung
         ["Heute {zeit} - gemerkt für {hund}: {text} · +{n} weitere"] = "Today {zeit} - noted for {hund}: {text} · +{n} more",
         ["Heute Training - gemerkt für {hund}: {text}"] = "Training today - noted for {hund}: {text}",
         ["Heute Training - gemerkt für {hund}: {text} · +{n} weitere"] = "Training today - noted for {hund}: {text} · +{n} more",
+        ["Heute ist Trainingstag mit {hund}: {uebung1} und {uebung2}."] = "It's training day with {hund}: {uebung1} and {uebung2}.",
+        ["Heute ist Trainingstag mit {hund}: {uebung1}."] = "It's training day with {hund}: {uebung1}.",
+        ["Heute ist Trainingstag mit {hund}. Viel Spaß!"] = "It's training day with {hund}. Have fun!",
+        ["Heute ist Trainingstag mit {hunde}. Viel Spaß!"] = "It's training day with {hunde}. Have fun!",
+        ["Lust auf eine zweite Runde mit {hund}? Mit „Wie beim letzten Mal“ ist das Training in Sekunden eingetragen."] = "Fancy a second round with {hund}? With “Same as last time” the training is logged in seconds.",
+        ["Wie läuft es mit {hund}? Wenn ihr wieder trainiert, freut sich euer Tagebuch."] = "How are things with {hund}? Your diary will be happy when you train again.",
+        ["Eure Woche mit {hund}: 1 Training, {minuten} Minuten. Schön!"] = "Your week with {hund}: 1 training, {minuten} minutes. Nice!",
+        ["Eure Woche mit {hund}: 1 Training. Schön!"] = "Your week with {hund}: 1 training. Nice!",
+        ["Eure Woche mit {hund}: {n} Trainings, zusammen {minuten} Minuten. Stark!"] = "Your week with {hund}: {n} trainings, {minuten} minutes in total. Great!",
+        ["Eure Woche mit {hund}: {n} Trainings. Stark!"] = "Your week with {hund}: {n} trainings. Great!",
+        ["Eure Woche mit {hunde}: {n} Trainings, zusammen {minuten} Minuten. Stark!"] = "Your week with {hunde}: {n} trainings, {minuten} minutes in total. Great!",
+        ["Eure Woche mit {hunde}: {n} Trainings. Stark!"] = "Your week with {hunde}: {n} trainings. Great!",
         ["Zeit fürs erste Training mit {hund}? Eintragen dauert nur ein paar Sekunden – die Übungen sind schon vorgeschlagen."] = "Time for your first training with {hund}? Logging it only takes a few seconds – the exercises are already suggested.",
 
         // Prüfungen des Vereins (ClubExamService) - gehen an die Besitzer:innen des gemeldeten Hundes

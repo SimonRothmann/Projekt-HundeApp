@@ -48,8 +48,24 @@ export type Versionshinweis = {
 export const NEUESTE_VERSION: Versionshinweis = {
   version: "2.1",
   datum: "2026-12-22",
-  titel: uebersetzbar("Besser lesbar und leichter zu bedienen"),
+  titel: uebersetzbar("Dranbleiben: Trainingstage, Rückblick und der nächste Schritt"),
   aenderungen: [
+    {
+      art: "neu",
+      text: uebersetzbar("Trainingstage: Sag Dogity, wann du mit deinem Hund trainierst, dann erinnert es dich an diesen Tagen – mit offenen Übungen aus eurem Trainingsplan. Du findest sie nach dem ersten Training auf der Startseite und immer beim Hund unter „Verwalten“."),
+    },
+    {
+      art: "neu",
+      text: uebersetzbar("Die Startseite zeigt mit „Weitermachen“, was ihr zuletzt geübt habt, und schlägt passende nächste Übungen und ein Prüfungsziel vor."),
+    },
+    {
+      art: "neu",
+      text: uebersetzbar("Wochenrückblick: Sonntagabend siehst du, wie viel ihr in der Woche trainiert habt. Und wenn es länger ruhig war, fragt Dogity einmal nach. Beides schaltest du unter Profil → Funktionen ab."),
+    },
+    {
+      art: "neu",
+      text: uebersetzbar("Schnellzugriff: Halte das App-Symbol von Dogity auf dem Startbildschirm gedrückt und starte direkt mit „Training eintragen“ oder „Fährte legen“ (Android)."),
+    },
     {
       art: "neu",
       text: uebersetzbar("Nach dem Speichern siehst du sofort, was ihr geschafft habt: wie viele Trainings und Minuten es diese Woche mit deinem Hund sind."),

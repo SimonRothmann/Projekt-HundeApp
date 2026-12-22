@@ -36,7 +36,19 @@ public enum ReminderType
     VereinspaketFrist7,
 
     /// <summary>Vereinspaket: seit höchstens drei Tagen abgelaufen; an die Admins.</summary>
-    VereinspaketAbgelaufen
+    VereinspaketAbgelaufen,
+
+    /// <summary>Trainingstag laut selbst angegebenem Rhythmus, mit einem oder mehreren Hunden; an die Besitzer:innen.</summary>
+    TrainingDay,
+
+    /// <summary>Das zweite Training blieb aus; je Konto nur einmal.</summary>
+    SecondTraining,
+
+    /// <summary>Ein Hund hat länger pausiert als sonst; einmal je Pause (Bezug Hund, Tag des letzten Trainings).</summary>
+    TrainingBreak,
+
+    /// <summary>Wochenrückblick am Sonntagabend.</summary>
+    WeeklyReview
 }
 
 /// <summary>
@@ -64,7 +76,7 @@ public class SentReminder : Entity
 
     /// <summary>
     /// Worauf sich die Erinnerung bezieht: die Id des Termins bzw. der Fährte bzw.
-    /// des Gesundheitseintrags bzw. des Hundes (Merkzettel); beim Anstoß zum ersten Training und bei der Zusammenfassung (kein einzelner Bezug) <see cref="Guid.Empty"/>.
+    /// des Gesundheitseintrags bzw. des Hundes (Merkzettel, Trainingspause); beim Anstoß zum ersten und zum zweiten Training, beim Trainingstag, beim Wochenrückblick und bei der Zusammenfassung (kein einzelner Bezug) <see cref="Guid.Empty"/>.
     /// </summary>
     public Guid ReferenceId { get; set; }
 
@@ -73,7 +85,7 @@ public class SentReminder : Entity
     /// werden können (Zusammenfassung), beim Termin der Termintag (ein verschobener
     /// Termin wird erneut erinnert), bei den Gesundheitserinnerungen der Tag der Frist bzw.
     /// des Tierarzttermins (wer das Datum eines Eintrags nachträglich ändert, wird zum neuen
-    /// Datum erneut erinnert), beim Merkzettel der Trainingstag; sonst <see cref="KeinTag"/>. Der Schlüssel
+    /// Datum erneut erinnert), beim Merkzettel und beim Trainingstag der Trainingstag, beim Wochenrückblick der Sonntag, bei der Trainingspause der Tag des letzten Trainings; sonst <see cref="KeinTag"/>. Der Schlüssel
     /// ist der Tag und nicht die Stunde: Ändert jemand die Uhrzeit nach dem
     /// Versand, kommt am selben Tag keine zweite.
     /// </summary>

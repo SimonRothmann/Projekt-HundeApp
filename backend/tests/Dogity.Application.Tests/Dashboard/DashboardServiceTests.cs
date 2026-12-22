@@ -9,6 +9,7 @@ using Dogity.Application.Tests.TestSupport;
 using Dogity.Application.Tracking;
 using Dogity.Application.Training;
 using Dogity.Domain.Dogs;
+using Dogity.Domain.Sports;
 using Dogity.Domain.Planning;
 using Dogity.Domain.Tracking;
 using Dogity.Domain.Training;
@@ -46,6 +47,7 @@ public class DashboardServiceTests
             new GpsTrackService(db, new FakeWeatherEnrichmentService()),
             new GroupService(db, nutzer, new TrainerRoleService(db, nutzer), new FakeNotificationService(), new Vorschau(false), TimeProvider.System),
             new ClubService(db, nutzer, new FakeNotificationService(), new TrainerRoleService(db, nutzer), new Vorschau(false)),
+            new MerkzettelService(db, TimeProvider.System, new FakeNotificationService()),
             uhr);
         return (dienst, db);
     }
@@ -269,6 +271,7 @@ public class DashboardServiceTests
     [InlineData("goals", "GetActiveWithPlanByDogsAsync")]
     [InlineData("tracks", "GetWartendeAsync")]
     [InlineData("trainings", "GetOpenFeedbackAsync")]
+    [InlineData("trainings", "GetLetzteAsync")]
     public async Task EinFehlerEinerTeilabfrage_WirdWeitergereicht_StattAlsLeereListeZuErscheinen(string dienstName, string methode)
     {
         var db = InMemoryDbContext.Create();
@@ -289,6 +292,7 @@ public class DashboardServiceTests
             new DogService(db, nutzer, new FakeNotificationService()), preferences, goals, trainings, tracks,
             new GroupService(db, nutzer, new TrainerRoleService(db, nutzer), new FakeNotificationService(), new Vorschau(false), TimeProvider.System),
             new ClubService(db, nutzer, new FakeNotificationService(), new TrainerRoleService(db, nutzer), new Vorschau(false)),
+            new MerkzettelService(db, TimeProvider.System, new FakeNotificationService()),
             new FesteUhr());
         var ich = Guid.NewGuid();
         var hund = Hund(db, ich, "Bello");
@@ -299,6 +303,46 @@ public class DashboardServiceTests
 
         Assert.False(ergebnis.Succeeded);
         Assert.Equal("Ausfall.", Assert.Single(ergebnis.Errors));
+    }
+
+    [Fact]
+    public async Task LiefertJeHundDasJuengsteTraining_UndObTrainingstageGespeichertSind()
+    {
+        var (dienst, db) = Erstelle();
+        var ich = Guid.NewGuid();
+        var bello = Hund(db, ich, "Bello");
+        var luna = Hund(db, ich, "Luna");
+        var sitz = new Exercise { Name = "Sitz", NameEn = "Sit" };
+        db.Exercises.Add(sitz);
+        TrainingSession Einheit(DateOnly datum, int angelegt, params TrainingExercise[] uebungen)
+        {
+            var einheit = new TrainingSession { UserId = ich, DogId = bello, Date = datum, DurationMinutes = 10, CreatedAt = Jetzt.AddMinutes(angelegt) };
+            for (var i = 0; i < uebungen.Length; i++)
+            {
+                uebungen[i].CreatedAt = Jetzt.AddSeconds(i);
+                einheit.Exercises.Add(uebungen[i]);
+            }
+            db.TrainingSessions.Add(einheit);
+            return einheit;
+        }
+        TrainingExercise Frei(string name) => new() { FreeTextLabel = name };
+        Einheit(Heute.AddDays(-3), 30, Frei("Alt"));
+        Einheit(Heute, 0, Frei("Früher am Tag"));
+        var juengste = Einheit(Heute, 5, new TrainingExercise { ExerciseId = sitz.Id }, Frei("Ball"), Frei("Box"), Frei("Vierte"));
+        Einheit(Heute.AddDays(-1), 60, Frei("Gestern nachgetragen"));
+        db.DogTrainingRhythms.Add(new DogTrainingRhythm { DogId = luna, Days = 1 });
+        await db.SaveChangesAsync();
+
+        var hunde = (await dienst.GetAsync(ich)).Value!.Dogs.ToDictionary(e => e.Dog.Id);
+
+        var letztes = hunde[bello].LastTraining!;
+        Assert.Equal(juengste.Id, letztes.SessionId);
+        Assert.Equal(Heute, letztes.Date);
+        Assert.Equal(["Sitz", "Ball", "Box", "Vierte"], letztes.Exercises.Select(e => e.Name));
+        Assert.Equal("Sit", letztes.Exercises[0].NameEn);
+        Assert.False(hunde[bello].HasTrainingRhythm);
+        Assert.Null(hunde[luna].LastTraining);
+        Assert.True(hunde[luna].HasTrainingRhythm);
     }
 
     [Fact]

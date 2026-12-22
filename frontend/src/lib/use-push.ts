@@ -51,8 +51,9 @@ export function usePush(aktiv = true) {
     };
   }, [aktiv, features, publicKey]);
 
+  /** true, wenn Push danach eingeschaltet ist. */
   async function einschalten() {
-    if (!publicKey) return;
+    if (!publicKey) return false;
     // Kein await vor schaltePushEin: Safari verlangt die Frage nach der
     // Erlaubnis unmittelbar im Tipp, sonst lehnt es sie stillschweigend ab.
     setArbeitet(true);
@@ -63,6 +64,7 @@ export function usePush(aktiv = true) {
       else toast.error(t("Push-Nachrichten konnten nicht eingeschaltet werden."));
       await ermitteln();
       window.dispatchEvent(new Event(GEAENDERT));
+      return ergebnis === "erteilt";
     } finally {
       setArbeitet(false);
     }

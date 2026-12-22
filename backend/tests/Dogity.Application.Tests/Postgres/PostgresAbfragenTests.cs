@@ -4,6 +4,7 @@ using Dogity.Application.Dashboard;
 using Dogity.Application.Dogs;
 using Dogity.Application.Planning;
 using Dogity.Application.Preferences;
+using Dogity.Application.Reminders;
 using Dogity.Application.Tests.TestSupport;
 using Dogity.Application.Tracking;
 using Dogity.Application.Training;
@@ -191,6 +192,7 @@ public class PostgresAbfragenTests(PostgresDatenbank postgres) : IClassFixture<P
             new GpsTrackService(db, new FakeWeatherEnrichmentService()),
             new GroupService(db, lookup, new TrainerRoleService(db, lookup), new FakeNotificationService(), new Vorschau(false), TimeProvider.System),
             new ClubService(db, lookup, new FakeNotificationService(), new TrainerRoleService(db, lookup), new Vorschau(false)),
+            new MerkzettelService(db, TimeProvider.System, new FakeNotificationService()),
             uhr);
 
         var ziel = await new GoalService(db, uhr, new FakeNotificationService(), mastery)
@@ -285,4 +287,31 @@ public class PostgresAbfragenTests(PostgresDatenbank postgres) : IClassFixture<P
         db.ChangeTracker.Clear();
         Assert.Equal(1, await db.ClubMemberFees.CountAsync(f => f.Record!.ClubId == verein.Id));
     }
+    /// <summary>Trainingstag und die Meldungen am Abend: die gruppierten Abfragen des Erinnerungsdienstes laufen in Postgres.</summary>
+    [PostgresFact]
+    public async Task Erinnerungen_TrainingstagUndAbend()
+    {
+        var (db, nutzer, hund) = await AufbauenAsync();
+        // Donnerstag, 1.1.2026: um 14 Uhr deutscher Zeit ist der Trainingstag (ohne Uhrzeit) dran, sonntags der Rückblick.
+        db.DogTrainingRhythms.Add(new DogTrainingRhythm { DogId = hund, Days = 8 });
+        db.TrainingSessions.Add(new Domain.Training.TrainingSession { UserId = nutzer, DogId = hund, Date = Tag.AddDays(-2), DurationMinutes = 20 });
+        await db.SaveChangesAsync();
+        var meldungen = new FakeNotificationService();
+        ErinnerungService Dienst(DateTimeOffset jetzt) => new(
+            db, meldungen, new ZeitUhr(jetzt), new FakeUserLookupService(), NullLogger<ErinnerungService>.Instance, new Vorschau(false));
+
+        await Dienst(Jetzt).VersendeFaelligeAsync();
+        await Dienst(new DateTimeOffset(2026, 1, 4, 17, 0, 0, TimeSpan.Zero)).VersendeFaelligeAsync();
+
+        // Die Datenbank teilt sich die Klasse: nur die eigenen Meldungen zählen.
+        Assert.Equal(
+            ["Heute ist Trainingstag mit Rex. Viel Spaß!", "Eure Woche mit Rex: 1 Training, 20 Minuten. Schön!"],
+            meldungen.Created.Where(m => m.UserId == nutzer).Select(m => m.Message));
+    }
+
+    private sealed class ZeitUhr(DateTimeOffset jetzt) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => jetzt;
+    }
+
 }

@@ -36,4 +36,13 @@ public interface IMerkzettelService
 
     /// <summary>Speichert den angegebenen Rhythmus des Hundes ("Wann trainierst du meistens?") und liefert das daraus folgende nächste Training.</summary>
     Task<Result<NextTrainingDto>> SetRhythmAsync(Guid userId, Guid dogId, SaveTrainingRhythmRequest request, CancellationToken ct = default);
+
+    /// <summary>Der angegebene Rhythmus des Hundes; <c>Days</c> = 0, wenn keiner gespeichert ist.</summary>
+    Task<Result<TrainingRhythmDto>> GetRhythmAsync(Guid userId, Guid dogId, CancellationToken ct = default);
+
+    /// <summary>Entfernt den angegebenen Rhythmus ("Keine festen Tage"); ohne Angabe ebenfalls erfolgreich.</summary>
+    Task<Result> DeleteRhythmAsync(Guid userId, Guid dogId, CancellationToken ct = default);
+
+    /// <summary>Welche der Hunde einen gespeicherten Rhythmus haben; Hunde ohne Zugriff fehlen.</summary>
+    Task<Result<IReadOnlySet<Guid>>> GetHundeMitRhythmusAsync(Guid userId, IReadOnlyCollection<Guid> dogIds, CancellationToken ct = default);
 }

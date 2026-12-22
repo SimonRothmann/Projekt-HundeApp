@@ -19,6 +19,8 @@ namespace Dogity.Application.Preferences;
 /// <param name="StepLengthCm">Schrittlänge in cm (40 bis 120) für die Umrechnung der Fährtenlänge in Schritte, null = Standard (75).</param>
 /// <param name="ColorSafe">Farbsichere Darstellung (Ampel in Blau, Gelb, Rot) für Rot-Grün-Schwäche. Vorgabe: aus.</param>
 /// <param name="TimeZone">Zeitzone des Geräts (IANA-Kennung), null = Vereinszeit (Europe/Berlin).</param>
+/// <param name="ReminderTrainingDays">Trainingstag, Nachfrage zum zweiten Training und nach einer Pause. Vorgabe: ja.</param>
+/// <param name="ReminderWeeklyReview">Wochenrückblick am Sonntagabend. Vorgabe: ja.</param>
 /// <param name="BottomNavItems">Gewählte Einträge der unteren Leiste (siehe <see cref="Leiste"/>), null = Vorgabe.</param>
 public record UserPreferenceDto(
     string? Locale,
@@ -37,7 +39,9 @@ public record UserPreferenceDto(
     bool ReminderTrainingNotes = true,
     bool ColorSafe = false,
     string? TimeZone = null,
-    IReadOnlyList<string>? BottomNavItems = null);
+    IReadOnlyList<string>? BottomNavItems = null,
+    bool ReminderTrainingDays = true,
+    bool ReminderWeeklyReview = true);
 
 public record UpdateModulesRequest(IReadOnlyList<string> DisabledModules);
 public record UpdateSportsRequest(IReadOnlyList<Guid> SportIds);
@@ -59,10 +63,11 @@ public record UpdateStepLengthRequest(int? StepLengthCm);
 /// <summary>
 /// Alle Einstellungen der Erinnerungen auf einmal - sie gehören zusammen und werden
 /// zusammen angezeigt. <paramref name="TrainerSummaryDays"/> 1 bis 127, <paramref name="TrainerSummaryHour"/> 8 bis 21.
-/// <paramref name="Health"/> und <paramref name="TrainingNotes"/> fehlen bei Geräten, die noch eine ältere Fassung der App zeigen: null lässt den Schalter, wie er ist.
+/// <paramref name="Health"/>, <paramref name="TrainingNotes"/>, <paramref name="TrainingDays"/> und <paramref name="WeeklyReview"/> fehlen bei Geräten, die noch eine ältere Fassung der App zeigen: null lässt den Schalter, wie er ist.
 /// </summary>
 public record UpdateRemindersRequest(
-    bool Sessions, bool Tracks, bool TrainerSummary, int TrainerSummaryDays, int TrainerSummaryHour, bool? Health = null, bool? TrainingNotes = null);
+    bool Sessions, bool Tracks, bool TrainerSummary, int TrainerSummaryDays, int TrainerSummaryHour, bool? Health = null, bool? TrainingNotes = null,
+    bool? TrainingDays = null, bool? WeeklyReview = null);
 
 /// <summary>
 /// Die wählbaren Schriftgrößen. Steht hier und nicht im Service, weil auch der

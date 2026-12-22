@@ -54,6 +54,9 @@ public interface ITrainingService
     /// </summary>
     Task<Result<IReadOnlyList<OpenFeedbackDto>>> GetOpenFeedbackAsync(Guid userId, IReadOnlyCollection<Guid> dogIds, CancellationToken ct = default);
 
+    /// <summary>Je Hund das jüngste Training (Datum, dann Anlegezeit); Hunde ohne Training oder ohne Zugriff fehlen.</summary>
+    Task<Result<IReadOnlyDictionary<Guid, LetztesTrainingDto>>> GetLetzteAsync(Guid userId, IReadOnlyCollection<Guid> dogIds, CancellationToken ct = default);
+
     /// <summary>Zuletzt benutzte Trainingsorte als Schnellauswahl.</summary>
     Task<Result<IReadOnlyList<RecentLocationDto>>> GetRecentLocationsAsync(Guid userId, CancellationToken ct = default);
 

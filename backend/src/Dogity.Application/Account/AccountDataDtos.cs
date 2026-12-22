@@ -67,15 +67,17 @@ public record EinstellungenExportDto(
     // Zeitzone des Geräts (IANA-Kennung); null = Vereinszeit (Europe/Berlin).
     string? Zeitzone = null,
     // Gewählte Einträge der unteren Leiste am Telefon; null = Vorgabe.
-    IReadOnlyList<string>? UntereLeiste = null);
+    IReadOnlyList<string>? UntereLeiste = null,
+    bool ErinnerungTrainingstage = true,
+    bool ErinnerungWochenrueckblick = true);
 
 /// <summary>
 /// Eine versendete Erinnerung - der Merkzettel gegen Doppelversand. Der Text steht
 /// unter Benachrichtigungen; hier nur, wofür und wann.
 /// </summary>
 /// <param name="Art">"Termin am Vortag", "Fährte nicht abgelaufen", "Offene Rückmeldungen", "Gesundheit: Frist in 14 Tagen", "Gesundheit: Frist heute", "Tierarzttermin morgen" oder "Merkzettel vor dem Training".</param>
-/// <param name="Bezug">Id des Termins bzw. der Fährte bzw. des Hundes (Merkzettel); bei den offenen Rückmeldungen leer.</param>
-/// <param name="Tag">Bei den offenen Rückmeldungen und dem Merkzettel: der Tag, für den sie versendet wurde.</param>
+/// <param name="Bezug">Id des Termins bzw. der Fährte bzw. des Hundes (Merkzettel, Trainingspause); bei den offenen Rückmeldungen, Trainingstag, zweitem Training und Wochenrückblick leer.</param>
+/// <param name="Tag">Bei den offenen Rückmeldungen, dem Merkzettel, Trainingstag und Wochenrückblick: der Tag, für den sie versendet wurde; bei der Trainingspause der Tag des letzten Trainings.</param>
 public record ErinnerungExportDto(string Art, Guid? Bezug, DateOnly? Tag, DateTimeOffset VersendetAm);
 
 /// <summary>

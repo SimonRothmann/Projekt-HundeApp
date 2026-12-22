@@ -58,6 +58,10 @@ public static class Trainingspausen
         return Math.Max(0, aktiv) / 7 + 1;
     }
 
+    /// <summary>Die laufende Woche eines Plans: <see cref="Planwoche"/>, begrenzt auf die Wochen, die der Plan hat.</summary>
+    public static int LaufendeWoche(DateOnly planBeginn, DateOnly heute, IEnumerable<PausenZeitraum> pausen, int letzteWoche) =>
+        Math.Clamp(Planwoche(planBeginn, heute, pausen), 1, Math.Max(1, letzteWoche));
+
     /// <summary>Ob der Hund an diesem Tag pausiert.</summary>
     public static bool Pausiert(IEnumerable<PausenZeitraum> pausen, DateOnly tag) =>
         pausen.Any(p => p.Start <= tag && (p.Ende is null || tag <= p.Ende));

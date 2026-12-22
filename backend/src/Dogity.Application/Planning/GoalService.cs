@@ -685,7 +685,7 @@ public class GoalService(IApplicationDbContext db, TimeProvider timeProvider, IN
         var today = Ortszeit.Tag(timeProvider.GetUtcNow(), zone);
         var created = Ortszeit.Tag(goal.CreatedAt, zone);
         var maxWeek = plan.Items.Max(i => i.WeekNumber);
-        var currentWeek = Math.Clamp(Trainingspausen.Planwoche(created, today, pausen), 1, Math.Max(1, maxWeek));
+        var currentWeek = Trainingspausen.LaufendeWoche(created, today, pausen, maxWeek);
 
         return plan.Items
             .Where(i => i.WeekNumber == currentWeek && !i.IsRestWeek && i.ExerciseId is not null)

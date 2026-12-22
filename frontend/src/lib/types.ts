@@ -1878,6 +1878,17 @@ export type DashboardHund = {
   // Noch suchbare Spuren ohne Ablauf (Fährte 4, Trail 48, Schweißfährte 72 Stunden nach dem Legen) - Quelle für
   // "Heute gelegt" / "Zuletzt gelegt"; der Name stammt aus der Zeit, als es nur die von heute waren.
   tracksToday: AblaufSpur[];
+  // Fehlen, wenn die Antwort aus dem Lesecache von vor diesen Feldern stammt.
+  lastTraining?: LetztesTraining | null;
+  hasTrainingRhythm?: boolean;
+};
+
+/** Das jüngste Training eines Hundes (Backend: LetztesTrainingDto). */
+export type LetztesTraining = {
+  sessionId: string;
+  date: string;
+  // exerciseId null: Freitext, der Name ist dann der Freitext.
+  exercises: { exerciseId: string | null; name: string; nameEn: string | null }[];
 };
 
 // Trainer-Feedback, auf das noch nicht reagiert wurde (Danke/Verstanden/
@@ -1945,6 +1956,10 @@ export type UserPreferences = {
   reminderHealth: boolean;
   /** Erinnerung vor dem Training an den Merkzettel des Hundes. Vorgabe: ja. */
   reminderTrainingNotes: boolean;
+  /** Trainingstag, Nachfrage zum zweiten Training und nach einer Pause. Vorgabe: ja. */
+  reminderTrainingDays: boolean;
+  /** Wochenrückblick am Sonntagabend. Vorgabe: ja. */
+  reminderWeeklyReview: boolean;
   /** Schrittlänge in cm (40 bis 120) für die Umrechnung der Fährtenlänge in Schritte, null = Standard (lib/schritte.ts). */
   stepLengthCm: number | null;
   /** Farbsichere Darstellung (Ampel in Blau, Gelb, Rot) für Rot-Grün-Schwäche, siehe lib/farbsicher.ts. Vorgabe: aus. */

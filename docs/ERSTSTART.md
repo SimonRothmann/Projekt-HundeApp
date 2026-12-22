@@ -74,6 +74,36 @@ Erinnerungen (`ErinnerungService`, `Erinnerungsregeln.ErstesTrainingErinnerungen
 - nicht an Tagen, an denen der Hund pausiert; nie für Gastkonten;
 - kein eigener Schalter; Push lässt sich wie bisher insgesamt abschalten.
 
+## Nach dem ersten Training: Erinnerungen
+
+Damit nach dem ersten Eintrag ein Anlass zum Zurückkommen bleibt (Glocke und
+Push, nie Mail; kein Vorwurf, keine Serien):
+
+| Erinnerung | Wann | Schalter |
+|---|---|---|
+| Trainingstag | laut selbst angegebenem Rhythmus, zwei Stunden vorher bzw. um 9 Uhr, je Person höchstens eine am Tag; nicht nach Merkzettel oder Gruppentermin und nur bis 20 Tage nach dem letzten Training oder dem Speichern der Tage | Trainingstage |
+| Zweites Training | einmal je Konto, 4 bis 30 Tage nach dem einzigen Trainingstag, ab 18 Uhr; nicht mit gespeichertem Rhythmus und nicht am Abend des Wochenrückblicks | Trainingstage |
+| Pause | einmal je Pause, 21 bis 45 Tage nach dem letzten Training (mindestens zwei Trainingstage), ab 18 Uhr; nicht, wer mit einem anderen Hund aktiv ist | Trainingstage |
+| Wochenrückblick | Sonntag ab 18 Uhr, nur mit Training in der Woche | Wochenrückblick |
+
+Gastkonten bekommen die Meldungen am Abend nicht; pausierte und archivierte
+Hunde zählen nicht. Die Regeln stehen in `Erinnerungsregeln`.
+
+## Nach dem ersten Training auf der Startseite
+
+Damit die Startseite nach dem ersten Training nicht leer steht, gibt es zwei Karten (Regeln in
+`lib/trainingstage.ts`, beide für den Hund mit dem jüngsten Training):
+
+- **"Wann trainiert ihr wieder?"** fragt die Trainingstage ab: höchstens 14 Tage nach dem Training, ohne
+  gespeicherte Tage, ohne Pause, ohne Gruppentermine und nur mit eingeschalteter Erinnerung "Trainingstage". "Erinnere mich" schaltet dabei Push ein, wenn möglich;
+  "Nicht jetzt" wird je Hund im Gerät gemerkt. Solange sie steht, fehlt der Push-Hinweis. In der Gabelung steht
+  sie anstelle des Leitfadens. Ändern und Entfernen: "Verwalten" auf der Hundeseite
+  (`GET`/`PUT`/`DELETE /api/dogs/{id}/trainingsrhythmus`).
+- **"Weitermachen"** (höchstens 30 Tage, nur ohne aktives Ziel): letztes Training, bis zu zwei weitere Übungen
+  der Einstiegsprüfung und der Zielvorschlag. Der Hund fehlt dann in den Zeilen "Prüfungsziel setzen".
+
+Dazu der Schnellzugriff am App-Symbol: "Training eintragen" und "Fährte legen" (`/dashboard?eintragen=…`).
+
 ## Trainer:innen gehören dazu
 
 Wer einem Verein als Trainer:in zugewiesen wird, bekommt **keine

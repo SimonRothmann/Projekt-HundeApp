@@ -44,7 +44,7 @@ export function PushHinweisKarte() {
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <p className="text-sm font-medium">{t("Mitteilungen aufs Handy")}</p>
             <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">
-              {t("Erfahre sofort von Einladungen, Feedback und Änderungen an Terminen – auch wenn Dogity geschlossen ist.")}
+              {t("Dogity erinnert dich an Trainingstage, Fährten und Termine und meldet Feedback und Einladungen – auch wenn es geschlossen ist.")}
             </p>
           </div>
         </div>

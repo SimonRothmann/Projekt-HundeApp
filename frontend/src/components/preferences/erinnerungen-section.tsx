@@ -23,7 +23,7 @@ import { useT } from "@/lib/i18n";
 
 /**
  * Die Erinnerungen, die Dogity von sich aus schickt: Termin am Vortag, Fährte
- * noch nicht abgelaufen, Merkzettel fürs Training, Gesundheit (Impfungen, Entwurmung, Tierarzt) und - nur
+ * noch nicht abgelaufen, Merkzettel fürs Training, Trainingstage, Wochenrückblick, Gesundheit (Impfungen, Entwurmung, Tierarzt) und - nur
  * für Trainer:innen - die Zusammenfassung offener Rückmeldungen. Jede lässt sich einzeln abschalten; die Zusammenfassung hat
  * einen eigenen Rhythmus (Wochentage und Uhrzeit), den die Trainer:in selbst wählt.
  *
@@ -43,6 +43,8 @@ export function ErinnerungenSection() {
     tracks: preferences.reminderTracks,
     health: preferences.reminderHealth,
     trainingNotes: preferences.reminderTrainingNotes,
+    trainingDays: preferences.reminderTrainingDays,
+    weeklyReview: preferences.reminderWeeklyReview,
     trainerSummary: preferences.reminderTrainerSummary,
     trainerSummaryDays: preferences.trainerSummaryDays,
     trainerSummaryHour: gueltigeStunde(preferences.trainerSummaryHour),
@@ -94,6 +96,20 @@ export function ErinnerungenSection() {
           onChange={(an) => void speichern({ trainingNotes: an })}
           titel={t("Merkzettel fürs nächste Training")}
           beschreibung={t("Zwei Stunden vor dem Training, ohne bekannte Uhrzeit um 9 Uhr")}
+        />
+        <SchalterZeile
+          an={werte.trainingDays}
+          disabled={speichert}
+          onChange={(an) => void speichern({ trainingDays: an })}
+          titel={t("Trainingstage")}
+          beschreibung={t("Am Morgen oder zwei Stunden vorher, dazu eine Nachfrage, wenn ihr länger nichts eingetragen habt")}
+        />
+        <SchalterZeile
+          an={werte.weeklyReview}
+          disabled={speichert}
+          onChange={(an) => void speichern({ weeklyReview: an })}
+          titel={t("Wochenrückblick")}
+          beschreibung={t("Sonntags ab 18 Uhr, nur wenn ihr trainiert habt")}
         />
         {/* Ohne das Modul gibt es weder den Bereich noch die Erinnerung - dann auch keinen Schalter. */}
         {moduleEnabled(MODULE.gesundheit) && (

@@ -5,7 +5,7 @@ import { api } from "@/lib/api";
 import { angeboteneSportarten, neuererCacheTeil, type CacheTeil, type UebungsVerlauf } from "@/lib/eintragen";
 import { heuteIso } from "@/lib/kalendertag";
 import { getCachedData, getCachedEntry, setCachedData } from "@/lib/read-cache";
-import type { Dog, Exercise, Goal, GroupTrainingSession, Regulation, RegulationDetail, Sport, TrainingSession } from "@/lib/types";
+import type { Dog, Exercise, Goal, GroupTrainingSession, Regulation, RegulationDetail, RegulationExerciseInfo, Sport, TrainingSession } from "@/lib/types";
 import { ladeSportarten } from "@/lib/sportarten";
 import { einstiegsOrdnung } from "@/lib/einstieg";
 import { ordnungenPfad } from "@/lib/katalog-land";
@@ -289,7 +289,7 @@ export function useUebungsKatalog(sports: readonly Sport[]): Record<string, Exer
   return katalog;
 }
 
-export type EinstiegsGruppe = { sportId: string; pruefung: Regulation; exerciseIds: string[] };
+export type EinstiegsGruppe = { sportId: string; pruefung: Regulation; exerciseIds: string[]; uebungen: RegulationExerciseInfo[] };
 
 /** So viele Sportarten und Übungen je Prüfung bietet das erste Training an. */
 const EINSTIEG_SPORTARTEN = 2;
@@ -321,7 +321,7 @@ export function useEinstiegsUebungen(dogId: string, sports: readonly Sport[], ak
           const pruefung = einstiegsOrdnung(sport.code, ordnungen);
           if (!pruefung) continue;
           const detail = await api.get<RegulationDetail>(`/api/sports/regulations/${pruefung.id}`);
-          gruppen.push({ sportId: sport.id, pruefung, exerciseIds: detail.exercises.map((e) => e.exerciseId) });
+          gruppen.push({ sportId: sport.id, pruefung, exerciseIds: detail.exercises.map((e) => e.exerciseId), uebungen: detail.exercises });
         }
         if (!abgebrochen) setErgebnis({ schluessel, gruppen });
       } catch {

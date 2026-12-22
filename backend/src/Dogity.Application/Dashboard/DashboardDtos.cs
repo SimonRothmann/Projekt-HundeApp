@@ -18,7 +18,9 @@ public record DashboardDogDto(
     DogDto Dog,
     IReadOnlyList<Guid> SportIds,
     IReadOnlyList<GoalDto> ActiveGoals,
-    IReadOnlyList<DashboardSpurDto> TracksToday);
+    IReadOnlyList<DashboardSpurDto> TracksToday,
+    LetztesTrainingDto? LastTraining = null,
+    bool HasTrainingRhythm = false);
 
 // Eine gelegte Spur, wie die Startseite sie zum Ablaufen braucht: die Legung mit den Angaben, die der
 // Recorder und das Ergebnis-Fenster lesen. Ohne Abläufe (die Spur hat noch keinen, sonst stünde sie

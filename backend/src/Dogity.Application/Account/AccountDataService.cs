@@ -248,7 +248,9 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
                     einstellung.ReminderTrainingNotes,
                     einstellung.ColorSafe,
                     einstellung.TimeZone,
-                    Leiste.Lesen(einstellung.BottomNavItems)),
+                    Leiste.Lesen(einstellung.BottomNavItems),
+                    einstellung.ReminderTrainingDays,
+                    einstellung.ReminderWeeklyReview),
             hunde.Select(hund =>
             {
                 var rolle = besitz.First(b => b.DogId == hund.Id);
@@ -453,6 +455,10 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
                         ReminderType.HealthVetDayBefore => "Tierarzttermin morgen",
                         ReminderType.TrainingNote => "Merkzettel vor dem Training",
                         ReminderType.FirstTraining => "Erstes Training",
+                        ReminderType.TrainingDay => "Trainingstag",
+                        ReminderType.SecondTraining => "Zweites Training",
+                        ReminderType.TrainingBreak => "Trainingspause",
+                        ReminderType.WeeklyReview => "Wochenrückblick",
                         ReminderType.VereinspaketFrist30 or ReminderType.VereinspaketFrist7 or ReminderType.VereinspaketAbgelaufen => "Vereinspaket",
                         _ => "Offene Rückmeldungen"
                     },

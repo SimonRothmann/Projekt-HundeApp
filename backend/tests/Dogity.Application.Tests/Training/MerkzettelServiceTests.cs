@@ -596,4 +596,29 @@ public class MerkzettelServiceTests
         Assert.True((await dienst.TestErinnerungAsync(a.TrainerId, a.DogId)).IsNotFound);
         Assert.Single(benachrichtigungen.Created);
     }
+
+    [Fact]
+    public async Task Rhythmus_LesenEntfernenUndNeuSetzen_NurFuerBesitzer()
+    {
+        var a = await AufbauAsync();
+        Assert.Equal(new TrainingRhythmDto(0, null), (await a.Merkzettel.GetRhythmAsync(a.OwnerId, a.DogId)).Value);
+
+        Assert.True((await a.Merkzettel.SetRhythmAsync(a.OwnerId, a.DogId, new SaveTrainingRhythmRequest(5, 18))).Succeeded);
+        Assert.Equal(new TrainingRhythmDto(5, 18), (await a.Merkzettel.GetRhythmAsync(a.CoOwnerId, a.DogId)).Value);
+
+        foreach (var fremd in new[] { a.TrainerId, a.FremdeId })
+        {
+            Assert.False((await a.Merkzettel.GetRhythmAsync(fremd, a.DogId)).Succeeded);
+            Assert.False((await a.Merkzettel.DeleteRhythmAsync(fremd, a.DogId)).Succeeded);
+            Assert.Empty((await a.Merkzettel.GetHundeMitRhythmusAsync(fremd, [a.DogId])).Value!);
+        }
+        Assert.Single(a.Db.DogTrainingRhythms);
+
+        Assert.True((await a.Merkzettel.DeleteRhythmAsync(a.OwnerId, a.DogId)).Succeeded);
+        Assert.Empty(a.Db.DogTrainingRhythms.IgnoreQueryFilters());
+        Assert.True((await a.Merkzettel.DeleteRhythmAsync(a.OwnerId, a.DogId)).Succeeded);
+
+        Assert.True((await a.Merkzettel.SetRhythmAsync(a.OwnerId, a.DogId, new SaveTrainingRhythmRequest(2, null))).Succeeded);
+        Assert.Equal(new TrainingRhythmDto(2, null), (await a.Merkzettel.GetRhythmAsync(a.OwnerId, a.DogId)).Value);
+    }
 }
