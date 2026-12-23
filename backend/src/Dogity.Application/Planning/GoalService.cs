@@ -619,7 +619,18 @@ public class GoalService(IApplicationDbContext db, TimeProvider timeProvider, IN
             .Where(s => s.DogId == goal.DogId && s.Date >= heute.AddDays(-Pruefungsreife.OrtTage) && s.LocationName != null)
             .Select(s => s.LocationName!)
             .ToListAsync(ct);
-        return Result<PruefungsreifeDto>.Success(dto with { EinzigerOrt = Pruefungsreife.EinzigerOrt(orte) });
+        var ohneBelohnung = await db.TrainingSessions
+            .Where(s => s.DogId == goal.DogId && s.Date >= heute.AddDays(-Pruefungsreife.OrtTage) && s.RewardFreeExercises != null)
+            .OrderByDescending(s => s.RewardFreeExercises)
+            .ThenByDescending(s => s.Date)
+            .Select(s => new OhneBelohnungDto(s.RewardFreeExercises!.Value, s.Date))
+            .FirstOrDefaultAsync(ct);
+        return Result<PruefungsreifeDto>.Success(dto with
+        {
+            EinzigerOrt = Pruefungsreife.EinzigerOrt(orte),
+            OhneBelohnung = ohneBelohnung,
+            EigenerHund = await db.IstBesitzerAsync(userId, goal.DogId, ct)
+        });
     }
 
     public async Task<Result<IReadOnlyList<WeightableExerciseDto>>> GetWeightableExercisesAsync(Guid userId, Guid goalId, CancellationToken ct = default)

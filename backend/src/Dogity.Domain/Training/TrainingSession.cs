@@ -39,6 +39,11 @@ public class TrainingSession : Entity
     public int DurationMinutes { get; set; }
 
     /// <summary>
+    /// Wie viele Übungen im geführten Training hintereinander ohne Belohnung geklappt haben. Null = nicht geübt.
+    /// </summary>
+    public int? RewardFreeExercises { get; set; }
+
+    /// <summary>
     /// Verfassung des Hundes an diesem Trainingstag. Optional - ein Pflichtfeld
     /// mehr würde die Hürde beim Eintragen wieder anheben, die zuletzt mühsam
     /// gesenkt wurde.

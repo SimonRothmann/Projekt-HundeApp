@@ -19,6 +19,7 @@ import {
   grundText,
   istNochZeit,
   letztePruefungText,
+  ohneBelohnungText,
   teileUebungen,
   theorieLink,
   theorieText,
@@ -145,6 +146,7 @@ function Ansicht({ goal }: { goal: Goal }) {
   const nochZeit = istNochZeit(reife.ampel, reife.tage);
   const { symbol: Zeichen, klassen } = nochZeit ? UNTERWEGS : AMPEL[reife.ampel];
   const { fehlend, sicher } = teileUebungen(reife.uebungen);
+  const ohneBelohnung = ohneBelohnungText(t, reife, sprache);
 
   return (
     <div className="flex min-w-0 flex-col gap-4 p-4 pt-0">
@@ -166,6 +168,17 @@ function Ansicht({ goal }: { goal: Goal }) {
 
       <div className="flex min-w-0 flex-col gap-1 text-sm">
         <p className="font-medium [overflow-wrap:anywhere]">{zeitText(t, reife)}</p>
+        {ohneBelohnung && <p className="[overflow-wrap:anywhere]">{ohneBelohnung}</p>}
+        {/* Das geführte Training gibt es nur für eigene Hunde. */}
+        {ohneBelohnung && !reife.ohneBelohnung && reife.eigenerHund && (
+          <Link
+            href={`/dogs/${goal.dogId}/training?from=/dogs/${goal.dogId}`}
+            className="inline-flex min-h-11 w-fit items-center gap-0.5 rounded-md text-primary-text underline-offset-4 hover:underline"
+          >
+            {t("Training starten")}
+            <ChevronRight className="size-4" aria-hidden />
+          </Link>
+        )}
         {reife.pausiert && (
           <p className="flex min-w-0 items-start gap-2 text-warnung-text">
             <CirclePause className="mt-0.5 size-4 shrink-0" aria-hidden />

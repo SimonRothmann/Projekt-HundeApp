@@ -64,6 +64,10 @@ const NICHT_ZWISCHENDURCH: ReadonlySet<string> = new Set([
 /** Zählt zur Fährte, geht aber auch ohne: Gegenstand hinlegen, verweisen lassen, belohnen. */
 const GEHT_OHNE_FAEHRTE: ReadonlySet<string> = new Set(["Gegenstände verweisen"]);
 
+/** Ob eine Übung mit dieser Katalog-Kategorie ohne Gerät, Fährte und Schutzdienst auf dem Platz geht. */
+export const gehtZwischendurch = (name: string, kategorie: string | null | undefined) =>
+  GEHT_OHNE_FAEHRTE.has(name) || !NICHT_ZWISCHENDURCH.has(kategorie ?? "");
+
 /** So viele Trainings lang kommt Neues dazu, danach trägt das Tagebuch die Auswahl. */
 export const EINSTIEG_BIS = 5;
 
@@ -137,7 +141,7 @@ export function letzteStaende(sessions: readonly Pick<TrainingSession, "date" | 
 export function kandidaten(d: VorschlagsDaten, jetzt: number = Date.now()): { geeignet: Vorschlag[]; sonst: Vorschlag[] } {
   const staende = letzteStaende(d.sessions);
   const gehtHier = (v: { exerciseId: string | null; name: string }) =>
-    !v.exerciseId || GEHT_OHNE_FAEHRTE.has(v.name) || !NICHT_ZWISCHENDURCH.has(d.katalog(v.exerciseId)?.category ?? "");
+    !v.exerciseId || gehtZwischendurch(v.name, d.katalog(v.exerciseId)?.category);
   const wochen = wochenChips(d.goals, jetzt);
   const planVon = new Map(wochen.map((c) => [inhaltsSchluessel(c.item.exerciseId, c.name), c]));
   const liste = new Map<string, Vorschlag>();
@@ -189,6 +193,11 @@ export function stelleZusammen(geeignet: readonly Vorschlag[], laenge: Laenge): 
 
 // ---- Ablauf ----
 
+export type KettenUebung = Pick<Vorschlag, "exerciseId" | "name" | "nameEn">;
+
+const ABKUEHL_MINUTEN = 3;
+const aufwaermMinuten = (laenge: number) => (laenge <= 10 ? 3 : 5);
+
 /** Ein laufendes Training. Zeiten sind Uhrzeiten (ms): So stimmt der Stand auch nach Sperre oder Neuladen. */
 export type Lauf = {
   dogId: string;
@@ -202,6 +211,15 @@ export type Lauf = {
   werte: (Bewertung | null)[];
   /** Gesetzt, sobald alles durch ist oder jemand beendet hat - dann fehlt nur noch der Eintrag. */
   ende: number | null;
+  // Alles Folgende fehlt in Zwischenständen älterer Fassungen: Die laufen ohne Rahmen und Kette weiter.
+  /** Fehlt = bei den Übungen. */
+  phase?: "aufwaermen" | "kette" | "abkuehlen";
+  /** Mit Aufwärmen und Abkühlen. */
+  rahmen?: boolean;
+  /** Übungen, die zum Schluss ohne Belohnung hintereinander laufen. */
+  kette?: KettenUebung[];
+  /** Wie viele der Kette geklappt haben; fehlt = nicht gefragt oder übersprungen. */
+  geschafft?: number;
 };
 
 /** So lange lässt sich ein angefangenes Training fortsetzen; danach ist es vergessen worden. */
@@ -209,8 +227,15 @@ const LAUF_GILT_MS = 6 * 60 * 60 * 1000;
 
 export const laufSchluessel = (dogId: string) => `training-lauf-${dogId}`;
 
-export function starteLauf(dogId: string, uebungen: Vorschlag[], laenge: number, jetzt: number = Date.now()): Lauf {
-  return { dogId, beginn: jetzt, seit: jetzt, laenge, uebungen, index: 0, werte: uebungen.map(() => null), ende: null };
+export function starteLauf(
+  dogId: string,
+  uebungen: Vorschlag[],
+  laenge: number,
+  jetzt: number = Date.now(),
+  { rahmen = false, kette }: { rahmen?: boolean; kette?: KettenUebung[] } = {},
+): Lauf {
+  const lauf: Lauf = { dogId, beginn: jetzt, seit: jetzt, laenge, uebungen, index: 0, werte: uebungen.map(() => null), ende: null };
+  return { ...lauf, ...(rahmen && { rahmen, phase: "aufwaermen" as const }), ...(kette && { kette }) };
 }
 
 export function giltNoch(lauf: Lauf | null, jetzt: number = Date.now()): lauf is Lauf {
@@ -223,7 +248,16 @@ export function bewerte(lauf: Lauf, bewertung: Bewertung): Lauf {
 }
 
 export function weiter(lauf: Lauf, jetzt: number = Date.now()): Lauf {
-  return lauf.index + 1 >= lauf.uebungen.length ? beende(lauf, jetzt) : { ...lauf, index: lauf.index + 1, seit: jetzt };
+  if (lauf.index + 1 < lauf.uebungen.length) return { ...lauf, index: lauf.index + 1, seit: jetzt };
+  return lauf.kette?.length ? { ...lauf, phase: "kette", seit: jetzt } : nachKette(lauf, jetzt);
+}
+
+export function losMitUebungen(lauf: Lauf, jetzt: number = Date.now()): Lauf {
+  return { ...lauf, phase: undefined, seit: jetzt };
+}
+
+export function nachKette(lauf: Lauf, jetzt: number = Date.now()): Lauf {
+  return lauf.rahmen ? { ...lauf, phase: "abkuehlen", seit: jetzt } : beende(lauf, jetzt);
 }
 
 export function beende(lauf: Lauf, jetzt: number = Date.now()): Lauf {
@@ -235,28 +269,36 @@ export function nochmal(lauf: Lauf, jetzt: number = Date.now()): Lauf {
   return { ...lauf, seit: jetzt };
 }
 
-/** Sekunden, die der laufenden Übung noch bleiben; 0 = die Zeit ist um (es geht trotzdem erst auf Tippen weiter). */
+/** Sekunden, die der laufenden Übung (oder dem Aufwärmen und Abkühlen) noch bleiben; 0 = die Zeit ist um (es geht trotzdem erst auf Tippen weiter). */
 export function restSekunden(lauf: Lauf, jetzt: number): number {
-  const block = (lauf.laenge * 60) / lauf.uebungen.length;
+  const block =
+    lauf.phase === "aufwaermen"
+      ? aufwaermMinuten(lauf.laenge) * 60
+      : lauf.phase === "abkuehlen"
+        ? ABKUEHL_MINUTEN * 60
+        : (lauf.laenge * 60) / lauf.uebungen.length;
   return Math.max(0, Math.ceil(block - Math.max(0, jetzt - lauf.seit) / 1000));
 }
 
 /** Dauer fürs Tagebuch. Lag das Handy danach noch lange offen, zählt die geplante Länge. */
 export function laufMinuten(lauf: Lauf): number {
   const minuten = Math.max(1, Math.round(((lauf.ende ?? lauf.seit) - lauf.beginn) / 60_000));
-  return minuten <= lauf.laenge * 2 && istGueltigeDauer(minuten) ? minuten : lauf.laenge;
+  const rahmen = lauf.rahmen ? aufwaermMinuten(lauf.laenge) + ABKUEHL_MINUTEN : 0;
+  return minuten <= lauf.laenge * 2 + rahmen && istGueltigeDauer(minuten) ? minuten : lauf.laenge + rahmen;
 }
 
 /** Der fertige Eintrag: jede gemachte Übung mit ihrer eigenen Bewertung und ihrem Plan-Ziel, dazu die Dauer. */
 export function entwurfAusLauf(lauf: Lauf): EintragEntwurf {
-  return {
-    zeilen: lauf.uebungen.flatMap((v, i) => {
-      const bewertung = lauf.werte[i];
-      if (bewertung === null) return [];
-      const zeile = v.plan ? zeileAusPlanItem(v.plan) : v.exerciseId ? katalogZeile({ id: v.exerciseId, name: v.name, nameEn: v.nameEn }) : freitextZeile(v.name);
-      return [{ ...zeile, eigeneWerte: sammelWerte(bewertung) }];
-    }),
-    notiz: "",
-    dauer: laufMinuten(lauf),
-  };
+  const zeilen = lauf.uebungen.flatMap((v, i) => {
+    const bewertung = lauf.werte[i];
+    if (bewertung === null) return [];
+    const zeile = v.plan ? zeileAusPlanItem(v.plan) : v.exerciseId ? katalogZeile({ id: v.exerciseId, name: v.name, nameEn: v.nameEn }) : freitextZeile(v.name);
+    return [{ ...zeile, eigeneWerte: sammelWerte(bewertung) }];
+  });
+  // Was in der Kette geklappt hat und heute noch keine eigene Zeile hat, zählt als gut.
+  const da = new Set(zeilen.map((z) => inhaltsSchluessel(z.exerciseId, z.name)));
+  for (const u of (lauf.kette ?? []).slice(0, lauf.geschafft ?? 0))
+    if (u.exerciseId && !da.has(inhaltsSchluessel(u.exerciseId, u.name)))
+      zeilen.push({ ...katalogZeile({ id: u.exerciseId, name: u.name, nameEn: u.nameEn }), eigeneWerte: sammelWerte("gut") });
+  return { zeilen, notiz: "", dauer: laufMinuten(lauf), ...(lauf.geschafft ? { ohneBelohnung: lauf.geschafft } : {}) };
 }

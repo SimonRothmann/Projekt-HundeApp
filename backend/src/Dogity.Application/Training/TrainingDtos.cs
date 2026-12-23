@@ -98,7 +98,8 @@ public record TrainingSessionDto(
     /// Zahl der Fährten dieses Trainings - mehrere Fährten eines Tages landen in
     /// derselben Einheit. Nur in der Liste (GetByDog) gefüllt, sonst 0.
     /// </summary>
-    int TrackCount = 0);
+    int TrackCount = 0,
+    int? RewardFreeExercises = null);
 
 public record SetFeedbackRequest(string Feedback);
 
@@ -261,7 +262,8 @@ public record CreateTrainingSessionRequest(
     /// Vom Gerät vergebene Kennung dieser Anfrage (siehe <see cref="Domain.Training.TrainingExercise.ClientRequestId"/>).
     /// Anders als <c>Id</c> verhindert sie das Zusammenfassen mit der Einheit des Tages nicht. Ältere Clients kennen sie nicht.
     /// </summary>
-    Guid? ClientRequestId = null);
+    Guid? ClientRequestId = null,
+    int? RewardFreeExercises = null);
 
 /// <summary>Eine Übung im Verlauf eines Hundes: an wie vielen verschiedenen Tagen geübt und wann zuletzt.</summary>
 public record UebungsVerlaufDto(Guid? ExerciseId, string Name, string? NameEn, int Tage, DateOnly Zuletzt);

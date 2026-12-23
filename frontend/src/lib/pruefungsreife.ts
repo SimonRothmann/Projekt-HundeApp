@@ -99,6 +99,21 @@ export function ampelSatz(
   return t("Noch nicht so weit: Die meisten Übungen sitzen noch nicht sicher.");
 }
 
+/** So viele Wochen vor der Prüfung weist die Karte darauf hin, dass noch nichts ohne Belohnung geübt wurde. */
+const OHNE_BELOHNUNG_AB_WOCHEN = 10;
+
+/** Die Zeile zu "hintereinander ohne Belohnung"; null, wenn es (noch) nichts zu sagen gibt. */
+export function ohneBelohnungText(t: Uebersetzer, reife: Pick<Pruefungsreife, "ohneBelohnung" | "tage" | "wochen" | "uebungen">, sprache: Sprache): string | null {
+  const beste = reife.ohneBelohnung;
+  if (beste) {
+    const werte = { n: beste.anzahl, datum: datumKurz(beste.tag, sprache) };
+    return beste.anzahl === 1 ? t("Ohne Belohnung: 1 Übung ({datum})", werte) : t("Ohne Belohnung: {n} Übungen hintereinander ({datum})", werte);
+  }
+  // Ohne Punkte in der Ordnung schlägt das geführte Training nichts vor, dann wird hier auch nicht daran erinnert.
+  const faellig = beste === null && reife.tage > 0 && reife.wochen <= OHNE_BELOHNUNG_AB_WOCHEN && reife.uebungen.some((u) => u.maxPoints > 0);
+  return faellig ? t("In den letzten 8 Wochen habt ihr nicht ohne Belohnung geübt.") : null;
+}
+
 /** "Noch 5 Wochen bis zur Prüfung" - die Trainingswochen, Pausentage nicht mitgezählt. */
 export function zeitText(t: Uebersetzer, reife: Pick<Pruefungsreife, "tage" | "wochen" | "pausenTage">): string {
   if (reife.tage <= 0) return t("Der Prüfungstag ist heute oder schon vorbei.");

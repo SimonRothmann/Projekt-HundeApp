@@ -419,6 +419,7 @@ export function SessionDayCard({
     }
   }
 
+  const ohneBelohnung = Math.max(0, ...tag.map((s) => s.rewardFreeExercises ?? 0));
   return (
     <div className="flex flex-col gap-3 p-3">
       {/* Datum und Dauer ändern und löschen gibt es nur im aufgeklappten Tag, im
@@ -455,6 +456,11 @@ export function SessionDayCard({
         )}
       </div>
       <DayNotes sessions={tag} onChanged={onChanged} darfBearbeiten={tagBearbeitbar} />
+      {ohneBelohnung > 0 && (
+        <p className="text-sm text-muted-foreground">
+          {ohneBelohnung === 1 ? t("1 Übung ohne Belohnung") : t("{n} Übungen hintereinander ohne Belohnung", { n: ohneBelohnung })}
+        </p>
+      )}
       {exercises.length > 0 && (
         <section className="flex flex-col gap-1.5">
           <BlockLabel icon={ListChecks}>{t("Übungen")}</BlockLabel>

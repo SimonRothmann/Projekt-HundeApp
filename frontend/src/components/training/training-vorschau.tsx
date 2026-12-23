@@ -8,12 +8,13 @@ import { EintragenSuche } from "@/components/dogs/eintragen-suche";
 import { DAUMENLEISTE } from "@/components/training/training-laeuft";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
+import { SchalterZeile } from "@/components/ui/switch";
 import { ListenGruppe } from "@/components/profile/einstellungs-liste";
 import { BottomSheetContent, Sheet, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useSprache, useT } from "@/lib/i18n";
 import { katalogName } from "@/lib/katalog-name";
 import { laufschemaZu } from "@/lib/laufschema";
-import { LAENGEN, stelleZusammen, vorschlagsSchluessel, type Grund, type Laenge, type Vorschlag } from "@/lib/training-vorschlag";
+import { LAENGEN, stelleZusammen, vorschlagsSchluessel, type Grund, type KettenUebung, type Laenge, type Vorschlag } from "@/lib/training-vorschlag";
 import type { Exercise, Goal, MerkzettelEintrag, Sport } from "@/lib/types";
 import { steigerungZu } from "@/lib/uebungs-tipps";
 import { cn } from "@/lib/utils";
@@ -50,6 +51,17 @@ function grundText(t: ReturnType<typeof useT>, { grund, name, zuletzt }: Vorschl
   return steigerungZu(name, zuletzt?.gutInFolge ?? 0) ? `${warum(grund)} · ${t("heute eine Stufe schwerer")}` : warum(grund);
 }
 
+const RAHMEN_SCHLUESSEL = "training-aufwaermen";
+
+/** Die Wahl des Geräts; ohne Speicher (privates Fenster) bleibt es bei an. */
+function rahmenGemerkt(): boolean {
+  try {
+    return window.localStorage.getItem(RAHMEN_SCHLUESSEL) !== "aus";
+  } catch {
+    return true;
+  }
+}
+
 /**
  * Vor dem Start: wie lange, welche Übungen und warum gerade die. Alles ist ein Vorschlag - Übungen lassen sich
  * streichen und dazunehmen. Ändert jemand die Zeit, stellt die App neu zusammen.
@@ -62,6 +74,7 @@ export function TrainingVorschau({
   sports,
   katalog,
   offline,
+  kette,
   onStart,
   onEintragen,
 }: {
@@ -73,7 +86,9 @@ export function TrainingVorschau({
   sports: Sport[];
   katalog: Record<string, Exercise[]>;
   offline: boolean;
-  onStart: (uebungen: Vorschlag[], laenge: Laenge) => void;
+  /** Vorschlag für den Schluss ohne Belohnung; null, wenn zu wenig sitzt. */
+  kette: KettenUebung[] | null;
+  onStart: (uebungen: Vorschlag[], laenge: Laenge, extras: { rahmen: boolean; kette?: KettenUebung[] }) => void;
   onEintragen: () => void;
 }) {
   const t = useT();
@@ -83,6 +98,17 @@ export function TrainingVorschau({
   // Solange niemand streicht oder dazunimmt, gilt der Vorschlag - auch wenn noch Daten nachkommen.
   const [eigene, setEigene] = useState<Vorschlag[] | null>(null);
   const [suche, setSuche] = useState(false);
+  const [mitKette, setMitKette] = useState(true);
+  const [rahmen, setRahmen] = useState(rahmenGemerkt);
+
+  function waehleRahmen(an: boolean) {
+    setRahmen(an);
+    try {
+      window.localStorage.setItem(RAHMEN_SCHLUESSEL, an ? "an" : "aus");
+    } catch {
+      // Ohne Speicher gilt die Wahl nur für heute.
+    }
+  }
 
   const uebungen = eigene ?? stelleZusammen(geeignet, laenge);
   const drin = new Set(uebungen.map(vorschlagsSchluessel));
@@ -174,8 +200,20 @@ export function TrainingVorschau({
         </div>
       </div>
 
+      <ListenGruppe>
+        {kette && (
+          <SchalterZeile
+            an={mitKette}
+            onChange={setMitKette}
+            titel={t("Zum Schluss: {n} Übungen ohne Leckerli", { n: kette.length })}
+            beschreibung={t("{namen}. Danach wird richtig belohnt.", { namen: kette.map((u) => katalogName(u, sprache)).join(", ") })}
+          />
+        )}
+        <SchalterZeile an={rahmen} onChange={waehleRahmen} titel={t("Aufwärmen und Abkühlen")} />
+      </ListenGruppe>
+
       <div className={cn(DAUMENLEISTE, "flex flex-col gap-1")}>
-        <Button type="button" className="h-12 w-full text-base" disabled={uebungen.length === 0} onClick={() => onStart(uebungen, laenge)}>
+        <Button type="button" className="h-12 w-full text-base" disabled={uebungen.length === 0} onClick={() => onStart(uebungen, laenge, { rahmen, ...(kette && mitKette && { kette }) })}>
           <Play className="size-4" />
           {t("Los geht's")}
         </Button>

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { inhaltsSchluessel } from "./eintragen";
 import { heuteIso, plusTage } from "./kalendertag";
 import type { Goal, MerkzettelEintrag, TrainingExercise, TrainingPlanItem, TrainingSession } from "./types";
-import {
+import { nachKette, losMitUebungen,
   beende,
   bewerte,
   entwurfAusLauf,
@@ -205,5 +205,34 @@ describe("Eine Stufe schwerer", () => {
     expect(new Set(schritte).size).toBe(4);
     expect(steigerungZu("Fußarbeit", 6)).toBe(schritte[0]);
     expect(steigerungZu("Geruchsidentifizierung", 2)).toMatch(/^Ein bisschen länger/);
+  });
+});
+
+describe("Aufwärmen, Kette, Abkühlen", () => {
+  const uebung = (id: string) => ({ exerciseId: id, name: id, nameEn: null, plan: null, grund: { art: "selbst" as const }, zuletzt: null });
+  const kette = [uebung("a"), uebung("b"), uebung("c")];
+  const start = () => starteLauf("d", [uebung("a")], 10, 0, { rahmen: true, kette });
+
+  it("geht der Reihe nach durch alle Phasen", () => {
+    expect(start().phase).toBe("aufwaermen");
+    expect(restSekunden(start(), 0)).toBe(180);
+    const inKette = weiter(losMitUebungen(start(), 0), 0);
+    expect(inKette.phase).toBe("kette");
+    expect(nachKette(inKette, 0)).toMatchObject({ phase: "abkuehlen", ende: null });
+    expect(nachKette({ ...inKette, rahmen: false }, 5).ende).toBe(5);
+  });
+
+  it("zählt Geschafftes nur einmal in den Eintrag", () => {
+    const lauf = { ...bewerte(losMitUebungen(start(), 0), "maessig"), geschafft: 2, ende: 18 * 60_000 };
+    const entwurf = entwurfAusLauf(lauf);
+    expect(entwurf.zeilen.map((z) => z.exerciseId)).toEqual(["a", "b"]);
+    expect(entwurf).toMatchObject({ ohneBelohnung: 2, dauer: 18 });
+    expect(entwurfAusLauf({ ...lauf, geschafft: 0 })).not.toHaveProperty("ohneBelohnung");
+  });
+
+  it("lässt einen alten Zwischenstand ohne Rahmen enden", () => {
+    const alt = starteLauf("d", [uebung("a")], 10, 0);
+    expect(alt.phase).toBeUndefined();
+    expect(weiter(alt, 7).ende).toBe(7);
   });
 });

@@ -75,6 +75,8 @@ public class AccountDataServiceTests
         lookup.Register(nutzer, "ich@test.de", "Max", "Muster");
         HundMitAllem(db, nutzer, "Bello");
         await db.SaveChangesAsync();
+        db.TrainingSessions.Single().RewardFreeExercises = 4;
+        await db.SaveChangesAsync();
 
         var ergebnis = await dienst.ExportAsync(nutzer);
 
@@ -84,6 +86,7 @@ public class AccountDataServiceTests
         Assert.Equal("Bello", Assert.Single(export.Hunde).Name);
         var training = Assert.Single(export.Trainings);
         Assert.Equal("Hundeplatz", training.Ort);
+        Assert.Equal(4, training.UebungenOhneBelohnung);
         Assert.Equal("Fußarbeit", Assert.Single(training.Uebungen).Uebung);
         // Die Fährtenpunkte müssen mit - sie sind der Kern der Auskunft.
         Assert.Single(Assert.Single(export.Faehrten).Punkte);

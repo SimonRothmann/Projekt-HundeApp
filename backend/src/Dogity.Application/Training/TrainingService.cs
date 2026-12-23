@@ -250,6 +250,9 @@ public class TrainingService(IApplicationDbContext db, INotificationService noti
                     daySession.LocationName = request.LocationName.Trim();
 
                 daySession.DurationMinutes += request.DurationMinutes;
+                // Zwei Trainings am Tag: Es zählt die längere Strecke, ein Eintrag ohne Angabe löscht nichts.
+                if (request.RewardFreeExercises > (daySession.RewardFreeExercises ?? 0))
+                    daySession.RewardFreeExercises = request.RewardFreeExercises;
                 daySession.Notes = tagesNotiz;
                 await MerkzettelErledigenAsync(userId, request, daySession.Id, ct);
 
@@ -290,6 +293,7 @@ public class TrainingService(IApplicationDbContext db, INotificationService noti
             Longitude = request.Longitude,
             LocationName = request.LocationName,
             DurationMinutes = request.DurationMinutes,
+            RewardFreeExercises = request.RewardFreeExercises,
             Notes = request.Notes,
             Condition = request.Condition
         };
@@ -1138,6 +1142,8 @@ public class TrainingService(IApplicationDbContext db, INotificationService noti
             var hoechstens = MaxDauerMinuten;
             return $"Die Dauer darf höchstens {hoechstens} Minuten betragen.";
         }
+        if (request.RewardFreeExercises is < 1 or > 50)
+            return "Die Anzahl Übungen ohne Belohnung muss zwischen 1 und 50 liegen.";
         if (request.Exercises.Any(e => e.Rating < 1 || e.Rating > 5))
             return "Bewertung muss zwischen 1 und 5 liegen.";
 
@@ -1206,5 +1212,6 @@ public class TrainingService(IApplicationDbContext db, INotificationService noti
         trackSurface,
         darfBearbeiten,
         vonMir,
-        trackCount);
+        trackCount,
+        RewardFreeExercises: s.RewardFreeExercises);
 }

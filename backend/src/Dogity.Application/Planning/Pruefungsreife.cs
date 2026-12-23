@@ -105,7 +105,12 @@ public record PruefungsreifeDto(
     bool Pausiert,
     IReadOnlyList<PruefungsreifeUebungDto> Uebungen,
     TheorieZeileDto? Theorie,
-    EinzigerOrtDto? EinzigerOrt = null);
+    EinzigerOrtDto? EinzigerOrt = null,
+    OhneBelohnungDto? OhneBelohnung = null,
+    bool EigenerHund = false);
+
+/// <summary>Die meisten Übungen hintereinander ohne Belohnung der letzten Wochen, und an welchem Tag.</summary>
+public record OhneBelohnungDto(int Anzahl, DateOnly Tag);
 
 /// <summary>Der eine Ort, der bei allen Trainings mit Ort steht, und wie viele das sind.</summary>
 public record EinzigerOrtDto(string Name, int Trainings);

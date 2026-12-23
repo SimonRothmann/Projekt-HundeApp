@@ -18,6 +18,8 @@ durch, hilft, wenn etwas hakt, und füllt den Eintrag aus.
 3. **Eintrag:** Das Eintragen-Fenster ist ausgefüllt (Übungen, Bewertung je Übung, Dauer, Planbezug) und zeigt nur
    das Gemachte. Weitere Übungen kommen über "Andere Übung" dazu.
 
+Zwischen 1 und 2 liegt "Aufwärmen", nach der letzten Übung die Kette und "Abkühlen" (beides unten).
+
 Der Bildschirm bleibt an, solange das Training läuft. Es übersteht ein Neuladen: Der Stand liegt im
 Zwischenspeicher des Geräts (`training-lauf-<Hund>`), gilt sechs Stunden und verschwindet mit dem Speichern,
 Verwerfen oder Abmelden. Die Startseite zeigt so lange "Training fortsetzen".
@@ -43,6 +45,24 @@ Verkehr und Gruppenübungen schlägt die App nicht von sich aus vor (`NICHT_ZWIS
 Ausnahme: "Gegenstände verweisen" geht auch zu Hause ohne Fährte. Wer mit
 Grundübungen anfängt, bekommt in den ersten fünf Trainings (`EINSTIEG_BIS`) zuerst die übrigen, damit das zweite
 Training nicht das erste wiederholt.
+
+## Hintereinander ohne Belohnung
+
+In der Prüfung kommt minutenlang keine Belohnung. Die Strecke bis dahin wird deshalb langsam länger, die Belohnung
+kommt immer, nur später (`lib/belohnungs-kette.ts`).
+
+- Zur Wahl stehen die Übungen des ersten aktiven Ziels mit Punkten, in Prüfungsreihenfolge: nur, was beim letzten Mal
+  gut lief und zwischendurch geht (`gehtZwischendurch`). Unter zwei passenden gibt es keinen Vorschlag.
+- Beim ersten Mal sind es zwei, sonst eine mehr als zuletzt geschafft, höchstens alle passenden.
+- Geschafft wird als `TrainingSession.RewardFreeExercises` (1 bis 50) gespeichert; bei zwei Trainings am Tag zählt
+  die höhere Zahl. "Gar nicht" und "Überspringen" speichern nichts.
+- Geschaffte Übungen ohne eigene Zeile kommen als "gut" in den Eintrag.
+- Die Prüfungsreife zeigt das Beste der letzten acht Wochen; die Ampel ändert sich dadurch nicht.
+
+## Aufwärmen und Abkühlen
+
+In der Vorschau an- und abwählbar (das Gerät merkt sich die Wahl). Aufwärmen 3 Minuten beim 10-Minuten-Training,
+sonst 5; Abkühlen 3 Minuten. Bewertet wird nichts, die Zeit zählt zur Trainingsdauer.
 
 ## Hilfe, wenn es hakt
 

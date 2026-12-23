@@ -8,6 +8,7 @@ import { TrainingVorschau } from "@/components/training/training-vorschau";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { Ladefehler } from "@/components/ui/ladefehler";
+import { kettenVorschlag } from "@/lib/belohnungs-kette";
 import { getWithCache } from "@/lib/get-with-cache";
 import { useSprache, useT } from "@/lib/i18n";
 import { heuteIso } from "@/lib/kalendertag";
@@ -16,7 +17,7 @@ import { fuerHeutigesTraining } from "@/lib/merkzettel";
 import { aktuellePause, pausenZeile } from "@/lib/pausen";
 import { clearCachedData, getCachedData, setCachedData } from "@/lib/read-cache";
 import { EINSTIEG_BIS, entwurfAusLauf, giltNoch, kandidaten, laufSchluessel, starteLauf, type Lauf } from "@/lib/training-vorschlag";
-import type { Dog, Exercise } from "@/lib/types";
+import type { Dog, Exercise, RegulationDetail } from "@/lib/types";
 import { useEinstiegsUebungen, useEintragenDaten, useLetztePruefung, useUebungsKatalog } from "@/lib/use-eintragen-daten";
 import { useMerkzettel } from "@/lib/use-merkzettel";
 
@@ -87,6 +88,20 @@ function Training({ hund, hunde, start }: { hund: Dog; hunde: Dog[]; start: Lauf
     [daten.goals, daten.sessions, daten.verlauf, gemerkt, pruefung, einstieg, uebungen, t],
   );
 
+  // Die Übungen der Ziel-Prüfung in ihrer Reihenfolge, für den Schluss ohne Belohnung.
+  const ordnung = daten.goals?.find((g) => g.status === 0 && g.regulationId && g.maxPoints)?.regulationId;
+  const [pruefungsUebungen, setPruefungsUebungen] = useState<RegulationDetail | null>(null);
+  useEffect(() => {
+    if (!ordnung) return;
+    getWithCache<RegulationDetail>(`/api/sports/regulations/${ordnung}`).then(setPruefungsUebungen, () => {
+      // Ohne Netz und Zwischenspeicher fehlt nur dieser Vorschlag.
+    });
+  }, [ordnung]);
+  const kette = useMemo(
+    () => (ordnung && pruefungsUebungen ? kettenVorschlag(pruefungsUebungen.exercises, daten.sessions, (exerciseId) => uebungen.get(exerciseId)) : null),
+    [ordnung, pruefungsUebungen, daten.sessions, uebungen],
+  );
+
   // Kurz warten, bis Plan, Tagebuch und Katalog da sind - sonst sprängen die Vorschläge unter dem Finger. Bei
   // schlechtem Netz nach drei Sekunden mit dem, was da ist.
   const bereit = !daten.vorschlaegeLaden && (daten.offline || (einstieg !== null && pruefung !== undefined && daten.sports.length > 0 && daten.sports.every((s) => katalog[s.id])));
@@ -100,7 +115,7 @@ function Training({ hund, hunde, start }: { hund: Dog; hunde: Dog[]; start: Lauf
     setLauf(neu);
     if (neu) void setCachedData(laufSchluessel(hund.id), neu);
     else void clearCachedData(laufSchluessel(hund.id));
-    if (neu?.ende) setEintragen(neu.werte.some((w) => w !== null));
+    if (neu?.ende) setEintragen(entwurfAusLauf(neu).zeilen.length > 0);
     window.scrollTo({ top: 0 });
   }
 
@@ -138,7 +153,8 @@ function Training({ hund, hunde, start }: { hund: Dog; hunde: Dog[]; start: Lauf
             sports={daten.sports}
             katalog={katalog}
             offline={daten.offline}
-            onStart={(auswahl, laenge) => setze(starteLauf(hund.id, auswahl, laenge))}
+            kette={kette}
+            onStart={(auswahl, laenge, extras) => setze(starteLauf(hund.id, auswahl, laenge, Date.now(), extras))}
             onEintragen={() => setEintragen(true)}
           />
         ) : (

@@ -3655,6 +3655,9 @@ namespace Dogity.Infrastructure.Persistence.Migrations
                     b.Property<int?>("RelativeHumidity")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("RewardFreeExercises")
+                        .HasColumnType("integer");
+
                     b.Property<TimeOnly?>("StartTime")
                         .HasColumnType("time without time zone");
 

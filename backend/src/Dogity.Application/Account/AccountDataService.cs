@@ -336,7 +336,8 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
                     DogCondition.Tired => "müde",
                     DogCondition.Stressed => "gestresst",
                     _ => null
-                }))
+                },
+                einheit.RewardFreeExercises))
                 .OrderByDescending(t => t.Datum)
                 .ToList(),
             faehrten.Select(faehrte => new FaehrteExportDto(

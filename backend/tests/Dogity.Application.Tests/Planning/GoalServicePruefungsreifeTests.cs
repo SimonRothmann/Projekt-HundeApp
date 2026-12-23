@@ -303,6 +303,29 @@ public class GoalServicePruefungsreifeTests
         Assert.Equal(4, ergebnis[ziel2.Id].Sicher);
     }
 
+    [Fact]
+    public async Task OhneBelohnung_DieBesteDerLetztenAchtWochen_SonstNichts()
+    {
+        var a = await AufbauAsync();
+        Assert.Null((await a.Ziele.GetPruefungsreifeAsync(a.OwnerId, a.Ziel.Id)).Value!.OhneBelohnung);
+
+        foreach (var (tageHer, anzahl) in new[] { (60, 9), (20, 4), (10, 4), (2, 3) })
+            a.Db.TrainingSessions.Add(new TrainingSession
+            {
+                UserId = a.OwnerId, DogId = a.Hund.Id, Date = Heute.AddDays(-tageHer), DurationMinutes = 10,
+                RewardFreeExercises = anzahl,
+            });
+        await a.Db.SaveChangesAsync();
+
+        var besitzer = (await a.Ziele.GetPruefungsreifeAsync(a.OwnerId, a.Ziel.Id)).Value!;
+        Assert.Equal(new OhneBelohnungDto(4, Heute.AddDays(-10)), besitzer.OhneBelohnung);
+        Assert.True(besitzer.EigenerHund);
+
+        var trainerin = (await a.Ziele.GetPruefungsreifeAsync(a.TrainerId, a.Ziel.Id)).Value!;
+        Assert.Equal(besitzer.OhneBelohnung, trainerin.OhneBelohnung);
+        Assert.False(trainerin.EigenerHund);
+    }
+
     // ---- Theorie ----
 
     [Fact]

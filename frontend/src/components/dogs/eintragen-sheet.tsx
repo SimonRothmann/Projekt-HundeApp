@@ -422,6 +422,7 @@ function EintragenInhalt({
         datum,
         dauer,
         notiz,
+        ohneBelohnung: vorgabeEntwurf?.ohneBelohnung,
         uhrzeit,
         ort,
         verfassung,

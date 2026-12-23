@@ -267,6 +267,8 @@ export type TrainingSession = {
   dogId: string;
   date: string;
   durationMinutes: number;
+  // Übungen hintereinander ohne Belohnung; fehlt bei älteren Lesecache-Ständen.
+  rewardFreeExercises?: number | null;
   notes: string | null;
   exercises: TrainingExercise[];
   trainerFeedback: string | null;
@@ -506,6 +508,9 @@ export type Pruefungsreife = {
   theorie: PruefungsreifeTheorie | null;
   /** Steht bei allen Trainings der letzten acht Wochen derselbe Ort (mindestens fünf mit Ort). */
   einzigerOrt: { name: string; trainings: number } | null;
+  /** Die beste Anzahl Übungen hintereinander ohne Belohnung der letzten acht Wochen; fehlt bei älterem Server. */
+  ohneBelohnung?: { anzahl: number; tag: string } | null;
+  eigenerHund?: boolean;
 };
 
 // Ein von mir betreuter Hund (TrainerAssignment) - für die Trainerübersicht.

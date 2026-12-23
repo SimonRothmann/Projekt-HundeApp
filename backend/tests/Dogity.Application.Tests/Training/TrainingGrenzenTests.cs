@@ -98,4 +98,31 @@ public class TrainingGrenzenTests
 
         Assert.Equal("Die Dauer darf höchstens 600 Minuten betragen.", ergebnis.Errors[0]);
     }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(51)]
+    public async Task OhneBelohnung_AusserhalbVonEinsBisFuenfzig_WirdAbgewiesen(int anzahl)
+    {
+        var (dienst, user, hund) = await AufbauenAsync();
+
+        var ergebnis = await dienst.CreateAsync(user, Eintrag(hund, new DateOnly(2026, 7, 15)) with { RewardFreeExercises = anzahl });
+
+        Assert.False(ergebnis.Succeeded);
+        Assert.Equal("Die Anzahl Übungen ohne Belohnung muss zwischen 1 und 50 liegen.", ergebnis.Errors[0]);
+    }
+
+    [Fact]
+    public async Task OhneBelohnung_AmSelbenTagZaehltDieLaengere_UndUeberstehtBearbeiten()
+    {
+        var (dienst, user, hund) = await AufbauenAsync();
+        var tag = Eintrag(hund, new DateOnly(2026, 7, 15));
+
+        var erstes = await dienst.CreateAsync(user, tag with { RewardFreeExercises = 3 });
+        await dienst.CreateAsync(user, tag with { RewardFreeExercises = 2 });
+        await dienst.CreateAsync(user, tag);
+        var geaendert = await dienst.SetDayDurationAsync(user, erstes.Value!.Id, 45);
+
+        Assert.Equal(3, geaendert.Value!.RewardFreeExercises);
+    }
 }

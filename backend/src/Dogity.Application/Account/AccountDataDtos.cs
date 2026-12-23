@@ -233,7 +233,8 @@ public record TrainingExportDto(
     DateTimeOffset? RueckfrageAm = null,
     // Wann die Trainer:in das Training als erledigt abgehakt hat.
     DateTimeOffset? VonTrainerAbgehaktAm = null,
-    string? VerfassungDesHundes = null);
+    string? VerfassungDesHundes = null,
+    int? UebungenOhneBelohnung = null);
 
 public record TrainingsuebungExportDto(
     string Uebung,

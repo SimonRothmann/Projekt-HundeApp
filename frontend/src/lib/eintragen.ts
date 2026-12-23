@@ -588,6 +588,8 @@ export function vorbelegterOrt(
 // ---- Eintrag ----
 
 export type TrainingsEingabe = {
+  /** Aus dem geführten Training: Übungen hintereinander ohne Belohnung. */
+  ohneBelohnung?: number;
   dogId: string;
   datum: string;
   dauer: number;
@@ -608,6 +610,7 @@ export function baueNutzlast(eingabe: TrainingsEingabe) {
     dogId: eingabe.dogId,
     date: eingabe.datum,
     durationMinutes: eingabe.dauer,
+    rewardFreeExercises: eingabe.ohneBelohnung,
     notes: eingabe.notiz || null,
     // Backend erwartet TimeOnly; leer = nicht gesetzt.
     startTime: eingabe.uhrzeit ? `${eingabe.uhrzeit}:00` : null,
