@@ -34,7 +34,7 @@ import { ErfassenKarte } from "@/components/dashboard/erfassen-karte";
 import { PushHinweisKarte } from "@/components/dashboard/push-hinweis-karte";
 import { TrainingstageKarte } from "@/components/dashboard/trainingstage-karte";
 import { WeitermachenKarte } from "@/components/dashboard/weitermachen-karte";
-import { schnellzugriff, trainingstageHund, trainingstageSchluessel, weitermachenHund, hundStaende, type HundStand } from "@/lib/trainingstage";
+import { schnellzugriff, startenHund, trainingstageHund, trainingstageSchluessel, weitermachenHund, hundStaende, type HundStand } from "@/lib/trainingstage";
 import { warWeggeklickt } from "@/lib/weggeklickt";
 import { EinladungenKarte } from "@/components/dashboard/einladungen-karte";
 import { FeedbackKarte } from "@/components/dashboard/feedback-karte";
@@ -444,7 +444,7 @@ export default function DashboardPage() {
         hunde={daten.hunde}
         faehrtenHundeIds={faehrteAn ? daten.faehrtenHundeIds : []}
         spurArtJeHund={Object.fromEntries(Object.entries(daten.spurArtenJeHund).map(([id, a]) => [id, hauptSpurArt(a)]))}
-        startenHundId={schnellzugriff("training", daten.staende, [])?.dogId ?? null}
+        starten={startenHund(daten.staende, heuteIso())}
         onEintragen={oeffneEintragen} onFaehrte={oeffneFaehrte} />
     ) : null;
 

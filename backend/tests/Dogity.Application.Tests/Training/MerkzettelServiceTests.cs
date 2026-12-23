@@ -610,7 +610,7 @@ public class MerkzettelServiceTests
         {
             Assert.False((await a.Merkzettel.GetRhythmAsync(fremd, a.DogId)).Succeeded);
             Assert.False((await a.Merkzettel.DeleteRhythmAsync(fremd, a.DogId)).Succeeded);
-            Assert.Empty((await a.Merkzettel.GetHundeMitRhythmusAsync(fremd, [a.DogId])).Value!);
+            Assert.Empty((await a.Merkzettel.GetTrainingstageAsync(fremd, [a.DogId])).Value!);
         }
         Assert.Single(a.Db.DogTrainingRhythms);
 

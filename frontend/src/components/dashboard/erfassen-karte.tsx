@@ -8,8 +8,10 @@ import type { Dog } from "@/lib/types";
 import type { SpurArtName } from "@/lib/spurart";
 import { Card, CardContent } from "@/components/ui/card";
 import { DogAvatar } from "@/components/dogs/dog-avatar";
-import { useT } from "@/lib/i18n";
+import { useSprache, useT } from "@/lib/i18n";
+import { tageBis } from "@/lib/kalendertag";
 import { getCachedData } from "@/lib/read-cache";
+import { tagKurz } from "@/lib/tagebuch";
 import { giltNoch, laufSchluessel, type Lauf } from "@/lib/training-vorschlag";
 
 /**
@@ -29,7 +31,7 @@ export function ErfassenKarte({
   hunde,
   faehrtenHundeIds,
   spurArtJeHund = {},
-  startenHundId,
+  starten: startenVorgabe,
   onEintragen,
   onFaehrte,
 }: {
@@ -37,12 +39,13 @@ export function ErfassenKarte({
   faehrtenHundeIds: string[];
   /** Was der Hund legt (hauptSpurArt): "Trail legen" bzw. "Schweißfährte legen" statt "Fährte legen". Fehlt ein Hund: Fährte. */
   spurArtJeHund?: Record<string, SpurArtName>;
-  /** Für welchen Hund "Training starten" gilt; null = keiner in Frage (alle archiviert). */
-  startenHundId: string | null;
+  /** Für welchen Hund "Training starten" gilt und sein nächster Trainingstag; null = keiner in Frage (alle archiviert). */
+  starten: { dogId: string; trainingstag: string | null } | null;
   onEintragen: (dogId: string) => void;
   onFaehrte: (dogId: string) => void;
 }) {
   const t = useT();
+  const sprache = useSprache();
   // Ein angefangenes Training (App neu geladen, Reiter gewechselt) geht vor.
   const [laeuftFuer, setLaeuftFuer] = useState<string | null>(null);
   const hundeIds = hunde.map((h) => h.id).join(",");
@@ -55,15 +58,22 @@ export function ErfassenKarte({
       abgebrochen = true;
     };
   }, [hundeIds]);
-  const startenId = laeuftFuer ?? startenHundId;
+  const startenId = laeuftFuer ?? startenVorgabe?.dogId;
+  const trainingstag = startenVorgabe?.trainingstag;
+  const rest = trainingstag ? tageBis(trainingstag) : null;
+  const name = hunde.find((h) => h.id === startenId)?.name ?? "";
   const starten = startenId && (
     <Zeile
       icon={Play}
       titel={laeuftFuer ? t("Training fortsetzen") : t("Training starten")}
       beschreibung={
         laeuftFuer
-          ? t("Euer Training mit {name} läuft noch", { name: hunde.find((h) => h.id === laeuftFuer)?.name ?? "" })
-          : t("Dogity sucht passende Übungen aus und führt euch durch")
+          ? t("Euer Training mit {name} läuft noch", { name })
+          : rest === 0
+            ? t("Heute ist Trainingstag mit {name}. Zehn Minuten reichen.", { name })
+            : trainingstag
+              ? t("Nächster Trainingstag mit {name}: {tag}", { name, tag: rest === 1 ? t("morgen") : tagKurz(trainingstag, sprache) })
+              : t("Dogity sucht passende Übungen aus und führt euch durch")
       }
       href={`/dogs/${startenId}/training?from=/dashboard`}
     />

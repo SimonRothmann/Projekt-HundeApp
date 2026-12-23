@@ -1,9 +1,16 @@
+import { inhaltsSchluessel } from "@/lib/eintragen";
 import { plusTage } from "@/lib/kalendertag";
 import { wochentagVon } from "@/lib/termin-serie";
+import { letzteStaende } from "@/lib/training-vorschlag";
 import type { TrainingSession } from "@/lib/types";
+import { STEIGERN_AB } from "@/lib/uebungs-tipps";
 
 /** Was die Kurzmeldung nach dem Speichern zeigt - ein Ergebnis, kein Lob und keine Serie. */
-export type SpeicherErgebnis = { art: "erstes" } | { art: "woche"; trainings: number; minuten: number };
+export type SpeicherErgebnis =
+  | { art: "erstes" }
+  /** Eine Übung lief jetzt oft genug hintereinander gut für die nächste Stufe (steigerungZu) - nur beim Erreichen, nicht jedes Mal. */
+  | { art: "stufe"; uebung: Pick<TrainingSession["exercises"][number], "exerciseName" | "exerciseNameEn"> }
+  | { art: "woche"; trainings: number; minuten: number };
 
 /**
  * @param einheiten die Einheiten des Hundes von vor dem Speichern; null = unbekannt, dann kein Ergebnis
@@ -12,7 +19,7 @@ export type SpeicherErgebnis = { art: "erstes" } | { art: "woche"; trainings: nu
  */
 export function speicherErgebnis(
   einheiten: readonly TrainingSession[] | null | undefined,
-  gespeichert: Pick<TrainingSession, "id" | "date" | "durationMinutes">,
+  gespeichert: Pick<TrainingSession, "id" | "date" | "durationMinutes" | "exercises">,
   heute: string,
 ): SpeicherErgebnis | null {
   if (!einheiten) return null;
@@ -21,6 +28,13 @@ export function speicherErgebnis(
   if (wochentag === null) return null;
   const montag = plusTage(heute, -((wochentag + 6) % 7));
   if (gespeichert.date < montag) return null;
+  const vorher = letzteStaende(einheiten);
+  const nachher = letzteStaende([gespeichert, ...einheiten.filter((e) => e.id !== gespeichert.id)]);
+  const uebung = gespeichert.exercises.find((u) => {
+    const schluessel = inhaltsSchluessel(u.exerciseId, u.exerciseName);
+    return (vorher.get(schluessel)?.gutInFolge ?? 0) < STEIGERN_AB && nachher.get(schluessel)!.gutInFolge >= STEIGERN_AB;
+  });
+  if (uebung) return { art: "stufe", uebung };
   const woche = [gespeichert, ...einheiten.filter((e) => e.id !== gespeichert.id && e.date >= montag)];
   return { art: "woche", trainings: woche.length, minuten: woche.reduce((summe, e) => summe + e.durationMinutes, 0) };
 }

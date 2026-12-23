@@ -1888,6 +1888,8 @@ export type DashboardHund = {
   // Fehlen, wenn die Antwort aus dem Lesecache von vor diesen Feldern stammt.
   lastTraining?: LetztesTraining | null;
   hasTrainingRhythm?: boolean;
+  // Gewählte Trainingstage als Bitmaske (Mo = 1 ... So = 64); 0 = keine.
+  trainingDays?: number;
 };
 
 /** Das jüngste Training eines Hundes (Backend: LetztesTrainingDto). */

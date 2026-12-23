@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { speicherErgebnis } from "./speicher-ergebnis";
 import type { TrainingSession } from "./types";
 
-const einheit = (id: string, date: string, durationMinutes = 30) => ({ id, date, durationMinutes }) as TrainingSession;
+const einheit = (id: string, date: string, durationMinutes = 30, exercises: Partial<TrainingSession["exercises"][number]>[] = []) =>
+  ({ id, date, durationMinutes, exercises }) as TrainingSession;
 const DIENSTAG = "2026-12-22";
 
 describe("speicherErgebnis", () => {
@@ -29,6 +30,16 @@ describe("speicherErgebnis", () => {
       trainings: 1,
       minuten: 50,
     });
+  });
+
+  it("nennt eine Übung, wenn sie die nächste Stufe erreicht, und danach nicht noch einmal", () => {
+    const sitz = (rating: number) => ({ exerciseId: "s", exerciseName: "Sitzübung", success: true, rating });
+    const montag = einheit("a", "2026-12-21", 30, [sitz(4)]);
+    const heute = einheit("b", DIENSTAG, 30, [{ exerciseId: "f", exerciseName: "Fußarbeit", success: true, rating: 5 }, sitz(5)]);
+    expect(speicherErgebnis([montag], heute, DIENSTAG)).toMatchObject({ art: "stufe", uebung: { exerciseName: "Sitzübung" } });
+    // Am selben Tag ergänzt: Das stand schon da.
+    expect(speicherErgebnis([heute, montag], { ...heute, durationMinutes: 40 }, DIENSTAG)).toMatchObject({ art: "woche" });
+    expect(speicherErgebnis([einheit("a", "2026-12-21", 30, [sitz(3)])], heute, DIENSTAG)).toMatchObject({ art: "woche" });
   });
 
   it("schweigt beim Nachtragen älterer Tage und ohne geladenen Verlauf", () => {

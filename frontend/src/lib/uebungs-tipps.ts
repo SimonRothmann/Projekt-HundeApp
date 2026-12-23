@@ -145,7 +145,7 @@ export function tippsZu(name: string): readonly string[] {
 }
 
 /** So oft hintereinander muss es gut gelaufen sein, bevor die nächste Stufe kommt. */
-const STEIGERN_AB = 2;
+export const STEIGERN_AB = 2;
 
 /** Eine Stufe schwerer, wenn die Übung zuletzt mehrmals gut lief: mit jedem weiteren guten Mal der nächste Schritt. */
 export function steigerungZu(name: string, gutInFolge: number): string | null {

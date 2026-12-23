@@ -1,4 +1,5 @@
 import { plusTage } from "@/lib/kalendertag";
+import { wochentagVon } from "@/lib/termin-serie";
 import { aktuellePause } from "@/lib/pausen";
 import type { DashboardHund, Dog, LetztesTraining } from "@/lib/types";
 
@@ -17,10 +18,32 @@ export type HundStand = {
   /** Fehlt, wenn die Antwort aus dem Lesecache von vor diesen Feldern stammt. */
   lastTraining?: LetztesTraining | null;
   hasTrainingRhythm?: boolean;
+  /** Gewählte Trainingstage als Bitmaske (Mo = 1 ... So = 64). */
+  trainingDays?: number;
 };
 
 export function hundStaende(hunde: readonly DashboardHund[]): HundStand[] {
-  return hunde.map(({ dog, lastTraining, hasTrainingRhythm }) => ({ dog, lastTraining, hasTrainingRhythm }));
+  return hunde.map(({ dog, lastTraining, hasTrainingRhythm, trainingDays }) => ({ dog, lastTraining, hasTrainingRhythm, trainingDays }));
+}
+
+/** Der nächste gewählte Trainingstag: heute, solange heute noch nichts eingetragen ist; null ohne Tage und in einer Pause. */
+export function naechsterTrainingstag({ dog, lastTraining, trainingDays }: HundStand, heute: string): string | null {
+  if (!trainingDays || dog.archivedAt || aktuellePause(dog, heute)) return null;
+  const ab = lastTraining?.date === heute ? 1 : 0;
+  for (let i = ab; i < ab + 7; i++) {
+    const tag = plusTage(heute, i);
+    if (trainingDays & (1 << (((wochentagVon(tag) ?? 0) + 6) % 7))) return tag;
+  }
+  return null;
+}
+
+/** Für welchen Hund "Training starten" steht und welcher Trainingstag dabeisteht: erst der, der heute dran ist, sonst der zuletzt trainierte. */
+export function startenHund(hunde: readonly HundStand[], heute: string): { dogId: string; trainingstag: string | null } | null {
+  const heuteDran = hunde.find((h) => naechsterTrainingstag(h, heute) === heute);
+  if (heuteDran) return { dogId: heuteDran.dog.id, trainingstag: heute };
+  const dogId = schnellzugriff("training", hunde, [])?.dogId;
+  const stand = hunde.find((h) => h.dog.id === dogId);
+  return stand ? { dogId: stand.dog.id, trainingstag: naechsterTrainingstag(stand, heute) } : null;
 }
 
 /** Der nicht archivierte Hund mit dem jüngsten Training, oder null. */

@@ -108,7 +108,7 @@ export type VorschlagsDaten = {
 type Stand = { maessig: boolean; sitzt: boolean; gutInFolge: number; notiz: string | null };
 
 /** Je Übung, wie es beim letzten Mal lief (jüngste Einheit zuerst gefunden). */
-function letzteStaende(sessions: readonly TrainingSession[] | null): Map<string, Stand> {
+export function letzteStaende(sessions: readonly Pick<TrainingSession, "date" | "exercises">[] | null): Map<string, Stand> {
   const staende = new Map<string, Stand>();
   const unterbrochen = new Set<string>();
   for (const einheit of [...(sessions ?? [])].sort((a, b) => b.date.localeCompare(a.date)))

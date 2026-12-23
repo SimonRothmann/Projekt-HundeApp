@@ -76,8 +76,8 @@ public class DashboardService(
         var letzte = await trainings.GetLetzteAsync(userId, hundeIds, ct);
         if (!letzte.Succeeded) return Fehler(letzte);
 
-        var mitRhythmus = await merkzettel.GetHundeMitRhythmusAsync(userId, hundeIds, ct);
-        if (!mitRhythmus.Succeeded) return Fehler(mitRhythmus);
+        var trainingstage = await merkzettel.GetTrainingstageAsync(userId, hundeIds, ct);
+        if (!trainingstage.Succeeded) return Fehler(trainingstage);
 
         var eintraege = aktiveHunde
             .Select(hund => new DashboardDogDto(
@@ -91,7 +91,8 @@ public class DashboardService(
                         spur.Verfahren, spur.Wildart, spur.SchweissMl, spur.StehzeitStunden))
                     .ToList(),
                 letzte.Value!.GetValueOrDefault(hund.Id),
-                mitRhythmus.Value!.Contains(hund.Id)))
+                trainingstage.Value!.ContainsKey(hund.Id),
+                trainingstage.Value!.GetValueOrDefault(hund.Id)))
             .ToList();
 
         var offenesFeedback = await trainings.GetOpenFeedbackAsync(userId, eintraege.Select(e => e.Dog.Id).ToList(), ct);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { schnellzugriff, trainingstageHund, weitermachenHund, type HundStand } from "./trainingstage";
+import { naechsterTrainingstag, schnellzugriff, startenHund, trainingstageHund, weitermachenHund, type HundStand } from "./trainingstage";
 import type { Dog } from "./types";
 
 const HEUTE = "2026-12-22";
@@ -14,6 +14,28 @@ function hund(id: string, date: string | null, mehr: Partial<Omit<HundStand, "do
 }
 
 const nie = () => false;
+
+describe("naechsterTrainingstag und startenHund", () => {
+  // HEUTE ist ein Dienstag: Mo = 1, Di = 2, Sa = 32.
+  it("nennt heute, bis etwas eingetragen ist, dann den nächsten Tag", () => {
+    expect(naechsterTrainingstag(hund("a", null, { trainingDays: 2 + 32 }), HEUTE)).toBe(HEUTE);
+    expect(naechsterTrainingstag(hund("a", HEUTE, { trainingDays: 2 + 32 }), HEUTE)).toBe("2026-12-26");
+    expect(naechsterTrainingstag(hund("a", HEUTE, { trainingDays: 2 }), HEUTE)).toBe("2026-12-29");
+    expect(naechsterTrainingstag(hund("a", null, { trainingDays: 1 }), HEUTE)).toBe("2026-12-28");
+  });
+
+  it("bleibt still ohne Tage, in der Pause und beim archivierten Hund", () => {
+    for (const mehr of [{ trainingDays: 0 }, {}, { trainingDays: 2, dog: { archivedAt: "2026-12-01" } }, { trainingDays: 2, dog: { pause: { startDate: HEUTE, endDate: null } as Dog["pause"] } }])
+      expect(naechsterTrainingstag(hund("a", null, mehr), HEUTE)).toBeNull();
+  });
+
+  it("startet mit dem Hund, der heute dran ist, sonst mit dem zuletzt trainierten", () => {
+    expect(startenHund([hund("a", "2026-12-21"), hund("b", "2026-12-10", { trainingDays: 2 })], HEUTE)).toEqual({ dogId: "b", trainingstag: HEUTE });
+    expect(startenHund([hund("a", "2026-12-10"), hund("b", "2026-12-21", { trainingDays: 32 })], HEUTE)).toEqual({ dogId: "b", trainingstag: "2026-12-26" });
+    expect(startenHund([hund("a", "2026-12-21")], HEUTE)).toEqual({ dogId: "a", trainingstag: null });
+    expect(startenHund([], HEUTE)).toBeNull();
+  });
+});
 
 describe("trainingstageHund", () => {
   it("nimmt den Hund mit dem jüngsten Training, bis 14 Tage her", () => {

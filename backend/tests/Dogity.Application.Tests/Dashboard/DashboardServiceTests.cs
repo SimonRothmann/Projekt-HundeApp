@@ -330,7 +330,7 @@ public class DashboardServiceTests
         Einheit(Heute, 0, Frei("Früher am Tag"));
         var juengste = Einheit(Heute, 5, new TrainingExercise { ExerciseId = sitz.Id }, Frei("Ball"), Frei("Box"), Frei("Vierte"));
         Einheit(Heute.AddDays(-1), 60, Frei("Gestern nachgetragen"));
-        db.DogTrainingRhythms.Add(new DogTrainingRhythm { DogId = luna, Days = 1 });
+        db.DogTrainingRhythms.Add(new DogTrainingRhythm { DogId = luna, Days = 5 });
         await db.SaveChangesAsync();
 
         var hunde = (await dienst.GetAsync(ich)).Value!.Dogs.ToDictionary(e => e.Dog.Id);
@@ -343,6 +343,7 @@ public class DashboardServiceTests
         Assert.False(hunde[bello].HasTrainingRhythm);
         Assert.Null(hunde[luna].LastTraining);
         Assert.True(hunde[luna].HasTrainingRhythm);
+        Assert.Equal((0, 5), (hunde[bello].TrainingDays, hunde[luna].TrainingDays));
     }
 
     [Fact]

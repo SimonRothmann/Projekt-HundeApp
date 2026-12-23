@@ -61,7 +61,7 @@ export const NEUESTE_VERSION: Versionshinweis = {
     },
     {
       art: "neu",
-      text: uebersetzbar("Trainingstage: Sag Dogity, wann du mit deinem Hund trainierst, dann erinnert es dich an diesen Tagen – mit offenen Übungen aus eurem Trainingsplan. Du findest sie nach dem ersten Training auf der Startseite und immer beim Hund unter „Verwalten“. Ohne Mitteilungen legst du sie mit einem Tipp in den Kalender deines Telefons."),
+      text: uebersetzbar("Trainingstage: Sag Dogity, wann du mit deinem Hund trainierst, dann erinnert es dich an diesen Tagen – mit offenen Übungen aus eurem Trainingsplan, und die Startseite zeigt den nächsten Trainingstag. Du findest die Auswahl nach dem ersten Training auf der Startseite und immer beim Hund unter „Verwalten“. Ohne Mitteilungen legst du sie mit einem Tipp in den Kalender deines Telefons."),
     },
     {
       art: "neu",

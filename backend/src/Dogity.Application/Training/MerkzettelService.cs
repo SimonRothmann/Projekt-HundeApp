@@ -216,13 +216,12 @@ public class MerkzettelService(IApplicationDbContext db, TimeProvider timeProvid
         return Result.Success();
     }
 
-    public async Task<Result<IReadOnlySet<Guid>>> GetHundeMitRhythmusAsync(Guid userId, IReadOnlyCollection<Guid> dogIds, CancellationToken ct = default)
+    public async Task<Result<IReadOnlyDictionary<Guid, int>>> GetTrainingstageAsync(Guid userId, IReadOnlyCollection<Guid> dogIds, CancellationToken ct = default)
     {
-        var ids = await db.DogTrainingRhythms
+        var tage = await db.DogTrainingRhythms
             .Where(r => dogIds.Contains(r.DogId) && db.EigeneHundeIds(userId).Contains(r.DogId))
-            .Select(r => r.DogId)
-            .ToListAsync(ct);
-        return Result<IReadOnlySet<Guid>>.Success(ids.ToHashSet());
+            .ToDictionaryAsync(r => r.DogId, r => r.Days, ct);
+        return Result<IReadOnlyDictionary<Guid, int>>.Success(tage);
     }
 
     private async Task<NextTrainingDto> NaechstesTrainingAsync(
