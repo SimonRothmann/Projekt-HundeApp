@@ -234,9 +234,9 @@ function Details({
   const Symbol = ART_SYMBOL[e.art];
   const verwaltbar = e.art === "vereinstermin" && e.kannVerwalten;
 
-  async function zumKalender() {
+  function zumKalender() {
     try {
-      const ergebnis = await inKalenderUebergeben(kalenderTerminAusEintrag(t, e, sprache));
+      const ergebnis = inKalenderUebergeben(kalenderTerminAusEintrag(t, e, sprache));
       if (ergebnis === "geladen") toast.success(t("Kalenderdatei heruntergeladen. Öffne sie, um den Termin zu übernehmen."));
     } catch {
       toast.error(t("Der Termin konnte nicht an den Kalender übergeben werden."));

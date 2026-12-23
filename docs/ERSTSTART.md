@@ -105,7 +105,9 @@ Damit die Startseite nach dem ersten Training nicht leer steht, gibt es zwei Kar
 `lib/trainingstage.ts`, beide für den Hund mit dem jüngsten Training):
 
 - **"Wann trainiert ihr wieder?"** fragt die Trainingstage ab: höchstens 14 Tage nach dem Training, ohne
-  gespeicherte Tage, ohne Pause, ohne Gruppentermine und nur mit eingeschalteter Erinnerung "Trainingstage". "Erinnere mich" schaltet dabei Push ein, wenn möglich;
+  gespeicherte Tage, ohne Pause, ohne Gruppentermine und nur mit eingeschalteter Erinnerung "Trainingstage". "Erinnere mich" schaltet dabei Push ein, wenn möglich.
+  Geht das nicht, bietet die Karte "In den Kalender" an: zwölf Wochen lang die gewählten Tage als Serie im
+  Gerätekalender, mit Erinnerung und Link zu "Training starten" (`trainingstageIcs` in `lib/kalender.ts`);
   "Nicht jetzt" wird je Hund im Gerät gemerkt. Solange sie steht, fehlt der Push-Hinweis. In der Gabelung steht
   sie anstelle des Leitfadens. Ändern und Entfernen: "Verwalten" auf der Hundeseite
   (`GET`/`PUT`/`DELETE /api/dogs/{id}/trainingsrhythmus`).

@@ -27,7 +27,7 @@ export function LaufKarte({ uebung, marken, aktuell, ton, laeuft, zeit }: {
   const [minX, maxX, minY, maxY] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
   // Mindestens 24 Schritte breit: Übungen ohne Laufweg wären sonst ein riesiger Punkt.
   const b = Math.max(24, maxX - minX) + 8;
-  const h = Math.max(24, maxY - minY) + 8;
+  const h = Math.max(12, maxY - minY) + 8;
   const hund = weg.slice(0, aktuell + 1).findLast((w) => w.hund)?.hund;
 
   useEffect(() => {
@@ -48,7 +48,7 @@ export function LaufKarte({ uebung, marken, aktuell, ton, laeuft, zeit }: {
   return (
     <svg
       viewBox={`${(minX + maxX) / 2 - b / 2} ${(minY + maxY) / 2 - h / 2} ${b} ${h}`}
-      className="h-40 w-full sm:h-56"
+      className="h-32 w-full sm:h-56"
       aria-hidden
       fill="none"
       strokeLinecap="round"

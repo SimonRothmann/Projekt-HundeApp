@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { CalendarClock } from "lucide-react";
+import { CalendarCheck, CalendarClock } from "lucide-react";
 import { RhythmusAuswahl } from "@/components/dogs/rhythmus-auswahl";
+import { TrainingstageKalender } from "@/components/dogs/trainingstage-kalender";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { api, ApiError } from "@/lib/api";
@@ -33,6 +34,8 @@ export function TrainingstageKarte({
   const [tage, setTage] = useState(0);
   const [stunde, setStunde] = useState<number | null>(null);
   const [speichert, setSpeichert] = useState(false);
+  // Gespeichert, aber ohne Mitteilungen: Statt zu verschwinden bietet die Karte den Kalender an.
+  const [ohnePush, setOhnePush] = useState(false);
   const nutzlast = rhythmusNutzlast(tage, stunde);
 
   async function erinnern() {
@@ -43,13 +46,12 @@ export function TrainingstageKarte({
     try {
       const mitPush = await push;
       await api.put(`/api/dogs/${hund.id}/trainingsrhythmus`, nutzlast);
-      toast.success(
-        mitPush
-          ? t("Gespeichert. Dogity meldet sich an euren Trainingstagen.")
-          : t("Gespeichert. Die Erinnerung steht an euren Trainingstagen in der Glocke."),
-      );
-      onErledigt(hund.id);
-      await onGespeichert();
+      if (!mitPush) {
+        setOhnePush(true);
+        return;
+      }
+      toast.success(t("Gespeichert. Dogity meldet sich an euren Trainingstagen."));
+      await fertig();
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : t("Der Rhythmus konnte nicht gespeichert werden."));
     } finally {
@@ -57,10 +59,38 @@ export function TrainingstageKarte({
     }
   }
 
+  async function fertig() {
+    onErledigt(hund.id);
+    await onGespeichert();
+  }
+
   function nichtJetzt() {
     merkeWeggeklickt(trainingstageSchluessel(hund.id));
     onErledigt(hund.id);
   }
+
+  if (ohnePush)
+    return (
+      <Card size="sm">
+        <CardContent className="flex flex-col gap-3" role="status">
+          <div className="flex items-start gap-2">
+            <CalendarCheck className="mt-0.5 size-4 shrink-0 text-primary-text" aria-hidden />
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <h2 className="text-sm font-medium">{t("Eure Trainingstage stehen")}</h2>
+              <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">
+                {t("Leg sie dir in den Kalender, dann erinnert dich dein Telefon auch, wenn Dogity zu ist.")}
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <TrainingstageKalender hund={hund} tage={tage} stunde={stunde} className="h-11 flex-1 sm:flex-none" onUebergeben={() => void fertig()} />
+            <Button type="button" variant="ghost" className="h-11 flex-1 sm:flex-none" onClick={() => void fertig()}>
+              {t("Brauche ich nicht")}
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    );
 
   return (
     <Card size="sm">

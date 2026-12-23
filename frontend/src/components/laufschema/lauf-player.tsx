@@ -48,6 +48,8 @@ export function LaufPlayer({ slug, titel, uebungen, einfach, inApp, nachher }: {
   const [laeuft, setLaeuft] = useState(false);
   const [zeit, setZeit] = useState(0);
   const [fertig, setFertig] = useState(false);
+  /** Nach einem Sprung beginnt der Ton mit der Ansage, also noch im Schritt davor - die Anzeige bleibt trotzdem beim Ziel. */
+  const fruehestens = useRef(0);
   useWakeLock(laeuft);
 
   // Leere Auswahl = alles.
@@ -58,6 +60,7 @@ export function LaufPlayer({ slug, titel, uebungen, einfach, inApp, nachher }: {
   useEffect(() => {
     let url: string | null = null;
     let aktuell = true;
+    fruehestens.current = 0;
     ladeAnsagen().then(
       (ansagen) => {
         if (!aktuell) return;
@@ -96,8 +99,9 @@ export function LaufPlayer({ slug, titel, uebungen, einfach, inApp, nachher }: {
     // Die Ansage zu einem Schritt im Gehen liegt kurz vor ihm - mithören statt mitten hineinspringen.
     const vorher = ablauf.clips.findLast((c) => c.ab <= ziel.ab && c.ab > ziel.ab - 4);
     const stelle = zu <= 0 ? 0 : vorher && ablauf.marken[Math.max(0, zu - 1)].ab < vorher.ab ? vorher.ab : ziel.ab;
+    fruehestens.current = ziel.ab + 0.01;
     if (ton.current) ton.current.currentTime = stelle;
-    setZeit(ziel.ab + 0.01);
+    setZeit(fruehestens.current);
     setFertig(false);
   }
 
@@ -146,7 +150,8 @@ export function LaufPlayer({ slug, titel, uebungen, einfach, inApp, nachher }: {
         </div>
       )}
 
-      <Card>
+      {/* overflow-clip statt -hidden: Sonst bleibt die Knopfleiste nicht am unteren Rand stehen. */}
+      <Card className="overflow-clip">
         <CardContent className="flex min-w-0 flex-col gap-3">
           {fehler && (
             <Ladefehler
@@ -156,48 +161,59 @@ export function LaufPlayer({ slug, titel, uebungen, einfach, inApp, nachher }: {
           )}
           {einfach ? (
             // Ablage: groß, wie lange der Hund noch liegt - vom Weggehen (Schritt 1) bis zum Zurückgehen (vorletzter).
-            <p className="py-6 text-center text-7xl font-semibold tracking-tight tabular-nums" aria-hidden>
+            <p className="py-2 text-center text-7xl font-semibold tracking-tight tabular-nums" aria-hidden>
               {uhr(Math.round(Math.max(0, marken[marken.length - 2].ab - Math.max(zeit, marken[1].ab))))}
             </p>
           ) : (
             <LaufKarte uebung={uebung} marken={marken} aktuell={marke.schritt} ton={ton} laeuft={laeuft} zeit={zeit} />
           )}
-          <div className="flex min-h-28 flex-col gap-1" aria-live={laeuft ? "off" : "polite"}>
+          {/* Platz für zwei Zeilen Ansage und zwei Zeilen "Danach": Die Knöpfe darunter bleiben beim Laufen stehen. */}
+          <div className="flex min-h-32 flex-col gap-1" aria-live={laeuft ? "off" : "polite"}>
             <p className="text-sm font-medium text-primary-text">{t(uebung.titel)}</p>
             <p className="text-xl font-semibold tracking-tight text-balance">{fertig ? t("Geschafft!") : text}</p>
             {!fertig && danach && danach.text !== schritt.text && <p className="text-sm text-muted-foreground">{t("Danach: {schritt}", { schritt: t(danach.text) })}</p>}
           </div>
-          <div className="flex items-center gap-2 text-xs text-muted-foreground tabular-nums">
-            <span>{uhr(zeit)}</span>
-            <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted">
-              <div className="h-full rounded-full bg-primary" style={{ width: `${Math.min(100, (zeit / ablauf.dauer) * 100)}%` }} />
+          <div
+            className={cn(
+              "sticky z-10 -mx-4 flex flex-col gap-3 bg-card px-4 py-2",
+              // Weicher Rand nach oben, genau so hoch wie der Abstand zum Text darüber.
+              "before:pointer-events-none before:absolute before:inset-x-0 before:-top-3 before:h-3 before:bg-linear-to-t before:from-card before:to-transparent",
+              inApp && !nachher ? "bottom-[calc(4.3rem+env(safe-area-inset-bottom))] md:bottom-0" : "bottom-0",
+            )}
+          >
+            <div className="flex items-center gap-2 text-xs text-muted-foreground tabular-nums">
+              <span>{uhr(zeit)}</span>
+              <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted">
+                <div className="h-full rounded-full bg-primary" style={{ width: `${Math.min(100, (zeit / ablauf.dauer) * 100)}%` }} />
+              </div>
+              <span>{uhr(ablauf.dauer)}</span>
             </div>
-            <span>{uhr(ablauf.dauer)}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button type="button" variant="outline" size="icon" className="size-14 shrink-0 rounded-full" aria-label={t("Einen Schritt zurück")} onClick={() => springe(index - 1)}>
-              <SkipBack className="size-5" />
-            </Button>
-            <Button
-              type="button"
-              className="h-14 min-w-0 flex-1 rounded-full text-base"
-              disabled={!datei}
-              onClick={() => {
-                if (laeuft) return ton.current?.pause();
-                if (fertig) {
-                  setFertig(false);
-                  setZeit(0);
-                  if (ton.current) ton.current.currentTime = 0;
-                }
-                void ton.current?.play();
-              }}
-            >
-              {laeuft ? <Pause className="size-5" /> : <Play className="size-5" />}
-              {laeuft ? t("Pause") : !datei && !fehler ? t("Ansage wird vorbereitet…") : fertig ? t("Noch einmal") : zeit > 0 ? t("Weiter") : t("Starten")}
-            </Button>
-            <Button type="button" variant="outline" size="icon" className="size-14 shrink-0 rounded-full" aria-label={t("Einen Schritt weiter")} onClick={() => springe(index + 1)}>
-              <SkipForward className="size-5" />
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button type="button" variant="outline" size="icon" className="size-14 shrink-0 rounded-full" aria-label={t("Einen Schritt zurück")} onClick={() => springe(index - 1)}>
+                <SkipBack className="size-5" />
+              </Button>
+              <Button
+                type="button"
+                className="h-14 min-w-0 flex-1 rounded-full text-base"
+                disabled={!datei}
+                onClick={() => {
+                  if (laeuft) return ton.current?.pause();
+                  if (fertig) {
+                    setFertig(false);
+                    setZeit(0);
+                    fruehestens.current = 0;
+                    if (ton.current) ton.current.currentTime = 0;
+                  }
+                  void ton.current?.play();
+                }}
+              >
+                {laeuft ? <Pause className="size-5" /> : <Play className="size-5" />}
+                {laeuft ? t("Pause") : !datei && !fehler ? t("Ansage wird vorbereitet…") : fertig ? t("Noch einmal") : zeit > 0 ? t("Weiter") : t("Starten")}
+              </Button>
+              <Button type="button" variant="outline" size="icon" className="size-14 shrink-0 rounded-full" aria-label={t("Einen Schritt weiter")} onClick={() => springe(index + 1)}>
+                <SkipForward className="size-5" />
+              </Button>
+            </div>
           </div>
           <audio
             ref={ton}
@@ -205,7 +221,11 @@ export function LaufPlayer({ slug, titel, uebungen, einfach, inApp, nachher }: {
             preload="auto"
             onPlay={() => setLaeuft(true)}
             onPause={() => setLaeuft(false)}
-            onTimeUpdate={(e) => setZeit(e.currentTarget.currentTime)}
+            onTimeUpdate={(e) => {
+              const stelle = e.currentTarget.currentTime;
+              if (stelle >= fruehestens.current) fruehestens.current = 0;
+              setZeit(Math.max(stelle, fruehestens.current));
+            }}
             onEnded={() => {
               setLaeuft(false);
               setFertig(true);

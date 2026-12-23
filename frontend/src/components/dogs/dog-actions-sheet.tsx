@@ -182,7 +182,7 @@ export function DogActionsSheet({
                 <span className="min-w-0 flex-1">{t("Trainingstage")}</span>
                 <ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition-transform", tageOffen && "rotate-180")} />
               </button>
-              {tageOffen && <TrainingstageSection key={dog.id} dogId={dog.id} />}
+              {tageOffen && <TrainingstageSection key={dog.id} dogId={dog.id} hundName={dog.name} />}
 
               <button
                 type="button"

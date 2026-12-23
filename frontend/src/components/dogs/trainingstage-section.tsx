@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { RhythmusAuswahl } from "@/components/dogs/rhythmus-auswahl";
+import { TrainingstageKalender } from "@/components/dogs/trainingstage-kalender";
 import { Button } from "@/components/ui/button";
 import { api, ApiError } from "@/lib/api";
 import { useT } from "@/lib/i18n";
@@ -11,7 +12,7 @@ import { rhythmusNutzlast } from "@/lib/merkzettel";
 type Rhythmus = { days: number; hour: number | null };
 
 /** "Trainingstage" unter "Verwalten": die gespeicherten Tage ändern oder entfernen. Geladen beim Aufklappen. */
-export function TrainingstageSection({ dogId }: { dogId: string }) {
+export function TrainingstageSection({ dogId, hundName }: { dogId: string; hundName: string }) {
   const t = useT();
   const [gespeichert, setGespeichert] = useState<Rhythmus | null>(null);
   const [tage, setTage] = useState(0);
@@ -84,6 +85,9 @@ export function TrainingstageSection({ dogId }: { dogId: string }) {
           </Button>
         )}
       </div>
+      {gespeichert.days > 0 && (
+        <TrainingstageKalender hund={{ id: dogId, name: hundName }} tage={gespeichert.days} stunde={gespeichert.hour} variant="outline" className="min-h-11 self-start" />
+      )}
     </div>
   );
 }

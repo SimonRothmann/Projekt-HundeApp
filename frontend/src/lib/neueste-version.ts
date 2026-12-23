@@ -61,7 +61,7 @@ export const NEUESTE_VERSION: Versionshinweis = {
     },
     {
       art: "neu",
-      text: uebersetzbar("Trainingstage: Sag Dogity, wann du mit deinem Hund trainierst, dann erinnert es dich an diesen Tagen – mit offenen Übungen aus eurem Trainingsplan. Du findest sie nach dem ersten Training auf der Startseite und immer beim Hund unter „Verwalten“."),
+      text: uebersetzbar("Trainingstage: Sag Dogity, wann du mit deinem Hund trainierst, dann erinnert es dich an diesen Tagen – mit offenen Übungen aus eurem Trainingsplan. Du findest sie nach dem ersten Training auf der Startseite und immer beim Hund unter „Verwalten“. Ohne Mitteilungen legst du sie mit einem Tipp in den Kalender deines Telefons."),
     },
     {
       art: "neu",
@@ -130,6 +130,10 @@ export const NEUESTE_VERSION: Versionshinweis = {
     {
       art: "behoben",
       text: uebersetzbar("Bei BH, IBGH 1 und IBGH 2 steht bei „Ablegen unter Ablenkung“ jetzt der richtige Abstand: 10 oder 20 Meter statt Schritte, und wie du dabei stehst."),
+    },
+    {
+      art: "behoben",
+      text: uebersetzbar("„Zum Kalender“ öffnet auf dem iPhone jetzt direkt den Eintrag zum Hinzufügen. Bisher kam nur das Teilen-Menü, in dem der Kalender fehlte."),
     },
     {
       art: "behoben",
