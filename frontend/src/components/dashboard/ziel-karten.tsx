@@ -3,13 +3,14 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, ChevronRight, CirclePause, GraduationCap, Plus, Target } from "lucide-react";
+import { Check, ChevronRight, CirclePause, GraduationCap, Headphones, Plus, Target } from "lucide-react";
 import type { Dog, DogPause, TrainingPlanItem } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ZielAbschliessen } from "@/components/dogs/ziel-abschliessen";
 import { PruefungsreifeKarte } from "@/components/dogs/pruefungsreife-karte";
 import { ZieldatumHinweis } from "@/components/dogs/zieldatum-hinweis";
+import { laufschemaZu } from "@/lib/laufschema";
 import { datumKurz, pruefungsName } from "@/lib/pruefung";
 import { pausenZeile } from "@/lib/pausen";
 import type { AbgelaufenesZiel, ZielKartenEintrag } from "@/lib/startseite";
@@ -80,6 +81,7 @@ function ZielKarte({
   const sprache = useSprache();
   const [alleZeigen, setAlleZeigen] = useState(false);
   const { hund, goal, tage, fortschritt: wochenstand, bh, weitereZiele, pause } = eintrag;
+  const laufschema = laufschemaZu(goal.regulationName);
   // In einer Pause steht der Plan still: statt des Wochenstands die Pause, und
   // keine offenen Wochenübungen, die gerade niemand erledigen soll. Eintragen
   // geht trotzdem (Erfassen-Karte, "Ganzer Plan").
@@ -164,6 +166,13 @@ function ZielKarte({
           {weitereZiele > 0 && (
             <Link href={`/dogs/${hund.id}#trainingsplan`} className={LINK}>
               {t("Weitere Ziele ({n})", { n: weitereZiele })}
+              <ChevronRight className="size-4" aria-hidden />
+            </Link>
+          )}
+          {laufschema && (
+            <Link href={`/lernen/laufschema/${laufschema.slug}?from=/dashboard`} className={LINK}>
+              <Headphones className="size-4" aria-hidden />
+              {t("Laufschema anhören")}
               <ChevronRight className="size-4" aria-hidden />
             </Link>
           )}

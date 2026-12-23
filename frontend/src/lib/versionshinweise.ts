@@ -54,9 +54,14 @@ export const NACHTRAEGLICH_BIS = "0.9";
 export const VERSIONSHINWEISE: Versionshinweis[] = [
   {
     version: "2.1",
-    datum: "2026-12-22",
+    datum: "2026-12-23",
     titel: uebersetzbar("Dranbleiben: Trainingstage, Rückblick und der nächste Schritt"),
     aenderungen: [
+      {
+        art: "neu",
+        text: uebersetzbar("Laufschema mit Ansage: Handy in die Tasche, und eine Stimme sagt dir auf dem Platz an, was als Nächstes kommt. Für BH/VT, IBGH 1–3 und IGP 1–3, dazu Überraschungs-Fußarbeit und Ablage auf Zeit. Auch ohne Konto."),
+        link: "/laufschema",
+      },
       {
         art: "neu",
         text: uebersetzbar("Trainingstage: Sag Dogity, wann du mit deinem Hund trainierst, dann erinnert es dich an diesen Tagen – mit offenen Übungen aus eurem Trainingsplan. Du findest sie nach dem ersten Training auf der Startseite und immer beim Hund unter „Verwalten“."),
@@ -124,6 +129,10 @@ export const VERSIONSHINWEISE: Versionshinweis[] = [
       {
         art: "verbessert",
         text: uebersetzbar("Verein: Verschiebt sich ein Prüfungstag oder Arbeitseinsatz, bekommen alle Beteiligten Bescheid. Wer eine Gruppe leitet, gibt sie vor dem Austritt ab."),
+      },
+      {
+        art: "behoben",
+        text: uebersetzbar("Bei BH, IBGH 1 und IBGH 2 steht bei „Ablegen unter Ablenkung“ jetzt der richtige Abstand: 10 oder 20 Meter statt Schritte, und wie du dabei stehst."),
       },
       {
         art: "behoben",

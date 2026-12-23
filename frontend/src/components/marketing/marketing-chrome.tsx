@@ -30,6 +30,12 @@ export function MarketingHeader() {
         </Link>
         <nav aria-label={t("Hauptmenü")} className="flex items-center gap-1 text-sm">
           <Link
+            href="/laufschema"
+            className="mr-2 hidden text-sm font-medium text-muted-foreground transition-colors hover:text-foreground sm:inline"
+          >
+            {t("Laufschema")}
+          </Link>
+          <Link
             href="/sachkunde"
             className="hidden text-sm font-medium text-muted-foreground transition-colors hover:text-foreground sm:inline"
           >
@@ -58,6 +64,9 @@ export function MarketingFooter() {
         <nav className="flex flex-wrap gap-x-5 gap-y-2">
           <Link href="/" className="hover:text-foreground">
             {t("Startseite")}
+          </Link>
+          <Link href="/laufschema" className="hover:text-foreground">
+            {t("Laufschema")}
           </Link>
           <Link href="/sachkunde" className="hover:text-foreground">
             {t("Sachkunde")}

@@ -263,7 +263,7 @@ public static partial class SportCatalogSeeder
             new("Freifolge", true, 0, "Keine eigenständig bewertete Übung - die PO vergibt dafür keine Punkte. Nach der Fußarbeit wird abgeleint: Sitz und Ablegen mit Herankommen werden ohne Leine gezeigt, danach wird der Hund für die Ablage unter Ablenkung wieder angeleint."),
             new("Sitzübung", true, 10, "Ohne Leine. Nach 10-15 Schritten Entwicklung sofort und gerade hinsetzen; Hundeführer entfernt sich mindestens 15 Schritte."),
             new("Ablegen in Verbindung mit Herankommen", true, 10, "Ohne Leine. Nach 10-15 Schritten Entwicklung ablegen, Hundeführer geht mindestens 30 Schritte weiter, Abrufen mit Hörzeichen, Vorsitz, dann Endgrundstellung."),
-            new("Ablegen unter Ablenkung", true, 10, "Während der Teil-A-Vorführung des anderen Hundes; Hundeführer ca. 30 Schritte entfernt in Sichtweite, Rücken zum Hund."),
+            new("Ablegen unter Ablenkung", true, 10, "Während der Teil-A-Vorführung des anderen Hundes; Hundeführer etwa 10 Meter entfernt in Sichtweite, seitlich zum Hund."),
             new("Verhalten im Verkehr", true, 0, "Teil B - Begegnung mit Fußgängern, Fahrzeugen, Radfahrer und Jogger; keine Einzelpunkte, Gesamteindruck entscheidet."),
             new("Begegnung mit Personengruppe", true, 0, "Teil B - unbefangenes Verhalten in einer dichten Personengruppe."),
             new("Verhalten gegenüber anderen Hunden", true, 0, "Teil B - Begegnung mit einem fremden, angeleinten Hund ohne aggressive Reaktion."),
@@ -290,7 +290,7 @@ public static partial class SportCatalogSeeder
             new("Freifolge", true, 30, "Wie die Fußarbeit, jedoch ohne Leine."),
             new("Absitzen aus der Bewegung", true, 15, "Aus 10-15 Schritten Entwicklung, sofort und gerade."),
             new("Ablegen aus der Bewegung", true, 15, "Aus 10-15 Schritten Entwicklung, sofort und gerade."),
-            new("Ablegen unter Ablenkung", true, 10, "Während der Vorführung des anderen Hundes, Hundeführer mindestens 10 Schritte entfernt in Sichtweite."),
+            new("Ablegen unter Ablenkung", true, 10, "Während der Vorführung des anderen Hundes, Hundeführer mindestens 10 Meter entfernt in Sichtweite, seitlich zum Hund."),
         ],
         Description: "FCI-Internationale Begleithundprüfung Stufe 1 (100 Punkte, bestanden ab 70).\n" +
             "5 Übungen der Unterordnung: Fußarbeit an der Leine (30), Freifolge (30), Absitzen (15), Ablegen (15), Ablage unter Ablenkung (10).\n" +
@@ -306,7 +306,7 @@ public static partial class SportCatalogSeeder
             new("Ablegen aus der Bewegung", true, 15, "Wie IBGH1, mit höheren Anforderungen."),
             new("Bringen auf ebener Erde", true, 10, "Gegenstand wird vom Hundeführer geworfen."),
             new("Voraussenden mit Hinlegen", true, 10, "Mindestens 30 Schritte voraus, danach Ablegen auf HZ."),
-            new("Ablegen unter Ablenkung", true, 10, "Hundeführer mit dem Rücken zum Hund, mindestens 20 Schritte entfernt in Sichtweite."),
+            new("Ablegen unter Ablenkung", true, 10, "Hundeführer mit dem Rücken zum Hund, mindestens 20 Meter entfernt in Sichtweite."),
         ],
         Description: "FCI-Internationale Begleithundprüfung Stufe 2 (100 Punkte, bestanden ab 70).\n" +
             "7 Übungen: Fußarbeit an der Leine (20), Freifolge (20), Absitzen (15), Ablegen (15), Bringen (10), Voraussenden (10), Ablage (10).\n" +

@@ -105,7 +105,9 @@ function isImmutableKartenDatei(url) {
   return (
     url.pathname.startsWith("/karte/maplibre-") ||
     url.pathname.startsWith("/karte/schriften/") ||
-    url.pathname.startsWith("/karte/symbole/")
+    url.pathname.startsWith("/karte/symbole/") ||
+    // Die gesprochenen Ansagen tragen ihre Fassung im Dateinamen (/ansagen/de-1.mp3) und müssen auf dem Platz ohne Netz gehen.
+    url.pathname.startsWith("/ansagen/")
   );
 }
 

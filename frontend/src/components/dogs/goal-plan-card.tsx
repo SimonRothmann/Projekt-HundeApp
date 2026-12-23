@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { api, ApiError } from "@/lib/api";
 import type { Goal, NextStage, TrainingPlanItem } from "@/lib/types";
 import { computeCurrentWeek, groupByWeek, istPausenwoche } from "@/lib/trainingsplan";
+import { laufschemaZu } from "@/lib/laufschema";
 import { pruefungsName, restzeitText, tageBisPruefung } from "@/lib/pruefung";
 import type { EintragEntwurf } from "@/lib/probepruefung";
 import { GoalManageSheet } from "@/components/dogs/goal-manage-sheet";
@@ -11,10 +13,10 @@ import { PruefungsreifeKarte } from "@/components/dogs/pruefungsreife-karte";
 import { PlanWeekList } from "@/components/dogs/plan-week-list";
 import { Probepruefung } from "@/components/dogs/probepruefung";
 import { ZieldatumHinweis } from "@/components/dogs/zieldatum-hinweis";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Check, Pencil, UserCog } from "lucide-react";
+import { Check, Headphones, Pencil, UserCog } from "lucide-react";
 import { toast } from "sonner";
 
 import { useSprache, useT } from "@/lib/i18n";
@@ -64,6 +66,7 @@ export function GoalPlanCard({
   const [switchingAuto, setSwitchingAuto] = useState(false);
 
   const aktiv = goal.status === 0;
+  const laufschema = laufschemaZu(goal.regulationName);
   const weeks = goal.trainingPlan ? groupByWeek(goal.trainingPlan.items) : [];
   // Aktuelle Trainingswoche kalendarisch bestimmen: Woche 1 beginnt mit der
   // Plan-Erstellung (generatedAt), danach zählt jede angebrochene 7-Tage-Woche
@@ -149,6 +152,12 @@ export function GoalPlanCard({
               {bearbeiten ? t("Fertig") : t("Plan bearbeiten")}
             </Button>
             <Probepruefung goal={goal} hundName={dogName} onFertig={onProbe} />
+            {laufschema && (
+              <Link href={`/lernen/laufschema/${laufschema.slug}?from=${encodeURIComponent(`/dogs/${goal.dogId}#trainingsplan`)}`} className={cn(buttonVariants({ size: "sm", variant: "ghost" }), "text-primary-text coarse:min-h-11")}>
+                <Headphones className="size-4" />
+                {t("Laufschema anhören")}
+              </Link>
+            )}
           </div>
         )}
       </CardContent>

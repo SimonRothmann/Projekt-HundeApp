@@ -85,7 +85,7 @@ export function NeuerungenInhalt() {
                       {aenderung.link ? (
                         <a
                           href={aenderung.link}
-                          target="_blank"
+                          target={aenderung.link.startsWith("/") ? undefined : "_blank"}
                           rel="noopener noreferrer"
                           className="text-primary-text hover:underline"
                         >

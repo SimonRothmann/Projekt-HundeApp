@@ -73,6 +73,8 @@ function baueRichtlinie(frameAncestors: string): string {
     // ausführen. Die Kartenkacheln laufen über connect-src.
     "img-src 'self' data: blob: https:",
     "font-src 'self' data:",
+    // blob: für die Tonspur der Laufschemata, die erst auf dem Gerät entsteht (lib/ansagen.ts).
+    "media-src 'self' blob:",
     [
       "connect-src 'self' https://api.dogity.net https://api-test.dogity.net",
       "https://vector.openstreetmap.org https://server.arcgisonline.com",

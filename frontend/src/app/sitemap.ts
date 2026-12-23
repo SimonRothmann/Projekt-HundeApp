@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { absoluteUrl } from "@/lib/seo";
 import { getCatalog, neuesteFassung } from "@/lib/public-catalog";
 import { getQuizCatalogs } from "@/lib/public-sachkunde";
+import { LAUFSCHEMA_SLUGS } from "@/lib/laufschema";
 import { AKTUELLE_VERSION_DATUM } from "@/lib/versionshinweise";
 import { STAND as RECHTSSTAND } from "@/lib/rechtliches";
 
@@ -34,6 +35,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     },
     { url: absoluteUrl("/sachkunde"), changeFrequency: "monthly", priority: 0.8 },
+    { url: absoluteUrl("/laufschema"), changeFrequency: "monthly", priority: 0.8 },
+    ...LAUFSCHEMA_SLUGS.map((slug) => ({ url: absoluteUrl(`/laufschema/${slug}`), changeFrequency: "yearly" as const, priority: 0.7 })),
     // Ändert sich häufiger als jede andere Seite - das ist ihr Zweck. Und sie
     // kennt ihr Datum auf den Tag genau: den der neuesten Fassung.
     {
