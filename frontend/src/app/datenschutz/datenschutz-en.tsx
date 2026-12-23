@@ -181,6 +181,11 @@ export function DatenschutzEn() {
           When entering a training location, you can use your current position. This is a single point, not a recording
           – and voluntary; you can also type the place in by hand.
         </p>
+        <p>
+          When you walk the heeling pattern on the map, your browser uses your location to show where you are in the
+          pattern. It is not stored and is not transmitted to Dogity. As usual, the map loads the section shown (see
+          “Map”). This also works without an account; your browser asks you first.
+        </p>
       </Abschnitt>
 
       <Abschnitt titel="4. On what legal basis">
@@ -220,6 +225,7 @@ export function DatenschutzEn() {
             "entries not yet sent, while you are offline – they go to the server as soon as there is a connection again, and only with your own login; if you log out beforehand, they stay on the device until your next login",
             "the abbreviation of an examination regulation, if you registered via its public page – only until you have created your first goal; it preselects the exam there, nothing more",
             "an ongoing GPS recording including locations, so that it survives a reload or crash of the app – it is deleted as soon as it has been saved or discarded",
+            "a guided training session in progress (the chosen exercises and how they went), so that it survives a reload of the app – it is deleted as soon as you save or discard it or log out; after six hours it is no longer used",
             "a theory practice exam in progress (the questions drawn and your answers so far) in the memory of the browser tab, so that it survives a reload – it is deleted as soon as you hand in or cancel, and disappears at the latest when you close the tab",
           ]}
         />
@@ -596,8 +602,9 @@ export function DatenschutzEn() {
         <p>
           If you delete your account, your access, your dogs including training breaks, health entries and note pad for training, training sessions, tracks, goals, settings, your learning
           progress including the results of practice exams, your acceptances of group sessions, club events and work sessions, your attendances, your information in the member list of your club, the devices for push notifications, the notes on reminders sent and your club and group
-          memberships are removed; in the entry lists of your club’s exams only the result remains, without you and your dog. Dogs that you share with someone remain with the other person – only your link to
-          them disappears. Where you, as a trainer, have created content for a club, this content remains with the
+          memberships are removed; in the entry lists of your club’s exams only the result remains, without you and your dog. Dogs that you share with someone remain with the other person, including the training sessions and tracks you entered for them;
+          your name is no longer attached to them. If you share the dog with several people, they go to the person who
+          has been a co-owner the longest. If you do not want to pass something on, delete it beforehand. Where you, as a trainer, have created content for a club, this content remains with the
           club, but the indication of your authorship is removed. Sign-ups to groups that you managed as a trainer
           belong to the club and remain; only the note that you set “paid” or ticked someone off is removed.
         </p>

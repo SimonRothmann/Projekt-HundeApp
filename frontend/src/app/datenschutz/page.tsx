@@ -186,6 +186,11 @@ function DatenschutzDe() {
           Beim Eintragen eines Trainingsorts kannst du den aktuellen Standort übernehmen. Das ist ein einzelner Punkt,
           keine Aufzeichnung – und freiwillig, du kannst den Ort auch von Hand eintippen.
         </p>
+        <p>
+          Läufst du das Laufschema auf der Karte ab, nutzt dein Browser deinen Standort, um zu zeigen, wo du im
+          Schema bist. Er wird nicht gespeichert und nicht an Dogity übertragen. Die Karte lädt dabei wie sonst den
+          gezeigten Ausschnitt (siehe „Karte“). Das geht auch ohne Konto; dein Browser fragt dich vorher.
+        </p>
       </Abschnitt>
 
       <Abschnitt titel="4. Auf welcher Rechtsgrundlage">
@@ -225,6 +230,7 @@ function DatenschutzDe() {
             "noch nicht abgeschickte Einträge, solange du offline bist – sie gehen an den Server, sobald wieder Verbindung besteht, und zwar nur mit deiner eigenen Anmeldung; meldest du dich vorher ab, bleiben sie bis zu deiner nächsten Anmeldung auf dem Gerät",
             "das Kürzel einer Prüfungsordnung, wenn du dich über deren öffentliche Seite registriert hast – nur bis du dein erstes Ziel angelegt hast; es wählt dort die Prüfung vor, mehr nicht",
             "eine laufende GPS-Aufzeichnung samt Standorten, damit sie ein Neuladen oder Absturz der App übersteht – sie wird gelöscht, sobald sie gespeichert oder verworfen ist",
+            "ein laufendes geführtes Training (die gewählten Übungen und wie sie liefen), damit es ein Neuladen der App übersteht – es wird gelöscht, sobald du es gespeichert oder verworfen hast oder dich abmeldest; nach sechs Stunden wird es nicht mehr verwendet",
             "eine laufende Sachkunde-Übungsprüfung (die gezogenen Fragen und deine bisherigen Antworten) im Speicher des Browser-Tabs, damit sie ein Neuladen übersteht – sie wird gelöscht, sobald du abgegeben oder abgebrochen hast, und verschwindet spätestens mit dem Schließen des Tabs",
           ]}
         />
@@ -615,7 +621,9 @@ function DatenschutzDe() {
         <p>
           Löschst du dein Konto, werden dein Zugang, deine Hunde samt Trainingspausen, Gesundheitseinträgen und Merkzettel fürs Training, Trainings, Fährten, Ziele, Einstellungen, dein
           Lernfortschritt samt Ergebnissen der Übungsprüfungen, deine Zusagen zu Gruppenterminen, Vereinsterminen und Arbeitseinsätzen, deine Anwesenheiten, deine Angaben in der Mitgliederliste deines Vereins, die Geräte für Push-Benachrichtigungen, die Merkzettel zu versendeten Erinnerungen und deine Vereins- und Gruppenzugehörigkeiten entfernt; in den Meldelisten der Prüfungen deines Vereins bleibt nur das Ergebnis ohne dich und deinen Hund. Hunde, die du dir mit jemandem
-          teilst, bleiben bei der anderen Person – nur deine Verknüpfung damit verschwindet. Wo du als Trainer:in
+          teilst, bleiben bei der anderen Person, samt den Trainings und Fährten, die du mit ihnen eingetragen hast;
+          dein Name steht nicht mehr daran. Teilst du den Hund mit mehreren, gehen sie an die Person, die am längsten
+          dabei ist. Möchtest du etwas davon nicht weitergeben, lösche es vorher. Wo du als Trainer:in
           Inhalte für einen Verein angelegt hast, bleiben diese Inhalte dem Verein erhalten, die Angabe deiner
           Urheberschaft wird aber entfernt. Anmeldungen zu Gruppen, die du als Trainer:in verwaltet hast, gehören dem
           Verein und bleiben bestehen; nur der Hinweis, dass du „bezahlt“ gesetzt oder jemanden abgehakt hast, wird
