@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ClipboardCheck, Route } from "lucide-react";
+import { ClipboardCheck, Route, Calculator } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing/marketing-chrome";
 import { laufschemaZu } from "@/lib/laufschema";
+import { stufeZu } from "@/lib/vierkampf";
 import { pruefungstagZu } from "@/lib/pruefungstag";
 import { findCatalogEntry, getCatalog, getRegulationDetail } from "@/lib/public-catalog";
 import { absoluteUrl, SITE } from "@/lib/seo";
@@ -65,6 +66,7 @@ export default async function RegulationPage({ params }: Params) {
 
   const laufschema = laufschemaZu(entry.regulation.seedKey ?? entry.regulation.name);
   const pruefungstag = pruefungstagZu(entry.regulation.seedKey ?? entry.regulation.name);
+  const vierkampf = stufeZu(entry.regulation.seedKey ?? entry.regulation.name);
 
   const detail = await getRegulationDetail(entry.regulation.id);
   const exercises = detail?.exercises ?? [];
@@ -156,6 +158,13 @@ export default async function RegulationPage({ params }: Params) {
               </Link>
             </div>
           </section>
+        )}
+
+        {vierkampf && (
+          <Link href={`/vierkampf-rechner?stufe=${vierkampf}`} className={cn(buttonVariants({ variant: "outline" }), "mt-8 h-11 px-4")}>
+            <Calculator className="size-4" aria-hidden />
+            Punkte ausrechnen
+          </Link>
         )}
 
         {exercises.length > 0 && (

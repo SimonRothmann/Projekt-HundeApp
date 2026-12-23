@@ -6,6 +6,7 @@ import { api, ApiError } from "@/lib/api";
 import type { Goal, NextStage, TrainingPlanItem } from "@/lib/types";
 import { computeCurrentWeek, groupByWeek, istPausenwoche } from "@/lib/trainingsplan";
 import { laufschemaZu } from "@/lib/laufschema";
+import { stufeZu } from "@/lib/vierkampf";
 import { pruefungsName, restzeitText, tageBisPruefung } from "@/lib/pruefung";
 import type { EintragEntwurf } from "@/lib/probepruefung";
 import { GoalManageSheet } from "@/components/dogs/goal-manage-sheet";
@@ -16,7 +17,7 @@ import { ZieldatumHinweis } from "@/components/dogs/zieldatum-hinweis";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Check, Pencil, Route, UserCog } from "lucide-react";
+import { Calculator, Check, Pencil, Route, UserCog } from "lucide-react";
 import { toast } from "sonner";
 
 import { useSprache, useT } from "@/lib/i18n";
@@ -67,6 +68,7 @@ export function GoalPlanCard({
 
   const aktiv = goal.status === 0;
   const laufschema = laufschemaZu(goal.regulationName);
+  const vierkampf = stufeZu(goal.regulationName);
   const weeks = goal.trainingPlan ? groupByWeek(goal.trainingPlan.items) : [];
   // Aktuelle Trainingswoche kalendarisch bestimmen: Woche 1 beginnt mit der
   // Plan-Erstellung (generatedAt), danach zählt jede angebrochene 7-Tage-Woche
@@ -152,6 +154,12 @@ export function GoalPlanCard({
               {bearbeiten ? t("Fertig") : t("Plan bearbeiten")}
             </Button>
             <Probepruefung goal={goal} hundName={dogName} onFertig={onProbe} />
+            {vierkampf && (
+              <Link href={`/lernen/vierkampf-rechner?stufe=${vierkampf}&hund=${goal.dogId}&from=${encodeURIComponent(`/dogs/${goal.dogId}#trainingsplan`)}`} className={cn(buttonVariants({ size: "sm", variant: "ghost" }), "text-primary-text coarse:min-h-11")}>
+                <Calculator className="size-4" />
+                {t("Vierkampf-Rechner")}
+              </Link>
+            )}
             {laufschema && (
               <Link href={`/lernen/laufschema/${laufschema.slug}?from=${encodeURIComponent(`/dogs/${goal.dogId}#trainingsplan`)}`} className={cn(buttonVariants({ size: "sm", variant: "ghost" }), "text-primary-text coarse:min-h-11")}>
                 <Route className="size-4" />

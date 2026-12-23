@@ -1,6 +1,7 @@
 import { getQuizCatalogs } from "@/lib/public-sachkunde";
 import { KatalogListe } from "@/components/sachkunde/katalog-liste";
 import { LernenUeberschrift } from "@/components/sachkunde/lernen-ueberschrift";
+import { VierkampfLink } from "@/components/vierkampf/vierkampf-seite";
 
 /**
  * Sachkunde üben innerhalb der App: dieselben Kataloge und derselbe Trainer
@@ -16,6 +17,7 @@ export default async function LernenPage() {
     <div className="flex flex-col gap-6">
       <LernenUeberschrift />
       <KatalogListe catalogs={catalogs} basis="/lernen" />
+      <VierkampfLink />
     </div>
   );
 }

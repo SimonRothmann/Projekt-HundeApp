@@ -20,6 +20,11 @@ describe("appPfadFuerSachkunde", () => {
     expect(appPfadFuerSachkunde("/pruefungstag")).toBeNull();
   });
 
+  it("bildet den Vierkampf-Rechner ab", () => {
+    expect(appPfadFuerSachkunde("/vierkampf-rechner")).toBe("/lernen/vierkampf-rechner");
+    expect(appPfadFuerSachkunde("/vierkampf-rechner/vk1")).toBeNull();
+  });
+
   it("lässt alles andere unberührt", () => {
     expect(appPfadFuerSachkunde("/")).toBeNull();
     expect(appPfadFuerSachkunde("/lernen")).toBeNull();

@@ -39,6 +39,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl("/sachkunde"), changeFrequency: "monthly", priority: 0.8 },
     { url: absoluteUrl("/laufschema"), changeFrequency: "monthly", priority: 0.8 },
     ...LAUFSCHEMA_SLUGS.map((slug) => ({ url: absoluteUrl(`/laufschema/${slug}`), changeFrequency: "yearly" as const, priority: 0.7 })),
+    { url: absoluteUrl("/vierkampf-rechner"), changeFrequency: "yearly", priority: 0.7 },
     ...PRUEFUNGSTAGE.map(({ art }) => ({ url: absoluteUrl(`/pruefungstag/${art}`), changeFrequency: "yearly" as const, priority: 0.7 })),
     // Ändert sich häufiger als jede andere Seite - das ist ihr Zweck. Und sie
     // kennt ihr Datum auf den Tag genau: den der neuesten Fassung.

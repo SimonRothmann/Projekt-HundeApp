@@ -76,6 +76,9 @@ Text vervielfacht solche Fehler. Jede Seite trägt deshalb den Hinweis, dass sie
 eine Zusammenfassung ohne Gewähr ist und allein die Ordnung des VDH bzw. der FCI
 verbindlich ist. Vor breiterer Bewerbung sollten die Texte durchgesehen werden.
 
+`/vierkampf-rechner` (VK1 bis VK3 und S-VK) ist ein weiteres öffentliches Werkzeug nach demselben Muster wie
+`/laufschema`: ohne Konto, in der Sitemap, verlinkt von den vier Ordnungsseiten.
+
 ### 3. Technisches Fundament
 
 - `metadataBase`, Titel-Vorlage (`%s | Dogity`), Beschreibung, Keywords,

@@ -22,7 +22,7 @@ export function SachkundeAppWeiterleitung() {
 
   useEffect(() => {
     // Ohne Netz bleiben: Diese Seite ist da, die in der App vielleicht noch nie geladen worden.
-    if (ziel && navigator.onLine) router.replace(ziel);
+    if (ziel && navigator.onLine) router.replace(ziel + window.location.search);
   }, [ziel, router]);
 
   return null;
