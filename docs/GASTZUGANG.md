@@ -14,6 +14,8 @@ samt Konto gelöscht.
 
 - einen Hund (Ayla, Malinois) mit rund drei Wochen Trainings samt Übungen und
   Bewertungen, einem Ziel mit Trainingsplan und einer ausgewerteten Fährte
+- nach dem ersten gespeicherten Training oder der ersten Fährte im Hinweis oben die Einladung, dasselbe mit dem
+  eigenen Hund zu tun (`components/gast-banner.tsx`); kein eigenes Fenster
 - einen **erfundenen Verein** („Hundesportverein Musterstadt (Demo)"), in dem
   der Gast **Trainer:in mit Verwaltung** ist: fünf erfundene Mitglieder (je mit
   Hund), die Gruppe „Junghunde" mit Mitgliedern und einem kommenden Termin und

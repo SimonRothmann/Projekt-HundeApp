@@ -1918,6 +1918,7 @@ export const EN: Record<string, string> = {
   "heute eine Stufe schwerer": "one step harder today",
   "Lief zuletzt {n}-mal hintereinander gut. Klappt es nicht, macht es wie beim letzten Mal.": "Went well {n} times in a row. If it doesn't work, do it like last time.",
   "Demo bis {zeit} Uhr, danach gelöscht": "Demo until {zeit}, then deleted",
+  "Genauso geht es mit deinem eigenen Hund. Demo bis {zeit} Uhr.": "It works just the same with your own dog. Demo until {zeit}.",
   "Im Demo-Modus nicht möglich.": "Not possible in demo mode.",
   "Gerade sind sehr viele Gäste unterwegs - bitte später nochmal versuchen.": "A lot of guests are trying the app right now - please try again later.",
   "Lernen": "Learn",
