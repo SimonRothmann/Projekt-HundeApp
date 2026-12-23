@@ -1482,6 +1482,8 @@ export const EN: Record<string, string> = {
   "Dauer {dauer}": "Duration {dauer}",
   "Erreicht": "Achieved",
   "Fokus-Empfehlung:": "Focus recommendation:",
+  "Statistiken: Auf der Karte deines Hundes steht jetzt gleich, welche Übungen besser laufen als am Anfang.": "Statistics: Your dog's card now shows right away which exercises are going better than at the start.",
+  "Läuft besser als am Anfang: {uebungen}": "Going better than at the start: {uebungen}",
   "Fortschritt": "Progress",
   "Freitext eingeben.": "Enter some free text.",
   "GPS-Genauigkeit (Radius des Fehlerkreises).": "GPS accuracy (radius of the error circle).",

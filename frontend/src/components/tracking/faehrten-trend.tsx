@@ -11,12 +11,15 @@ import { ortsformat, zahlText } from "@/lib/ortsformat";
 import { cn } from "@/lib/utils";
 import { tagAlsDatum } from "@/lib/kalendertag";
 
+/** Ab dieser Veränderung der Bewertung (Sterne) gilt eine Übung als besser oder schlechter statt "stabil". */
+export const BESSER_AB = 0.25;
+
 // Bewertungstrend als Pfeil: steigend (grün) / fallend (rot) / stabil.
 // null (zu wenige Durchgänge) und eine Veränderung unter 0,25 zeigen beide "→ stabil".
 export function TrendBadge({ trend }: { trend: number | null }) {
   const t = useT();
   const sprache = useSprache();
-  if (trend === null || Math.abs(trend) < 0.25) return <span className="text-muted-foreground">{t("→ stabil")}</span>;
+  if (trend === null || Math.abs(trend) < BESSER_AB) return <span className="text-muted-foreground">{t("→ stabil")}</span>;
   if (trend > 0)
     return (
       <span className="flex items-center gap-0.5 text-erfolg-text">

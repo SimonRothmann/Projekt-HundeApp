@@ -141,6 +141,10 @@ export const VERSIONSHINWEISE: Versionshinweis[] = [
       },
       {
         art: "verbessert",
+        text: uebersetzbar("Statistiken: Auf der Karte deines Hundes steht jetzt gleich, welche Übungen besser laufen als am Anfang."),
+      },
+      {
+        art: "verbessert",
         text: uebersetzbar("Verein: Verschiebt sich ein Prüfungstag oder Arbeitseinsatz, bekommen alle Beteiligten Bescheid. Wer eine Gruppe leitet, gibt sie vor dem Austritt ab."),
       },
       {
