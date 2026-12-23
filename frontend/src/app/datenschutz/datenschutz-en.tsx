@@ -163,7 +163,7 @@ export function DatenschutzEn() {
             "Your browser asks you for permission beforehand; you can withdraw it at any time.",
             "The points stay on Dogity’s server. They go to no map service and to no third party.",
             "The track is visible only to you, co-owners of the dog and trainers to whom the dog is assigned.",
-            "If you delete the track or your account, the points disappear with it.",
+            "If you delete the track or your account, the points disappear with it. Exception: if you delete your account, tracks of a shared dog remain with the other person (see section 12).",
             "If you share a track as an image, it is created on your device – without a map, without coordinates and without times – and Dogity transmits nothing in the process; where you pass the image on is up to you.",
             "If you take a run from a GPX file (for example from your dog's GPS collar), the app reads the file only on your device. Only the trimmed run goes to Dogity; other tracks, waypoints and details in the file stay with you. If it replaces a line recorded by the phone, the old line is deleted.",
             "If you save a track as a GPX file, it is created on your device – with coordinates and times; where you pass it on is up to you.",

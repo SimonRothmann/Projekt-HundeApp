@@ -168,7 +168,7 @@ function DatenschutzDe() {
             "Dein Browser fragt dich vorher um Erlaubnis; du kannst sie jederzeit widerrufen.",
             "Die Punkte bleiben auf dem Server von Dogity. Sie gehen an keinen Kartendienst und an keinen Dritten.",
             "Die Fährte sehen nur du, Mitbesitzer:innen des Hundes und Trainer:innen, denen der Hund zugeordnet ist.",
-            "Löschst du die Fährte oder dein Konto, verschwinden die Punkte mit.",
+            "Löschst du die Fährte oder dein Konto, verschwinden die Punkte mit. Ausnahme: Löschst du dein Konto, bleiben Fährten an einem gemeinsamen Hund bei der anderen Person (siehe Abschnitt 12).",
             "Teilst du eine Fährte als Bild, entsteht es auf deinem Gerät – ohne Karte, ohne Koordinaten und ohne Uhrzeiten – und Dogity überträgt dabei nichts; wohin du das Bild weitergibst, entscheidest du.",
             "Übernimmst du einen Ablauf aus einer GPX-Datei (etwa vom GPS-Halsband deines Hundes), liest die App die Datei nur auf deinem Gerät. An Dogity geht nur der zugeschnittene Ablauf; andere Spuren, Wegpunkte und Angaben aus der Datei bleiben bei dir. Ersetzt er eine Linie vom Handy, wird die alte Linie gelöscht.",
             "Speicherst du eine Spur als GPX-Datei, entsteht sie auf deinem Gerät – mit Koordinaten und Uhrzeiten; wohin du sie weitergibst, entscheidest du.",
