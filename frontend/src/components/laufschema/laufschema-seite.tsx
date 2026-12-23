@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ChevronRight, Shuffle } from "lucide-react";
 import { ABLAGE_MINUTEN, ablageAufZeit, FREIE_UEBUNGEN, LAUFPROGRAMME, ueberraschung, zufallAus } from "@/lib/laufschema";
@@ -112,7 +112,7 @@ function Ueberraschung({ inApp }: { inApp: boolean }) {
   );
 }
 
-function Ablage({ inApp }: { inApp: boolean }) {
+export function Ablage({ inApp, nachher }: { inApp: boolean; nachher?: ReactNode }) {
   const t = useT();
   const [minuten, setMinuten] = useState(3);
   const [ablenkung, setAblenkung] = useState(false);
@@ -138,7 +138,7 @@ function Ablage({ inApp }: { inApp: boolean }) {
           beschreibung={t("Zum Beispiel klatschen oder in die Hocke gehen. Fang damit erst an, wenn die Zeit allein klappt.")}
         />
       </div>
-      <LaufPlayer einfach titel={t("Ablage auf Zeit")} uebungen={uebungen} inApp={inApp} />
+      <LaufPlayer einfach titel={t("Ablage auf Zeit")} uebungen={uebungen} inApp={inApp} nachher={nachher} />
     </>
   );
 }

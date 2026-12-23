@@ -462,6 +462,9 @@ const ABLENKUNGEN: Schritt[] = [
   { text: uebersetzbar("Ablenkung: kurz in die Hocke gehen."), ansage: ["abl-hocke"] },
 ];
 
+/** Zu dieser Katalog-Übung passt die Ablage auf Zeit, egal in welcher Prüfung. */
+export const ABLAGE_UEBUNG = "Ablegen unter Ablenkung";
+
 /** Die Ablage auf Zeit: jede Minute eine Zeitansage, auf Wunsch dazwischen eine kleine Ablenkung. */
 export function ablageAufZeit(minuten: number, ablenkung: boolean, zufall: () => number): LaufUebung {
   const schritte: Schritt[] = [
@@ -483,7 +486,7 @@ export function ablageAufZeit(minuten: number, ablenkung: boolean, zufall: () =>
     { text: uebersetzbar("Ruhig zurück zum Hund und neben ihn stellen."), richter: ["zum-hund"], sekunden: 12 },
     { text: uebersetzbar("Erst jetzt auflösen und loben."), ansage: ["neben"], sekunden: 4 },
   );
-  return { id: "ablage", titel: uebersetzbar("Ablage auf Zeit"), katalog: ["Ablegen unter Ablenkung"], schritte };
+  return { id: "ablage", titel: uebersetzbar("Ablage auf Zeit"), katalog: [ABLAGE_UEBUNG], schritte };
 }
 
 /** Zufallsfolge aus einem Startwert (mulberry32): Server und Browser müssen beim ersten Rendern dasselbe ziehen. */
@@ -510,6 +513,11 @@ export function passendeUebung<U extends { name: string }>(uebung: LaufUebung, k
     const treffer = katalog.find((k) => k.name === name);
     if (treffer) return treffer;
   }
+}
+
+/** Die gesprochene Fassung einer Katalog-Übung aus dem ersten Laufschema der genannten Prüfungen, das sie enthält. */
+export function ansageZu(name: string, pruefungen: readonly (string | null)[]): LaufUebung | undefined {
+  return pruefungen.flatMap((p) => laufschemaZu(p)?.uebungen ?? []).find((u) => u.katalog.includes(name));
 }
 
 // ---- Zeitplan ----

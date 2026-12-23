@@ -280,7 +280,7 @@ function DogPage({ id }: { id: string }) {
           {/* Nur die Familie: Der Server antwortet betreuenden Trainer:innen mit 404. */}
           {isOwner && <GemeldetHinweis dogId={id} />}
           <GoalsSection dogId={id} dogName={dog.name} geschlecht={dog.gender} sports={angebotene} goals={goals} onEintragen={oeffneEintragen} onProbe={(entwurf) => oeffneEintragen(null, null, entwurf)} onChanged={loadAll} zielAnstoss={zielAnstoss} sichtbar={reiter === "plan"} />
-          <LeistungenCard goals={goals} onChanged={loadAll} />
+          <LeistungenCard goals={goals} hundName={dog.name} onChanged={loadAll} />
         </div>
       </div>
       <div role="tabpanel" id={reiterPanelId("tagebuch")} aria-labelledby={reiterTabId("tagebuch")} hidden={reiter !== "tagebuch"}>

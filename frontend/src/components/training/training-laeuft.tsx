@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ChevronDown, LifeBuoy, StickyNote, TrendingUp } from "lucide-react";
+import { MitAnsage } from "@/components/training/mit-ansage";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import type { Bewertung } from "@/lib/eintragen";
@@ -27,11 +28,14 @@ const uhr = (sekunden: number) => `${Math.floor(sekunden / 60)}:${String(sekunde
 export function TrainingLaeuft({
   lauf,
   kriterien,
+  pruefungen,
   onChange,
 }: {
   lauf: Lauf;
   /** Woran die Richter:in die laufende Übung misst (Katalog); null bei eigenen Übungen. */
   kriterien: string | null;
+  /** Ziele und Sportarten des Hundes, die eigenen Ziele zuerst: Daraus kommt die Ansage. */
+  pruefungen: readonly (string | null)[];
   onChange: (lauf: Lauf) => void;
 }) {
   const t = useT();
@@ -85,10 +89,13 @@ export function TrainingLaeuft({
       <div className="flex flex-col gap-1">
         <h2 className="text-2xl font-semibold tracking-tight [overflow-wrap:anywhere]">{name}</h2>
         {!hakt && (
-          <p className="flex flex-wrap items-baseline gap-x-2" role="timer">
-            <span className={cn("text-5xl font-semibold tabular-nums", rest === 0 && "text-muted-foreground")}>{uhr(rest)}</span>
-            <span className="text-sm text-muted-foreground">{rest === 0 ? t("Zeit ist um. Hört mit etwas auf, das klappt.") : t("für diese Übung")}</span>
-          </p>
+          <div className="flex min-w-0 items-center justify-between gap-3">
+            <p className="flex min-w-0 flex-wrap items-baseline gap-x-2" role="timer">
+              <span className={cn("text-5xl font-semibold tabular-nums", rest === 0 && "text-muted-foreground")}>{uhr(rest)}</span>
+              <span className="text-sm text-muted-foreground">{rest === 0 ? t("Zeit ist um. Hört mit etwas auf, das klappt.") : t("für diese Übung")}</span>
+            </p>
+            <MitAnsage key={lauf.index} name={uebung.name} pruefungen={pruefungen} />
+          </div>
         )}
       </div>
 

@@ -140,7 +140,12 @@ function Training({ hund, hunde, start }: { hund: Dog; hunde: Dog[]; start: Lauf
           </p>
         )
       ) : entwurf === null ? (
-        <TrainingLaeuft lauf={lauf} kriterien={katalogText(katalogUebung?.scoringCriteria, katalogUebung?.scoringCriteriaEn, sprache)} onChange={setze} />
+        <TrainingLaeuft
+          lauf={lauf}
+          kriterien={katalogText(katalogUebung?.scoringCriteria, katalogUebung?.scoringCriteriaEn, sprache)}
+          pruefungen={[...(daten.goals ?? []).map((g) => g.regulationName), ...daten.sports.map((s) => s.code)]}
+          onChange={setze}
+        />
       ) : (
         <div className="flex flex-col gap-4">
           <p className="text-sm text-muted-foreground">

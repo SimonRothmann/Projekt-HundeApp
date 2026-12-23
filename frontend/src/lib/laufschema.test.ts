@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import sprite from "./ansagen.json";
 import { baueTonspur, clipLaenge, RATE } from "./ansagen";
 import {
-  ablageAufZeit, baueAblauf, LAUFPROGRAMME, laufschemaZu, markeBei, passendeUebung, punktAuf, TAKT, ueberraschung, wegVon, zufallAus,
+  ablageAufZeit, ansageZu, baueAblauf, LAUFPROGRAMME, laufschemaZu, markeBei, passendeUebung, punktAuf, TAKT, ueberraschung, wegVon, zufallAus,
   type Laufprogramm,
 } from "./laufschema";
 
@@ -164,6 +164,13 @@ describe("Zuordnung", () => {
     const sitz = programm("bh").uebungen.find((u) => u.id === "sitz")!;
     expect(passendeUebung(sitz, [{ name: "Freifolge" }, { name: "Sitzübung" }])?.name).toBe("Sitzübung");
     expect(passendeUebung(sitz, [{ name: "Slalom" }])).toBeUndefined();
+  });
+
+  it("findet zur Katalog-Übung die Ansage aus der eigenen Prüfung, das Ziel vor der Sportart", () => {
+    expect(ansageZu("Freifolge", ["IGP 3", "BH"])).toBe(programm("igp-3").uebungen[0]);
+    expect(ansageZu("Sitzübung", ["BH"])?.id).toBe("sitz");
+    // THS hat auch eine Freifolge, aber ein anderes Schema: lieber keine Ansage als eine falsche.
+    expect(ansageZu("Freifolge", ["THS", null])).toBeUndefined();
   });
 });
 

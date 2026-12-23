@@ -14,6 +14,7 @@ import {
   vorgabePruefungstag,
   type ErgebnisEingabe,
 } from "@/lib/pruefung";
+import { PruefungTeilen } from "@/components/dogs/pruefung-teilen";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -228,6 +229,9 @@ export function ZielAbschliessen({
                 </SheetDescription>
               </SheetHeader>
               <div className="flex min-w-0 flex-col gap-2 p-4 pt-0">
+                <div className="pb-2">
+                  <PruefungTeilen goal={ergebnis} hundName={hundName} knopf="outline" hoeheVh={40} />
+                </div>
                 {stufen.length > 1 && <p className="text-sm text-muted-foreground">{t("Wie geht es weiter?")}</p>}
                 {stufen.map((stufe, index) => (
                   <Button

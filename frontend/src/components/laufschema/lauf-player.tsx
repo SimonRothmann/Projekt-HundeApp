@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Pause, Play, SkipBack, SkipForward } from "lucide-react";
 import { baueTonspur, clipLaenge, ladeAnsagen } from "@/lib/ansagen";
 import { baueAblauf, markeBei, type LaufUebung, type Modus, type Tempo } from "@/lib/laufschema";
@@ -24,7 +24,7 @@ const uhr = (sekunden: number) => `${Math.floor(sekunden / 60)}:${String(Math.fl
  * Folge zum Nachlesen und Springen. Der Ton ist eine fertige Datei (siehe lib/ansagen.ts) und läuft weiter, wenn das
  * Handy gesperrt in der Tasche steckt; Pause und Springen gehen dann über Sperrbildschirm oder Kopfhörer.
  */
-export function LaufPlayer({ slug, titel, uebungen, einfach, inApp }: {
+export function LaufPlayer({ slug, titel, uebungen, einfach, inApp, nachher }: {
   /** Das Prüfungsprogramm; fehlt bei freien Übungen. */
   slug?: string;
   titel: string;
@@ -33,6 +33,8 @@ export function LaufPlayer({ slug, titel, uebungen, einfach, inApp }: {
   einfach?: boolean;
   /** In der App lässt sich der Lauf danach eintragen, öffentlich gibt es den Weg zum Konto. */
   inApp: boolean;
+  /** Was nach dem Lauf statt des Eintragens dasteht: Im geführten Training wird dort bewertet. */
+  nachher?: ReactNode;
 }) {
   const t = useT();
   const ton = useRef<HTMLAudioElement>(null);
@@ -209,7 +211,7 @@ export function LaufPlayer({ slug, titel, uebungen, einfach, inApp }: {
               setFertig(true);
             }}
           />
-          {fertig && (inApp ? <NachDemLaufApp slug={slug} titel={titel} gelaufen={gewaehlt} /> : <NachDemLaufGast />)}
+          {fertig && (nachher ?? (inApp ? <NachDemLaufApp slug={slug} titel={titel} gelaufen={gewaehlt} /> : <NachDemLaufGast />))}
         </CardContent>
       </Card>
 
