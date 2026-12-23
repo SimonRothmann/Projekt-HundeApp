@@ -3,12 +3,18 @@ import { MarketingFooter, MarketingHeader } from "@/components/marketing/marketi
 import { SachkundeAppWeiterleitung } from "@/components/sachkunde/app-weiterleitung";
 import { LaufschemaListe } from "@/components/laufschema/laufschema-seite";
 import { LaufschemaUeberschrift } from "@/components/laufschema/laufschema-ueberschrift";
+import { absoluteUrl } from "@/lib/seo";
+
+const title = "Laufschema mit Ansage: BH/VT, IBGH und IGP";
+const description =
+  "Das Laufschema der Begleithundeprüfung (BH/VT), IBGH 1–3 und IGP 1–3 zum Anhören: Eine Stimme sagt auf dem Platz an, was als Nächstes kommt. Kostenlos und ohne Konto.";
 
 export const metadata: Metadata = {
-  title: "Laufschema mit Ansage: BH/VT, IBGH und IGP",
-  description:
-    "Das Laufschema der Begleithundeprüfung (BH/VT), IBGH 1–3 und IGP 1–3 zum Anhören: Eine Stimme sagt auf dem Platz an, was als Nächstes kommt. Kostenlos und ohne Konto.",
+  title,
+  description,
   alternates: { canonical: "/laufschema" },
+  openGraph: { type: "website", title, description, url: absoluteUrl("/laufschema") },
+  twitter: { card: "summary_large_image", title, description },
 };
 
 /** Öffentliche Übersicht der Laufschemata; Angemeldete landen in der App unter /lernen/laufschema. */

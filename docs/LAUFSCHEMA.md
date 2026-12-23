@@ -23,6 +23,8 @@ Vergleichbares auf Deutsch gefunden. Das belegt keine Alleinstellung - in der Ap
 - **Wie in der Prüfung:** Nur, was die Richter:in sagt (Beginn, Rückkehr, Abrufen, Gruppe verlassen).
 - Die Stimme sagt **nie ein Hörzeichen** - der Hund soll auf den Menschen hören, nicht aufs Handy. Ein Test
   hält das fest.
+- "An die Trainingsgruppe schicken" (das Teilen-Symbol neben dem Titel) teilt immer die öffentliche Adresse; jede hat ein eigenes Vorschaubild mit dem
+  Laufweg (`app/laufschema/[slug]/opengraph-image.tsx`).
 - Danach lässt sich der Lauf eintragen (App) bzw. steht dort der Weg zum Konto (öffentlich).
 
 ## Woher die Abläufe kommen

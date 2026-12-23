@@ -18,12 +18,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const programm = LAUFPROGRAMME.find((p) => p.slug === slug);
   const frei = FREIE_UEBUNGEN.find((f) => f.slug === slug);
+  const title = programm ? `Laufschema ${programm.titel} zum Anhören` : frei?.titel;
+  const description = programm
+    ? `Laufschema ${programm.titel} Schritt für Schritt mit gesprochener Ansage: ${programm.uebungen.map((u) => u.titel).join(", ")}. Nach der FCI-Prüfungsordnung 2025, kostenlos und ohne Konto.`
+    : frei?.beschreibung;
   return {
-    title: programm ? `Laufschema ${programm.titel} zum Anhören` : frei?.titel,
-    description: programm
-      ? `Laufschema ${programm.titel} Schritt für Schritt mit gesprochener Ansage: ${programm.uebungen.map((u) => u.titel).join(", ")}. Nach der FCI-Prüfungsordnung 2025, kostenlos und ohne Konto.`
-      : frei?.beschreibung,
+    title,
+    description,
     alternates: { canonical: `/laufschema/${slug}` },
+    openGraph: { type: "website", title, description, url: absoluteUrl(`/laufschema/${slug}`) },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 

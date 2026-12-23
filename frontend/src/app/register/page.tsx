@@ -176,7 +176,7 @@ export default function RegisterPage() {
           <CardHeader className="justify-items-center text-center">
             <PawPrint className="size-8 text-primary-text" />
             <CardTitle className="text-xl"><h1>{t("Konto erstellen")}</h1></CardTitle>
-            <CardDescription>{t("Starte dein Trainingstagebuch")}</CardDescription>
+            <CardDescription>{t("Kostenlos. Danach geht es gleich los mit eurem ersten Training.")}</CardDescription>
           </CardHeader>
           <CardContent>
             <Suspense>

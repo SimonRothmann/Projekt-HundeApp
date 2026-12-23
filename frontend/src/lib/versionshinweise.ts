@@ -63,7 +63,7 @@ export const VERSIONSHINWEISE: Versionshinweis[] = [
       },
       {
         art: "neu",
-        text: uebersetzbar("Laufschema mit Ansage: Handy in die Tasche, und eine Stimme sagt dir auf dem Platz an, was als Nächstes kommt. Für BH/VT, IBGH 1–3 und IGP 1–3, dazu Überraschungs-Fußarbeit und Ablage auf Zeit. Auch ohne Konto."),
+        text: uebersetzbar("Laufschema mit Ansage: Handy in die Tasche, und eine Stimme sagt dir auf dem Platz an, was als Nächstes kommt. Für BH/VT, IBGH 1–3 und IGP 1–3, dazu Überraschungs-Fußarbeit und Ablage auf Zeit. Auch ohne Konto, schick es ruhig an deine Trainingsgruppe."),
         link: "/laufschema",
       },
       {
