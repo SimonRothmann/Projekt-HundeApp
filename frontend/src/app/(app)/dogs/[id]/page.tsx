@@ -181,6 +181,7 @@ function DogPage({ id }: { id: string }) {
   }
 
   async function handleTrainingSaved(offline: boolean) {
+    eintragenEntwurf?.gespeichert?.();
     // Offline gespeicherte Trainings liegen nur in der Warteschlange - ein
     // Server-Reload würde sie nicht enthalten und nur verwirren.
     if (!offline) {
