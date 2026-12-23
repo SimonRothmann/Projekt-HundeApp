@@ -1,6 +1,6 @@
 # Gegenprüfung der Prüfungsordnungsdaten
 
-Stand **2026-08-19**. Anlass: Die Prüfungsordnungen stehen seit dem SEO-Ausbau
+Stand **2026-12-23** (erste Prüfung 2026-08-19, letzte vollständige Durchsicht siehe [unten](#sechste-durchsicht-2026-12-23-der-ganze-katalog-gegen-die-originale)). Anlass: Die Prüfungsordnungen stehen seit dem SEO-Ausbau
 öffentlich (siehe [SEO.md](SEO.md)) — Fehler darin sind damit sichtbarer, nicht
 kleiner.
 
@@ -9,6 +9,7 @@ kleiner.
 | Quelle | Verwendet für |
 |---|---|
 | [FCI-Prüfungsordnung, deutsch, gültig ab 01.01.2025](https://www.fci.be/medias/uti-reg-igp-de-2025-19769.pdf) (UTI-REG-IGP-de-2025, 84 Seiten) | IGP 1-3, IBGH 1-3, UPr/SPr/GPr/FPr, IFH 1-3, IGP-FH, IAD, BH/VT |
+| [Dieselbe FCI-Prüfungsordnung, deutsche „Version 2026“](https://www.tkgs.ch/assets/cache/media/Dokumente/FCI-PO/2026_UTI-REG-IGP-de-2025.pdf) mit [markierten Änderungen](https://www.tkgs.ch/assets/cache/media/Dokumente/FCI-PO/ueberarbeitung%20IGP-de-2025%20-%2023-3-2026.pdf) (Kopie der TKGS) | Durchsicht 2026-12-23; gegenüber 2025 nur geänderte Formulierungen |
 | [FCI-Prüfungsordnung, englisch, gültig ab 01.01.2025](https://www.fci.be/medias/UTI-REG-IGP-en-2025-22401.pdf) (FCI-IGP 2025, beschlossen 03.09.2024, 82 Seiten) | **Originalfassung**: englische Namen der FCI-Sportarten, -Ordnungen und -Übungen (seit 2026-10-16) |
 | [VDH, Informationen zur Prüfungsordnung, Stand April 2026](https://www.vdh.de/fileadmin/media/hundesport/Gebrauchshundesport/2026/VDH_Info_PO_Stand_April_3-2026.pdf) | nationale Festlegungen (Mindestalter, Durchführung) |
 | [VDH, Begleithundeprüfung](https://www.vdh.de/hundesport/begleithundpruefung/) | BH-Rahmenbedingungen |
@@ -19,7 +20,7 @@ kleiner.
 | [SKG/TKGS, Nationale Prüfungsordnung Begleithund 1-3 (NPO-BH), 3. Ausgabe, gültig ab 1. März 2022](https://scog-schaffhausen.ch/documents/bh_npo_15_d_ausgabe_3-1/) (57 Seiten; die offizielle Seite [tkgs.ch/de/reglemente](https://www.tkgs.ch/de/reglemente) nennt diese Ausgabe, verlinkt das deutsche PDF aber nicht - der Text stammt aus dem Dokumentenbereich einer SKG-Sektion, scog-schaffhausen.ch) | Begleithund 1-3 (SKG), Sportart BHCH (seit 2026-10-17) |
 | [SKG Wettkampfordnung, Reglement Agility, gültig ab 01.01.2025](https://www.tkamo.ch/media/files/Agility_Reglement_2025_DE.pdf) (Reglemente 2025-2027, beschlossen DKAMO 28.03.2023, genehmigt vom Zentralvorstand der SKG 09.10.2024, 20 Seiten) | Agility Klasse 1-3 und Jumping (SKG) |
 | [VDH-Prüfungsordnung Hoopers, gültig ab 01.01.2027](https://www.vdh.de/fileadmin/media/hundesport/Hoopers-Agility/2026/VDH-PO-Hoopers_2027_V01.pdf) (beschlossen 25.09.2026, 18 Seiten; Übersicht auf [vdh.de/hundesport/hoopers](https://www.vdh.de/hundesport/hoopers/)) | Hoopers H0-H3 (seit 2026-10-15) |
-| [FCI, Rules and Guidelines for Obedience Trials for Classes 1, 2 and 3, gültig ab 01.01.2025](https://www.fci.be/medias/OBE-REG-COB-123-20250101-en-19742.pdf) (OBE-REG-COB-123, 96 Seiten, **englisch = Originalsprache**; dieselbe Datei liegt auf tkamo.ch) | FCI-Obedience 1-3: Übungen, Koeffizienten, Noten, Aufstieg; englische Namen und Texte (seit 2026-10-21, Paket O1) |
+| [FCI, Rules and Guidelines for Obedience Trials for Classes 1, 2 and 3, gültig ab 01.01.2025](https://www.fci.be/medias/OBE-REG-COB-123-20250101-en-19816.pdf) (OBE-REG-COB-123, 96 Seiten, **englisch = Originalsprache**; die frühere Adresse mit 19742 gibt es nicht mehr; dieselbe Datei liegt auf tkamo.ch) | FCI-Obedience 1-3: Übungen, Koeffizienten, Noten, Aufstieg; englische Namen und Texte (seit 2026-10-21, Paket O1) |
 | [TKAMO, FCI-Obedience-Reglement, deutsche Übersetzung 2025 (V2)](https://www.tkamo.ch/media/files/FCI_Obedience_TKAMO_Deutsch_2025_V2.pdf) | nur Verständnishilfe, nichts daraus übernommen |
 | [VDH, Prüfungsordnung (PO) Obedience, gültig ab 01.01.2025](https://www.vdh.de/fileadmin/media/hundesport/obedience/2025/VDH_Pruefungsordnung_Obedience_deutsch_1-1-2025.pdf) (124 Seiten; Übersicht auf [vdh.de/hundesport/obedience](https://www.vdh.de/hundesport/obedience/)) | VDH Obedience Beginner (O-B) und Senioren (O-S); deutsche Übungsnamen der FCI-Klassen (seit 2026-10-21) |
 | Dieselbe ÖPO, Ausgabe 2025 (Datei wie in der BH-Zeile oben; die ältere „ÖPO_2022 HP.pdf“ liegt noch auf oekv.at, gilt aber nicht mehr) | ÖKV Obedience Beginner (S. 28-32) und Senior (S. 33-37), allgemeine Bestimmungen S. 20-27 (seit 2026-10-21; gegen das Original geprüft und auf Ausgabe 2025 umgestellt 2026-11-16) |
@@ -30,6 +31,12 @@ kleiner.
 | [ÖKV, Prüfungsordnung Rally Obedience, genehmigt 31.08.2022, gültig ab 01.01.2023](https://rally-obedience.oekv.at/media/upload/editor/files/Rally-Obedience/Endfassung_RO_PO_2023_20012023.pdf) (75 Seiten; am 16.11.2026 direkt von rally-obedience.oekv.at gelesen und gegen den Katalog geprüft; laut Seite „Prüfungsordnungen“ weiter die gültige Fassung) | ÖKV RO B, RO 1, RO 2, RO 3, RO S (Seiten 16-18 Klassen, 29-63 Schilder, 69-71 Parcoursanforderungen und Senioren, 73-75 Abzüge) |
 | [DVG, Prüfungsordnung Mantrailing, gültig ab 06.05.2024](https://dvg-hundesport.de/file/aa81840850cc35dc0151686954f41767.de.0/dvg_po_mantrailing.pdf) (Stand 05.2024, 12 Seiten; **Veröffentlichung nur mit Genehmigung des DVG - im Katalog stehen nur Fakten, keine Textpassagen**) | DVG MT-I, MT-II, MT-III: Prüfungsstufen (S. 6), Bewertung und Punkte (S. 9), Werturteile (S. 10), Zulassung (S. 3) |
 | SV, Prüfungsordnung Personenspürhundesport Mantrailing (SV-PO-MT), Fassung 2026, [Dokument „SV-PO Mantrailing Fassung 2026“](https://www.schaeferhunde.de/index.php?eID=dumpFile&f=6342&t=f&token=7088031d8c791c82cd9357f5df9acb9c5a3c2868) (Download von schaeferhunde.de, geprüft 30.10.2026) | SV-MT 1, 2, 3: Prüfungsstufen (S. 3), Bewertungskriterien je Stufe, Führleine, Geruchsaufnahme |
+| [VDH-Prüfungsordnung Turnierhundsport, gültig ab 01.01.2025](https://dvg-hundesport.de/file/8a8181e2208aaf9f01208abf728d0050.de.0/vdh_po_ths_2025.pdf) (Kopie des DVG) | THS: Vorprüfungen, VK1-3, S-VK, DK, HL, CSC, Shorty, CaniCross |
+| [VDH-Prüfungsordnung Agility, gültig ab 01.01.2026](https://www.hsvrm.de/app/download/36950144/VDH+PO+Agility+2026.pdf) (Kopie des HSVRM) | Agility A0-A3, Jumping |
+| [FCI Agility Regulations](https://www.fci.be/medias/AGI-REG-en-23672.pdf) und [Judging Guidelines](https://www.fci.be/medias/AGI-DIR-JUG-en-23673.pdf) (Stand Februar 2026) | Geräte, Maße und Fehlerbewertung im Agility |
+| [TKAMO, Weisung „Auf- und Abstiegskriterien“ Agility, gültig ab 01.01.2027](https://www.tkamo.ch//media/files/Agility_Weisung_AufAbstieg_2027_DE.pdf) (erscheint jährlich neu) | SKG Agility: Aufstieg und Verbleib |
+
+vdh.de beantwortet automatische Abrufe nicht. Dieselben Dateien liegen bei DVG, HSVRM und SV, die Schweizer bei TKGS und TKAMO.
 
 ## Ergebnis: das meiste stimmt
 
@@ -69,6 +76,19 @@ einem Duplikat aus — es steht aber genau so in der PO (zwei getrennt bewertete
 | Steh aus der Bewegung (IGP 2) | ohne Zusatz | „aus dem Normalschritt **mit Abholen des Hundes**" |
 | Sitz aus der Bewegung (IGP 3, UPr 3, GPr 3) | „Aus dem Laufschritt" | Kennt in **keiner** Stufe einen Laufschritt — immer 10 bis 15 Schritte Entwicklung (S. 48) |
 | Beschreibung IGP 3 | „9 Übungen aus dem Laufschritt" | Nur **2 von 9** laufen aus dem Laufschritt: Ablegen mit Herankommen und Steh |
+
+### Änderungen der FCI vom 05.01.2026 (nachgetragen 2026-12-23)
+
+Quelle: [VDH-Rundschreiben vom 12.01.2026](https://www.svlg-thueringen.de/wp-content/uploads/2026/01/Modifizierung-PO-2025.pdf),
+bestätigt in der VDH-Information Stand April 2026 (S. 3 f., 9). Die deutsche PO-Datei der FCI von 2025 enthält sie noch nicht.
+
+| Was | Vorher | Seit 2026 |
+|---|---|---|
+| IFH 1, Mindestliegezeit | 90 Minuten | **60 Minuten** |
+| Bringen auf ebener Erde (IGP 1, UPr 1) | markiertes Quadrat 4 x 4 m | nur Mindest- und Höchstabstand, **8 und 12 m**; keine Seitenlinien |
+
+Nicht im Katalog, weil er die Maße nicht nennt: Zielfeld hinter Hürde und Schrägwand je 50 cm breiter, Zielfeld hinter
+der Schrägwand ab 4 m (von der Wandmitte), Abstand vor der Hürde auch in der IGP 1 mindestens 4 m.
 
 ## Entschieden und umgesetzt (Betreiberauskunft 2026-08-19)
 
@@ -311,6 +331,52 @@ aus dem Laufschritt" neben „Sitz aus der Bewegung"). Sie tauchten in der
 Wer sie tatsächlich trainiert hat, behält sie: `RemoveOrphanedExercisesAsync`
 löscht nur, worauf weder Trainingseinträge noch Planziele verweisen.
 
+## Sechste Durchsicht (2026-12-23): der ganze Katalog gegen die Originale
+
+Auftrag des Betreibers. Gelesen wurden alle hinterlegten Ordnungen von FCI, VDH, DVG, SV, JGHV, ÖKV und SKG in der
+Fassung aus der Quellentabelle. Punkte, Altersgrenzen, Startvoraussetzungen und Fährtenmaße stimmten. Falsch waren vor
+allem Beschreibungen einzelner Übungen, die aus älteren Fassungen stammten oder nur „mit höheren Anforderungen“ sagten.
+
+| Ordnung | Vorher | Richtig laut Original |
+|---|---|---|
+| BH, IBGH 1, IGP 1 (Sitz, Ablegen) | nur aus der Bewegung | Der Hundeführer darf vor dem Hörzeichen auch anhalten (S. 23, 31, 48) |
+| BH, Begegnung mit Personengruppe | ohne Zahl | mindestens 6 Personen, eine spricht an und gibt die Hand (S. 24) |
+| BH, Mindestalter | 15 Monate | 15 Monate in Deutschland; die FCI überlässt es den Verbänden, nicht unter 12 Monaten |
+| IBGH 1, Freifolge | „wie die Fußarbeit“ | ohne Personengruppe (S. 31) |
+| IBGH 2, Leinenführigkeit | „höhere Anforderungen“ | ohne Personengruppe, die kommt in der Freifolge (S. 30) |
+| IBGH 3 | Voraussenden „mit größerer Distanz“ | mindestens 30 Schritte wie in IBGH 2; Reihenfolge der Übungen 2 bis 6 wird ausgelost (S. 26) |
+| IGP, UPr, GPr, Freifolge | je Stufe schwerer beschrieben | in allen Stufen gleich, immer mit Personengruppe |
+| IGP, UPr, GPr, Bringen | Übergabe „in der Grundstellung“ | Vorsitz, Abgabe auf „Aus“, erst dann Grundstellung |
+| IGP 2, Ablegen | mit Abholen des Hundes | mit Herankommen |
+| IGP 1, Revieren | Hund läuft die Mittellinie ab | Der Hundeführer geht auf der Mittellinie, der Hund umläuft die Verstecke |
+| IGP 2 und 3, Schutzdienst | „mit höheren Anforderungen“ | konkrete Angaben (20 Schritte Flucht, 30 bzw. 50 m Angriff, „Hier-Fuß“) |
+| UPr 3 | 9 Übungen aus dem Laufschritt | nur Ablegen und Steh |
+| IGP-FH, Rangfolge | die höhere Einzelfährte zählt | Sie entscheidet erst bei gleicher Gesamtpunktzahl (dazu 2 Verleitungen je Fährte ergänzt) |
+| THS VK2, VK3 | Läufe wie im VK1, Geräte höher | Slalom 65 bzw. 75 m; VK2 und VK3 mit Pflicht zum Mitspringen; VK3 80 m, sechs Hürden, 30 oder 40 cm; Hindernislauf in allen Stufen gleich |
+| THS, Kreisel und Harfe | umlaufen bzw. enge Sprungfolge | zwei Oxer um eine Wendestange bzw. ein einzelnes Sprunggerät |
+| THS, Vorprüfungen und CaniCross | BH/VT nur für die VP-V, „ab“ 5 km, 15 und 20 °C | BH/VT für alle drei Vorprüfungen, Bestandsschutz, „über“ |
+| THS S-VK | volle 1000-m-Zeit abgezogen | ein Zehntel der Sekunden |
+| Agility A0 | mit Slalom und Wippe | beide nicht erlaubt; mindestens 12 Geräte, davon 5 Sprünge |
+| Agility, Kontaktzonen | beide Zonen | Laufsteg und Schrägwand nur beim Abgang, Wippe beide; Laufsteg 120 bis 130 cm |
+| Agility, „mindestens 14 Hürden, bis zu 4 Tunnel im Parcours“ | Parcours | Das ist der Gerätesatz; im Parcours mindestens 7 Sprünge und höchstens 5 Tunneldurchgänge |
+| VDH RO S, Schild 3-329 | wie 3-328, nur Steh | Weggehen im Winkel (S. 62) |
+| SV-MT 1 | ca. 300 m | 300 bis 500 m laut Stufenbeschreibung (S. 7; die Übersicht S. 2 nennt 300 m) |
+| JGHV, Schussfestigkeit | nur schussscheue Hunde bestehen nicht | auch stark schussempfindliche |
+| JGHV, Stand, frei bei Fuß, Schussruhe | allgemein | Ablauf nach VGPO § 39, 41, 45 |
+| VSwP 20/40 Stunden | am selben Tag gelegt | am selben Tag geprüft |
+| SKG Agility | Aufstieg „steht nicht im Reglement“ | Zahlen der TKAMO-Weisung für 2027 ergänzt |
+
+Dazu wurden zehn Seed-Zeilen gelöscht, die Übungen der IGP 2 und 3 anlegten, die keine Ordnung kennt (IPO-Altlasten, siehe
+fünfte Durchsicht). Der Seeder legte sie in neuen Datenbanken bei jedem Start an und räumte sie danach wieder weg.
+
+### Offen
+
+- **VDH Obedience (O-B, O-S):** Verglichen wurde mit der Kopie beim DVG (103 Seiten). Sie weicht an fünf Stellen von der
+  offiziellen Fassung mit 124 Seiten ab, nach der der Katalog entstand (Höchstnote bei Zusatzkommandos in O-B.2, O-B.5 und
+  O-B.9, Abstand in O-B.8, Bewertung in O-S.10). Der Katalog bleibt bei der offiziellen Fassung.
+- **VDH RO S:** Die Schilderbilder im Anhang 3 wurden nicht erneut Bild für Bild verglichen.
+- **Jährlich nachsehen:** TKAMO-Weisung (Agility), Mindestlaufgeschwindigkeiten A2/A3 des VDH.
+
 ## Wie Korrekturen ankommen
 
 `SportCatalogSeeder` läuft bei **jedem** Backend-Start, auch in Produktion
@@ -318,6 +384,11 @@ löscht nur, worauf weder Trainingseinträge noch Planziele verweisen.
 Zeilen (`MaxPoints`, `ScoringNotes`, `IsMandatory`). Eine Korrektur im Code ist
 nach dem nächsten Deploy also überall wirksam — ein Eingriff von Hand über die
 Admin-Oberfläche ist dafür nicht nötig.
+
+Bewertungstexte von Übungen (`Exercise.ScoringCriteria`) erneuert der Seeder seit 2026-12-23 ebenfalls, aber nur, wenn
+der vorhandene Text von ihm stammt: Frühere FCI-Fassungen stehen in `Data/fci-texte-en.json`, frühere nationale in
+`SportCatalogSeeder.Altfassungen.cs`. Wer einen solchen Text ändert, lässt den alten dort stehen bzw. trägt ihn ein. Alles
+andere hat ein Admin geschrieben und bleibt.
 
 **Ausnahme: Handänderungen (Paket K1, 2026-10-30).** Der Seeder ist die Vorlage,
 nicht das letzte Wort. Was der Admin im Katalog-Editor tatsächlich ändert, trägt
@@ -472,15 +543,15 @@ nationale Ordnung (VDH, ÖKV, SKG) hat einen englischen Text; der Test
 ### Befund: zwei Fassungen des deutschen Bewertungstextes
 
 Der Seeder überschreibt die Bewertung bestehender Übungen nie, sondern setzt sie
-nur, wo sie leer ist. Die lokale Datenbank trägt deshalb bei 12 FCI-Übungen eine
+nur, wo sie leer ist (so bis 2026-12-23). Die lokale Datenbank trägt deshalb bei 12 FCI-Übungen eine
 ältere Fassung als eine frische (BH Fußarbeit, Freifolge, Ablegen unter Ablenkung,
 Zurücklassen; IBGH 1/2 Freifolge, IBGH 1 Fußarbeit, IBGH 2 Fußarbeit; IGP 3 Ablegen
 mit Herankommen, Sitz aus der Bewegung; UPr und GPr Klettersprung). Beide Fassungen
 sind übersetzt, und der Seeder setzt Englisch nur zum passenden Text. Wie der
 Bestand auf Prod aussieht, wurde nicht geprüft (kein Zugriff in diesem Lauf) -
 weicht er von beiden ab, bleibt der deutsche Text ohne Englisch, bis er angeglichen
-oder im Katalog-Editor ergänzt wird. **Zu klären:** ob die deutschen Texte der 12
-Übungen in den Datenbanken auf die Seed-Fassung gezogen werden sollen (Betreiber).
+oder im Katalog-Editor ergänzt wird. **Erledigt 2026-12-23:** Der Seeder zieht frühere
+eigene Fassungen auf den heutigen Text (siehe „Wie Korrekturen ankommen“).
 
 ### Terminologie und Zahlen
 
@@ -631,7 +702,8 @@ Tabellen S. 4-6 gegen die Kapitel der Klassen.
   Zahlen. Die TKAMO legt sie vor Ablauf des Kalenderjahres per Weisung für das
   Folgejahr fest und veröffentlicht sie auf der Webseite (S. 17 f.). Im Katalog
   steht nur, was im Reglement steht (24 Monate zwischen erstem und letztem
-  Resultat, freiwilliger Abstieg jederzeit); die Zahlen fehlen bewusst.
+  Resultat, freiwilliger Abstieg jederzeit). Seit 2026-12-23 sind die Zahlen der
+  Weisung für 2027 ergänzt und als solche gekennzeichnet; sie sind jedes Jahr zu prüfen.
 - **Agility: Standardzeit der Klassen 2/3 und Aufrechnungsfaktor** stehen auch in
   einer Weisung der TKAMO (S. 7). Ebenso die Maximalzeit der Klassen 2/3 in den
   Richterrichtlinien (S. 8): Das Reglement verweist nur auf die FCI-

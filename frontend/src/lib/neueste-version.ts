@@ -150,6 +150,10 @@ export const NEUESTE_VERSION: Versionshinweis = {
     },
     {
       art: "behoben",
+      text: uebersetzbar("Prüfungsordnungen nachgeprüft: Der ganze Katalog ist noch einmal mit den Originalen der Verbände verglichen, Fehler sind berichtigt. Bei der IFH 1 muss die Fährte nur noch 60 statt 90 Minuten liegen. Beim Bringen auf ebener Erde in der IGP 1 und UPr 1 zählt nur noch die Wurfweite von 8 bis 12 Metern. In der Agility A0 gibt es weder Slalom noch Wippe, und im Vierkampf 3 ist der Hürdenlauf 80 Meter lang."),
+    },
+    {
+      art: "behoben",
       text: uebersetzbar("„Zum Kalender“ öffnet auf dem iPhone jetzt direkt den Eintrag zum Hinzufügen. Bisher kam nur das Teilen-Menü, in dem der Kalender fehlte."),
     },
     {

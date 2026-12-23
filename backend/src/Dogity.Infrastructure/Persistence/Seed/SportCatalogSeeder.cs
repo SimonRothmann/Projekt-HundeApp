@@ -99,6 +99,12 @@ namespace Dogity.Infrastructure.Persistence.Seed;
 /// erzeugt. Wo niemand von Hand geändert hat, kommen Korrekturen aus dem Code
 /// weiter an. Zurücknehmen (EditedAt = null) stellt die Katalogfassung wieder her.
 ///
+/// Der ganze Katalog wurde am 2026-12-23 erneut gegen die Originale aller
+/// Verbände gelesen; was dabei falsch war und was offen blieb, steht in
+/// docs/PO_VERIFIKATION.md. Bewertungstexte von Übungen erneuert der Seeder
+/// seitdem auch in bestehenden Datenbanken, wenn sie von ihm stammen
+/// (IstFruehereBewertung).
+///
 /// Idempotent auf Ebene einzelner Übungen/Prüfungsordnungen (nicht nur
 /// pro Sportart), damit der Katalog auch nach dem ersten Start ergänzt
 /// werden kann, ohne Duplikate zu erzeugen.
@@ -160,15 +166,15 @@ public static partial class SportCatalogSeeder
             new("Freifolge", ExerciseDifficulty.Intermediate, "Unterordnung",
                 "Nach der Fußarbeit wird abgeleint: Sitz und Ablegen mit Herankommen werden ohne Leine gezeigt, ebenso die 10-15 Schritte Entwicklung davor. Der Hund folgt dabei frei bei Fuß."),
             new("Sitzübung", ExerciseDifficulty.Beginner, "Unterordnung",
-                "Hund setzt sich aus der Bewegung auf ein Hörzeichen sofort hin und bleibt ruhig sitzen, während der Hundeführer sich mindestens 15 Schritte entfernt."),
+                "Hund setzt sich nach 10 bis 15 Schritten auf Hörzeichen sofort und gerade hin - aus der Bewegung oder nachdem der Hundeführer stehen geblieben ist. Er bleibt ruhig sitzen, während der Hundeführer sich mindestens 15 Schritte entfernt und zurückkommt."),
             new("Ablegen in Verbindung mit Herankommen", ExerciseDifficulty.Intermediate, "Unterordnung",
-                "Hund legt sich aus der Bewegung ab, bleibt liegen und kommt auf Hörzeichen zügig und freudig zum Hundeführer."),
+                "Hund legt sich nach 10 bis 15 Schritten auf Hörzeichen sofort und gerade hin - aus der Bewegung oder nachdem der Hundeführer stehen geblieben ist. Er bleibt ruhig liegen, kommt auf Hörzeichen zügig und freudig heran, sitzt gerade vor und geht dann in die Grundstellung."),
             new("Ablegen unter Ablenkung", ExerciseDifficulty.Intermediate, "Unterordnung",
                 "Hund bleibt während der Vorführung des anderen Hundes ruhig in der Ablage liegen, ohne Einwirkung des Hundeführers."),
             new("Verhalten im Verkehr", ExerciseDifficulty.Intermediate, "Verhalten",
                 "Hund bleibt ruhig bei vorbeifahrenden Fahrzeugen und Radfahrern, zeigt keine Anzeichen von Angst oder Aggression."),
             new("Begegnung mit Personengruppe", ExerciseDifficulty.Intermediate, "Verhalten",
-                "Hund bleibt ruhig und unaufgeregt beim Passieren einer Gruppe von Personen."),
+                "Hund geht an lockerer Leine ruhig durch eine aufgelockerte Gruppe von mindestens 6 Personen. Eine Person spricht den Hundeführer an und gibt ihm die Hand; der Hund sitzt oder liegt währenddessen ruhig daneben."),
             new("Verhalten gegenüber anderen Hunden", ExerciseDifficulty.Intermediate, "Verhalten",
                 "Hund zeigt keine aggressive oder ängstliche Reaktion beim Begegnen eines fremden Hundes."),
             new("Zurücklassen des Hundes", ExerciseDifficulty.Advanced, "Verhalten",
@@ -187,11 +193,11 @@ public static partial class SportCatalogSeeder
             new("Fußarbeit", ExerciseDifficulty.Beginner, "Unterordnung",
                 "In der Prüfungsordnung \"Leinenführigkeit\": aus der Grundstellung auf das HZ \"Fuß\" an lockerer Leine, Schulterblatt in Kniehöhe links, Kehrtwendung nach links, Laufschritt und langsame Schritte (je 10-15), nach der zweiten Kehrtwendung ein Halt mit selbstständigem Sitz, danach die Personengruppe in Form einer Acht."),
             new("Freifolge", ExerciseDifficulty.Intermediate, "Unterordnung",
-                "Wie die Fußarbeit, jedoch ohne Leine."),
+                "Wie die Fußarbeit, jedoch ohne Leine und ohne Personengruppe: eine Gerade, Kehrtwendung nach links, Laufschritt, langsamer und normaler Schritt, dann ein Halt."),
             new("Absitzen aus der Bewegung", ExerciseDifficulty.Beginner, "Unterordnung",
-                "Hund setzt sich aus der Bewegung heraus auf das HZ \"Sitz\" sofort und gerade hin, ohne dass der Hundeführer seine Bewegung verändert."),
+                "Hund setzt sich nach 10 bis 15 Schritten auf das HZ \"Sitz\" sofort und gerade hin. In der IBGH 1 darf der Hundeführer vor dem HZ stehen bleiben. Er geht mindestens 15 Schritte weg und kommt auf Anweisung zum Hund zurück."),
             new("Ablegen aus der Bewegung", ExerciseDifficulty.Beginner, "Unterordnung",
-                "Hund legt sich aus der Bewegung heraus auf das HZ \"Platz\" sofort und gerade hin, ohne dass der Hundeführer seine Bewegung verändert."),
+                "Hund legt sich nach 10 bis 15 Schritten auf das HZ \"Platz\" sofort und gerade hin. In der IBGH 1 darf der Hundeführer vor dem HZ stehen bleiben. Er geht mindestens 30 Schritte weg und ruft den Hund heran; der Hund sitzt vor oder geht direkt in die Grundstellung."),
             new("Ablegen unter Ablenkung", ExerciseDifficulty.Intermediate, "Unterordnung",
                 "Hund bleibt während der Vorführung des anderen Hundes ruhig in der Ablage liegen, ohne Einwirkung des Hundeführers."),
         ]);
@@ -199,15 +205,15 @@ public static partial class SportCatalogSeeder
         var ibgh2 = await SeedSportAsync(db, "IBGH2", "Internationale Begleithundeprüfung 2",
         [
             new("Fußarbeit", ExerciseDifficulty.Intermediate, "Unterordnung",
-                "In der Prüfungsordnung \"Leinenführigkeit\". Wie IBGH1, mit höheren Anforderungen an Konzentration und Tempowechsel."),
+                "In der Prüfungsordnung \"Leinenführigkeit\". Wie in der IBGH 1, jedoch ohne Personengruppe: Nach Laufschritt, langsamem und normalem Schritt hält das Team an, der Hund setzt sich selbstständig und wird abgeleint. Die Personengruppe kommt in der Freifolge."),
             new("Freifolge", ExerciseDifficulty.Intermediate, "Unterordnung",
-                "Wie die Fußarbeit, jedoch ohne Leine."),
+                "Ohne Leine: Kehrtwendungen nach links, Laufschritt, langsamer und normaler Schritt, ein Halt, danach in Form einer Acht durch eine Gruppe von mindestens 4 sich bewegenden Personen mit mindestens einem Halt."),
             new("Absitzen aus der Bewegung", ExerciseDifficulty.Intermediate, "Unterordnung",
-                "Wie IBGH1, mit höheren Anforderungen."),
+                "Wie in der IBGH 1, jedoch ohne Anhalten: Der Hundeführer geht beim HZ \"Sitz\" weiter, mindestens 15 Schritte."),
             new("Ablegen aus der Bewegung", ExerciseDifficulty.Intermediate, "Unterordnung",
-                "Wie IBGH1, mit höheren Anforderungen."),
+                "Wie in der IBGH 1, jedoch ohne Anhalten: Der Hundeführer geht beim HZ \"Platz\" weiter, mindestens 30 Schritte, und ruft den Hund dann heran."),
             new("Bringen auf ebener Erde", ExerciseDifficulty.Intermediate, "Unterordnung",
-                "Hund bringt den geworfenen Gegenstand zügig und übergibt ihn in der Grundstellung."),
+                "Hund läuft auf das HZ \"Bring\" direkt zum Bringholz, bringt es zügig und hält es ruhig, bis der Hundeführer es nach etwa 3 Sekunden mit \"Aus\" abnimmt - im Vorsitz oder direkt in der Grundstellung. Ein eigenes Bringholz ist erlaubt: Steg aus Holz, mindestens 4 cm Abstand zum Boden."),
             new("Voraussenden mit Hinlegen", ExerciseDifficulty.Intermediate, "Unterordnung",
                 "Hund läuft auf HZ zielstrebig voraus und legt sich auf das HZ \"Platz\" sofort hin."),
             new("Ablegen unter Ablenkung", ExerciseDifficulty.Intermediate, "Unterordnung",
@@ -217,19 +223,19 @@ public static partial class SportCatalogSeeder
         var ibgh3 = await SeedSportAsync(db, "IBGH3", "Internationale Begleithundeprüfung 3",
         [
             new("Freifolge", ExerciseDifficulty.Advanced, "Unterordnung",
-                "Wie IBGH2, mit höheren Anforderungen, ohne Leine geführt."),
+                "Wie in der IBGH 2: ohne Leine mit Kehrtwendungen, Tempowechseln, Halt und einer Gruppe von mindestens 4 sich bewegenden Personen. In der IBGH 3 ist der Hund die ganze Prüfung über ohne Leine."),
             new("Absitzen aus der Bewegung", ExerciseDifficulty.Advanced, "Unterordnung",
-                "Wie IBGH2, mit höheren Anforderungen."),
+                "Wie in der IBGH 2: Der Hundeführer geht beim HZ \"Sitz\" ohne Anhalten mindestens 15 Schritte weiter."),
             new("Ablegen aus der Bewegung", ExerciseDifficulty.Advanced, "Unterordnung",
-                "Wie IBGH2, mit höheren Anforderungen."),
+                "Wie in der IBGH 2: Der Hundeführer geht beim HZ \"Platz\" ohne Anhalten mindestens 30 Schritte weiter und ruft den Hund dann heran."),
             new("Steh aus dem Schritt", ExerciseDifficulty.Advanced, "Unterordnung",
                 "Hund bleibt aus dem Schritt heraus auf das HZ \"Steh\" sofort und gerade stehen, ohne dass der Hundeführer seinen Bewegungsablauf verändert."),
             new("Bringen auf ebener Erde", ExerciseDifficulty.Advanced, "Unterordnung",
-                "Wie IBGH2, mit höheren Anforderungen."),
+                "Wie in der IBGH 2: Hund läuft auf das HZ \"Bring\" direkt zum Bringholz, bringt es zügig und hält es ruhig, bis der Hundeführer es mit \"Aus\" abnimmt - im Vorsitz oder direkt in der Grundstellung."),
             new("Bringen über die Schrägwand", ExerciseDifficulty.Advanced, "Unterordnung",
                 "Hund überwindet die 140 cm hohe Schrägwand mit Kletterspringen und bringt dabei das Bringholz zügig zum Hundeführer."),
             new("Voraussenden mit Hinlegen", ExerciseDifficulty.Advanced, "Unterordnung",
-                "Wie IBGH2, mit größerer Distanz."),
+                "Wie in der IBGH 2: Hund läuft mindestens 30 Schritte geradeaus voraus und legt sich auf das HZ \"Platz\" sofort hin."),
             new("Ablegen unter Ablenkung", ExerciseDifficulty.Advanced, "Unterordnung",
                 "Hund bleibt während der Vorführung des anderen Hundes ruhig in der Ablage liegen, ohne Einwirkung des Hundeführers."),
         ]);
@@ -261,11 +267,11 @@ public static partial class SportCatalogSeeder
         [
             new("Fußarbeit", true, 30, "In der PO \"Leinenführigkeit\". Angeleint: Grundstellung, mindestens 50 Schritte geradeaus, Kehrtwendung nach links, Laufschritt und langsamer Schritt (je 10-15 Schritte), danach eine Gruppe von mindestens 4 sich bewegenden Personen (links und rechts umrunden, einmal anhalten)."),
             new("Freifolge", true, 0, "Keine eigenständig bewertete Übung - die PO vergibt dafür keine Punkte. Nach der Fußarbeit wird abgeleint: Sitz und Ablegen mit Herankommen werden ohne Leine gezeigt, danach wird der Hund für die Ablage unter Ablenkung wieder angeleint."),
-            new("Sitzübung", true, 10, "Ohne Leine. Nach 10-15 Schritten Entwicklung sofort und gerade hinsetzen; Hundeführer entfernt sich mindestens 15 Schritte."),
-            new("Ablegen in Verbindung mit Herankommen", true, 10, "Ohne Leine. Nach 10-15 Schritten Entwicklung ablegen, Hundeführer geht mindestens 30 Schritte weiter, Abrufen mit Hörzeichen, Vorsitz, dann Endgrundstellung."),
+            new("Sitzübung", true, 10, "Ohne Leine. Nach 10-15 Schritten Entwicklung sofort und gerade hinsetzen, aus der Bewegung oder nach dem Anhalten; Hundeführer entfernt sich mindestens 15 Schritte."),
+            new("Ablegen in Verbindung mit Herankommen", true, 10, "Ohne Leine. Nach 10-15 Schritten Entwicklung ablegen, aus der Bewegung oder nach dem Anhalten; Hundeführer geht mindestens 30 Schritte weiter, Abrufen mit Hörzeichen, Vorsitz, dann Endgrundstellung."),
             new("Ablegen unter Ablenkung", true, 10, "Während der Teil-A-Vorführung des anderen Hundes; Hundeführer etwa 10 Meter entfernt in Sichtweite, seitlich zum Hund."),
             new("Verhalten im Verkehr", true, 0, "Teil B - Begegnung mit Fußgängern, Fahrzeugen, Radfahrer und Jogger; keine Einzelpunkte, Gesamteindruck entscheidet."),
-            new("Begegnung mit Personengruppe", true, 0, "Teil B - unbefangenes Verhalten in einer dichten Personengruppe."),
+            new("Begegnung mit Personengruppe", true, 0, "Teil B - unbefangenes Verhalten in einer aufgelockerten Gruppe von mindestens 6 Personen; eine davon spricht den Hundeführer an und gibt ihm die Hand."),
             new("Verhalten gegenüber anderen Hunden", true, 0, "Teil B - Begegnung mit einem fremden, angeleinten Hund ohne aggressive Reaktion."),
             new("Zurücklassen des Hundes", true, 0, "Teil B - Hund wird angeleint zurückgelassen, Hundeführer außer Sicht, ein anderer Hund wird vorbeigeführt."),
         ],
@@ -274,7 +280,7 @@ public static partial class SportCatalogSeeder
             "Fußarbeit 30, Sitz 10, Ablegen in Verbindung mit Herankommen 10, Ablegen unter Ablenkung 10.\n" +
             "Nach der Fußarbeit wird abgeleint: Sitz und Ablegen mit Herankommen werden in Freifolge gezeigt, danach wird der Hund für die Ablage unter Ablenkung wieder angeleint. Eigene Punkte gibt die Prüfungsordnung für die Freifolge nicht - sie steht hier als trainierbare Übung ohne Punktwertung.\n" +
             "Teil B (öffentlicher Verkehrsraum): keine Einzelpunkte, der Leistungsrichter beurteilt den Gesamteindruck.\n" +
-            "Voraussetzungen: Mindestalter des Hundes 15 Monate, Sachkundenachweis des Hundeführers, Identitätsnachweis (Chip/Tätowierung).\n" +
+            "Voraussetzungen: Mindestalter des Hundes 15 Monate in Deutschland (VDH; die FCI lässt den Verbänden bis hinunter zu 12 Monaten die Wahl), Sachkundenachweis des Hundeführers, Identitätsnachweis (Chip/Tätowierung).\n" +
             "Teil B wird nur geprüft, wenn Teil A bestanden wurde.",
         // Der Sachkundenachweis gehört zum Ablauf dieser Prüfung (Katalog des swhv).
         TheoryCatalogCode: SachkundeSeeder.ErwachsenenKatalogCode));
@@ -287,9 +293,9 @@ public static partial class SportCatalogSeeder
         await SeedRegulationAsync(db, ibgh1, new RegulationSeed("IBGH1", "2025", new DateOnly(2025, 1, 1),
         [
             new("Fußarbeit", true, 30, "In der PO \"Leinenführigkeit\": aus der Grundstellung an lockerer Leine, Kehrtwendung nach links, Tempowechsel, Halt mit selbstständigem Sitz, Personengruppe in Form einer Acht."),
-            new("Freifolge", true, 30, "Wie die Fußarbeit, jedoch ohne Leine."),
-            new("Absitzen aus der Bewegung", true, 15, "Aus 10-15 Schritten Entwicklung, sofort und gerade."),
-            new("Ablegen aus der Bewegung", true, 15, "Aus 10-15 Schritten Entwicklung, sofort und gerade."),
+            new("Freifolge", true, 30, "Wie die Fußarbeit, jedoch ohne Leine und ohne Personengruppe."),
+            new("Absitzen aus der Bewegung", true, 15, "Aus 10-15 Schritten Entwicklung, sofort und gerade. Der Hundeführer darf vor dem Hörzeichen stehen bleiben."),
+            new("Ablegen aus der Bewegung", true, 15, "Aus 10-15 Schritten Entwicklung, sofort und gerade. Der Hundeführer darf vor dem Hörzeichen stehen bleiben; danach Herankommen aus mindestens 30 Schritten."),
             new("Ablegen unter Ablenkung", true, 10, "Während der Vorführung des anderen Hundes, Hundeführer mindestens 10 Meter entfernt in Sichtweite, seitlich zum Hund."),
         ],
         Description: "FCI-Internationale Begleithundprüfung Stufe 1 (100 Punkte, bestanden ab 70).\n" +
@@ -300,11 +306,11 @@ public static partial class SportCatalogSeeder
 
         await SeedRegulationAsync(db, ibgh2, new RegulationSeed("IBGH2", "2025", new DateOnly(2025, 1, 1),
         [
-            new("Fußarbeit", true, 20, "In der PO \"Leinenführigkeit\". Wie IBGH1, mit höheren Anforderungen."),
-            new("Freifolge", true, 20, "Wie die Fußarbeit, jedoch ohne Leine."),
-            new("Absitzen aus der Bewegung", true, 15, "Wie IBGH1, mit höheren Anforderungen."),
-            new("Ablegen aus der Bewegung", true, 15, "Wie IBGH1, mit höheren Anforderungen."),
-            new("Bringen auf ebener Erde", true, 10, "Gegenstand wird vom Hundeführer geworfen."),
+            new("Fußarbeit", true, 20, "In der PO \"Leinenführigkeit\". Wie IBGH 1, jedoch ohne Personengruppe; endet mit einem Halt, danach wird abgeleint."),
+            new("Freifolge", true, 20, "Ohne Leine, mit Kehrtwendungen, Tempowechseln, Halt und einer Gruppe von mindestens 4 sich bewegenden Personen."),
+            new("Absitzen aus der Bewegung", true, 15, "Aus 10-15 Schritten Entwicklung, ohne dass der Hundeführer anhält."),
+            new("Ablegen aus der Bewegung", true, 15, "Aus 10-15 Schritten Entwicklung, ohne dass der Hundeführer anhält; danach Herankommen aus mindestens 30 Schritten."),
+            new("Bringen auf ebener Erde", true, 10, "Der Hundeführer wirft das Bringholz. Ein eigenes ist erlaubt, das Gewicht ist nicht vorgegeben."),
             new("Voraussenden mit Hinlegen", true, 10, "Mindestens 30 Schritte voraus, danach Ablegen auf HZ."),
             new("Ablegen unter Ablenkung", true, 10, "Hundeführer mit dem Rücken zum Hund, mindestens 20 Meter entfernt in Sichtweite."),
         ],
@@ -316,18 +322,19 @@ public static partial class SportCatalogSeeder
 
         await SeedRegulationAsync(db, ibgh3, new RegulationSeed("IBGH3", "2025", new DateOnly(2025, 1, 1),
         [
-            new("Freifolge", true, 20, "Ohne Leine, wie IBGH2 mit höheren Anforderungen."),
-            new("Absitzen aus der Bewegung", true, 10, "Wie IBGH2, mit höheren Anforderungen."),
-            new("Ablegen aus der Bewegung", true, 10, "Wie IBGH2, mit höheren Anforderungen."),
-            new("Steh aus dem Schritt", true, 10, "Aus 10-15 Schritten Entwicklung, sofort und gerade stehenbleiben."),
-            new("Bringen auf ebener Erde", true, 15, "Wie IBGH2, mit höheren Anforderungen."),
-            new("Bringen über die Schrägwand", true, 15, "140 cm hohe Schrägwand, mindestens ein Klettersprung mit Bringholz."),
-            new("Voraussenden mit Hinlegen", true, 10, "Mit größerer Distanz als IBGH2."),
+            new("Freifolge", true, 20, "Ohne Leine, sonst wie IBGH 2: Kehrtwendungen, Tempowechsel, Halt und Personengruppe."),
+            new("Absitzen aus der Bewegung", true, 10, "Wie IBGH 2: aus 10-15 Schritten Entwicklung, ohne dass der Hundeführer anhält."),
+            new("Ablegen aus der Bewegung", true, 10, "Wie IBGH 2: aus 10-15 Schritten Entwicklung, ohne dass der Hundeführer anhält; danach Herankommen aus mindestens 30 Schritten."),
+            new("Steh aus dem Schritt", true, 10, "Aus 10-15 Schritten Entwicklung, sofort und gerade stehenbleiben; der Hundeführer geht mindestens 15 Schritte weiter und holt den Hund ab."),
+            new("Bringen auf ebener Erde", true, 15, "Wie IBGH 2: Ein eigenes Bringholz ist erlaubt, das Gewicht ist nicht vorgegeben."),
+            new("Bringen über die Schrägwand", true, 15, "140 cm hohe Schrägwand: 5 Punkte für das Bringen, 5 je Klettersprung. Teilpunkte gibt es nur, wenn der Hund das Bringholz bringt und mindestens 1 Sprung zeigt."),
+            new("Voraussenden mit Hinlegen", true, 10, "Mindestens 30 Schritte voraus wie in der IBGH 2, danach Ablegen auf HZ."),
             new("Ablegen unter Ablenkung", true, 10, "Hundeführer mindestens 30 Meter entfernt, außer Sicht des Hundes."),
         ],
         Description: "FCI-Internationale Begleithundprüfung Stufe 3 - höchste IBGH-Stufe (100 Punkte, bestanden ab 70).\n" +
             "8 Übungen: Freifolge (20), Absitzen (10), Ablegen (10), Steh aus dem Schritt (10), Bringen (15), Bringen über Schrägwand (15), Voraussenden (10), Ablage (10).\n" +
             "Neu gegenüber IBGH 2: Steh aus dem Schritt und Bringen über die 140-cm-Schrägwand; komplette Arbeit ohne Leine.\n" +
+            "Die Reihenfolge der Übungen 2 bis 6 (Absitzen bis Bringen über Schrägwand) wird ausgelost und ist für alle gleich.\n" +
             "Startvoraussetzung: bestandene FCI-IBGH 2, FCI-Obedience 1 oder FCI-IGP 1.\n" +
             "Mindestalter: 15 Monate."));
 
@@ -377,15 +384,16 @@ public static partial class SportCatalogSeeder
         // "Winkelarbeit" kommt in der gesamten PO nicht vor. Beide bleiben als
         // Katalogübungen zum Trainieren erhalten, tragen aber keine Punkte
         // mehr vor.
+        // IFH 1: Mindestliegezeit 60 statt 90 Minuten seit dem FCI-Beschluss vom 05.01.2026 (VDH-Rundschreiben 12.01.2026).
         await SeedRegulationAsync(db, faerte, new RegulationSeed("FCI-IFH 1", "2025", new DateOnly(2025, 1, 1),
         [
-            new("Fährtenarbeit", true, 79, "Eigenfährte, min. 800 Schritte, 5 Schenkel, 4 Winkel ca. 90° mit min. 50 Schritten Abstand, Fährtenalter min. 90 Minuten, Ausarbeitungszeit max. 30 Minuten."),
+            new("Fährtenarbeit", true, 79, "Eigenfährte, min. 800 Schritte, 5 Schenkel, 4 Winkel ca. 90° mit min. 50 Schritten Abstand, Fährtenalter min. 60 Minuten, Ausarbeitungszeit max. 30 Minuten."),
             new("Gegenstände verweisen", true, 21, "3 dem Hundeführer gehörende Gegenstände, je 7 Punkte. Voraussetzung: bestandene FCI-BH/VT."),
         ],
         Description: "FCI-Fährtenhundprüfung Stufe 1 (100 Punkte, bestanden ab 70).\n" +
             "Fährte: Eigenfährte, min. 800 Schritte, 5 Schenkel, 4 Winkel (ca. 90°).\n" +
             "Gegenstände: 3 eigene Gegenstände (je 7 Punkte).\n" +
-            "Fährtenalter: min. 90 Minuten - Ausarbeitungszeit: max. 30 Minuten.\n" +
+            "Fährtenalter: min. 60 Minuten (seit Januar 2026, vorher 90) - Ausarbeitungszeit: max. 30 Minuten.\n" +
             "Startvoraussetzung: FCI-BH/VT bzw. BH/VT (NPO).\n" +
             "Mindestalter: 18 Monate."));
 
@@ -421,13 +429,13 @@ public static partial class SportCatalogSeeder
             new("Fährtenarbeit (Eigenfährte)", ExerciseDifficulty.Beginner, "Abteilung A",
                 "Eigene Fährte, min. 300 Schritte, 3 Schenkel, 2 Winkel ca. 90°, Fährtenalter min. 20 Minuten, 3 eigene Gegenstände."),
             new("Gegenstände verweisen", ExerciseDifficulty.Intermediate, "Abteilung A",
-                "Direktes, überzeugendes Verweisen der Gegenstände in Fährtenrichtung - je 7 Punkte (FCI-PO 2025, S. 36)."),
+                "Direktes, überzeugendes Anzeigen der Gegenstände in Fährtenrichtung: verweisen (liegend, sitzend oder stehend), aufnehmen oder bringen - je 7 Punkte (FCI-PO 2025, S. 36-37)."),
             new("Freifolge", ExerciseDifficulty.Intermediate, "Abteilung B",
-                "Hund folgt ohne Leine konzentriert in Grundstellung, auch bei Tempo- und Richtungswechseln."),
+                "Ohne Leine bei Fuß: Kehrtwendungen nach links, Laufschritt, langsamer und normaler Schritt, ein Halt, danach in Form einer Acht durch eine Gruppe von mindestens 4 sich bewegenden Personen. Auf der ersten Geraden fallen 2 Schüsse aus mindestens 15 Schritten Entfernung. In allen Stufen gleich."),
             new("Sitz aus der Bewegung", ExerciseDifficulty.Beginner, "Abteilung B",
-                "Aus dem Normalschritt, Hund setzt sich sofort und bleibt sitzen."),
+                "Nach 10 bis 15 Schritten auf das HZ \"Sitz\" sofort und gerade hinsetzen und ruhig sitzen bleiben. Der Hundeführer geht mindestens 15 Schritte weg und kommt zurück. In der IGP 1 darf er vor dem HZ stehen bleiben."),
             new("Bringen auf ebener Erde", ExerciseDifficulty.Intermediate, "Abteilung B",
-                "Hund bringt den geworfenen Gegenstand zügig und übergibt ihn in der Grundstellung."),
+                "Hund läuft auf das HZ \"Bring\" direkt zum Bringholz, bringt es zügig, sitzt gerade vor und hält es ruhig, bis der Hundeführer es nach etwa 3 Sekunden mit \"Aus\" abnimmt. Erst danach geht er auf HZ in die Grundstellung."),
             new("Freisprünge / Bringen über eine 1 Meter hohe Hürde", ExerciseDifficulty.Intermediate, "Abteilung B",
                 "Zwei Sprünge über die Hürde ohne Bringen."),
             new("Klettersprung / Bringen über die Schrägwand", ExerciseDifficulty.Intermediate, "Abteilung B",
@@ -458,34 +466,28 @@ public static partial class SportCatalogSeeder
             new("Fährtenarbeit (Fremdfährte)", ExerciseDifficulty.Intermediate, "Abteilung A",
                 "Fremde Fährte, min. 400 Schritte, 3 Schenkel, 2 Winkel ca. 90°, Fährtenalter min. 30 Minuten, 3 fremde Gegenstände."),
             new("Gegenstände verweisen", ExerciseDifficulty.Intermediate, "Abteilung A",
-                "Direktes, überzeugendes Verweisen der Gegenstände in Fährtenrichtung - je 7 Punkte (FCI-PO 2025, S. 36)."),
-            new("Freifolge mit Leine", ExerciseDifficulty.Intermediate, "Abteilung B",
-                "Hund läuft eng und aufmerksam neben dem Hundeführer, auch bei Tempo- und Richtungswechseln."),
+                "Direktes, überzeugendes Anzeigen der Gegenstände in Fährtenrichtung: verweisen (liegend, sitzend oder stehend), aufnehmen oder bringen - je 7 Punkte (FCI-PO 2025, S. 36-37)."),
             new("Sitz aus der Bewegung", ExerciseDifficulty.Intermediate, "Abteilung B",
-                "Aus dem Normalschritt, mit größerer Ablenkung als in IGP1."),
+                "Wie in der IGP 1, jedoch ohne Anhalten: Der Hundeführer geht beim HZ \"Sitz\" im Normalschritt weiter."),
             new("Ablegen in Verbindung mit Herankommen", ExerciseDifficulty.Intermediate, "Abteilung B",
-                "Aus dem Normalschritt mit Abholen des Hundes."),
+                "Im Normalschritt und ohne Anhalten: Hund legt sich sofort und gerade hin, der Hundeführer geht mindestens 30 Schritte weiter und ruft ihn dann heran."),
             new("Steh aus der Bewegung", ExerciseDifficulty.Intermediate, "Abteilung B",
-                "Hund bleibt auf Kommando aus der Bewegung sofort stehen."),
+                "Nach 10 bis 15 Schritten im Normalschritt auf das HZ \"Steh\" sofort und gerade stehen bleiben. Der Hundeführer geht mindestens 15 Schritte weiter und holt den Hund ab."),
             new("Freisprünge / Bringen über eine 1 Meter hohe Hürde", ExerciseDifficulty.Intermediate, "Abteilung B",
                 "Hin- und Rücksprung mit Bringen."),
             new("Klettersprung / Bringen über die Schrägwand", ExerciseDifficulty.Intermediate, "Abteilung B",
                 "Ein Klettersprung über die Schrägwand ohne Bringen."),
             new("Voraussenden mit Hinlegen", ExerciseDifficulty.Intermediate, "Abteilung B",
-                "Mit größerer Distanz als in IGP1."),
+                "Wie in der IGP 1: Hund läuft mindestens 30 Schritte geradeaus voraus und legt sich auf das HZ \"Platz\" sofort hin. Die Entfernung ist in allen Stufen gleich."),
             new("Ablegen unter Ablenkung", ExerciseDifficulty.Advanced, "Abteilung B",
-                "Mit größerer Ablenkung als in IGP1."),
+                "Hund bleibt während der Vorführung des anderen Hundes ruhig liegen. Der Hundeführer steht mindestens 20 Meter entfernt in Sichtweite, mit dem Rücken zum Hund."),
             new("Stellen und Verbellen", ExerciseDifficulty.Advanced, "Abteilung C",
-                "Wie IGP1, mit höheren Anforderungen an Selbstsicherheit."),
-            new("Bewachen nach Rückkehr des Hundeführers", ExerciseDifficulty.Advanced, "Abteilung C", "Wie in der vorherigen Stufe, mit höheren Anforderungen."),
-            new("Abwehr eines Angriffs aus dem Stand", ExerciseDifficulty.Advanced, "Abteilung C", "Wie in der vorherigen Stufe, mit höheren Anforderungen."),
-            new("Seitentransport", ExerciseDifficulty.Advanced, "Abteilung C", "Wie in der vorherigen Stufe, mit höheren Anforderungen."),
-            new("Angriff auf den Hund während des Transports", ExerciseDifficulty.Advanced, "Abteilung C", "Wie in der vorherigen Stufe, mit höheren Anforderungen."),
-            new("Angriff auf den Hund aus der Bewegung", ExerciseDifficulty.Advanced, "Abteilung C", "Wie in der vorherigen Stufe, mit höheren Anforderungen."),
+                "Hund stellt den Helfer selbstbewusst und verbellt ihn anhaltend, etwa 20 Sekunden. Der Hundeführer tritt auf Anweisung an die Markierung 5 Schritte vor dem Helfer und ruft den Hund mit \"Hier-Fuß\" in die Grundstellung."),
+            new("Angriff auf den Hund aus der Bewegung", ExerciseDifficulty.Advanced, "Abteilung C", "Hund wartet in der Lauerstellung etwa 30 Meter entfernt, der Helfer greift frontal mit Vertreibungslauten an. Auf HZ fasst der Hund voll, fest und ruhig, lässt ab und bewacht etwa 5 Sekunden."),
             new("Freifolge", ExerciseDifficulty.Intermediate, "Abteilung B",
-                "Hund folgt ohne Leine konzentriert in Grundstellung, auch bei Tempo- und Richtungswechseln, mit größerer Ablenkung als in IGP1."),
+                "Ohne Leine bei Fuß: Kehrtwendungen nach links, Laufschritt, langsamer und normaler Schritt, ein Halt, danach in Form einer Acht durch eine Gruppe von mindestens 4 sich bewegenden Personen. Auf der ersten Geraden fallen 2 Schüsse aus mindestens 15 Schritten Entfernung. In allen Stufen gleich."),
             new("Bringen auf ebener Erde", ExerciseDifficulty.Intermediate, "Abteilung B",
-                "Hund bringt den geworfenen Gegenstand zügig und übergibt ihn in der Grundstellung."),
+                "Hund läuft auf das HZ \"Bring\" direkt zum Bringholz, bringt es zügig, sitzt gerade vor und hält es ruhig, bis der Hundeführer es nach etwa 3 Sekunden mit \"Aus\" abnimmt. Erst danach geht er auf HZ in die Grundstellung."),
             new("Revieren", ExerciseDifficulty.Intermediate, "Abteilung C",
                 "Hund durchsucht zielstrebig und konzentriert die vorgegebene Fläche nach dem Helfer und zeigt diesen durch Stellen und Verbellen an."),
             new("Verhinderung eines Fluchtversuches", ExerciseDifficulty.Advanced, "Abteilung C",
@@ -503,29 +505,23 @@ public static partial class SportCatalogSeeder
             new("Fährtenarbeit (Fremdfährte)", ExerciseDifficulty.Advanced, "Abteilung A",
                 "Fremde Fährte, min. 600 Schritte, 5 Schenkel, 4 Winkel ca. 90°, Fährtenalter min. 60 Minuten, 3 fremde Gegenstände."),
             new("Gegenstände verweisen", ExerciseDifficulty.Intermediate, "Abteilung A",
-                "Direktes, überzeugendes Verweisen der Gegenstände in Fährtenrichtung - je 7 Punkte (FCI-PO 2025, S. 36)."),
+                "Direktes, überzeugendes Anzeigen der Gegenstände in Fährtenrichtung: verweisen (liegend, sitzend oder stehend), aufnehmen oder bringen - je 7 Punkte (FCI-PO 2025, S. 36-37)."),
             new("Voraussenden mit Hinlegen", ExerciseDifficulty.Advanced, "Abteilung B",
-                "Mit größter Distanz und Ablenkung der drei Stufen."),
+                "Wie in der IGP 1: Hund läuft mindestens 30 Schritte geradeaus voraus und legt sich auf das HZ \"Platz\" sofort hin. Die Entfernung ist in allen Stufen gleich."),
             new("Ablegen unter Ablenkung", ExerciseDifficulty.Advanced, "Abteilung B",
-                "Höchste Ablenkungsstufe (z.B. Übung eines anderen Teams direkt nebenan)."),
-            new("Stellen und Verbellen", ExerciseDifficulty.Advanced, "Abteilung C", "Wie in der vorherigen Stufe, mit höheren Anforderungen."),
-            new("Bewachen nach Rückkehr des Hundeführers", ExerciseDifficulty.Advanced, "Abteilung C", "Wie in der vorherigen Stufe, mit höheren Anforderungen."),
-            new("Abwehr eines Angriffs aus dem Stand", ExerciseDifficulty.Advanced, "Abteilung C", "Wie in der vorherigen Stufe, mit höheren Anforderungen."),
-            new("Seitentransport", ExerciseDifficulty.Advanced, "Abteilung C", "Wie in der vorherigen Stufe, mit höheren Anforderungen."),
-            new("Angriff auf den Hund während des Transports", ExerciseDifficulty.Advanced, "Abteilung C", "Wie in der vorherigen Stufe, mit höheren Anforderungen."),
-            new("Angriff auf den Hund aus der Bewegung", ExerciseDifficulty.Advanced, "Abteilung C", "Wie in der vorherigen Stufe, mit höheren Anforderungen."),
-            new("Distanzangriff", ExerciseDifficulty.Advanced, "Abteilung C",
-                "Größte Distanz der drei Stufen."),
+                "Hund bleibt während der Vorführung des anderen Hundes ruhig liegen. Der Hundeführer steht mindestens 30 Meter entfernt außer Sicht des Hundes."),
+            new("Stellen und Verbellen", ExerciseDifficulty.Advanced, "Abteilung C", "Hund stellt den Helfer selbstbewusst und verbellt ihn anhaltend, etwa 20 Sekunden. Der Hundeführer tritt auf Anweisung an die Markierung 5 Schritte vor dem Helfer und ruft den Hund mit \"Hier-Fuß\" in die Grundstellung."),
+            new("Angriff auf den Hund aus der Bewegung", ExerciseDifficulty.Advanced, "Abteilung C", "Helfer läuft aus einem Versteck zur Mittellinie und dann frontal auf das Team zu; bei 50 Metern gibt der Hundeführer den Hund frei. Der Hund fasst voll, fest und ruhig, lässt ab und bewacht etwa 5 Sekunden."),
             new("Sitz aus der Bewegung", ExerciseDifficulty.Advanced, "Abteilung B",
                 "Entwicklung von 10 bis 15 Schritten - in allen Stufen gleich, kein Laufschritt."),
             new("Ablegen in Verbindung mit Herankommen", ExerciseDifficulty.Advanced, "Abteilung B",
                 "Entwicklung im Laufschritt; der Hund wird herangerufen."),
             new("Steh aus der Bewegung", ExerciseDifficulty.Advanced, "Abteilung B",
-                "Aus dem Laufschritt mit Heranrufen des Hundes, höchste Ablenkungsstufe der drei Stufen."),
+                "Nach 10 bis 15 Schritten im Laufschritt auf das HZ \"Steh\" sofort und gerade stehen bleiben. Der Hundeführer läuft mindestens 30 Schritte weiter und ruft den Hund heran."),
             new("Freifolge", ExerciseDifficulty.Advanced, "Abteilung B",
-                "Höchste Stufe, auch durch eine Personengruppe."),
+                "Ohne Leine bei Fuß: Kehrtwendungen nach links, Laufschritt, langsamer und normaler Schritt, ein Halt, danach in Form einer Acht durch eine Gruppe von mindestens 4 sich bewegenden Personen. Auf der ersten Geraden fallen 2 Schüsse aus mindestens 15 Schritten Entfernung. In allen Stufen gleich."),
             new("Bringen auf ebener Erde", ExerciseDifficulty.Advanced, "Abteilung B",
-                "Hund bringt den geworfenen Gegenstand zügig und übergibt ihn in der Grundstellung."),
+                "Hund läuft auf das HZ \"Bring\" direkt zum Bringholz, bringt es zügig, sitzt gerade vor und hält es ruhig, bis der Hundeführer es nach etwa 3 Sekunden mit \"Aus\" abnimmt. Erst danach geht er auf HZ in die Grundstellung."),
             new("Freisprünge / Bringen über eine 1 Meter hohe Hürde", ExerciseDifficulty.Advanced, "Abteilung B",
                 "Hin- und Rücksprung mit Bringen."),
             new("Klettersprung / Bringen über die Schrägwand", ExerciseDifficulty.Advanced, "Abteilung B",
@@ -555,15 +551,15 @@ public static partial class SportCatalogSeeder
         [
             new("Fährtenarbeit (Eigenfährte)", true, 79, "Eigenfährte, min. 300 Schritte, 3 Schenkel, 2 Winkel ca. 90°, Fährtenalter min. 20 Minuten."),
             new("Gegenstände verweisen", true, 21, "3 dem Hundeführer gehörende Gegenstände, je 7 Punkte - auf dem ersten Schenkel, auf dem zweiten Schenkel und am Ende."),
-            new("Freifolge", true, 15, "Mit Schussgleichgültigkeitsprüfung (2 Schüsse Kaliber 6mm)."),
-            new("Sitz aus der Bewegung", true, 10, "Aus 10-15 Schritten Entwicklung im Normalschritt."),
-            new("Ablegen in Verbindung mit Herankommen", true, 10, "Aus 10-15 Schritten Entwicklung im Normalschritt, Herankommen nach mind. 30 Schritten Entfernung."),
-            new("Bringen auf ebener Erde", true, 15, "Bringholz 650 Gramm, geworfen in markiertes Quadrat 4x4m."),
+            new("Freifolge", true, 15, "Mit Personengruppe und Schussgleichgültigkeitsprüfung (2 Schüsse Kaliber 6mm)."),
+            new("Sitz aus der Bewegung", true, 10, "Aus 10-15 Schritten Entwicklung im Normalschritt; der Hundeführer darf vor dem Hörzeichen stehen bleiben."),
+            new("Ablegen in Verbindung mit Herankommen", true, 10, "Aus 10-15 Schritten Entwicklung im Normalschritt; der Hundeführer darf vor dem Hörzeichen stehen bleiben. Herankommen nach mind. 30 Schritten Entfernung."),
+            new("Bringen auf ebener Erde", true, 15, "Bringholz 650 Gramm, 8 bis 12 Meter weit geworfen. Seit 2026 sind die Seiten nicht mehr begrenzt."),
             new("Freisprünge / Bringen über eine 1 Meter hohe Hürde", true, 15, "2 Sprünge über die Hürde, ohne Bringen."),
             new("Klettersprung / Bringen über die Schrägwand", true, 15, "Ein Klettersprung über die Schrägwand, ohne Bringen. Senkrechte Höhe 160 cm - die beiden Wandteile sind je 191 cm lang und schräg gegeneinander gestellt."),
             new("Voraussenden mit Hinlegen", true, 10, "Mindestens 30 Schritte voraus, danach Ablegen auf HZ \"Platz\"."),
             new("Ablegen unter Ablenkung", true, 10, "Hundeführer mindestens 10 Meter entfernt in Sichtweite, seitwärts zum Hund stehend."),
-            new("Revieren", true, 5, "2 Verstecke, Hund läuft Mittellinie ab und umläuft die Verstecke auf HZ \"Revier\"/\"Voran\"."),
+            new("Revieren", true, 5, "2 Verstecke. Der Hundeführer geht auf der Mittellinie, der Hund umläuft die Verstecke eng auf HZ \"Revier\"/\"Voran\"."),
             new("Stellen und Verbellen", true, 15, "Anhaltendes, selbstbewusstes Verbellen am Versteck, ca. 20 Sekunden."),
             new("Verhinderung eines Fluchtversuches", true, 20, "Energisches und entschlossenes Verhindern der Flucht des Helfers."),
             new("Abwehr eines Angriffs aus der Bewachungsphase (nach Fluchtversuch)", true, 30, "Voller, fester und ruhiger Griff, Selbstsicherheit und Belastbarkeit bei Schlagandrohung mit dem Softstock."),
@@ -581,19 +577,19 @@ public static partial class SportCatalogSeeder
         [
             new("Fährtenarbeit (Fremdfährte)", true, 79, "Fremdfährte, min. 400 Schritte, 3 Schenkel, 2 Winkel ca. 90°, Fährtenalter min. 30 Minuten."),
             new("Gegenstände verweisen", true, 21, "3 fremde Gegenstände, je 7 Punkte - auf dem ersten Schenkel, auf dem zweiten Schenkel und am Ende."),
-            new("Freifolge", true, 15, "Mit größerer Ablenkung als IGP1."),
-            new("Sitz aus der Bewegung", true, 10, "Mit größerer Ablenkung als IGP1."),
+            new("Freifolge", true, 15, "Wie IGP 1: mit Personengruppe und 2 Schüssen."),
+            new("Sitz aus der Bewegung", true, 10, "Aus 10-15 Schritten Entwicklung im Normalschritt, ohne Anhalten."),
             new("Ablegen in Verbindung mit Herankommen", true, 10, "Entwicklung im Normalschritt; der Hund wird auf Richteranweisung herangerufen."),
             new("Steh aus der Bewegung", true, 10, "Entwicklung im Normalschritt, sofort und gerade stehenbleiben; der Hundeführer holt den Hund ab."),
             new("Bringen auf ebener Erde", true, 10, "Bringholz 1000 Gramm."),
             new("Freisprünge / Bringen über eine 1 Meter hohe Hürde", true, 15, "Hin- und Rücksprung mit Bringen, Bringholz 650 Gramm."),
             new("Klettersprung / Bringen über die Schrägwand", true, 10, "Ein Klettersprung über die Schrägwand, ohne Bringen."),
-            new("Voraussenden mit Hinlegen", true, 10, "Mit größerer Distanz als IGP1."),
+            new("Voraussenden mit Hinlegen", true, 10, "Mindestens 30 Schritte voraus wie in der IGP 1, danach Ablegen auf HZ \"Platz\"."),
             new("Ablegen unter Ablenkung", true, 10, "Hundeführer mit dem Rücken zum Hund, mindestens 20 Meter entfernt in Sichtweite."),
             new("Revieren", true, 5, "4 Verstecke."),
-            new("Stellen und Verbellen", true, 15, "Wie IGP1, mit höheren Anforderungen an Selbstsicherheit."),
-            new("Verhinderung eines Fluchtversuches", true, 15, "Wie IGP1, mit höheren Anforderungen."),
-            new("Abwehr eines Angriffs aus der Bewachungsphase (nach Fluchtversuch)", true, 20, "Wie IGP1, mit höheren Anforderungen."),
+            new("Stellen und Verbellen", true, 15, "10 Punkte für das Stellen, 5 für das Verbellen (ca. 20 Sekunden). Der Hund wird mit \"Hier-Fuß\" in die Grundstellung gerufen."),
+            new("Verhinderung eines Fluchtversuches", true, 15, "Wie IGP 1: Die Flucht muss innerhalb von 20 Schritten verhindert sein. Den Weg in die Ablage geht der Hund in Freifolge."),
+            new("Abwehr eines Angriffs aus der Bewachungsphase (nach Fluchtversuch)", true, 20, "Wie IGP 1: voller, fester und ruhiger Griff, auch unter Belastung mit dem Softstock."),
             new("Rückentransport", true, 5, "Rückentransport über ca. 30 Schritte, anschließend Seitentransport zum Leistungsrichter über ca. 20 Schritte."),
             new("Angriff auf den Hund aus der Bewegung", true, 20, "Aus der Lauerstellung, mit Vertreibungslauten frontal."),
             new("Abwehr eines Angriffs aus der Bewachungsphase (Schlussphase)", true, 20, "Erneuter Angriff im Anschluss an \"Angriff auf den Hund aus der Bewegung\", voller fester Griff."),
@@ -610,19 +606,19 @@ public static partial class SportCatalogSeeder
         [
             new("Fährtenarbeit (Fremdfährte)", true, 79, "Fremdfährte, min. 600 Schritte, 5 Schenkel, 4 Winkel ca. 90°, Fährtenalter min. 60 Minuten."),
             new("Gegenstände verweisen", true, 21, "3 fremde Gegenstände, je 7 Punkte - der erste nach min. 100 Schritten, der zweite auf Richteranweisung, der dritte am Ende."),
-            new("Freifolge", true, 15, "Höchste Stufe, auch durch eine Personengruppe, ohne Leine."),
+            new("Freifolge", true, 15, "Wie IGP 1: mit Personengruppe und 2 Schüssen."),
             new("Sitz aus der Bewegung", true, 10, "Entwicklung von 10 bis 15 Schritten - in allen Stufen gleich, kein Laufschritt."),
             new("Ablegen in Verbindung mit Herankommen", true, 10, "Entwicklung im Laufschritt; der Hund wird herangerufen."),
-            new("Steh aus der Bewegung", true, 10, "Aus dem Laufschritt mit Heranrufen des Hundes, höchste Ablenkungsstufe."),
+            new("Steh aus der Bewegung", true, 10, "Aus dem Laufschritt mit Heranrufen des Hundes."),
             new("Bringen auf ebener Erde", true, 10, "Bringholz 2000 Gramm."),
             new("Freisprünge / Bringen über eine 1 Meter hohe Hürde", true, 15, "Hin- und Rücksprung mit Bringen, Bringholz 650 Gramm."),
             new("Klettersprung / Bringen über die Schrägwand", true, 10, "Hin- und Rückklettersprung mit Bringen, Bringholz 650 Gramm."),
-            new("Voraussenden mit Hinlegen", true, 10, "Mit größter Distanz und Ablenkung der drei Stufen."),
+            new("Voraussenden mit Hinlegen", true, 10, "Mindestens 30 Schritte voraus wie in der IGP 1, danach Ablegen auf HZ \"Platz\"."),
             new("Ablegen unter Ablenkung", true, 10, "Hundeführer mindestens 30 Meter entfernt, außer Sicht des Hundes."),
             new("Revieren", true, 10, "6 Verstecke."),
-            new("Stellen und Verbellen", true, 15, "Wie IGP2, mit höheren Anforderungen."),
-            new("Verhinderung eines Fluchtversuches", true, 10, "Wie IGP2, mit höheren Anforderungen."),
-            new("Abwehr eines Angriffs aus der Bewachungsphase (nach Fluchtversuch)", true, 15, "Wie IGP2, mit höheren Anforderungen."),
+            new("Stellen und Verbellen", true, 15, "10 Punkte für das Stellen, 5 für das Verbellen (ca. 20 Sekunden). Der Hund wird mit \"Hier-Fuß\" in die Grundstellung gerufen."),
+            new("Verhinderung eines Fluchtversuches", true, 10, "Wie IGP 1: Die Flucht muss innerhalb von 20 Schritten verhindert sein. Den Weg in die Ablage geht der Hund in Freifolge."),
+            new("Abwehr eines Angriffs aus der Bewachungsphase (nach Fluchtversuch)", true, 15, "Wie IGP 1: voller, fester und ruhiger Griff, auch unter Belastung mit dem Softstock."),
             new("Rückentransport", true, 5, "Rückentransport über ca. 30 Schritte, endet mit dem Beginn des Überfalls aus dem Rückentransport."),
             new("Überfall auf den Hund aus dem Rückentransport", true, 15, "Unmittelbar aus dem Rückentransport, ohne anzuhalten, mit dynamischer Wendung des Helfers."),
             new("Angriff auf den Hund aus der Bewegung", true, 15, "Helfer läuft das Vorführgelände im Laufschritt bis zur Mittellinie und greift dann frontal an."),
@@ -654,7 +650,7 @@ public static partial class SportCatalogSeeder
             new("Fährtenarbeit (Fremdfährte)", ExerciseDifficulty.Intermediate, "Abteilung A",
                 "Fremde Fährte nach den IGP-Regeln für Abteilung A: sichere Aufnahme, tiefe Nase, gleichmäßiges Tempo, überzeugendes Verweisen der Gegenstände."),
             new("Gegenstände verweisen", ExerciseDifficulty.Intermediate, "Abteilung A",
-                "Direktes, überzeugendes Verweisen der Gegenstände in Fährtenrichtung - je 7 Punkte (FCI-PO 2025, S. 36)."),
+                "Direktes, überzeugendes Anzeigen der Gegenstände in Fährtenrichtung: verweisen (liegend, sitzend oder stehend), aufnehmen oder bringen - je 7 Punkte (FCI-PO 2025, S. 36-37)."),
         ]);
 
         await SeedRegulationAsync(db, fpr, new RegulationSeed("FCI-FPr 1", "2025", new DateOnly(2025, 1, 1),
@@ -696,7 +692,7 @@ public static partial class SportCatalogSeeder
         var upr = await SeedSportAsync(db, "UPR", "FCI-Unterordnungsprüfung (UPr)",
         [
             new("Freifolge", ExerciseDifficulty.Intermediate, "Abteilung B",
-                "Hund folgt ohne Leine konzentriert in Grundstellung, auch bei Tempo- und Richtungswechseln, inkl. Schussgleichgültigkeit und Personengruppe."),
+                "Ohne Leine bei Fuß: Kehrtwendungen nach links, Laufschritt, langsamer und normaler Schritt, ein Halt, danach in Form einer Acht durch eine Gruppe von mindestens 4 sich bewegenden Personen. Auf der ersten Geraden fallen 2 Schüsse aus mindestens 15 Schritten Entfernung. In allen Stufen gleich."),
             new("Sitz aus der Bewegung", ExerciseDifficulty.Beginner, "Abteilung B",
                 "Hund setzt sich aus der Bewegung sofort und gerade hin, ohne dass der Hundeführer seine Bewegung verändert."),
             new("Ablegen in Verbindung mit Herankommen", ExerciseDifficulty.Beginner, "Abteilung B",
@@ -704,7 +700,7 @@ public static partial class SportCatalogSeeder
             new("Steh aus der Bewegung", ExerciseDifficulty.Intermediate, "Abteilung B",
                 "Hund bleibt auf Hörzeichen aus der Bewegung sofort und gerade stehen."),
             new("Bringen auf ebener Erde", ExerciseDifficulty.Intermediate, "Abteilung B",
-                "Hund bringt das geworfene Bringholz zügig und übergibt es in der Grundstellung."),
+                "Hund läuft auf das HZ \"Bring\" direkt zum Bringholz, bringt es zügig, sitzt gerade vor und hält es ruhig, bis der Hundeführer es nach etwa 3 Sekunden mit \"Aus\" abnimmt. Erst danach geht er auf HZ in die Grundstellung."),
             new("Freisprünge / Bringen über eine 1 Meter hohe Hürde", ExerciseDifficulty.Intermediate, "Abteilung B",
                 "Sprünge über die 100 cm hohe Hürde, je nach Stufe mit oder ohne Bringen."),
             new("Klettersprung / Bringen über die Schrägwand", ExerciseDifficulty.Intermediate, "Abteilung B",
@@ -717,10 +713,10 @@ public static partial class SportCatalogSeeder
 
         await SeedRegulationAsync(db, upr, new RegulationSeed("FCI-UPr 1", "2025", new DateOnly(2025, 1, 1),
         [
-            new("Freifolge", true, 15, "Mit Schussgleichgültigkeitsprüfung (2 Schüsse Kaliber 6mm)."),
-            new("Sitz aus der Bewegung", true, 10, "Aus 10-15 Schritten Entwicklung im Normalschritt."),
-            new("Ablegen in Verbindung mit Herankommen", true, 10, "Aus dem Normalschritt, Herankommen nach mind. 30 Schritten Entfernung."),
-            new("Bringen auf ebener Erde", true, 15, "Bringholz 650 Gramm, geworfen in markiertes Quadrat 4x4m."),
+            new("Freifolge", true, 15, "Mit Personengruppe und Schussgleichgültigkeitsprüfung (2 Schüsse Kaliber 6mm)."),
+            new("Sitz aus der Bewegung", true, 10, "Aus 10-15 Schritten Entwicklung im Normalschritt; der Hundeführer darf vor dem Hörzeichen stehen bleiben."),
+            new("Ablegen in Verbindung mit Herankommen", true, 10, "Aus dem Normalschritt; der Hundeführer darf vor dem Hörzeichen stehen bleiben. Herankommen nach mind. 30 Schritten Entfernung."),
+            new("Bringen auf ebener Erde", true, 15, "Bringholz 650 Gramm, 8 bis 12 Meter weit geworfen. Seit 2026 sind die Seiten nicht mehr begrenzt."),
             new("Freisprünge / Bringen über eine 1 Meter hohe Hürde", true, 15, "2 Sprünge über die Hürde, ohne Bringen."),
             new("Klettersprung / Bringen über die Schrägwand", true, 15, "Ein Klettersprung über die Schrägwand, ohne Bringen."),
             new("Voraussenden mit Hinlegen", true, 10, "Mindestens 30 Schritte voraus, danach Ablegen auf HZ \"Platz\"."),
@@ -735,14 +731,14 @@ public static partial class SportCatalogSeeder
 
         await SeedRegulationAsync(db, upr, new RegulationSeed("FCI-UPr 2", "2025", new DateOnly(2025, 1, 1),
         [
-            new("Freifolge", true, 15, "Mit größerer Ablenkung als UPr 1."),
+            new("Freifolge", true, 15, "Wie UPr 1: mit Personengruppe und 2 Schüssen."),
             new("Sitz aus der Bewegung", true, 10, "Aus dem Normalschritt."),
             new("Ablegen in Verbindung mit Herankommen", true, 10, "Aus dem Normalschritt."),
             new("Steh aus der Bewegung", true, 10, "Aus dem Normalschritt mit Abholen des Hundes."),
             new("Bringen auf ebener Erde", true, 10, "Bringholz 1000 Gramm."),
             new("Freisprünge / Bringen über eine 1 Meter hohe Hürde", true, 15, "Hin- und Rücksprung mit Bringen, Bringholz 650 Gramm."),
             new("Klettersprung / Bringen über die Schrägwand", true, 10, "Ein Klettersprung über die Schrägwand, ohne Bringen."),
-            new("Voraussenden mit Hinlegen", true, 10, "Mit größerer Distanz als UPr 1."),
+            new("Voraussenden mit Hinlegen", true, 10, "Mindestens 30 Schritte voraus wie in der UPr 1, danach Ablegen auf HZ \"Platz\"."),
             new("Ablegen unter Ablenkung", true, 10, "Hundeführer mit dem Rücken zum Hund, mindestens 20 Meter entfernt in Sichtweite."),
         ],
         Description: "FCI-Unterordnungsprüfung Stufe 2 (100 Punkte, bestanden ab 70).\n" +
@@ -754,18 +750,18 @@ public static partial class SportCatalogSeeder
 
         await SeedRegulationAsync(db, upr, new RegulationSeed("FCI-UPr 3", "2025", new DateOnly(2025, 1, 1),
         [
-            new("Freifolge", true, 15, "Höchste Stufe, auch durch eine Personengruppe."),
+            new("Freifolge", true, 15, "Wie UPr 1: mit Personengruppe und 2 Schüssen."),
             new("Sitz aus der Bewegung", true, 10, "Entwicklung von 10 bis 15 Schritten - in allen Stufen gleich, kein Laufschritt."),
             new("Ablegen in Verbindung mit Herankommen", true, 10, "Aus dem Laufschritt."),
             new("Steh aus der Bewegung", true, 10, "Aus dem Laufschritt mit Heranrufen des Hundes."),
             new("Bringen auf ebener Erde", true, 10, "Bringholz 2000 Gramm."),
             new("Freisprünge / Bringen über eine 1 Meter hohe Hürde", true, 15, "Hin- und Rücksprung mit Bringen, Bringholz 650 Gramm."),
             new("Klettersprung / Bringen über die Schrägwand", true, 10, "Hin- und Rückklettersprung mit Bringen, Bringholz 650 Gramm."),
-            new("Voraussenden mit Hinlegen", true, 10, "Mit größter Distanz und Ablenkung der drei Stufen."),
+            new("Voraussenden mit Hinlegen", true, 10, "Mindestens 30 Schritte voraus wie in der UPr 1, danach Ablegen auf HZ \"Platz\"."),
             new("Ablegen unter Ablenkung", true, 10, "Hundeführer mindestens 30 Meter entfernt, außer Sicht des Hundes."),
         ],
         Description: "FCI-Unterordnungsprüfung Stufe 3 (100 Punkte, bestanden ab 70).\n" +
-            "Besteht nur aus der Abteilung B der FCI-IGP 3 (9 Übungen aus dem Laufschritt, Bringholz 2000 Gramm).\n" +
+            "Besteht nur aus der Abteilung B der FCI-IGP 3 (9 Übungen; Ablegen und Steh aus dem Laufschritt, Bringholz 2000 Gramm).\n" +
             "Die Stufe ist frei wählbar; die Prüfungen müssen nicht in der Reihenfolge 1 bis 3 abgelegt werden.\n" +
             "Kein Ausbildungstitel im Sinne der Ausstellungs- und Zuchtordnung.\n" +
             "Startvoraussetzung: FCI-BH/VT bzw. BH/VT (NPO).\n" +
@@ -810,8 +806,8 @@ public static partial class SportCatalogSeeder
         [
             new("Revieren", true, 5, "4 Verstecke."),
             new("Stellen und Verbellen", true, 15, "10 Punkte für das Stellen, 5 für das Verbellen."),
-            new("Verhinderung eines Fluchtversuches", true, 15, "Wie SPr 1, mit höheren Anforderungen."),
-            new("Abwehr eines Angriffs aus der Bewachungsphase (nach Fluchtversuch)", true, 20, "Wie SPr 1, mit höheren Anforderungen."),
+            new("Verhinderung eines Fluchtversuches", true, 15, "Wie SPr 1: Die Flucht muss innerhalb von 20 Schritten verhindert sein. Den Weg in die Ablage geht der Hund in Freifolge."),
+            new("Abwehr eines Angriffs aus der Bewachungsphase (nach Fluchtversuch)", true, 20, "Wie SPr 1: voller, fester und ruhiger Griff, auch unter Belastung mit dem Softstock."),
             new("Rückentransport", true, 5, "Rückentransport über ca. 30 Schritte, anschließend Seitentransport zum Leistungsrichter über ca. 20 Schritte."),
             new("Angriff auf den Hund aus der Bewegung", true, 20, "Aus der Lauerstellung (ca. 30 Meter), mit Vertreibungslauten frontal."),
             new("Abwehr eines Angriffs aus der Bewachungsphase (Schlussphase)", true, 20, "Erneuter Angriff im Anschluss, voller fester Griff."),
@@ -827,8 +823,8 @@ public static partial class SportCatalogSeeder
         [
             new("Revieren", true, 10, "6 Verstecke."),
             new("Stellen und Verbellen", true, 15, "10 Punkte für das Stellen, 5 für das Verbellen."),
-            new("Verhinderung eines Fluchtversuches", true, 10, "Wie SPr 2, mit höheren Anforderungen."),
-            new("Abwehr eines Angriffs aus der Bewachungsphase (nach Fluchtversuch)", true, 15, "Wie SPr 2, mit höheren Anforderungen."),
+            new("Verhinderung eines Fluchtversuches", true, 10, "Wie SPr 1: Die Flucht muss innerhalb von 20 Schritten verhindert sein. Den Weg in die Ablage geht der Hund in Freifolge."),
+            new("Abwehr eines Angriffs aus der Bewachungsphase (nach Fluchtversuch)", true, 15, "Wie SPr 1: voller, fester und ruhiger Griff, auch unter Belastung mit dem Softstock."),
             new("Rückentransport", true, 5, "Rückentransport über ca. 30 Schritte, endet mit dem Beginn des Überfalls aus dem Rückentransport."),
             new("Überfall auf den Hund aus dem Rückentransport", true, 15, "Unmittelbar aus dem Rückentransport, ohne anzuhalten."),
             new("Angriff auf den Hund aus der Bewegung", true, 15, "Helfer läuft bis zur Mittellinie und greift frontal an, Freigabe bei ca. 50 Metern."),
@@ -845,7 +841,7 @@ public static partial class SportCatalogSeeder
         var gpr = await SeedSportAsync(db, "GPR", "FCI-Gebrauchshundeprüfung (GPr)",
         [
             new("Freifolge", ExerciseDifficulty.Intermediate, "Abteilung B",
-                "Hund folgt ohne Leine konzentriert in Grundstellung, inkl. Schussgleichgültigkeit und Personengruppe."),
+                "Ohne Leine bei Fuß: Kehrtwendungen nach links, Laufschritt, langsamer und normaler Schritt, ein Halt, danach in Form einer Acht durch eine Gruppe von mindestens 4 sich bewegenden Personen. Auf der ersten Geraden fallen 2 Schüsse aus mindestens 15 Schritten Entfernung. In allen Stufen gleich."),
             new("Sitz aus der Bewegung", ExerciseDifficulty.Beginner, "Abteilung B",
                 "Hund setzt sich aus der Bewegung sofort und gerade hin."),
             new("Ablegen in Verbindung mit Herankommen", ExerciseDifficulty.Beginner, "Abteilung B",
@@ -853,7 +849,7 @@ public static partial class SportCatalogSeeder
             new("Steh aus der Bewegung", ExerciseDifficulty.Intermediate, "Abteilung B",
                 "Hund bleibt auf Hörzeichen aus der Bewegung sofort und gerade stehen."),
             new("Bringen auf ebener Erde", ExerciseDifficulty.Intermediate, "Abteilung B",
-                "Hund bringt das geworfene Bringholz zügig und übergibt es in der Grundstellung."),
+                "Hund läuft auf das HZ \"Bring\" direkt zum Bringholz, bringt es zügig, sitzt gerade vor und hält es ruhig, bis der Hundeführer es nach etwa 3 Sekunden mit \"Aus\" abnimmt. Erst danach geht er auf HZ in die Grundstellung."),
             new("Freisprünge / Bringen über eine 1 Meter hohe Hürde", ExerciseDifficulty.Intermediate, "Abteilung B",
                 "Sprünge über die 100 cm hohe Hürde, je nach Stufe mit oder ohne Bringen."),
             new("Klettersprung / Bringen über die Schrägwand", ExerciseDifficulty.Intermediate, "Abteilung B",
@@ -882,9 +878,9 @@ public static partial class SportCatalogSeeder
 
         await SeedRegulationAsync(db, gpr, new RegulationSeed("FCI-GPr 1", "2025", new DateOnly(2025, 1, 1),
         [
-            new("Freifolge", true, 15, "Mit Schussgleichgültigkeitsprüfung."),
-            new("Sitz aus der Bewegung", true, 10, "Aus dem Normalschritt."),
-            new("Ablegen in Verbindung mit Herankommen", true, 10, "Aus dem Normalschritt."),
+            new("Freifolge", true, 15, "Mit Personengruppe und Schussgleichgültigkeitsprüfung."),
+            new("Sitz aus der Bewegung", true, 10, "Aus dem Normalschritt; der Hundeführer darf vor dem Hörzeichen stehen bleiben."),
+            new("Ablegen in Verbindung mit Herankommen", true, 10, "Aus dem Normalschritt; der Hundeführer darf vor dem Hörzeichen stehen bleiben."),
             new("Bringen auf ebener Erde", true, 15, "Bringholz 650 Gramm."),
             new("Freisprünge / Bringen über eine 1 Meter hohe Hürde", true, 15, "2 Sprünge ohne Bringen."),
             new("Klettersprung / Bringen über die Schrägwand", true, 15, "Ein Klettersprung ohne Bringen."),
@@ -904,19 +900,19 @@ public static partial class SportCatalogSeeder
 
         await SeedRegulationAsync(db, gpr, new RegulationSeed("FCI-GPr 2", "2025", new DateOnly(2025, 1, 1),
         [
-            new("Freifolge", true, 15, "Mit größerer Ablenkung als GPr 1."),
+            new("Freifolge", true, 15, "Wie GPr 1: mit Personengruppe und 2 Schüssen."),
             new("Sitz aus der Bewegung", true, 10, "Aus dem Normalschritt."),
             new("Ablegen in Verbindung mit Herankommen", true, 10, "Aus dem Normalschritt."),
             new("Steh aus der Bewegung", true, 10, "Aus dem Normalschritt mit Abholen des Hundes."),
             new("Bringen auf ebener Erde", true, 10, "Bringholz 1000 Gramm."),
             new("Freisprünge / Bringen über eine 1 Meter hohe Hürde", true, 15, "Hin- und Rücksprung mit Bringen."),
             new("Klettersprung / Bringen über die Schrägwand", true, 10, "Ein Klettersprung ohne Bringen."),
-            new("Voraussenden mit Hinlegen", true, 10, "Mit größerer Distanz als GPr 1."),
+            new("Voraussenden mit Hinlegen", true, 10, "Mindestens 30 Schritte voraus wie in der GPr 1, danach Ablegen auf HZ \"Platz\"."),
             new("Ablegen unter Ablenkung", true, 10, "Hundeführer mit dem Rücken zum Hund, mindestens 20 Meter entfernt in Sichtweite."),
             new("Revieren", true, 5, "4 Verstecke."),
             new("Stellen und Verbellen", true, 15, "10 Punkte Stellen, 5 Punkte Verbellen."),
-            new("Verhinderung eines Fluchtversuches", true, 15, "Wie GPr 1, mit höheren Anforderungen."),
-            new("Abwehr eines Angriffs aus der Bewachungsphase (nach Fluchtversuch)", true, 20, "Wie GPr 1, mit höheren Anforderungen."),
+            new("Verhinderung eines Fluchtversuches", true, 15, "Wie GPr 1: Die Flucht muss innerhalb von 20 Schritten verhindert sein. Den Weg in die Ablage geht der Hund in Freifolge."),
+            new("Abwehr eines Angriffs aus der Bewachungsphase (nach Fluchtversuch)", true, 20, "Wie GPr 1: voller, fester und ruhiger Griff, auch unter Belastung mit dem Softstock."),
             new("Rückentransport", true, 5, "Über ca. 30 Schritte, anschließend Seitentransport zum Leistungsrichter."),
             new("Angriff auf den Hund aus der Bewegung", true, 20, "Aus der Lauerstellung (ca. 30 Meter)."),
             new("Abwehr eines Angriffs aus der Bewachungsphase (Schlussphase)", true, 20, "Erneuter Angriff im Anschluss."),
@@ -929,19 +925,19 @@ public static partial class SportCatalogSeeder
 
         await SeedRegulationAsync(db, gpr, new RegulationSeed("FCI-GPr 3", "2025", new DateOnly(2025, 1, 1),
         [
-            new("Freifolge", true, 15, "Höchste Stufe, auch durch eine Personengruppe."),
+            new("Freifolge", true, 15, "Wie GPr 1: mit Personengruppe und 2 Schüssen."),
             new("Sitz aus der Bewegung", true, 10, "Entwicklung von 10 bis 15 Schritten - in allen Stufen gleich, kein Laufschritt."),
             new("Ablegen in Verbindung mit Herankommen", true, 10, "Aus dem Laufschritt."),
             new("Steh aus der Bewegung", true, 10, "Aus dem Laufschritt mit Heranrufen des Hundes."),
             new("Bringen auf ebener Erde", true, 10, "Bringholz 2000 Gramm."),
             new("Freisprünge / Bringen über eine 1 Meter hohe Hürde", true, 15, "Hin- und Rücksprung mit Bringen."),
             new("Klettersprung / Bringen über die Schrägwand", true, 10, "Hin- und Rückklettersprung mit Bringen."),
-            new("Voraussenden mit Hinlegen", true, 10, "Mit größter Distanz und Ablenkung der drei Stufen."),
+            new("Voraussenden mit Hinlegen", true, 10, "Mindestens 30 Schritte voraus wie in der GPr 1, danach Ablegen auf HZ \"Platz\"."),
             new("Ablegen unter Ablenkung", true, 10, "Hundeführer mindestens 30 Meter entfernt, außer Sicht des Hundes."),
             new("Revieren", true, 10, "6 Verstecke."),
             new("Stellen und Verbellen", true, 15, "10 Punkte Stellen, 5 Punkte Verbellen."),
-            new("Verhinderung eines Fluchtversuches", true, 10, "Wie GPr 2, mit höheren Anforderungen."),
-            new("Abwehr eines Angriffs aus der Bewachungsphase (nach Fluchtversuch)", true, 15, "Wie GPr 2, mit höheren Anforderungen."),
+            new("Verhinderung eines Fluchtversuches", true, 10, "Wie GPr 1: Die Flucht muss innerhalb von 20 Schritten verhindert sein. Den Weg in die Ablage geht der Hund in Freifolge."),
+            new("Abwehr eines Angriffs aus der Bewachungsphase (nach Fluchtversuch)", true, 15, "Wie GPr 1: voller, fester und ruhiger Griff, auch unter Belastung mit dem Softstock."),
             new("Rückentransport", true, 5, "Über ca. 30 Schritte, endet mit dem Überfall aus dem Rückentransport."),
             new("Überfall auf den Hund aus dem Rückentransport", true, 15, "Unmittelbar aus dem Rückentransport, ohne anzuhalten."),
             new("Angriff auf den Hund aus der Bewegung", true, 15, "Helfer läuft bis zur Mittellinie, Freigabe bei ca. 50 Metern."),
@@ -1022,13 +1018,13 @@ public static partial class SportCatalogSeeder
         // die IFH-Stufen zur Sportart "Fährte" und nutzt deren Übungen.
         await SeedRegulationAsync(db, faerte, new RegulationSeed("FCI-IGP FH", "2025", new DateOnly(2025, 1, 1),
         [
-            new("Fährtenarbeit", true, 79, "Je Fährte: Fremdfährte, min. 1800 Schritte, 8 Schenkel (einer als Halbkreis), 7 Winkel (2 spitz zwischen 30° und 60°), Fährtenalter min. 180 Minuten, Ausarbeitungszeit max. 45 Minuten."),
+            new("Fährtenarbeit", true, 79, "Je Fährte: Fremdfährte, min. 1800 Schritte, 8 Schenkel (einer als Halbkreis), 7 Winkel (2 spitz zwischen 30° und 60°), Fährtenalter min. 180 Minuten, Ausarbeitungszeit max. 45 Minuten, 2 Verleitungen."),
             new("Gegenstände verweisen", true, 21, "7 fremde Gegenstände je Fährte, je 3 Punkte."),
         ],
         Description: "FCI-IGP Fährtenhundprüfung - Königsklasse der Fährtenarbeit (2 x 100 Punkte).\n" +
             "An 2 Tagen muss jeweils eine FCI-IFH-3-Fährte bestanden werden - auf verschiedenem Gelände und von verschiedenen Fährtenlegern gelegt.\n" +
             "Bestanden: in beiden Fährten mindestens ein befriedigendes Ergebnis (70 Punkte).\n" +
-            "Wertung: die höhere Einzelfährte zählt; bei Punktgleichheit gleiche Platzierung.\n" +
+            "Bei gleicher Gesamtpunktzahl entscheidet die höhere Einzelfährte; ist auch sie gleich, gibt es dieselbe Platzierung.\n" +
             "Startvoraussetzung: bestandene FCI-IFH 3.\n" +
             "Mindestalter: 20 Monate."));
 
@@ -1104,15 +1100,15 @@ public static partial class SportCatalogSeeder
             new("Steh aus dem Laufschritt mit Herankommen", ExerciseDifficulty.Advanced, "Gehorsam",
                 "Wie das Steh mit Herankommen, jedoch aus dem Laufschritt."),
             new("Hürdenlauf", ExerciseDifficulty.Intermediate, "Sprint",
-                "60 m gemeinsam über vier 30 cm hohe Hürden, der Hund unmittelbar links vom Hundeführer. Wendestange im Uhrzeigersinn umlaufen."),
+                "Gemeinsam über die Hürden bis zur Wendestange und zurück, der Hund unmittelbar links vom Hundeführer. VK1 und VK2: 60 m mit vier 30 cm hohen Hürden. VK3: 80 m mit sechs Hürden, je nach Alter des Hundeführers 30 oder 40 cm hoch. Wendestange im Uhrzeigersinn umlaufen."),
             new("Slalomlauf", ExerciseDifficulty.Intermediate, "Sprint",
-                "Rund 55 m durch Start-, Ziel- und fünf Streckentore. Hund und Hundeführer müssen jedes Tor in Laufrichtung durchlaufen."),
+                "Durch Start-, Ziel- und fünf Streckentore, rund 55 m im VK1, 65 m im VK2 und 75 m im VK3. Hund und Hundeführer müssen jedes Tor in Laufrichtung durchlaufen."),
             new("Hindernislauf", ExerciseDifficulty.Advanced, "Sprint",
                 "75 m über acht Geräte - Hürde, Oxer, Tunnel, Laufdiel, Tonne, Durchsprunggerät, Hoch-Weit-Sprung, Hürde. Der Hundeführer läuft rechts neben der Bahn mit."),
             new("Frankfurter Kreisel", ExerciseDifficulty.Advanced, "Sprint",
-                "Zusatzgerät des Combinations-Speed-Cups: der Hund umläuft den Kreisel, während der Hundeführer außen mitläuft."),
+                "Zusatzgerät des Combinations-Speed-Cups: zwei Oxer um eine Wendestange. Der Hund überspringt beide, während der Hundeführer mitläuft."),
             new("Mühlacker Harfe", ExerciseDifficulty.Advanced, "Sprint",
-                "Zusatzgerät des Combinations-Speed-Cups - eng gestellte Sprungfolge, die sauberes Timing zwischen Hund und Hundeführer verlangt."),
+                "Zusatzgerät des Combinations-Speed-Cups und des Shorty: ein einzelnes Sprunggerät, 100 cm breit und 50 cm hoch. Eine gleich hohe und breite Hürde darf es ersetzen."),
             new("Geländelauf", ExerciseDifficulty.Intermediate, "CaniCross",
                 "Joggen oder Walken auf der vorgegebenen Strecke im Gelände. Der Hund läuft vorweg oder daneben und ist über eine Ruckdämpferleine (max. 2,50 m gedehnt) und ein Bauchgurtsystem mit dem Hundeführer verbunden; er gibt das Tempo vor."),
             new("DogScooter", ExerciseDifficulty.Advanced, "CaniCross",
@@ -1168,7 +1164,7 @@ public static partial class SportCatalogSeeder
             "Geprüft werden DREI der acht hier gelisteten Aufgaben; die Auswahl trifft der Richter je nach den örtlichen Gegebenheiten. Deshalb steht keine als Pflichtübung.\n" +
             "Vorgeführt wird in der Ausrüstung der Disziplin (Geländelauf, DogScooter oder Bikejöring).\n" +
             "Bestanden: keine oder nur geringe Verträglichkeitsmängel in allen drei Aufgaben. Ein wesentlicher Mangel in einer Aufgabe bedeutet \"nicht bestanden\".\n" +
-            "Voraussetzung: bestandene VDH-VP-V. Pflicht für VDH-CC und den VDH-Sprint-Vierkampf."));
+            "Voraussetzung: bestandene VDH-VP-V. Pflicht für VDH-CC und den VDH-Sprint-Vierkampf. Alternativ anerkannt: FCI-BH/VT bzw. VDH-BH/VT. Hunde, die vor dem 01.01.2025 bereits im VDH-CC oder VDH-S-VK geführt wurden, haben Bestandsschutz."));
 
         await SeedRegulationAsync(db, ths, new RegulationSeed("VDH-VP-VK", "2025", new DateOnly(2025, 1, 1),
         [
@@ -1181,7 +1177,7 @@ public static partial class SportCatalogSeeder
             "Das Laufschema ist identisch mit dem Gehorsam des VDH-VK1, es werden aber keine Punkte vergeben.\n" +
             "Bestanden, wenn der Richter das Werturteil \"Bestanden\" vergibt.\n" +
             "Am selben Tag darf der Hund danach nicht mehr im VDH-VK geführt werden.\n" +
-            "Voraussetzung: bestandene VDH-VP-V."));
+            "Voraussetzung: bestandene VDH-VP-V. Alternativ anerkannt: FCI-BH/VT bzw. VDH-BH/VT. Hunde, die vor dem 01.01.2025 bereits im VDH-VK geführt wurden, haben Bestandsschutz."));
 
         await SeedRegulationAsync(db, ths, new RegulationSeed("VDH-VK1", "2025", new DateOnly(2025, 1, 1),
         [
@@ -1189,16 +1185,16 @@ public static partial class SportCatalogSeeder
             new("Freifolge", true, 20, "Nach festem Laufschema, ohne Leine."),
             new("Sitz mit Abholen", true, 10, "10 bis 15 Schritte Entwicklung vor dem Hörzeichen."),
             new("Ablegen mit Herankommen", true, 15, "10 bis 15 Schritte Entwicklung vor dem Hörzeichen."),
-            new("Hürdenlauf", true, 0, "Zeitgewertet: eine Laufsekunde = ein Laufzeitpunkt. Unterlaufene Stange 4, abgeworfene Stange 2 Fehlerpunkte."),
-            new("Slalomlauf", true, 0, "Zeitgewertet. Fehlerpunkte für ausgelassene oder falsch durchlaufene Tore."),
-            new("Hindernislauf", true, 0, "Zeitgewertet. Fehlerpunkte je nicht bewältigtem Gerät."),
+            new("Hürdenlauf", true, 0, "Zeitgewertet: eine Laufsekunde = ein Laufzeitpunkt. Unterlaufene Stange 4, abgeworfene Stange 2 Fehlerpunkte. Der Hundeführer darf mitspringen oder neben den Hürden laufen."),
+            new("Slalomlauf", true, 0, "Zeitgewertet. 4 Fehlerpunkte für jedes Streckentor, das Hund oder Hundeführer nicht durchläuft."),
+            new("Hindernislauf", true, 0, "Zeitgewertet. 4 Fehlerpunkte je ausgelassenem Gerät."),
         ],
         Description: "VDH-Vierkampf 1 - Einstiegsstufe des Turnierhundsports.\n" +
             "Gehorsam (max. 60 Punkte): Leinenführigkeit 15, Freifolge 20, Sitz mit Abholen 10, Ablegen mit Herankommen 15.\n" +
             "Sprint-Disziplinen: Hürdenlauf (60 m), Slalomlauf (ca. 55 m), Hindernislauf (75 m) - je ein Durchgang, in Freifolge.\n" +
             "Bewertung: Gehorsamspunkte + 250 Ausgangspunkte der Sprint-Disziplinen abzüglich Laufzeiten und Fehlerpunkte.\n" +
             "Werturteil \"Ohne Bewertung\" gibt es nur, wenn BEIDES zutrifft: weniger als 42 Punkte im Gehorsam UND mehr als 18 Fehlerpunkte im Sport. Alle anderen Teams sind bestanden.\n" +
-            "Mindestalter des Hundes: 15 Monate. Voraussetzung: bestandene VDH-VP-V und VDH-VP-VK."));
+            "Mindestalter des Hundes: 15 Monate. Voraussetzung: bestandene VDH-VP-V und VDH-VP-VK (oder BH/VT)."));
 
         await SeedRegulationAsync(db, ths, new RegulationSeed("VDH-VK2", "2025", new DateOnly(2025, 1, 1),
         [
@@ -1206,14 +1202,14 @@ public static partial class SportCatalogSeeder
             new("Sitz mit Abholen", true, 10, "10 bis 15 Schritte Entwicklung vor dem Hörzeichen."),
             new("Ablegen mit Herankommen", true, 15, "10 bis 15 Schritte Entwicklung vor dem Hörzeichen."),
             new("Steh mit Herankommen", true, 15, "Neu gegenüber VK1 - dafür entfällt die Leinenführigkeit."),
-            new("Hürdenlauf", true, 0, "Zeitgewertet wie im VK1."),
-            new("Slalomlauf", true, 0, "Zeitgewertet wie im VK1."),
-            new("Hindernislauf", true, 0, "Zeitgewertet, mit gegenüber VK1 erhöhten Geräten."),
+            new("Hürdenlauf", true, 0, "Strecke wie im VK1, der Hundeführer muss die Hürden aber mitspringen. Ausnahme: ab dem Kalenderjahr, in dem er 61 wird."),
+            new("Slalomlauf", true, 0, "Zeitgewertet wie im VK1, Strecke ca. 65 m."),
+            new("Hindernislauf", true, 0, "Zeitgewertet, dieselbe Bahn wie im VK1."),
         ],
         Description: "VDH-Vierkampf 2 - Mittelstufe des Turnierhundsports.\n" +
             "Gehorsam (max. 60 Punkte): Freifolge 20, Sitz mit Abholen 10, Ablegen mit Herankommen 15, Steh mit Herankommen 15.\n" +
             "Gegenüber VK1: keine Leinenführigkeit mehr, dafür das Steh mit Herankommen.\n" +
-            "Sprint-Disziplinen: Hürdenlauf, Slalomlauf, Hindernislauf - Ausgangspunktzahl 255.\n" +
+            "Sprint-Disziplinen: Hürdenlauf (60 m), Slalomlauf (ca. 65 m), Hindernislauf (75 m) - Ausgangspunktzahl 255.\n" +
             "Bestehensregel wie im VK1: \"Ohne Bewertung\" nur bei weniger als 42 Gehorsamspunkten UND mehr als 18 Fehlerpunkten.\n" +
             "Aufstieg aus dem VK1 hierher: mindestens 48 Punkte im Gehorsam und in derselben Prüfung eine Mindest-Gesamtpunktzahl - Jugend 230/235, Aktive 245/250, Senioren 235/240 (weiblich/männlich).\n" +
             "Mindestalter des Hundes: 15 Monate."));
@@ -1222,16 +1218,16 @@ public static partial class SportCatalogSeeder
         [
             new("Freifolge", true, 20, "Nach festem Laufschema, ohne Leine."),
             new("Sitz mit Abholen", true, 10, "10 bis 15 Schritte Entwicklung vor dem Hörzeichen."),
-            new("Ablegen aus dem Laufschritt mit Herankommen", true, 15, "Aus dem Laufschritt - der Hund muss aus dem Tempo abstoppen."),
-            new("Steh aus dem Laufschritt mit Herankommen", true, 15, "Aus dem Laufschritt."),
-            new("Hürdenlauf", true, 0, "Zeitgewertet wie im VK1."),
-            new("Slalomlauf", true, 0, "Zeitgewertet wie im VK1."),
-            new("Hindernislauf", true, 0, "Zeitgewertet, mit den höchsten Geräteeinstellungen."),
+            new("Ablegen aus dem Laufschritt mit Herankommen", true, 15, "10 bis 15 Schritte Normalschritt, dann 10 bis 15 Schritte Laufschritt; aus dem Tempo sofort ablegen."),
+            new("Steh aus dem Laufschritt mit Herankommen", true, 15, "Gleich aus der Grundstellung 10 bis 15 Schritte Laufschritt, dann sofort stehen bleiben."),
+            new("Hürdenlauf", true, 0, "80 m mit sechs Hürden, der Hundeführer springt mit (Ausnahme: ab dem Kalenderjahr, in dem er 61 wird). Höhe nach seinem Alter: 40 cm ab dem Jahr, in dem er 19 wird, 30 cm für Jugendliche und ab dem Jahr, in dem er 50 wird."),
+            new("Slalomlauf", true, 0, "Zeitgewertet wie im VK1, Strecke ca. 75 m."),
+            new("Hindernislauf", true, 0, "Zeitgewertet, dieselbe Bahn wie im VK1."),
         ],
         Description: "VDH-Vierkampf 3 - höchste Stufe des Turnierhundsports.\n" +
             "Gehorsam (max. 60 Punkte): Freifolge 20, Sitz mit Abholen 10, Ablegen aus dem Laufschritt 15, Steh aus dem Laufschritt 15.\n" +
-            "Gegenüber VK2: Ablegen und Steh werden aus dem Laufschritt verlangt.\n" +
-            "Sprint-Disziplinen: Hürdenlauf, Slalomlauf, Hindernislauf - Ausgangspunktzahl 265.\n" +
+            "Gegenüber VK2: Ablegen und Steh werden aus dem Laufschritt verlangt. Die Reihenfolge von Sitz, Platz und Steh wird ausgelost und gilt für alle Teams.\n" +
+            "Sprint-Disziplinen: Hürdenlauf (80 m), Slalomlauf (ca. 75 m), Hindernislauf (75 m) - Ausgangspunktzahl 265.\n" +
             "Bestehensregel wie im VK1: \"Ohne Bewertung\" nur bei weniger als 42 Gehorsamspunkten UND mehr als 18 Fehlerpunkten.\n" +
             "Aufstieg aus dem VK2 hierher: mindestens 48 Punkte im Gehorsam und in derselben Prüfung eine Mindest-Gesamtpunktzahl - Jugend 240/245, Aktive 255/260, Senioren 245/250 (weiblich/männlich).\n" +
             "Mindestalter des Hundes: 15 Monate."));
@@ -1245,10 +1241,10 @@ public static partial class SportCatalogSeeder
         ],
         Description: "VDH-Sprint-Vierkampf - die drei Sprint-Disziplinen des VDH-VK3 plus 1000 m Geländelauf, ganz ohne Gehorsam.\n" +
             "Wird nur in EINER Leistungsklasse ausgetragen; je Disziplin ein Durchgang.\n" +
-            "Bewertung: 265 Ausgangspunkte der Sprint-Disziplinen + 75 Ausgangspunkte für den 1000-m-Lauf, abzüglich Laufzeiten, Fehlerpunkten und der auf 1000 m umgerechneten Laufzeit.\n" +
+            "Bewertung: 265 Ausgangspunkte der Sprint-Disziplinen + 75 Ausgangspunkte für den 1000-m-Lauf, abzüglich Laufzeiten, Fehlerpunkten und einem Zehntel der auf 1000 m umgerechneten Laufzeit in Sekunden.\n" +
             "Wird der Geländelauf als Verfolgungsrennen zum Abschluss gelaufen, entscheidet die Reihenfolge des Zieleinlaufs - je Sekunde Rückstand aus den Sprint-Disziplinen 10 Sekunden späterer Start (auf 1000 m Streckenlänge bezogen).\n" +
             "Es gelten die Regeln und Fehlerbewertungen des VDH-VK3 und des Geländelaufs.\n" +
-            "Voraussetzung: bestandene VDH-VP-V und VDH-VP-CC."));
+            "Voraussetzung: bestandene VDH-VP-V und VDH-VP-CC (oder BH/VT)."));
 
         await SeedRegulationAsync(db, ths, new RegulationSeed("VDH-DK", "2025", new DateOnly(2025, 1, 1),
         [
@@ -1259,6 +1255,7 @@ public static partial class SportCatalogSeeder
         Description: "VDH-Dreikampf - die drei Sprint-Disziplinen des VDH-VK2 ohne Gehorsam.\n" +
             "Je ein Durchgang; der Hund darf mit oder ohne Leine geführt werden.\n" +
             "Bewertung: 240 Ausgangspunkte + Bonuspunkte (5 je in Freifolge gezeigter Disziplin) abzüglich Laufzeiten und Fehlerpunkte.\n" +
+            "Das Ergebnis wird nicht in den VDH-Leistungsnachweis eingetragen.\n" +
             "Der Einstieg für alle, denen der Gehorsamsteil des Vierkampfs (noch) zu viel ist."));
 
         await SeedRegulationAsync(db, ths, new RegulationSeed("VDH-HL", "2025", new DateOnly(2025, 1, 1),
@@ -1275,7 +1272,7 @@ public static partial class SportCatalogSeeder
             new("Slalomlauf", true, 0, "Sektion 1 des Staffelparcours."),
             new("Hürdenlauf", true, 0, "Sektion 2: drei 30 cm hohe Hürden nach der Wendestange, gemeinsam mit dem Hundeführer zu überspringen."),
             new("Hindernislauf", true, 0, "Sektion 3 des Staffelparcours."),
-            new("Frankfurter Kreisel", true, 0, "Zusatzgerät des CSC gegenüber dem Vierkampf."),
+            new("Frankfurter Kreisel", true, 0, "Zusatzgerät des CSC gegenüber dem Vierkampf. Ausgelassener Oxer 4, abgeworfene Wertungsstange 1 Fehlersekunde."),
             new("Mühlacker Harfe", true, 0, "Zusatzgerät des CSC gegenüber dem Vierkampf."),
         ],
         Description: "VDH-Combinations-Speed-Cup - Staffellauf aus den drei Laufelementen des Vierkampfs.\n" +
@@ -1294,6 +1291,7 @@ public static partial class SportCatalogSeeder
             "Zwei Teams laufen die Staffel über zwei unterschiedliche Sektionen; die Hunde überwinden Hindernisse des VDH-VK1-3 zuzüglich der oberen Wertungsstangen des Oxers und der Mühlacker Harfe, der Hundeführer läuft unmittelbar rechts daneben mit.\n" +
             "Zwei Durchgänge. Beide Sektionen dürfen mit oder ohne Leine geführt werden; je mit Leine gezeigter Sektion 5 Strafsekunden.\n" +
             "Geräteanordnung und Ablauf sind bindend vorgegeben; Startfreigabe, Wechsel, Frühstart, Fehlerbewertung und Platzierung sind identisch zum VDH-CSC.\n" +
+            "Das Ergebnis wird nicht in den VDH-Leistungsnachweis eingetragen.\n" +
             "Der Einstieg in den Staffelgedanken auf kürzerer Strecke."));
 
         // VDH-CC ist laut PO der Sammelbegriff für DREI Disziplinen (Kapitel 9:
@@ -1311,9 +1309,9 @@ public static partial class SportCatalogSeeder
             "Streckenkategorien: Sprintstrecke 400 bis 1000 m, Kurzstrecke über 1000 bis 4000 m, Langstrecke über 4000 m (max. 8000 m).\n" +
             "Reine Zeitwertung auf Sekunden genau; im Leistungsnachweis wird die Streckenlänge mitgeführt (z.B. VDH-GL-1000, VDH-BJ-1250).\n" +
             "Mindestalter Hundeführer: Geländelauf 6 (Sprint) / 8 (Kurz) / 11 Jahre (Lang), DogScooter und Bikejöring 15 Jahre.\n" +
-            "Mindestalter Hund: 15 Monate, ab 5 km Langstrecke sowie im DogScooter und Bikejöring 18 Monate. Höchstens 8 km je Wettkampftag.\n" +
-            "Ab 15 °C darf der Richter die Langstrecke kürzen oder streichen, ab 20 °C auf maximal 2000 m verkürzen.\n" +
-            "Voraussetzung: bestandene VDH-VP-V und VDH-VP-CC."));
+            "Mindestalter Hund: 15 Monate, bei Langstrecken über 5 km sowie im DogScooter und Bikejöring 18 Monate. Höchstens 8 km je Wettkampftag.\n" +
+            "Über 15 °C darf der Richter die Langstrecke kürzen oder streichen, über 20 °C die Strecke auf höchstens 2000 m verkürzen (gemessen im Schatten am Start, eine Stunde vor dem ersten Start).\n" +
+            "Voraussetzung: bestandene VDH-VP-V und VDH-VP-CC (oder BH/VT)."));
 
         // ---------------------------------------------------------------
         // Agility (VDH-Prüfungsordnung Agility, gültig ab 01.01.2026, als
@@ -1324,51 +1322,50 @@ public static partial class SportCatalogSeeder
         // Standardzeit. Die "Übungen" sind deshalb die Geräte - genau das,
         // was man einzeln trainiert und im Tagebuch festhält.
         //
-        // Geräteliste nach der aktuellen FCI-Wettkampfordnung (vom FCI-
-        // Vorstand im Mai 2025 beschlossen): der Tisch und der Stofftunnel
+        // Geräteliste nach der aktuellen FCI-Wettkampfordnung (gültig ab
+        // 01.07.2025, zuletzt geändert im Februar 2026): der Tisch und der Stofftunnel
         // sind nicht mehr dabei. Ältere deutschsprachige Fassungen führen
         // beide noch - wer danach seedet, trägt abgeschaffte Geräte ein.
         // ---------------------------------------------------------------
         var agility = await SeedSportAsync(db, "AGILITY", "Agility",
         [
             new("Hürde", ExerciseDifficulty.Beginner, "Sprünge",
-                "Einfachsprung mit lose aufgelegter Stange. Ein Standard-Parcours enthält mindestens 14 Hürden."),
+                "Einfachsprung mit lose aufgelegter Stange. Ein Parcours enthält mindestens 7 Sprünge, in der A0 mindestens 5."),
             new("Doppelsprung (Spread)", ExerciseDifficulty.Intermediate, "Sprünge",
                 "Zwei zusammengestellte Hürden. In der Prüfungsstufe 1 nicht erlaubt."),
             new("Mauer", ExerciseDifficulty.Beginner, "Sprünge",
                 "Sprung über eine geschlossene Fläche mit abnehmbaren Elementen auf der Oberkante."),
             new("Reifen", ExerciseDifficulty.Intermediate, "Sprünge",
-                "Sprung durch den Reifen. Muss immer gerade angelaufen werden können."),
+                "Sprung durch den Reifen. Muss immer gerade angelaufen werden können. Er öffnet sich, wenn der Hund anstößt."),
             new("Weitsprung", ExerciseDifficulty.Intermediate, "Sprünge",
                 "Mehrere flache Elemente hintereinander. Muss immer gerade angelaufen werden können."),
             new("Laufsteg", ExerciseDifficulty.Intermediate, "Kontaktzonengeräte",
-                "120 bis 135 cm hoch. Die farbigen Kontaktzonen müssen mit mindestens einer Pfote berührt werden."),
+                "120 bis 130 cm hoch. Der Hund betritt den Aufgang mit allen vier Pfoten und berührt beim Abgang die farbige Kontaktzone mit mindestens einer Pfote."),
             new("Wippe", ExerciseDifficulty.Advanced, "Kontaktzonengeräte",
-                "Der Hund darf die Wippe erst verlassen, wenn sie den Boden berührt hat."),
+                "Der Hund berührt beide farbigen Kontaktzonen mit mindestens einer Pfote und darf die Wippe erst verlassen, wenn sie den Boden berührt hat."),
             new("Schrägwand (A-Wand)", ExerciseDifficulty.Intermediate, "Kontaktzonengeräte",
-                "Zwei zu einem A gestellte Wandteile, mit Kontaktzonen an beiden Enden."),
+                "Zwei zu einem A gestellte Wandteile, der Scheitel liegt 170 cm hoch. Beim Abgang berührt der Hund die farbige Kontaktzone mit mindestens einer Pfote."),
             new("Slalom", ExerciseDifficulty.Advanced, "Sonstige",
-                "Der erste Stab bleibt links vom Hund. Jeder falsche Eintritt ist eine Verweigerung; weitere Slalomfehler werden insgesamt nur einmal geahndet."),
+                "12 Stangen im Abstand von 60 cm. Die erste Stange bleibt links vom Hund. Jeder falsche Eintritt ist eine Verweigerung; weitere Slalomfehler werden insgesamt nur einmal geahndet."),
             new("Tunnel", ExerciseDifficulty.Beginner, "Sonstige",
-                "Fester Tunnel. Bis zu vier Stück im Parcours, einer davon 3 bis 4 Meter lang."),
+                "Flexibler Röhrentunnel, 60 cm Durchmesser und 3 bis 6 m lang. Er darf im Parcours mehrmals vorkommen, höchstens fünfmal."),
         ]);
 
         await SeedRegulationAsync(db, agility, new RegulationSeed("Agility 0 (A0)", "2026", new DateOnly(2026, 1, 1),
         [
             new("Hürde", true, 0, "Fehlerbewertung: Abwurf 5 Fehlerpunkte."),
             new("Mauer", true, 0, "Fehlerbewertung: Abwurf 5 Fehlerpunkte."),
-            new("Reifen", true, 0, "Verweigerung 5 Fehlerpunkte."),
-            new("Weitsprung", true, 0, "Verweigerung 5 Fehlerpunkte."),
-            new("Laufsteg", true, 0, "Kontaktzone nicht berührt: 5 Fehlerpunkte je Vorkommnis."),
-            new("Wippe", true, 0, "Verlässt der Hund die Wippe vor Bodenkontakt: 5 Fehlerpunkte."),
-            new("Schrägwand (A-Wand)", true, 0, "Kontaktzone nicht berührt: 5 Fehlerpunkte je Vorkommnis."),
-            new("Slalom", true, 0, "Falscher Eintritt = Verweigerung. Weitere Slalomfehler werden zusammen nur einmal mit 5 Fehlerpunkten geahndet."),
+            new("Reifen", true, 0, "Verweigerung 5 Fehlerpunkte, Reifen beim Durchspringen geöffnet ebenfalls 5."),
+            new("Weitsprung", true, 0, "Verweigerung 5 Fehlerpunkte, umgeworfenes Element ebenfalls 5."),
+            new("Laufsteg", true, 0, "Kontaktzone beim Abgang nicht berührt: 5 Fehlerpunkte je Vorkommnis."),
+            new("Schrägwand (A-Wand)", true, 0, "Kontaktzone beim Abgang nicht berührt: 5 Fehlerpunkte je Vorkommnis."),
             new("Tunnel", true, 0, "Verweigerung 5 Fehlerpunkte."),
         ],
         Description: "Agility 0 - nationale Einstiegsklasse des VDH (in der FCI gibt es sie nicht).\n" +
+            "Ohne Slalom, Wippe und Doppelsprung. Der Parcours hat mindestens 12 Geräte, davon mindestens 5 Sprünge, und beginnt mit einer einfachen Hürde.\n" +
             "Bewertung: Fehlerpunkte in Fünfer-Schritten (Abwurf, Verweigerung, verfehlte Kontaktzone je 5) zuzüglich Zeitfehler.\n" +
             "Zeitfehler: je Sekunde über der Standardzeit ein Fehlerpunkt, Zehntel und Hundertstel anteilig.\n" +
-            "Aufstieg nach A1: dreimal fehlerfrei (0,00 Fehlerpunkte) oder zweimal fehlerfrei und zweimal bis 5,00 Fehlerpunkte - nur A-Läufe zählen.\n" +
+            "Aufstieg nach A1: dreimal fehlerfrei (0,00 Fehlerpunkte) oder zweimal fehlerfrei und zweimal bis 5,00 Fehlerpunkte - nur A-Läufe zählen. Ein freiwilliger Abstieg von A1 nach A0 ist nicht möglich.\n" +
             "Im Ausland erzielte A0-Ergebnisse werden nicht anerkannt, da A0 eine reine VDH-Klasse ist.\n" +
             "Größenklassen: S bis 34,99 cm, M ab 35 cm, I ab 43 cm, L ab 48 cm Widerristhöhe.\n" +
             "Mindestalter: 18 Monate. Voraussetzung: FCI-BH/VT + Sachkundenachweis."));
@@ -1377,16 +1374,16 @@ public static partial class SportCatalogSeeder
         [
             new("Hürde", true, 0, "Abwurf 5 Fehlerpunkte."),
             new("Mauer", true, 0, "Abwurf 5 Fehlerpunkte."),
-            new("Reifen", true, 0, "Verweigerung 5 Fehlerpunkte."),
-            new("Weitsprung", true, 0, "Verweigerung 5 Fehlerpunkte."),
-            new("Laufsteg", true, 0, "Kontaktzone nicht berührt: 5 Fehlerpunkte."),
-            new("Wippe", true, 0, "Verlässt der Hund die Wippe vor Bodenkontakt: 5 Fehlerpunkte."),
-            new("Schrägwand (A-Wand)", true, 0, "Kontaktzone nicht berührt: 5 Fehlerpunkte."),
+            new("Reifen", true, 0, "Verweigerung 5 Fehlerpunkte, Reifen beim Durchspringen geöffnet ebenfalls 5."),
+            new("Weitsprung", true, 0, "Verweigerung 5 Fehlerpunkte, umgeworfenes Element ebenfalls 5."),
+            new("Laufsteg", true, 0, "Kontaktzone beim Abgang nicht berührt: 5 Fehlerpunkte."),
+            new("Wippe", true, 0, "Kontaktzone nicht berührt oder Wippe vor Bodenkontakt verlassen: je 5 Fehlerpunkte."),
+            new("Schrägwand (A-Wand)", true, 0, "Kontaktzone beim Abgang nicht berührt: 5 Fehlerpunkte."),
             new("Slalom", true, 0, "Falscher Eintritt = Verweigerung."),
             new("Tunnel", true, 0, "Verweigerung 5 Fehlerpunkte."),
         ],
         Description: "Agility 1 - erste FCI-Prüfungsstufe.\n" +
-            "Der Doppelsprung ist in dieser Stufe nicht erlaubt.\n" +
+            "Der Doppelsprung ist in dieser Stufe nicht erlaubt, das erste Hindernis ist immer eine einfache Hürde. Neu gegenüber A0: Slalom und Wippe.\n" +
             "Bewertung: Fehlerpunkte in Fünfer-Schritten zuzüglich Zeitfehler gegen die Standardzeit.\n" +
             "Aufstieg nach A2: dreimal eine Platzierung (Platz 1-3) mit 0,00 Fehlerpunkten im A-Lauf, unter mindestens zwei verschiedenen Richtern.\n" +
             "Ein Verbleib in A1 ist freiwillig möglich, ohne dass erlaufene Qualifikationen verfallen.\n" +
@@ -1397,15 +1394,15 @@ public static partial class SportCatalogSeeder
             new("Hürde", true, 0, "Abwurf 5 Fehlerpunkte."),
             new("Doppelsprung (Spread)", true, 0, "Ab dieser Stufe zugelassen. Abwurf 5 Fehlerpunkte."),
             new("Mauer", true, 0, "Abwurf 5 Fehlerpunkte."),
-            new("Reifen", true, 0, "Verweigerung 5 Fehlerpunkte."),
-            new("Weitsprung", true, 0, "Verweigerung 5 Fehlerpunkte."),
-            new("Laufsteg", true, 0, "Kontaktzone nicht berührt: 5 Fehlerpunkte."),
-            new("Wippe", true, 0, "Verlässt der Hund die Wippe vor Bodenkontakt: 5 Fehlerpunkte."),
-            new("Schrägwand (A-Wand)", true, 0, "Kontaktzone nicht berührt: 5 Fehlerpunkte."),
+            new("Reifen", true, 0, "Verweigerung 5 Fehlerpunkte, Reifen beim Durchspringen geöffnet ebenfalls 5."),
+            new("Weitsprung", true, 0, "Verweigerung 5 Fehlerpunkte, umgeworfenes Element ebenfalls 5."),
+            new("Laufsteg", true, 0, "Kontaktzone beim Abgang nicht berührt: 5 Fehlerpunkte."),
+            new("Wippe", true, 0, "Kontaktzone nicht berührt oder Wippe vor Bodenkontakt verlassen: je 5 Fehlerpunkte."),
+            new("Schrägwand (A-Wand)", true, 0, "Kontaktzone beim Abgang nicht berührt: 5 Fehlerpunkte."),
             new("Slalom", true, 0, "Falscher Eintritt = Verweigerung."),
             new("Tunnel", true, 0, "Verweigerung 5 Fehlerpunkte."),
         ],
-        Description: "Agility 2 - zweite FCI-Prüfungsstufe.\n" +
+        Description: "Agility 2 - zweite FCI-Prüfungsstufe. Als erstes Hindernis sind jetzt auch Reifen und Mauer erlaubt.\n" +
             "Mindestlaufgeschwindigkeit: 3,25 m/s im A-Lauf, 3,75 m/s im Jumping.\n" +
             "Aufstieg nach A3: fünfmal eine Platzierung (Platz 1-3) mit 0,00 Fehlerpunkten unter mindestens zwei verschiedenen Richtern, davon mindestens dreimal im A-Lauf.\n" +
             "Ein freiwilliger Abstieg nach A1 ist jederzeit möglich und wird im Leistungsnachweis dokumentiert.\n" +
@@ -1416,11 +1413,11 @@ public static partial class SportCatalogSeeder
             new("Hürde", true, 0, "Abwurf 5 Fehlerpunkte."),
             new("Doppelsprung (Spread)", true, 0, "Abwurf 5 Fehlerpunkte."),
             new("Mauer", true, 0, "Abwurf 5 Fehlerpunkte."),
-            new("Reifen", true, 0, "Verweigerung 5 Fehlerpunkte."),
-            new("Weitsprung", true, 0, "Verweigerung 5 Fehlerpunkte."),
-            new("Laufsteg", true, 0, "Kontaktzone nicht berührt: 5 Fehlerpunkte."),
-            new("Wippe", true, 0, "Verlässt der Hund die Wippe vor Bodenkontakt: 5 Fehlerpunkte."),
-            new("Schrägwand (A-Wand)", true, 0, "Kontaktzone nicht berührt: 5 Fehlerpunkte."),
+            new("Reifen", true, 0, "Verweigerung 5 Fehlerpunkte, Reifen beim Durchspringen geöffnet ebenfalls 5."),
+            new("Weitsprung", true, 0, "Verweigerung 5 Fehlerpunkte, umgeworfenes Element ebenfalls 5."),
+            new("Laufsteg", true, 0, "Kontaktzone beim Abgang nicht berührt: 5 Fehlerpunkte."),
+            new("Wippe", true, 0, "Kontaktzone nicht berührt oder Wippe vor Bodenkontakt verlassen: je 5 Fehlerpunkte."),
+            new("Schrägwand (A-Wand)", true, 0, "Kontaktzone beim Abgang nicht berührt: 5 Fehlerpunkte."),
             new("Slalom", true, 0, "Falscher Eintritt = Verweigerung."),
             new("Tunnel", true, 0, "Verweigerung 5 Fehlerpunkte."),
         ],
@@ -1436,9 +1433,9 @@ public static partial class SportCatalogSeeder
             new("Hürde", true, 0, "Abwurf 5 Fehlerpunkte."),
             new("Doppelsprung (Spread)", true, 0, "Ab JP2. Abwurf 5 Fehlerpunkte."),
             new("Mauer", true, 0, "Abwurf 5 Fehlerpunkte."),
-            new("Reifen", true, 0, "Verweigerung 5 Fehlerpunkte."),
-            new("Weitsprung", true, 0, "Verweigerung 5 Fehlerpunkte."),
-            new("Slalom", true, 0, "Falscher Eintritt = Verweigerung."),
+            new("Reifen", true, 0, "Verweigerung 5 Fehlerpunkte, Reifen beim Durchspringen geöffnet ebenfalls 5."),
+            new("Weitsprung", true, 0, "Verweigerung 5 Fehlerpunkte, umgeworfenes Element ebenfalls 5."),
+            new("Slalom", true, 0, "Ab JP1. Falscher Eintritt = Verweigerung."),
             new("Tunnel", true, 0, "Verweigerung 5 Fehlerpunkte."),
         ],
         Description: "Jumping - Parcours OHNE Kontaktzonengeräte, also ohne Laufsteg, Wippe und Schrägwand.\n" +
@@ -1499,7 +1496,7 @@ public static partial class SportCatalogSeeder
             "Größenklassen: Small bis 40,00 cm, Large ab 40,01 cm Widerristhöhe - vor der ersten Prüfung offiziell vermessen.\n" +
             "Mindestalter: 18 Monate.";
         const string hoopersBis2026 =
-            "Bis 31.12.2026 gilt noch die Prüfungsordnung von 2023: drei Klassen ohne H0 und ohne Größenklassen, Maximalzeit 4 Minuten, mehr als 25 Fehlerpunkte ohne Bewertung.";
+            "Für Prüfungen bis 31.12.2026 gilt die Prüfungsordnung von 2023: drei Klassen ohne H0 und ohne Größenklassen, Maximalzeit 4 Minuten, mehr als 25 Fehlerpunkte ohne Bewertung.";
 
         RegulationExerciseSeed[] HoopersUebungen(string reihenfolge, string distanz) =>
         [
@@ -1786,8 +1783,8 @@ public static partial class SportCatalogSeeder
         // Zeile für Zeile abzufragen kostete zuletzt über tausend Abfragen pro
         // Hochlauf - Zeit, die vor dem ersten beantworteten Request vergeht.
         //
-        // Nachverfolgt geladen (kein AsNoTracking), weil unten fehlende
-        // Bewertungskriterien direkt an der geladenen Zeile nachgepflegt und
+        // Nachverfolgt geladen (kein AsNoTracking), weil unten fehlende oder
+        // überholte Bewertungskriterien direkt an der geladenen Zeile nachgepflegt und
         // mit SaveChangesAsync geschrieben werden.
         var vorhandene = await db.Exercises
             .Where(e => e.SportId == sport.Id)
@@ -1800,10 +1797,15 @@ public static partial class SportCatalogSeeder
         {
             if (nachName.TryGetValue(seed.Name, out var existing))
             {
-                // Bewertungskriterien älterer Seed-Durchläufe nachpflegen,
-                // ohne von Hand geänderte Inhalte sonst zu berühren.
-                if (existing.ScoringCriteria is null)
+                // Fehlende und frühere eigene Texte auf den heutigen Stand bringen. Einen Text,
+                // den wir nie ausgeliefert haben, hat ein Admin geschrieben - er bleibt.
+                if (existing.ScoringCriteria != seed.ScoringCriteria
+                    && (existing.ScoringCriteria is null || IstFruehereBewertung(code, seed.Name, existing.ScoringCriteria)))
+                {
                     existing.ScoringCriteria = seed.ScoringCriteria;
+                    // Gehörte zum alten deutschen Text; das passende setzt SetzeEnglischeBewertungen.
+                    existing.ScoringCriteriaEn = null;
+                }
                 continue;
             }
 
@@ -1872,7 +1874,8 @@ public static partial class SportCatalogSeeder
 
         // Die Quelle nur ergänzen, nie überschreiben: Ein Admin pflegt sie
         // über die Quellenpflege und soll sie nicht bei jedem Start verlieren.
-        if (seed.SourceUrl is not null && regulation.SourceUrl is null)
+        // Ausnahme: eine eigene Adresse, die es beim Verband nicht mehr gibt.
+        if (seed.SourceUrl is not null && (regulation.SourceUrl is null || regulation.SourceUrl == ToteQuelleFciObedience))
             regulation.SourceUrl = seed.SourceUrl;
 
         // Der Theorie-Katalog ist eine Festlegung des Seeds (siehe

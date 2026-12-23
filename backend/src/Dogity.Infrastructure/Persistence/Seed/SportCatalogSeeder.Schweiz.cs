@@ -16,7 +16,7 @@ namespace Dogity.Infrastructure.Persistence.Seed;
 ///
 /// Unklares ist nicht ergänzt, sondern in den Beschreibungen so benannt, wie es
 /// im Dokument steht - etwa dass die Aufstiegskriterien im Agility-Reglement
-/// gar nicht stehen, sondern jährlich per Weisung der TKAMO festgelegt werden.
+/// gar nicht stehen, sondern in der jährlichen Weisung der TKAMO.
 /// </summary>
 public static partial class SportCatalogSeeder
 {
@@ -221,13 +221,17 @@ public static partial class SportCatalogSeeder
     // als Qualifikationsläufe zu den FCI-Open vor (S. 14), ein eigenes
     // Regelwerk dafür steht nicht im Reglement.
     //
-    // Die Aufstiegskriterien stehen NICHT im Reglement: Die TKAMO legt sie
-    // jährlich per Weisung fest (S. 17). Erfunden wird nichts.
+    // Die Aufstiegskriterien stehen NICHT im Reglement, sondern in der Weisung
+    // "Auf- und Abstiegskriterien" der TKAMO. Sie kommt jährlich neu (S. 17);
+    // hinterlegt ist die ab 01.01.2027 - jeden Dezember nachsehen.
     // -------------------------------------------------------------------
     private const string AgilityBewertungCh =
-        "Bewertung: Abwurf, Fehler allgemeiner Art, Kontaktzonenfehler und Verweigerungen je 5 Fehlerpunkte; Zeitfehler 0,01 Punkte je Hundertstelsekunde über der Standardzeit, also 1 je Sekunde (S. 11). Rang nach Gesamtfehlerpunkten, dann weniger Parcoursfehlern, dann besserer Laufzeit (S. 14). Qualifikationsstufen wie „Vorzüglich“ nennt das Reglement nicht.\n" +
+        "Bewertung: Abwurf, Fehler allgemeiner Art, Kontaktzonenfehler und Verweigerungen je 5 Fehlerpunkte; Zeitfehler 0,01 Punkte je Hundertstelsekunde über der Standardzeit, also 1 je Sekunde (S. 11). Rang nach Gesamtfehlerpunkten, dann weniger Parcoursfehlern, dann besserer Laufzeit (S. 14).\n" +
         "Disqualifikation u. a. bei der dritten Verweigerung, Überschreiten der Maximalzeit, falscher Reihenfolge und Zerstörung eines Hindernisses (S. 11-13).\n" +
         "Grössenkategorien nach Widerristhöhe: Large ab 48 cm, Intermediate 43 bis unter 48, Medium 35 bis unter 43, Small unter 35 cm (S. 16). Mindestalter 18 Monate, mit gültiger Lizenz (S. 14).";
+
+    private const string WeisungCh =
+        "Laut TKAMO-Weisung 2027, jährlich neu, nicht im Reglement (S. 17).";
 
     private const string AgilityParcoursCh =
         "Parcours: 100-220 m, 15-22 Hindernisse je nach Kategorie, davon mind. 7 Sprünge; Abstand der Geräte 5 m bis höchstens 7 m gerade bzw. 9 m auf der Lauflinie (S. 6). Slalom, Mauer und Reifen nur einmal (S. 18).";
@@ -269,7 +273,8 @@ public static partial class SportCatalogSeeder
             Description: "SKG-Agility, Arbeitsklasse 1: Agility-Wettbewerb (Parcours mit Kontaktzonen) und Jumping-Wettbewerb (ohne). Jeder Hund startet am ersten Wettbewerb in der tiefsten Klasse seiner Kategorie (S. 17). Reglement Agility, gültig ab 01.01.2025 (S. 5).\n" +
                 AgilityParcoursCh + "\n" +
                 "Klasse 1: Kein Doppelsprung (S. 18). Die Standardzeit legt der Richter fest, die Maximalzeit ist das 1,5-fache der Standardzeit; vor dem ersten Wettbewerb gibt es ein Briefing (S. 7). Ein Agility-Wettbewerb braucht drei unterschiedliche Kontaktzonengeräte (S. 18).\n" +
-                "Aufstieg in die Klasse 2: Die Kriterien legt die TKAMO jährlich per Weisung fest und sie stehen nicht im Reglement; zwischen erstem und letztem geforderten Resultat dürfen höchstens 24 Monate liegen (S. 17).\n" +
+                "Aufstieg in die Klasse 2 (freiwillig): in 24 Monaten 2 Resultate mit 0 Gesamtfehlerpunkten, je eines im Agility und im Jumping, dazu 2 mit höchstens 5. " +
+                WeisungCh + "\n" +
                 AgilityOldiesCh + "\n" +
                 AgilityBewertungCh,
             Land: Schweiz,
@@ -279,8 +284,9 @@ public static partial class SportCatalogSeeder
             Geraete(mitDoppelsprung: true, mitKontaktzonen: true),
             Description: "SKG-Agility, Arbeitsklasse 2: Agility-Wettbewerb (Parcours mit Kontaktzonen) und Jumping-Wettbewerb (ohne). Der Doppelsprung ist ab dieser Klasse zugelassen (S. 18).\n" +
                 AgilityParcoursCh + "\n" +
-                "Klassen 2 und 3: Die Standardzeit wird aus der Laufzeit des schnellsten Teams mit den wenigsten Parcoursfehlern berechnet, mit dem Aufrechnungsfaktor der höchsten beteiligten Klasse (S. 7); die Maximalzeit ergibt sich aus Parcourslänge und der FCI-Geschwindigkeit (S. 8). Elektronische Zeitmessung ist Pflicht (S. 8). Ein Agility-Wettbewerb braucht drei, höchstens vier Kontaktzonengeräte (S. 18).\n" +
-                "Aufstieg in die Klasse 3: Die Kriterien legt die TKAMO jährlich per Weisung fest und sie stehen nicht im Reglement (S. 17). Ein freiwilliger Abstieg in die Klasse 1 ist jederzeit möglich; für den Wiederaufstieg zählen nur Resultate nach dem Abstieg (S. 18).\n" +
+                "Klassen 2 und 3: Standardzeit ist die Laufzeit des schnellsten Teams mit den wenigsten Parcoursfehlern mal Aufrechnungsfaktor der höchsten beteiligten Klasse (S. 7); Maximalzeit aus Parcourslänge und FCI-Geschwindigkeit (S. 8). Elektronische Zeitmessung ist Pflicht (S. 8). Ein Agility-Wettbewerb hat drei oder vier Kontaktzonengeräte (S. 18).\n" +
+                "Aufstieg in die Klasse 3 (freiwillig): in 24 Monaten 4 Resultate mit 0 Gesamtfehlerpunkten unter den ersten 10 % der Gestarteten, je mindestens eines im Agility und im Jumping. " +
+                WeisungCh + " Ein freiwilliger Abstieg in die Klasse 1 ist jederzeit möglich; für den Wiederaufstieg zählen nur Resultate nach dem Abstieg (S. 18).\n" +
                 AgilityOldiesCh + "\n" +
                 AgilityBewertungCh,
             Land: Schweiz,
@@ -291,7 +297,8 @@ public static partial class SportCatalogSeeder
             Description: "SKG-Agility, Arbeitsklasse 3 - die höchste Klasse: Agility-Wettbewerb (Parcours mit Kontaktzonen) und Jumping-Wettbewerb (ohne).\n" +
                 AgilityParcoursCh + "\n" +
                 "Standardzeit, Maximalzeit, elektronische Zeitmessung und Kontaktzonengeräte wie in Klasse 2 (S. 7 f., 18).\n" +
-                "Um in der Klasse 3 zu bleiben, muss der Hund die Bestätigungskriterien erfüllen, die die TKAMO jährlich per Weisung festlegt und die nicht im Reglement stehen; sonst steigt er in die Klasse 2 ab (S. 17 f.). Ein freiwilliger Abstieg ist jederzeit möglich (S. 18).\n" +
+                "Um in der Klasse 3 zu bleiben, braucht der Hund im Kalenderjahr 4 Resultate mit 0 Gesamtfehlerpunkten, mindestens je eines im Agility und im Jumping; sonst steigt er in die Klasse 2 ab (S. 17 f.). " +
+                WeisungCh + " Ein freiwilliger Abstieg ist jederzeit möglich (S. 18).\n" +
                 AgilityOldiesCh + "\n" +
                 AgilityBewertungCh,
             Land: Schweiz,

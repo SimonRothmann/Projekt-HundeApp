@@ -133,7 +133,7 @@ public static partial class SportCatalogSeeder
         await SeedRegulationAsync(db, mantrailing, new RegulationSeed("SV-MT 1", "2026", new DateOnly(2026, 1, 1),
             SvUebungen("Der Hundeführer erhält den letzten Aufenthaltsort der Person an einem markanten Punkt und die Richtung, in die sie gegangen ist."),
             Description: "SV-Mantrailing Stufe 1 (SV-MT 1) - die Einstiegsstufe.\n" +
-                "Trail: ca. 300 m, ruhiges, urbanes Wohngebiet oder Feld-, Wald- und Wiesenwege, mindestens 2 Richtungswechsel. Liegezeit mindestens 1 Stunde, Suchzeit 25 Minuten.\n" +
+                "Trail: 300 bis 500 m, ruhiges, urbanes Wohngebiet oder Feld-, Wald- und Wiesenwege, mindestens 2 Richtungswechsel. Liegezeit mindestens 1 Stunde, Suchzeit 25 Minuten.\n" +
                 "Zulassung: Mindestalter 15 Monate, bestandene FCI BH/VT.\n" +
                 svBewertung,
             SourceUrl: QuelleSvMantrailing));
@@ -150,7 +150,7 @@ public static partial class SportCatalogSeeder
             SvUebungen("Der Hundeführer erhält nur den letzten Aufenthaltsort, keinen Hinweis auf die Richtung - sie zu finden ist Teil der Aufgabe."),
             Description: "SV-Mantrailing Stufe 3 (SV-MT 3) - die höchste Stufe.\n" +
                 "Trail: ca. 1000 m, urbanes Wohngebiet mit mindestens einem Kreuzungsbereich in befahrbaren Straßen, mindestens 6 Richtungswechsel einschließlich Straßenkreuzungen und -querungen. Liegezeit ca. 24 Stunden, Suchzeit 45 Minuten.\n" +
-                "Zulassung: Mindestalter 24 Monate, bestandene SV-MT 2 oder FCI RH MT A.\n" +
+                "Zulassung: Mindestalter 24 Monate, bestandene SV-MT 2 oder FCI RH MT A bzw. B.\n" +
                 svBewertung,
             SourceUrl: QuelleSvMantrailing));
     }

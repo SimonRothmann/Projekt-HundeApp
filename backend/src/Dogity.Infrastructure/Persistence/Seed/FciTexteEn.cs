@@ -25,11 +25,11 @@ namespace Dogity.Infrastructure.Persistence.Seed;
 /// Fassung entstand, und der Seeder trägt sie nur ein, wenn die Zeile genau
 /// diesen Text hat. Grund: Ein Englisch, das zum angezeigten Deutsch nicht
 /// passt (andere Punktzahl, andere Schrittzahl), wäre schlimmer als der
-/// deutsche Rückfall. Bei den Übungen kann das jede bestehende Datenbank
-/// treffen: Der Seeder legt die Bewertung einer Übung nur an, überschreibt sie
-/// aber nie - Datenbanken, die älter sind als ein geänderter Seed-Text (der
-/// Katalog wurde mehrfach nachgeschärft), tragen noch die ältere Fassung, und
-/// ein Admin kann sie ändern; zu jedem solchen Text gibt es einen Eintrag.
+/// deutsche Rückfall. Bei den Übungen stehen auch die früheren deutschen
+/// Fassungen hier: Daran erkennt der Seeder seit 2026-12-23, dass ein Text in
+/// einer bestehenden Datenbank von ihm stammt, und ersetzt ihn durch den
+/// heutigen. Wer eine Bewertung ändert, ergänzt deshalb einen Eintrag und lässt
+/// den alten stehen. Was hier nicht steht, hat ein Admin geschrieben - es bleibt.
 /// Beschreibungen der Ordnungen und Hinweise der Ordnungs-Übungen schreibt der
 /// Seeder bei jedem Start selbst und leert dabei das Englisch, sobald sich der
 /// deutsche Text ändert; ohne nachgezogenen Eintrag hier zeigt die Zeile dann
