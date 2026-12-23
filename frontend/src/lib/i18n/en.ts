@@ -1741,8 +1741,8 @@ export const EN: Record<string, string> = {
   "Auf diesem Gerät eingeschaltet.": "Turned on for this device.",
   "Mitteilungen sind für Dogity blockiert. Erlaube sie in den Einstellungen deines Geräts oder Browsers (iPhone: Einstellungen → Mitteilungen → Dogity) und öffne diese Seite danach neu.":
     "Notifications are blocked for Dogity. Allow them in the settings of your device or browser (iPhone: Settings → Notifications → Dogity) and then reopen this page.",
-  "Auf dem iPhone kommen Push-Nachrichten nur, wenn du Dogity zum Home-Bildschirm hinzufügst (Teilen → Zum Home-Bildschirm).":
-    "On the iPhone, push notifications only arrive if you add Dogity to your Home Screen (Share → Add to Home Screen).",
+  "Auf dem iPhone kommen Push-Nachrichten nur, wenn du Dogity zum Home-Bildschirm hinzufügst: Tippe im Menü neben der Adresse auf „Teilen“, dann auf „Mehr anzeigen“ und „Zum Home-Bildschirm“.":
+    "On iPhone, push notifications only arrive if you add Dogity to your home screen: open the menu next to the address, tap “Share”, expand the list and choose “Add to Home Screen”.",
   "Dieses Gerät oder dieser Browser unterstützt keine Push-Nachrichten.":
     "This device or browser does not support push notifications.",
   "Push-Nachrichten sind auf diesem Gerät eingeschaltet.": "Push notifications are turned on for this device.",
@@ -1946,7 +1946,7 @@ export const EN: Record<string, string> = {
   "Teilen": "Share",
   "Temperatur beim Legen und beim Suchen samt Änderung dazwischen. Genau die bestimmt maßgeblich, wie sich die Geruchsspur hält - ermittelt wird sie ohne eine einzige Eingabe.": "Temperature when laying and when searching, plus the change in between. It largely determines how well the scent holds – and it is recorded without you entering anything.",
   "Theme wechseln": "Switch theme",
-  "Damit Dogity auch ohne Netz da ist und dich ans nächste Training erinnern kann: Tippe auf {teilen} und wähle {homebildschirm}.": "To use Dogity without a connection and be reminded of your next training: tap {teilen} and choose {homebildschirm}.",
+  "Damit Dogity auch ohne Netz da ist und dich ans nächste Training erinnern kann: Tippe auf {teilen} (meist im Menü neben der Adresse) und wähle {homebildschirm}, oft erst unter „Mehr anzeigen“.": "To use Dogity without a connection and be reminded of your next training: tap {teilen} (usually in the menu next to the address) and choose {homebildschirm}. You may have to expand the list first.",
   "Trainingstagebuch": "Training diary",
   "Trainingstagebuch & Hundesport-Plattform": "Training diary & dog sports platform",
   "Umgebung: {label}": "Environment: {label}",
@@ -3495,7 +3495,7 @@ export const EN: Record<string, string> = {
   "Dogity geht mit auf den Platz: geführtes Training und Laufschema mit Ansage": "Dogity joins you on the field: guided training and heeling pattern with voice guide",
   "Training starten: Dogity stellt euch für 10 bis 30 Minuten passende Übungen zusammen, sagt, warum gerade diese dran sind, und führt euch durch. Hakt etwas, steht da, wie es leichter wird. Läuft eine Übung mehrmals gut, kommt die nächste Stufe. Danach ist der Eintrag schon ausgefüllt.": "Start training: Dogity puts together suitable exercises for 10 to 30 minutes, tells you why these are up and guides you through. If you get stuck, it shows how to make it easier. When an exercise goes well several times, the next step follows. Afterwards the entry is already filled in.",
   "Trainingstage: Sag Dogity, wann du mit deinem Hund trainierst, dann erinnert es dich an diesen Tagen – mit offenen Übungen aus eurem Trainingsplan. Du findest sie nach dem ersten Training auf der Startseite und immer beim Hund unter „Verwalten“.": "Training days: tell Dogity when you train with your dog and it reminds you on those days – with open exercises from your training plan. You find them on the home page after the first training and always with the dog under “Manage”.",
-  "Die Startseite zeigt mit „Weitermachen“, was ihr zuletzt geübt habt, und schlägt passende nächste Übungen und ein Prüfungsziel vor.": "With “Keep going”, the home page shows what you practised last and suggests suitable next exercises and an exam goal.",
+  "Die Startseite zeigt, was ihr zuletzt geübt habt, und schlägt ein Prüfungsziel vor.": "The home page shows what you practised last and suggests an exam goal.",
   "Wochenrückblick: Sonntagabend siehst du, wie viel ihr in der Woche trainiert habt. Und wenn es länger ruhig war, fragt Dogity einmal nach. Beides schaltest du unter Profil → Funktionen ab.": "Weekly review: on Sunday evening you see how much you trained that week. And if things have been quiet for a while, Dogity asks once. You can switch off both under Profile → Features.",
   "Prüfungstag vorbei? Dogity fragt auf der Startseite „Wie lief die Prüfung?“, und du trägst das Ergebnis mit zwei Tipps ein.": "Exam day over? Dogity asks “How did the test go?” on the home page, and you enter the result with two taps.",
   "Schnellzugriff: Halte das App-Symbol von Dogity auf dem Startbildschirm gedrückt und starte direkt mit „Training eintragen“ oder „Fährte legen“ (Android).": "Quick access: press and hold the Dogity icon on your home screen and go straight to “Log a session” or “Lay the track” (Android).",
@@ -4021,10 +4021,7 @@ export const EN: Record<string, string> = {
   "Die Trainingstage konnten nicht geladen werden.": "The training days could not be loaded.",
   "Trainingstage entfernt.": "Training days removed.",
   "Keine festen Tage": "No fixed days",
-  "Weitermachen": "Keep going",
-  "Weitermachen mit {hund}": "Keep going with {hund}",
   "Zuletzt: {was}": "Last time: {was}",
-  "Weiter mit": "Next up",
   "langsamer": "slower",
   "gleichmäßig": "steady",
   "schneller": "faster",

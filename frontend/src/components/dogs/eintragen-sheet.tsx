@@ -97,7 +97,6 @@ export function EintragenSheet({
   termine,
   sportIdsJeHund,
   vorgabePlan,
-  vorgabeUebung,
   startDatum = null,
   vorgabeEntwurf = null,
   darfMerken = true,
@@ -118,7 +117,6 @@ export function EintragenSheet({
   /** Eine Planübung, die schon gewählt sein soll (Antippen einer Planzeile). */
   vorgabePlan?: TrainingPlanItem | null;
   /** Eine Katalog-Übung, die schon gewählt sein soll ("Weiter mit" auf der Startseite). */
-  vorgabeUebung?: { id: string; name: string; nameEn: string | null } | null;
   /** Der Tag (JJJJ-MM-TT), auf dem das Fenster aufgeht - z. B. "Übung hinzufügen" an einem Tag des Tagebuchs; sonst heute. */
   startDatum?: string | null;
   /** Schon ausgefüllte Übungen, Notiz und Dauer (Probeprüfung, Laufschema, geführtes Training). */
@@ -156,7 +154,6 @@ export function EintragenSheet({
           termine={termine}
           sportIdsJeHund={sportIdsJeHund}
           vorgabePlan={vorgabePlan ?? null}
-          vorgabeUebung={vorgabeUebung ?? null}
           startDatum={startDatum}
           vorgabeEntwurf={vorgabeEntwurf}
           darfMerken={darfMerken}
@@ -185,7 +182,6 @@ function EintragenInhalt({
   termine,
   sportIdsJeHund,
   vorgabePlan,
-  vorgabeUebung,
   startDatum,
   vorgabeEntwurf,
   darfMerken,
@@ -199,7 +195,6 @@ function EintragenInhalt({
   termine: GroupTrainingSession[] | undefined;
   sportIdsJeHund: Record<string, string[]> | undefined;
   vorgabePlan: TrainingPlanItem | null;
-  vorgabeUebung: { id: string; name: string; nameEn: string | null } | null;
   startDatum: string | null;
   vorgabeEntwurf: EintragEntwurf | null;
   darfMerken: boolean;
@@ -220,7 +215,7 @@ function EintragenInhalt({
   );
   const [anderesDatum, setAnderesDatum] = useState(() => startDatum ?? plusTage(heuteIso(), -2));
   const [zeilen, setZeilen] = useState<EintragZeile[]>(() =>
-    vorgabeEntwurf ? vorgabeEntwurf.zeilen : vorgabePlan ? [zeileAusPlanItem(vorgabePlan)] : vorgabeUebung ? [katalogZeile(vorgabeUebung)] : [],
+    vorgabeEntwurf ? vorgabeEntwurf.zeilen : vorgabePlan ? [zeileAusPlanItem(vorgabePlan)] : [],
   );
   const [bewertung, setBewertung] = useState<Bewertung>(VORGABE_BEWERTUNG);
   const [offeneDetails, setOffeneDetails] = useState<ReadonlySet<string>>(new Set());
@@ -806,7 +801,7 @@ function EintragenInhalt({
           </section>
         )}
 
-        {einstieg.map(({ sportId, pruefung, exerciseIds }) => {
+        {einstieg?.map(({ sportId, pruefung, exerciseIds }) => {
           const liste = exerciseIds
             .map((id) => uebungen.get(id))
             .filter((u): u is Exercise => !!u && u.sportId === sportId)

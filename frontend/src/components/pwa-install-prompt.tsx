@@ -127,7 +127,7 @@ export function PwaInstallPrompt() {
           </button>
         </div>
         <p className="text-muted-foreground text-xs leading-relaxed">
-          {mitBausteinen(t("Damit Dogity auch ohne Netz da ist und dich ans nächste Training erinnern kann: Tippe auf {teilen} und wähle {homebildschirm}."), {
+          {mitBausteinen(t("Damit Dogity auch ohne Netz da ist und dich ans nächste Training erinnern kann: Tippe auf {teilen} (meist im Menü neben der Adresse) und wähle {homebildschirm}, oft erst unter „Mehr anzeigen“."), {
             teilen: (
               <span className="font-medium text-foreground">
                 {t("Teilen")}{" "}

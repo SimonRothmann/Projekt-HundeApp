@@ -35,7 +35,7 @@ const ziel = (...items: TrainingPlanItem[]) =>
   }) as unknown as Goal;
 
 const daten = (teil: Partial<VorschlagsDaten> = {}): VorschlagsDaten => ({
-  goals: [], sessions: [], verlauf: [], gemerkt: [], einstieg: [], kategorie: () => "Unterordnung", t: (s) => s, ...teil,
+  goals: [], sessions: [], verlauf: [], gemerkt: [], einstieg: [], katalog: () => ({ category: "Unterordnung", difficulty: 0 }), t: (s) => s, ...teil,
 });
 const ids = (liste: { exerciseId: string | null; name: string }[]) => liste.map((v) => v.exerciseId ?? v.name);
 
@@ -66,7 +66,7 @@ describe("Was heute dran ist", () => {
 
   it("schlägt Fährte, Schutzdienst und Verkehr nicht vor, bietet sie aber an", () => {
     const { geeignet, sonst } = kandidaten(
-      daten({ sessions: [einheit(1, uebung("faehrte"), uebung("fuss"))], kategorie: (id) => (id === "faehrte" ? "Fährte" : "Abteilung B") }),
+      daten({ sessions: [einheit(1, uebung("faehrte"), uebung("fuss"))], katalog: (id) => ({ category: id === "faehrte" ? "Fährte" : "Abteilung B", difficulty: 0 }) }),
       JETZT,
     );
     expect(ids(sonst)).toEqual(["faehrte"]);
@@ -76,6 +76,14 @@ describe("Was heute dran ist", () => {
   it("ohne alles: vier Grundübungen; mit Einstiegsprüfung deren Übungen", () => {
     expect(kandidaten(daten()).geeignet.map((v) => v.grund.art)).toEqual(["basis", "basis", "basis", "basis"]);
     const einstieg = ["x", "y", "z"].map((id) => ({ exerciseId: id, exerciseName: id }));
+    // Das Leichte zuerst, egal wie die Prüfungsordnung sortiert ist.
+    const stufe = { x: 1, y: 0, z: 1 } as const;
+    const katalog = (id: string) => ({ category: "Unterordnung", difficulty: stufe[id as keyof typeof stufe] });
+    expect(ids(kandidaten(daten({ einstieg, katalog })).geeignet)).toEqual(["y", "x", "z"]);
+    // Beim zweiten Training kommt Neues vor dem, was schon sitzt; was mäßig lief, bleibt vorn.
+    const zweites = kandidaten(daten({ einstieg, sessions: [einheit(1, { ...uebung("x"), exerciseName: "x" }, { ...uebung("y", 2, false), exerciseName: "y" })] }), JETZT);
+    expect(ids(zweites.geeignet)).toEqual(["y", "z", "x"]);
+    expect(ids(stelleZusammen(zweites.geeignet, 10))).toEqual(["y", "z", "x"]);
     expect(ids(kandidaten(daten({ einstieg })).geeignet)).toEqual(["x", "y", "z"]);
   });
 });

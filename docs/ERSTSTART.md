@@ -109,8 +109,8 @@ Damit die Startseite nach dem ersten Training nicht leer steht, gibt es zwei Kar
   "Nicht jetzt" wird je Hund im Gerät gemerkt. Solange sie steht, fehlt der Push-Hinweis. In der Gabelung steht
   sie anstelle des Leitfadens. Ändern und Entfernen: "Verwalten" auf der Hundeseite
   (`GET`/`PUT`/`DELETE /api/dogs/{id}/trainingsrhythmus`).
-- **"Weitermachen"** (höchstens 30 Tage, nur ohne aktives Ziel): letztes Training, bis zu zwei weitere Übungen
-  der Einstiegsprüfung und der Zielvorschlag. Der Hund fehlt dann in den Zeilen "Prüfungsziel setzen".
+- **"Weitermachen"** (höchstens 30 Tage, nur ohne aktives Ziel): letztes Training und der Zielvorschlag.
+  Womit es weitergeht, sagt "Training starten" direkt darüber. Der Hund fehlt dann in den Zeilen "Prüfungsziel setzen".
 
 Dazu der Schnellzugriff am App-Symbol: "Training eintragen" und "Fährte legen" (`/dashboard?eintragen=…`).
 

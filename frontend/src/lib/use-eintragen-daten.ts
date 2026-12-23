@@ -301,7 +301,7 @@ export const EINSTIEG_UEBUNGEN = 8;
  * Vorschlag) und der Hund Sportarten hat; ohne Auswahl bliebe es Raten.
  * Fällt ein Abruf aus, fehlt die Gruppe still: Die Suche bleibt der Weg.
  */
-export function useEinstiegsUebungen(dogId: string, sports: readonly Sport[], aktiv: boolean): EinstiegsGruppe[] {
+export function useEinstiegsUebungen(dogId: string, sports: readonly Sport[], aktiv: boolean): EinstiegsGruppe[] | null {
   const { preferences } = usePreferences();
   const land = preferences.country ?? VORGABE_LAND;
   const [ergebnis, setErgebnis] = useState<{ schluessel: string; gruppen: EinstiegsGruppe[] } | null>(null);
@@ -334,5 +334,6 @@ export function useEinstiegsUebungen(dogId: string, sports: readonly Sport[], ak
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `eigene` steckt im Schlüssel
   }, [aktiv, schluessel]);
 
-  return aktiv && ergebnis?.schluessel === schluessel ? ergebnis.gruppen : [];
+  if (!aktiv || eigene.length === 0) return [];
+  return ergebnis?.schluessel === schluessel ? ergebnis.gruppen : null;
 }

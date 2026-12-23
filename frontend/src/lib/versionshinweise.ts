@@ -72,7 +72,7 @@ export const VERSIONSHINWEISE: Versionshinweis[] = [
       },
       {
         art: "neu",
-        text: uebersetzbar("Die Startseite zeigt mit „Weitermachen“, was ihr zuletzt geübt habt, und schlägt passende nächste Übungen und ein Prüfungsziel vor."),
+        text: uebersetzbar("Die Startseite zeigt, was ihr zuletzt geübt habt, und schlägt ein Prüfungsziel vor."),
       },
       {
         art: "neu",

@@ -13,7 +13,7 @@ import {
 } from "@/lib/eintragen";
 import { uebersetzbar } from "@/lib/i18n/sprachen";
 import type { EintragEntwurf } from "@/lib/probepruefung";
-import type { Goal, MerkzettelEintrag, TrainingPlanItem, TrainingSession } from "@/lib/types";
+import type { Exercise, Goal, MerkzettelEintrag, TrainingPlanItem, TrainingSession } from "@/lib/types";
 
 /**
  * "Training starten" (docs/GEFUEHRTES_TRAINING.md): Was übt ihr heute, warum gerade das, und was kommt danach?
@@ -73,10 +73,10 @@ export type VorschlagsDaten = {
   verlauf: readonly UebungsVerlauf[];
   /** Was fürs heutige Training auf dem Merkzettel steht (fuerHeutigesTraining). */
   gemerkt: readonly MerkzettelEintrag[];
-  /** Die Übungen der Einstiegsprüfung, wenn das Tagebuch noch leer ist. */
+  /** Die Übungen der Einstiegsprüfung, solange es kein Ziel gibt und das Tagebuch noch jung ist. */
   einstieg: readonly { exerciseId: string; exerciseName: string; exerciseNameEn?: string | null }[];
-  /** Die Kategorie einer Katalog-Übung; undefined, wenn der Katalog sie nicht kennt. */
-  kategorie: (exerciseId: string) => string | null | undefined;
+  /** Die Übung im Katalog; undefined, wenn er sie nicht kennt. */
+  katalog: (exerciseId: string) => Pick<Exercise, "category" | "difficulty"> | undefined;
   t: (text: string) => string;
 };
 
@@ -101,8 +101,8 @@ function letzteStaende(sessions: readonly TrainingSession[] | null): Map<string,
 
 /**
  * Alle Übungen, die heute in Frage kommen, die wichtigste zuerst: Gemerktes, offene Wochenziele (davon zuerst, was
- * zuletzt mäßig lief), sonst Mäßiges, lange Liegengebliebenes, zuletzt Geübtes. Reicht das nicht für ein Training,
- * folgen die Einstiegsprüfung und einfache Grundübungen. `sonst` ist, was nicht zwischendurch geht.
+ * zuletzt mäßig lief), sonst Mäßiges, lange Liegengebliebenes, Neues aus der Einstiegsprüfung, zuletzt Geübtes.
+ * Reicht das nicht für ein Training, folgen einfache Grundübungen. `sonst` ist, was nicht zwischendurch geht.
  */
 export function kandidaten(d: VorschlagsDaten, jetzt: number = Date.now()): { geeignet: Vorschlag[]; sonst: Vorschlag[] } {
   const staende = letzteStaende(d.sessions);
@@ -122,10 +122,13 @@ export function kandidaten(d: VorschlagsDaten, jetzt: number = Date.now()): { ge
   const zuletzt = zuletztChips(d.sessions, new Set(), 20);
   for (const c of zuletzt) if (schwach(inhaltsSchluessel(c.exerciseId, c.name))) nimm(c.exerciseId, c.name, c.nameEn, { art: "maessig" });
   for (const c of langeNichtChips(d.verlauf, new Set(), jetzt)) nimm(c.exerciseId, c.name, c.nameEn, { art: "lange", wochen: c.wochen });
+  // Neues vor schon Geübtem, das Leichte zuerst: So wächst das Programm von Training zu Training.
+  const stufe = (u: { exerciseId: string }) => d.katalog(u.exerciseId)?.difficulty ?? 1;
+  for (const u of [...d.einstieg].sort((a, b) => stufe(a) - stufe(b)))
+    if (!staende.has(inhaltsSchluessel(u.exerciseId, u.exerciseName))) nimm(u.exerciseId, u.exerciseName, u.exerciseNameEn ?? null, { art: "einstieg" });
   for (const c of zuletzt) nimm(c.exerciseId, c.name, c.nameEn, { art: "zuletzt" });
-  for (const u of d.einstieg) nimm(u.exerciseId, u.exerciseName, u.exerciseNameEn ?? null, { art: "einstieg" });
 
-  const gehtHier = (v: Vorschlag) => !v.exerciseId || !NICHT_ZWISCHENDURCH.has(d.kategorie(v.exerciseId) ?? "");
+  const gehtHier = (v: Vorschlag) => !v.exerciseId || !NICHT_ZWISCHENDURCH.has(d.katalog(v.exerciseId)?.category ?? "");
   if ([...liste.values()].filter(gehtHier).length < UEBUNGEN_JE_LAENGE[10]) for (const name of BASIS) nimm(null, d.t(name), null, { art: "basis" });
   const alle = [...liste.values()];
   return { geeignet: alle.filter(gehtHier), sonst: alle.filter((v) => !gehtHier(v)) };

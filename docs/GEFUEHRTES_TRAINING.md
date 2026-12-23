@@ -29,8 +29,9 @@ Verwerfen oder Abmelden. Die Startseite zeigt so lange "Training fortsetzen".
 2. offene Übungen der laufenden Planwoche, davon zuerst, was zuletzt mäßig lief,
 3. Mäßiges aus dem Tagebuch,
 4. lange nicht Geübtes,
-5. zuletzt Geübtes,
-6. bei leerem Tagebuch die Einstiegsprüfung der gewählten Sportart (`lib/einstieg.ts`),
+5. ohne Ziel und in den ersten fünf Trainings Neues aus der Einstiegsprüfung der gewählten Sportart
+   (`lib/einstieg.ts`), das Leichte zuerst,
+6. zuletzt Geübtes,
 7. reicht das nicht: vier einfache Grundübungen.
 
 Am Schluss steht, wenn es so etwas gibt, eine Übung, die beim letzten Mal gut lief. Fährte, Schutzdienst, Revier,

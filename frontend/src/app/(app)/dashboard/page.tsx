@@ -33,7 +33,7 @@ import { fuerStartseite } from "@/lib/trainer-offen";
 import { ErfassenKarte } from "@/components/dashboard/erfassen-karte";
 import { PushHinweisKarte } from "@/components/dashboard/push-hinweis-karte";
 import { TrainingstageKarte } from "@/components/dashboard/trainingstage-karte";
-import { WeitermachenKarte, type Vorwahl } from "@/components/dashboard/weitermachen-karte";
+import { WeitermachenKarte } from "@/components/dashboard/weitermachen-karte";
 import { schnellzugriff, trainingstageHund, trainingstageSchluessel, weitermachenHund, hundStaende, type HundStand } from "@/lib/trainingstage";
 import { warWeggeklickt } from "@/lib/weggeklickt";
 import { EinladungenKarte } from "@/components/dashboard/einladungen-karte";
@@ -84,7 +84,6 @@ type Startdaten = {
   faehrten: FaehrteMitHund[];
   /** Letztes Training und Trainingstage je Hund. */
   staende: HundStand[];
-  sportarten: Sport[];
   onboarding: OnboardingStatus | null;
   termine: GroupTrainingSession[];
   feedback: OffenesFeedback[];
@@ -173,7 +172,6 @@ function berechneStartdaten({ dashboard, sports, onboarding, termine }: Rohdaten
       nichtAbgelaufeneFaehrten(e.tracksToday, jetzt).map((f) => ({ ...f, hund: e.dog })),
     ),
     staende: hundStaende(eintraege),
-    sportarten: sports,
     onboarding,
     termine,
     feedback: dashboard.openFeedback,
@@ -274,9 +272,9 @@ export default function DashboardPage() {
   // beim Schließen soll das Ziel stehen bleiben, sonst bräche der Inhalt schon
   // während des Wegschiebens weg.
   const [eintragenOffen, setEintragenOffen] = useState(false);
-  const [eintragenZiel, setEintragenZiel] = useState<{ dogId: string; plan: TrainingPlanItem | null; uebung?: Vorwahl } | null>(null);
-  function oeffneEintragen(dogId: string, plan: TrainingPlanItem | null = null, uebung?: Vorwahl) {
-    setEintragenZiel({ dogId, plan, uebung });
+  const [eintragenZiel, setEintragenZiel] = useState<{ dogId: string; plan: TrainingPlanItem | null } | null>(null);
+  function oeffneEintragen(dogId: string, plan: TrainingPlanItem | null = null) {
+    setEintragenZiel({ dogId, plan });
     setEintragenOffen(true);
   }
   // Offline gespeicherte Trainings liegen nur in der Warteschlange: Ein
@@ -392,10 +390,8 @@ export default function DashboardPage() {
         key={`weiter-${weiter.hund.id}`}
         hund={weiter.hund}
         training={weiter.training}
-        sportarten={daten.sportarten}
         mitHundName={daten.hunde.length > 1}
         mitZielvorschlag={mitZielvorschlag}
-        onEintragen={(dogId, uebung) => oeffneEintragen(dogId, null, uebung)}
         onChanged={neuLaden}
       />
     );
@@ -469,7 +465,6 @@ export default function DashboardPage() {
           termine={daten?.termine}
           sportIdsJeHund={daten?.sportIdsJeHund}
           vorgabePlan={eintragenZiel.plan}
-          vorgabeUebung={eintragenZiel.uebung}
           onSaved={trainingGespeichert}
         />
       )}
@@ -542,6 +537,7 @@ export default function DashboardPage() {
             // Gabelung: erst die Trainingstage, danach der Leitfaden. Solange er steht, bietet er das Ziel an.
             <>
               {trainingstage || (daten.onboarding && <OnboardingGuide status={daten.onboarding} onDismissed={erststartWegklicken} />)}
+              {erfassen}
               {weitermachen(trainingstage !== null)}
             </>
           )}
@@ -549,7 +545,7 @@ export default function DashboardPage() {
           <TerminKarte sessions={daten.termine} />
 
           {heuteGelegt}
-          {erfassen}
+          {erststartKarte !== "gabelung" && erfassen}
 
           {/* Der Anstoß zum ersten Training (nach drei Tagen) kommt nur als Push an, wer nicht wiederkommt. */}
           {erststartKarte === "erstesTraining" && <PushHinweisKarte />}

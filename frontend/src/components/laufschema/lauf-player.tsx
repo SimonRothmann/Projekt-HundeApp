@@ -152,11 +152,18 @@ export function LaufPlayer({ slug, titel, uebungen, einfach, inApp }: {
               onNochmal={() => setVersuch((n) => n + 1)}
             />
           )}
-          <LaufKarte uebung={uebung} marken={marken} aktuell={marke.schritt} ton={ton} laeuft={laeuft} zeit={zeit} />
+          {einfach ? (
+            // Ablage: groß, wie lange der Hund noch liegt - vom Weggehen (Schritt 1) bis zum Zurückgehen (vorletzter).
+            <p className="py-6 text-center text-7xl font-semibold tracking-tight tabular-nums" aria-hidden>
+              {uhr(Math.round(Math.max(0, marken[marken.length - 2].ab - Math.max(zeit, marken[1].ab))))}
+            </p>
+          ) : (
+            <LaufKarte uebung={uebung} marken={marken} aktuell={marke.schritt} ton={ton} laeuft={laeuft} zeit={zeit} />
+          )}
           <div className="flex min-h-28 flex-col gap-1" aria-live={laeuft ? "off" : "polite"}>
             <p className="text-sm font-medium text-primary-text">{t(uebung.titel)}</p>
             <p className="text-xl font-semibold tracking-tight text-balance">{fertig ? t("Geschafft!") : text}</p>
-            {!fertig && danach && <p className="text-sm text-muted-foreground">{t("Danach: {schritt}", { schritt: t(danach.text) })}</p>}
+            {!fertig && danach && danach.text !== schritt.text && <p className="text-sm text-muted-foreground">{t("Danach: {schritt}", { schritt: t(danach.text) })}</p>}
           </div>
           <div className="flex items-center gap-2 text-xs text-muted-foreground tabular-nums">
             <span>{uhr(zeit)}</span>

@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 
 /** Bleibt beim Scrollen über der unteren Leiste stehen: Auf dem Platz muss der nächste Tipp ohne Suchen gehen. */
 export const DAUMENLEISTE =
-  "sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 -mx-4 border-t border-border/60 bg-background px-4 py-2 md:bottom-0 md:mx-0 md:px-0";
+  "sticky bottom-[calc(4.3rem+env(safe-area-inset-bottom))] z-30 -mx-4 border-t border-border/60 bg-background px-4 py-2 md:bottom-0 md:mx-0 md:px-0";
 
 const uhr = (sekunden: number) => `${Math.floor(sekunden / 60)}:${String(sekunden % 60).padStart(2, "0")}`;
 
