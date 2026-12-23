@@ -3,7 +3,7 @@ import { MarketingFooter, MarketingHeader } from "@/components/marketing/marketi
 import { SachkundeAppWeiterleitung } from "@/components/sachkunde/app-weiterleitung";
 import { LaufschemaListe } from "@/components/laufschema/laufschema-seite";
 import { LaufschemaUeberschrift } from "@/components/laufschema/laufschema-ueberschrift";
-import { absoluteUrl } from "@/lib/seo";
+import { absoluteUrl, SITE } from "@/lib/seo";
 
 const title = "Laufschema mit Ansage: BH/VT, IBGH und IGP";
 const description =
@@ -13,8 +13,8 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: "/laufschema" },
-  openGraph: { type: "website", title, description, url: absoluteUrl("/laufschema") },
-  twitter: { card: "summary_large_image", title, description },
+  openGraph: { type: "website", title, description, url: absoluteUrl("/laufschema"), images: SITE.bild },
+  twitter: { card: "summary_large_image", title, description, images: SITE.bild },
 };
 
 /** Öffentliche Übersicht der Laufschemata; Angemeldete landen in der App unter /lernen/laufschema. */

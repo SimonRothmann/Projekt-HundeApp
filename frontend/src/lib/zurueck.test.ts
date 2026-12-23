@@ -42,6 +42,11 @@ describe("Hundeseite und Reiter Hunde", () => {
     expect(zurueckZiel("/dogs", null, null)).toBe("/dogs");
   });
 
+  it("führt vom Prüfungstag zu den Laufschemata, er hat keine eigene Übersicht", () => {
+    expect(zurueckZiel("/lernen/pruefungstag/bh", null, null)).toBe("/lernen/laufschema");
+    expect(zurueckZiel("/lernen/pruefungstag/bh", "/dashboard", null)).toBe("/dashboard");
+  });
+
   it("erkennt die Hundeseite als Startpunkt des Reiters nur mit ?from=/dogs", () => {
     expect(istHundeStartseite("/dogs/123", "/dogs")).toBe(true);
     expect(istHundeStartseite("/dogs/123", null)).toBe(false);

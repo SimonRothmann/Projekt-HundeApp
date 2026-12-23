@@ -21,6 +21,8 @@ export function zurueckZiel(pfad: string, from: string | null | undefined, istTr
   if (pfad === "/dogs") return "/dogs";
   const parent = pfad.slice(0, pfad.lastIndexOf("/")) || "/dashboard";
   if (parent === "/dogs") return HUNDELISTE_IMMER;
+  // Der Prüfungstag hat keine eigene Übersicht, er steht bei den Laufschemata.
+  if (parent === "/lernen/pruefungstag") return "/lernen/laufschema";
   return parent === "/trainer" && istTrainer === false ? "/clubs" : parent;
 }
 

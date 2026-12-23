@@ -13,13 +13,13 @@
  * gerendert, die Weiterleitung kommt an ihnen also nicht vorbei.
  */
 const SACHKUNDE_SEITE = /^\/sachkunde(\/[^/]+)?\/?$/;
-/** Dasselbe Paar gibt es für die Laufschemata: /laufschema öffentlich, /lernen/laufschema in der App. */
-const LAUFSCHEMA_SEITE = /^\/laufschema(\/[^/]+)?\/?$/;
+/** Dasselbe Paar gibt es für Laufschemata und Prüfungstag: /laufschema öffentlich, /lernen/laufschema in der App. */
+const LAUFSCHEMA_SEITE = /^\/(laufschema(?:\/[^/]+)?|pruefungstag\/[^/]+)\/?$/;
 
-/** Der App-interne Pfad zu einer öffentlichen Sachkunde- oder Laufschema-Adresse, sonst null. */
+/** Der App-interne Pfad zu einer öffentlichen Sachkunde-, Laufschema- oder Prüfungstag-Adresse, sonst null. */
 export function appPfadFuerSachkunde(pfad: string): string | null {
   const lauf = LAUFSCHEMA_SEITE.exec(pfad);
-  if (lauf) return `/lernen/laufschema${lauf[1] ?? ""}`;
+  if (lauf) return `/lernen/${lauf[1]}`;
   const treffer = SACHKUNDE_SEITE.exec(pfad);
   return treffer ? `/lernen${treffer[1] ?? ""}` : null;
 }

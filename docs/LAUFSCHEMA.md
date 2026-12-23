@@ -27,6 +27,17 @@ Vergleichbares auf Deutsch gefunden. Das belegt keine Alleinstellung - in der Ap
   Laufweg (`app/laufschema/[slug]/opengraph-image.tsx`).
 - Danach lässt sich der Lauf eintragen (App) bzw. steht dort der Weg zum Konto (öffentlich).
 
+## Der Prüfungstag
+
+`/pruefungstag/bh`, `/ibgh`, `/igp` (in der App `/lernen/pruefungstag/...`): was mitkommt, wie der Tag abläuft, was ein
+Fehler kostet, wann gelobt wird. Nervosität vor der Prüfung ist das häufigste Thema in den Foren, und die Ordnung ist
+milder, als viele glauben: Eine vergessene Übung kostet nichts, eine ganz verpatzte noch nicht die Prüfung. Das steht
+deshalb oben. Die Texte stehen in `lib/pruefungstag.ts`, je Satz mit der Seite der FCI-Prüfungsordnung 2025. Ab 14 Tagen
+vor der Prüfung steht der Link in der Zielkarte der Startseite, sonst bei den Laufschemata. Für österreichische und
+schweizerische Ordnungen gibt es ihn nicht: Deren Regeln zum Ablauf haben wir dafür nicht gelesen.
+
+Die drei Tipps gegen das Lampenfieber kommen aus Foren, nicht aus der Ordnung.
+
 ## Woher die Abläufe kommen
 
 FCI-Prüfungsordnung 2025 (deutsche Fassung), in eigenen Worten. Festgehalten in `lib/laufschema.ts`, geprüft

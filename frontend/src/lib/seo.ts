@@ -26,6 +26,8 @@ export const SITE = {
   description:
     "Kostenlose Trainingstagebuch-App für den Hundesport: geführtes Training, Laufschema mit Ansage, Fährten per GPS und Trainingsplan für BH, IBGH und IGP.",
   locale: "de_DE",
+  /** Seiten mit eigenem `openGraph` erben das Vorschaubild nicht: Sie nennen dieses hier oder legen ein eigenes daneben. */
+  bild: "/opengraph-image",
 } as const;
 
 /**

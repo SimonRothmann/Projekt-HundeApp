@@ -3,6 +3,7 @@ import { MarketingFooter, MarketingHeader } from "@/components/marketing/marketi
 import { VereinsseiteInhalt } from "@/components/oeffentlich/vereinsseite-inhalt";
 import { ladeOeffentlicheVereinsseite } from "@/lib/oeffentliche-seite-server";
 import { BEREICHE } from "@/lib/oeffentliche-seite";
+import { SITE } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: daten.name,
     description: beschreibung.slice(0, 160),
     alternates: { canonical: `/vereine/${slug}` },
-    openGraph: { type: "website", title: daten.name, description: beschreibung.slice(0, 160), url: `/vereine/${slug}` },
+    openGraph: { type: "website", title: daten.name, description: beschreibung.slice(0, 160), url: `/vereine/${slug}`, images: SITE.bild },
   };
 }
 

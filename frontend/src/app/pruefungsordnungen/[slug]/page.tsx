@@ -5,7 +5,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing/marketing-chrome";
 import { findCatalogEntry, getCatalog, getRegulationDetail } from "@/lib/public-catalog";
-import { absoluteUrl } from "@/lib/seo";
+import { absoluteUrl, SITE } from "@/lib/seo";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -40,6 +40,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       title,
       description,
       url: absoluteUrl(`/pruefungsordnungen/${slug}`),
+      images: SITE.bild,
     },
   };
 }

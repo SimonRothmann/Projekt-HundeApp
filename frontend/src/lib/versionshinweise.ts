@@ -68,6 +68,11 @@ export const VERSIONSHINWEISE: Versionshinweis[] = [
       },
       {
         art: "neu",
+        text: uebersetzbar("Der Prüfungstag für BH/VT, IBGH und IGP: was mitkommt, wie der Tag abläuft und was ein Fehler wirklich kostet. Meist weniger, als man denkt. In den letzten zwei Wochen steht der Link beim Ziel auf der Startseite."),
+        link: "/pruefungstag/bh",
+      },
+      {
+        art: "neu",
         text: uebersetzbar("Trainingstage: Sag Dogity, wann du mit deinem Hund trainierst, dann erinnert es dich an diesen Tagen – mit offenen Übungen aus eurem Trainingsplan, und die Startseite zeigt den nächsten Trainingstag. Du findest die Auswahl nach dem ersten Training auf der Startseite und immer beim Hund unter „Verwalten“. Ohne Mitteilungen legst du sie mit einem Tipp in den Kalender deines Telefons."),
       },
       {

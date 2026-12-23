@@ -83,6 +83,8 @@ verbindlich ist. Vor breiterer Bewerbung sollten die Texte durchgesehen werden.
   aus einer gepflegten Liste
 - `app/opengraph-image.tsx` — 1200×630-Vorschaubild fürs Teilen in
   Gruppenchats, gezeichnet statt als Bilddatei
+  - Achtung: Eine Seite mit eigenem `openGraph` erbt es nicht. Sie nennt `SITE.bild` oder legt ein eigenes Bild
+    daneben (`lib/seo.test.ts` prüft das).
 - JSON-LD: `SoftwareApplication` + `FAQPage` + `WebSite` auf der Startseite,
   `CollectionPage` auf der Übersicht, `Article` je Prüfungsordnung
 

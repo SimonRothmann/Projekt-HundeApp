@@ -16,6 +16,8 @@ describe("appPfadFuerSachkunde", () => {
     expect(appPfadFuerSachkunde("/laufschema")).toBe("/lernen/laufschema");
     expect(appPfadFuerSachkunde("/laufschema/bh/")).toBe("/lernen/laufschema/bh");
     expect(appPfadFuerSachkunde("/laufschema/a/b")).toBeNull();
+    expect(appPfadFuerSachkunde("/pruefungstag/bh/")).toBe("/lernen/pruefungstag/bh");
+    expect(appPfadFuerSachkunde("/pruefungstag")).toBeNull();
   });
 
   it("lässt alles andere unberührt", () => {

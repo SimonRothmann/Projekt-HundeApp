@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ChevronRight, Shuffle } from "lucide-react";
+import { ChevronRight, ClipboardCheck, Shuffle } from "lucide-react";
 import { ABLAGE_MINUTEN, ablageAufZeit, FREIE_UEBUNGEN, LAUFPROGRAMME, ueberraschung, zufallAus } from "@/lib/laufschema";
 import { useSprache, useT } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
@@ -37,11 +37,27 @@ export function LaufschemaListe({ basis }: { basis: string }) {
         <h2 className="text-lg font-semibold tracking-tight">{t("Prüfungen")}</h2>
         {liste(LAUFPROGRAMME)}
       </section>
+      <PruefungstagLink href={`${basis.replace("laufschema", "pruefungstag")}/bh`} />
       <section className="flex flex-col gap-2">
         <h2 className="text-lg font-semibold tracking-tight">{t("Freies Üben")}</h2>
         {liste(FREIE_UEBUNGEN)}
       </section>
     </div>
+  );
+}
+
+/** Eine Zeile, die zum Prüfungstag führt. */
+function PruefungstagLink({ href }: { href: string }) {
+  const t = useT();
+  return (
+    <Link href={href} className={`${ZEILE} rounded-xl bg-card shadow-sm ring-1 ring-foreground/10`}>
+      <ClipboardCheck className="size-5 shrink-0 text-primary-text" aria-hidden />
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold">{t("Der Prüfungstag")}</span>
+        <span className="block text-sm text-muted-foreground">{t("Was mitkommt, wie der Tag abläuft und was ein Fehler wirklich kostet.")}</span>
+      </span>
+      <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+    </Link>
   );
 }
 
@@ -59,6 +75,10 @@ export function LaufschemaInhalt({ slug, inApp = false }: { slug: string; inApp?
         <Ablage inApp={inApp} />
       ) : (
         <Ueberraschung inApp={inApp} />
+      )}
+
+      {programm && (
+        <PruefungstagLink href={`${inApp ? "/lernen" : ""}/pruefungstag/${slug.split("-")[0]}${inApp ? `?from=/lernen/laufschema/${slug}` : ""}`} />
       )}
 
       <section className="flex flex-col gap-2 text-sm text-muted-foreground">
