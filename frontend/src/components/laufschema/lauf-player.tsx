@@ -203,7 +203,16 @@ export function LaufPlayer({ slug, titel, uebungen, einfach, inApp, nachher, onV
       )}
       {lernbar && (
         <ListenGruppe>
-          <SchalterZeile an={ausDemKopf} onChange={setAusDemKopf} titel={t("Aus dem Kopf")} beschreibung={t("Der nächste Schritt bleibt verdeckt, bis du ihn antippst.")} />
+          <SchalterZeile
+            an={ausDemKopf}
+            onChange={(an) => {
+              setAusDemKopf(an);
+              // Die volle Ansage würde den nächsten Schritt verraten.
+              if (an) setModus("pruefung");
+            }}
+            titel={t("Aus dem Kopf")}
+            beschreibung={t("Der nächste Schritt bleibt verdeckt, bis du ihn antippst.")}
+          />
         </ListenGruppe>
       )}
       {aufKarte && (

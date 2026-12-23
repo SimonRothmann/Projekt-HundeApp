@@ -147,7 +147,7 @@ export function Probepruefung({ goal, hundName, onFertig }: { goal: Goal; hundNa
           setOffen(auf);
         }}
       >
-        <BottomSheetContent className={helfer ? "h-dvh max-h-dvh gap-0 pt-[env(safe-area-inset-top)] pb-0" : "pb-0"} showCloseButton={!helfer}>
+        <BottomSheetContent className={helfer ? "data-[side=bottom]:h-dvh max-h-dvh gap-0 pt-[env(safe-area-inset-top)] pb-0" : "pb-0"} showCloseButton={!helfer}>
           <SheetHeader className={helfer ? "sr-only" : undefined}>
             <SheetTitle>{t("Probeprüfung")}</SheetTitle>
             <SheetDescription className="[overflow-wrap:anywhere]">

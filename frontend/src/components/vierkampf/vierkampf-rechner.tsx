@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { BookOpenCheck, Minus, Plus } from "lucide-react";
+import { BookOpenCheck, ChevronDown, Minus, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { getWithCache } from "@/lib/get-with-cache";
 import { heuteIso } from "@/lib/kalendertag";
@@ -252,9 +252,10 @@ function Lauf({
         fehler={Number.isNaN(laufzeit(zeit)) ? t("Bitte Sekunden eintragen, zum Beispiel 14,25.") : null}
         onChange={onZeit}
       />
-      <details>
-        <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-primary-text">
+      <details className="group">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-sm font-medium text-primary-text [&::-webkit-details-marker]:hidden">
           {t("Fehlerpunkte: {n}", { n: summe })}
+          <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
         </summary>
         <ul className="flex flex-col divide-y divide-border">
           {arten.map((f) => {
@@ -323,7 +324,8 @@ function Aufstiegsstand({ stufe, ergebnis, eingaben, setze }: { stufe: Stufe; er
       if (gehorsamFehlt > 0) saetze.push(t("Zum Aufstieg in den {ziel} fehlen im Gehorsam noch {punkte} Punkte.", { ziel, punkte: z(gehorsamFehlt) }));
       if (punkteFehlen !== null && punkteFehlen > 0)
         saetze.push(t("Zum Aufstieg in den {ziel} fehlen noch {punkte} Punkte. Das sind {punkte} Sekunden weniger in den Läufen.", { ziel, punkte: z(punkteFehlen) }));
-      if (rest !== null)
+      // Fehlt es am Gehorsam, helfen schnelle Läufe nicht mehr.
+      if (rest !== null && gehorsamFehlt === 0)
         saetze.push(
           rest >= 0
             ? t("Für die fehlenden Läufe bleiben zusammen höchstens {punkte} Sekunden (Zeit und Fehler), damit es für {schwelle} Punkte reicht.", { punkte: z(rest), schwelle })

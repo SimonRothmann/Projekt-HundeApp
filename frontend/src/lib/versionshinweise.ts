@@ -53,6 +53,40 @@ export const NACHTRAEGLICH_BIS = "0.9";
 
 export const VERSIONSHINWEISE: Versionshinweis[] = [
   {
+    version: "2.2",
+    datum: "2026-12-23",
+    titel: uebersetzbar("Für die Prüfung proben: aus dem Kopf, ohne Leckerli und mit Helfer:in"),
+    aenderungen: [
+      {
+        art: "neu",
+        text: uebersetzbar("Laufschema aus dem Kopf: Schalte „Aus dem Kopf“ ein, dann bleibt der nächste Schritt verdeckt, bis du nachsiehst. So merkst du auf dem Platz, was du schon auswendig kannst."),
+        link: "/laufschema",
+      },
+      {
+        art: "neu",
+        text: uebersetzbar("Zum Schluss ohne Leckerli: In der Prüfung kommt minutenlang keine Belohnung. Das geführte Training hängt deshalb Übungen, die schon sitzen, hintereinander, jedes Mal eine mehr als zuletzt geschafft. Belohnt wird danach. In der Prüfungsreife siehst du, wie weit ihr seid."),
+      },
+      {
+        art: "neu",
+        text: uebersetzbar("Probeprüfung mit Helfer:in: Eine zweite Person hält das Handy, liest die Ansagen vor und trägt die Punkte ein. Du hast die Hände frei für deinen Hund. Wo die Prüfungsordnung die Reihenfolge auslost, lost Dogity sie auch."),
+      },
+      {
+        art: "neu",
+        text: uebersetzbar("Vierkampf-Rechner: Trag Gehorsam, Laufzeiten und Fehler ein und sieh sofort eure Punktzahl und was zum Aufstieg noch fehlt. Für VK1, VK2, VK3 und den Sprint-Vierkampf, auch ohne Konto."),
+        link: "/vierkampf-rechner",
+      },
+      {
+        art: "neu",
+        text: uebersetzbar("Ablage in Stufen: Zehn Stufen führen zur Ablage unter Ablenkung, und jede macht nur eine Sache schwerer. Dogity merkt sich, wo ihr seid."),
+        link: "/laufschema/ablage",
+      },
+      {
+        art: "verbessert",
+        text: uebersetzbar("Geführtes Training: Vorweg gibt es ein paar Minuten zum Aufwärmen, am Ende zum Abkühlen. Beides schaltest du vor dem Start mit einem Tipp ab."),
+      },
+    ],
+  },
+  {
     version: "2.1",
     datum: "2026-12-23",
     titel: uebersetzbar("Dogity geht mit auf den Platz: geführtes Training und Laufschema auf der Karte"),
