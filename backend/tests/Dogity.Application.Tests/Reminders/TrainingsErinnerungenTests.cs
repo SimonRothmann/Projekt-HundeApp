@@ -33,9 +33,9 @@ public class TrainingsErinnerungenTests
 
     private static TrainingstagKandidat Tag(
         string hund = "Bello", int? stunde = 18, bool erlaubt = true, bool pausiert = false, int[]? trainings = null,
-        string[]? uebungen = null, bool hatPlan = false, DateTimeOffset[]? gruppe = null, int rhythmusSeit = -60) =>
+        string[]? uebungen = null, DateTimeOffset[]? gruppe = null, int rhythmusSeit = -60) =>
         new(Person, Guid.NewGuid(), hund, erlaubt, pausiert, new GespeicherterRhythmus(Dienstag, stunde), Nov(rhythmusSeit),
-            (trainings ?? [3]).Select(Nov).ToList(), gruppe ?? [], uebungen ?? [], hatPlan);
+            (trainings ?? [3]).Select(Nov).ToList(), gruppe ?? [], uebungen ?? []);
 
     private static IReadOnlyList<FaelligeErinnerung> Heute(DateTimeOffset jetzt, params TrainingstagKandidat[] k) =>
         Erinnerungsregeln.TrainingstagErinnerungen(jetzt, k, Nichts);
@@ -44,10 +44,11 @@ public class TrainingsErinnerungenTests
     public void Trainingstag_ZweiStundenVorher_BisZumBeginn()
     {
         Assert.Empty(Heute(Utc(10, 14, 59), Tag()));   // 15:59 Uhr
-        var e = Assert.Single(Heute(Utc(10, 15), Tag())); // 16:00 Uhr
+        var k = Tag();
+        var e = Assert.Single(Heute(Utc(10, 15), k)); // 16:00 Uhr
         Assert.Equal(new ErinnerungsSchluessel(ReminderType.TrainingDay, Person, Guid.Empty, Nov(10)), e.Schluessel);
         Assert.Equal("Heute ist Trainingstag mit Bello. Viel Spaß!", De(e));
-        Assert.Equal("/dashboard", e.Link);
+        Assert.Equal($"/dogs/{k.HundId}/training?from=/dashboard", e.Link);
         Assert.Empty(Heute(Utc(10, 17, 1), Tag()));    // 18:01 Uhr
         Assert.Empty(Heute(Utc(11, 15), Tag()));       // Mittwoch
     }
@@ -61,20 +62,20 @@ public class TrainingsErinnerungenTests
     }
 
     [Fact]
-    public void Trainingstag_Uebungen_EineOderZwei_MitPlanLink()
+    public void Trainingstag_Uebungen_EineOderZwei_FuehrtInsGefuehrteTraining()
     {
-        var zwei = Tag(uebungen: ["Sitz", "Platz", "Steh"], hatPlan: true);
+        var zwei = Tag(uebungen: ["Sitz", "Platz", "Steh"]);
         var e = Assert.Single(Heute(Utc(10, 15), zwei));
         Assert.Equal("Heute ist Trainingstag mit Bello: Sitz und Platz.", De(e));
         Assert.Equal("It's training day with Bello: Sitz and Platz.", Uebersetzung.Rendere(e.Meldung, "en"));
-        Assert.Equal($"/dogs/{zwei.HundId}?tab=plan", e.Link);
+        Assert.Equal($"/dogs/{zwei.HundId}/training?from=/dashboard", e.Link);
         Assert.Equal("Heute ist Trainingstag mit Bello: Sitz.", De(Assert.Single(Heute(Utc(10, 15), Tag(uebungen: ["Sitz"])))));
     }
 
     [Fact]
     public void Trainingstag_MehrereHunde_EineMeldung_ZumFruehestenZeitpunkt()
     {
-        var e = Assert.Single(Heute(Utc(10, 12), Tag("Rex", uebungen: ["Sitz"], hatPlan: true), Tag("Bello", stunde: 15)));
+        var e = Assert.Single(Heute(Utc(10, 12), Tag("Rex", uebungen: ["Sitz"]), Tag("Bello", stunde: 15)));
 
         Assert.Equal("Heute ist Trainingstag mit Bello, Rex. Viel Spaß!", De(e));
         Assert.Equal("/dashboard", e.Link);
@@ -272,7 +273,7 @@ public class TrainingsErinnerungenTests
 
         var c = Assert.Single(s.Meldungen.Created);
         Assert.Equal("Heute ist Trainingstag mit Bello: Sitz und Platz.", c.Message);
-        Assert.Equal($"/dogs/{s.Hund.Id}?tab=plan", c.LinkPath);
+        Assert.Equal($"/dogs/{s.Hund.Id}/training?from=/dashboard", c.LinkPath);
         Assert.Empty(s.Meldungen.Wichtige);
         Assert.Equal(0, await s.Dienst.VersendeFaelligeAsync());
     }

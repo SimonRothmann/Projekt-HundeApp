@@ -1,16 +1,20 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
-import { ChevronRight, NotebookPen, Route } from "lucide-react";
+import { ChevronRight, NotebookPen, Play, Route } from "lucide-react";
 import type { Dog } from "@/lib/types";
 import type { SpurArtName } from "@/lib/spurart";
 import { Card, CardContent } from "@/components/ui/card";
 import { DogAvatar } from "@/components/dogs/dog-avatar";
 import { useT } from "@/lib/i18n";
+import { getCachedData } from "@/lib/read-cache";
+import { giltNoch, laufSchluessel, type Lauf } from "@/lib/training-vorschlag";
 
 /**
- * Die beiden häufigsten Handgriffe in EINER Karte: Training erfassen und
- * Fährte legen.
+ * Die häufigsten Handgriffe in EINER Karte: das geführte Training starten (für den zuletzt trainierten Hund,
+ * dort lässt sich wechseln), Training erfassen und Fährte legen.
  *
  * Früher waren es zwei große Kacheln (zusammen etwa 390 px hoch), die bei
  * mehreren Hunden jeweils noch die Hunde enthielten. Jetzt gilt: Mit genau einem
@@ -25,6 +29,7 @@ export function ErfassenKarte({
   hunde,
   faehrtenHundeIds,
   spurArtJeHund = {},
+  startenHundId,
   onEintragen,
   onFaehrte,
 }: {
@@ -32,10 +37,37 @@ export function ErfassenKarte({
   faehrtenHundeIds: string[];
   /** Was der Hund legt (hauptSpurArt): "Trail legen" bzw. "Schweißfährte legen" statt "Fährte legen". Fehlt ein Hund: Fährte. */
   spurArtJeHund?: Record<string, SpurArtName>;
+  /** Für welchen Hund "Training starten" gilt; null = keiner in Frage (alle archiviert). */
+  startenHundId: string | null;
   onEintragen: (dogId: string) => void;
   onFaehrte: (dogId: string) => void;
 }) {
   const t = useT();
+  // Ein angefangenes Training (App neu geladen, Reiter gewechselt) geht vor.
+  const [laeuftFuer, setLaeuftFuer] = useState<string | null>(null);
+  const hundeIds = hunde.map((h) => h.id).join(",");
+  useEffect(() => {
+    let abgebrochen = false;
+    void Promise.all(hundeIds.split(",").map((id) => getCachedData<Lauf>(laufSchluessel(id)))).then((laeufe) => {
+      if (!abgebrochen) setLaeuftFuer(laeufe.find((lauf) => giltNoch(lauf))?.dogId ?? null);
+    });
+    return () => {
+      abgebrochen = true;
+    };
+  }, [hundeIds]);
+  const startenId = laeuftFuer ?? startenHundId;
+  const starten = startenId && (
+    <Zeile
+      icon={Play}
+      titel={laeuftFuer ? t("Training fortsetzen") : t("Training starten")}
+      beschreibung={
+        laeuftFuer
+          ? t("Euer Training mit {name} läuft noch", { name: hunde.find((h) => h.id === laeuftFuer)?.name ?? "" })
+          : t("Dogity sucht passende Übungen aus und führt euch durch")
+      }
+      href={`/dogs/${startenId}/training?from=/dashboard`}
+    />
+  );
 
   if (hunde.length > 1) {
     return (
@@ -44,6 +76,7 @@ export function ErfassenKarte({
             Abstand gehört deshalb oben UND unten an jede Zeile. Knapp, weil die
             Knöpfe selbst schon 44 px hoch sind. */}
         <CardContent className="flex flex-col gap-2">
+          {starten && <div className="border-b pb-3">{starten}</div>}
           <p className="text-sm font-semibold">{t("Eintragen")}</p>
           <ul className="flex flex-col divide-y">
             {hunde.map((hund) => {
@@ -87,6 +120,7 @@ export function ErfassenKarte({
   return (
     <Card size="sm">
       <CardContent className="flex flex-col divide-y">
+        {starten}
         <Zeile
           icon={NotebookPen}
           titel={t("Training eintragen")}
@@ -135,22 +169,21 @@ function Zeile({
   icon: Icon,
   titel,
   beschreibung,
+  href,
   onWaehle,
 }: {
   icon: LucideIcon;
   titel: string;
   beschreibung: string | null;
-  onWaehle: () => void;
+  /** Eine eigene Seite; sonst öffnet `onWaehle` ein Fenster. */
+  href?: string;
+  onWaehle?: () => void;
 }) {
-  // Beide Symbole in derselben Farbe: zwei Akzentfarben nebeneinander lasen
-  // sich wie zwei Zustände, es sind aber zwei gleichrangige Wege.
-  return (
-    <button
-      type="button"
-      onClick={onWaehle}
-      aria-haspopup="dialog"
-      className={`group flex min-h-11 w-full min-w-0 items-center gap-3 text-left transition-transform duration-150 active:scale-[0.98] active:duration-75 ${ABSTAND}`}
-    >
+  const klasse = `group flex min-h-11 w-full min-w-0 items-center gap-3 text-left transition-transform duration-150 active:scale-[0.98] active:duration-75 ${ABSTAND}`;
+  // Alle Symbole in derselben Farbe: verschiedene Akzentfarben nebeneinander
+  // lasen sich wie Zustände, es sind aber gleichrangige Wege.
+  const inhalt = (
+    <>
       <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary-text ring-1 ring-primary/20">
         <Icon className="size-5" />
       </span>
@@ -159,6 +192,15 @@ function Zeile({
         {beschreibung && <span className="block text-xs text-muted-foreground [overflow-wrap:anywhere]">{beschreibung}</span>}
       </span>
       <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden />
+    </>
+  );
+  return href ? (
+    <Link href={href} className={klasse}>
+      {inhalt}
+    </Link>
+  ) : (
+    <button type="button" onClick={onWaehle} aria-haspopup="dialog" className={klasse}>
+      {inhalt}
     </button>
   );
 }

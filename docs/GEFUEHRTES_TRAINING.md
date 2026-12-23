@@ -1,0 +1,56 @@
+# Geführtes Training ("Training starten")
+
+Status: **umgesetzt** (2026-12-23, Fassung 2.1). Seite: `/dogs/{id}/training`.
+
+## Warum
+
+Dogity war bis 2.0 ein Tagebuch: Man musste schon wissen, was man übt, und danach eintragen. Wer neu ist, weiß
+beides nicht. Das geführte Training dreht die Reihenfolge um: Die App sagt, was heute dran ist und warum, führt
+durch, hilft, wenn etwas hakt, und füllt den Eintrag aus.
+
+## Der Ablauf
+
+1. **Vorschlag:** Zeit wählen (10, 15, 20 oder 30 Minuten, das sind 3 bis 6 Übungen). Jede Übung nennt ihren
+   Grund. Streichen und Dazunehmen geht mit einem Tipp. Darunter der Weg für alle, die schon trainiert haben,
+   und das Laufschema, wenn es zum Ziel eines gibt.
+2. **Übung für Übung:** Name, Zeit, Notiz vom letzten Mal, worauf es ankommt, Hilfe zum Aufklappen. Bewertet
+   wird mit Mäßig, Gut oder Top. Nach "Mäßig" steht da, wie es leichter wird, und "Noch einmal, leichter".
+3. **Eintrag:** Das Eintragen-Fenster ist ausgefüllt (Übungen, Bewertung je Übung, Dauer, Planbezug).
+
+Der Bildschirm bleibt an, solange das Training läuft. Es übersteht ein Neuladen: Der Stand liegt im
+Zwischenspeicher des Geräts (`training-lauf-<Hund>`), gilt sechs Stunden und verschwindet mit dem Speichern,
+Verwerfen oder Abmelden. Die Startseite zeigt so lange "Training fortsetzen".
+
+## Was vorgeschlagen wird
+
+`kandidaten` in `lib/training-vorschlag.ts`, das Wichtigste zuerst:
+
+1. was fürs heutige Training auf dem Merkzettel steht,
+2. offene Übungen der laufenden Planwoche, davon zuerst, was zuletzt mäßig lief,
+3. Mäßiges aus dem Tagebuch,
+4. lange nicht Geübtes,
+5. zuletzt Geübtes,
+6. bei leerem Tagebuch die Einstiegsprüfung der gewählten Sportart (`lib/einstieg.ts`),
+7. reicht das nicht: vier einfache Grundübungen.
+
+Am Schluss steht, wenn es so etwas gibt, eine Übung, die beim letzten Mal gut lief. Fährte, Schutzdienst, Revier,
+Verkehr und Gruppenübungen schlägt die App nicht von sich aus vor (`NICHT_ZWISCHENDURCH`), sie bleiben wählbar.
+
+## Hilfe, wenn es hakt
+
+`lib/uebungs-tipps.ts` ordnet den deutschen Katalognamen je drei kurze Schritte zu, sonst allgemeine. Es ist das
+übliche Vorgehen ohne Druck: in Teile zerlegen, nur eine Schwierigkeit steigern, belohnen, was klappt. Keine
+Ferndiagnose, kein Ersatz für die Trainer:in. Die Texte sind selbst geschrieben und nicht von einer
+Trainer:in gegengelesen.
+
+## Wo es losgeht
+
+Startseite (erste Zeile), Hundeseite, die Karte vor dem ersten Training und gleich nach dem Anlegen des ersten
+Hundes ([ERSTSTART.md](ERSTSTART.md)). Die Meldung am Trainingstag und der Anstoß zum ersten Training führen
+ebenfalls hierher.
+
+## Bewusst nicht
+
+- keine Serien, Abzeichen oder Punkte fürs Dranbleiben
+- keine KI: Die Auswahl sind Regeln, die sich begründen lassen
+- kein Ton: Dafür gibt es das [Laufschema mit Ansage](LAUFSCHEMA.md)

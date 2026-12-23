@@ -55,8 +55,12 @@ export const VERSIONSHINWEISE: Versionshinweis[] = [
   {
     version: "2.1",
     datum: "2026-12-23",
-    titel: uebersetzbar("Dranbleiben: Trainingstage, Rückblick und der nächste Schritt"),
+    titel: uebersetzbar("Dogity geht mit auf den Platz: geführtes Training und Laufschema mit Ansage"),
     aenderungen: [
+      {
+        art: "neu",
+        text: uebersetzbar("Training starten: Dogity stellt euch für 10 bis 30 Minuten passende Übungen zusammen, sagt, warum gerade diese dran sind, und führt euch durch. Hakt etwas, steht da, wie es leichter wird. Danach ist der Eintrag schon ausgefüllt."),
+      },
       {
         art: "neu",
         text: uebersetzbar("Laufschema mit Ansage: Handy in die Tasche, und eine Stimme sagt dir auf dem Platz an, was als Nächstes kommt. Für BH/VT, IBGH 1–3 und IGP 1–3, dazu Überraschungs-Fußarbeit und Ablage auf Zeit. Auch ohne Konto."),

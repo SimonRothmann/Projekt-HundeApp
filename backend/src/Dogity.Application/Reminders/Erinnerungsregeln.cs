@@ -81,7 +81,7 @@ public sealed record ErstesTrainingKandidat(Guid UserId, Guid HundId, string Hun
 /// </summary>
 public sealed record TrainingstagKandidat(
     Guid UserId, Guid HundId, string Hund, bool Erlaubt, bool Pausiert, GespeicherterRhythmus Rhythmus, DateOnly RhythmusSeit,
-    IReadOnlyList<DateOnly> Trainings, IReadOnlyList<DateTimeOffset> Gruppentermine, IReadOnlyList<string> Uebungen, bool HatPlan);
+    IReadOnlyList<DateOnly> Trainings, IReadOnlyList<DateTimeOffset> Gruppentermine, IReadOnlyList<string> Uebungen);
 
 /// <summary>
 /// Ein eigener, nicht archivierter Hund für die Meldungen am Abend: an wie vielen Tagen er trainiert wurde, wann zuletzt,
@@ -549,8 +549,8 @@ public static class Erinnerungsregeln
 
             ergebnis.Add(new FaelligeErinnerung(
                 schluessel,
-                Meldung.Von("Zeit fürs erste Training mit {hund}? Eintragen dauert nur ein paar Sekunden – die Übungen sind schon vorgeschlagen.", ("hund", k.Hund)),
-                "/dashboard"));
+                Meldung.Von("Zeit fürs erste Training mit {hund}? Zehn Minuten reichen, die Übungen sind schon ausgesucht.", ("hund", k.Hund)),
+                $"/dogs/{k.HundId}/training?from=/dashboard"));
         }
         return ergebnis;
     }
@@ -604,7 +604,7 @@ public static class Erinnerungsregeln
                 (_, 1) => Meldung.Von("Heute ist Trainingstag mit {hund}: {uebung1}.", ("hund", erster.Hund), ("uebung1", uebungen[0])),
                 _ => Meldung.Von("Heute ist Trainingstag mit {hund}. Viel Spaß!", ("hund", erster.Hund)),
             };
-            var link = hunde.Count == 1 && erster.HatPlan ? $"/dogs/{erster.HundId}?tab=plan" : "/dashboard";
+            var link = hunde.Count == 1 ? $"/dogs/{erster.HundId}/training?from=/dashboard" : "/dashboard";
             ergebnis.Add(new FaelligeErinnerung(schluessel, meldung, link));
         }
         return ergebnis;

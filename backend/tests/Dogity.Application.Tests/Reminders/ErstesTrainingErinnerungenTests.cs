@@ -42,10 +42,10 @@ public class ErstesTrainingErinnerungenTests
 
         var e = Assert.Single(Fuer(Utc(13, 17), k)); // 18:00 Uhr am 13.11.
 
-        Assert.Equal("Zeit fürs erste Training mit Bello? Eintragen dauert nur ein paar Sekunden – die Übungen sind schon vorgeschlagen.", De(e));
+        Assert.Equal("Zeit fürs erste Training mit Bello? Zehn Minuten reichen, die Übungen sind schon ausgesucht.", De(e));
         Assert.StartsWith("Time for your first training with Bello?", Uebersetzung.Rendere(e.Meldung, "en"));
         Assert.Equal(new ErinnerungsSchluessel(ReminderType.FirstTraining, k.UserId, Guid.Empty, SentReminder.KeinTag), e.Schluessel);
-        Assert.Equal("/dashboard", e.Link);
+        Assert.Equal($"/dogs/{k.HundId}/training?from=/dashboard", e.Link);
     }
 
     [Fact]
@@ -139,8 +139,8 @@ public class ErstesTrainingErinnerungenTests
 
         var c = Assert.Single(s.Meldungen.Created);
         Assert.Equal(s.Besitzerin, c.UserId);
-        Assert.Equal("Zeit fürs erste Training mit Bello? Eintragen dauert nur ein paar Sekunden – die Übungen sind schon vorgeschlagen.", c.Message);
-        Assert.Equal("/dashboard", c.LinkPath);
+        Assert.Equal("Zeit fürs erste Training mit Bello? Zehn Minuten reichen, die Übungen sind schon ausgesucht.", c.Message);
+        Assert.Equal($"/dogs/{s.Hund.Id}/training?from=/dashboard", c.LinkPath);
         Assert.Empty(s.Meldungen.Wichtige);
 
         s.Uhr.Jetzt = Utc(14, 17);

@@ -120,7 +120,7 @@ export function EintragenSheet({
   vorgabeUebung?: { id: string; name: string; nameEn: string | null } | null;
   /** Der Tag (JJJJ-MM-TT), auf dem das Fenster aufgeht - z. B. "Übung hinzufügen" an einem Tag des Tagebuchs; sonst heute. */
   startDatum?: string | null;
-  /** Schon ausgefüllte Übungen und Notiz (Ergebnis einer Probeprüfung). */
+  /** Schon ausgefüllte Übungen, Notiz und Dauer (Probeprüfung, Laufschema, geführtes Training). */
   vorgabeEntwurf?: EintragEntwurf | null;
   /**
    * Ob der Merkzettel des Hundes zugänglich ist (nur Besitzer:innen; betreuende Trainer:innen tragen ein,
@@ -225,7 +225,7 @@ function EintragenInhalt({
   const [offeneDetails, setOffeneDetails] = useState<ReadonlySet<string>>(new Set());
   const [ansicht, setAnsicht] = useState<Ansicht>("haupt");
   // Mit einer mitgebrachten Notiz gleich offen: Sie soll man sehen, bevor man speichert.
-  const [mehrOffen, setMehrOffen] = useState(!!vorgabeEntwurf);
+  const [mehrOffen, setMehrOffen] = useState(!!vorgabeEntwurf?.notiz);
   // Wenig Höhe (kleines Telefon, große Schrift): Der feste Fuß nähme fast die Hälfte
   // ein. Dann rollen Uhrzeit, Ort, Dauer und "Mehr" mit dem Inhalt, nur "Speichern"
   // bleibt fest. Einmal beim Öffnen gemessen: Die Tastatur verkleinert die Höhe
@@ -250,7 +250,7 @@ function EintragenInhalt({
   // angefasst hat: Sie ergeben sich aus den Daten des Hundes (letzte Einheit,
   // Gruppentermin), die erst Sekunden nach dem Öffnen da sein können. Eine
   // Eingabe (…Wahl) überstimmt sie dann - und nur eine Eingabe.
-  const [dauerWahl, setDauerWahl] = useState<number | null>(null);
+  const [dauerWahl, setDauerWahl] = useState<number | null>(vorgabeEntwurf?.dauer ?? null);
   const [uhrzeitWahl, setUhrzeitWahl] = useState<string | null>(null);
   const [ortWahl, setOrtWahl] = useState<LocationValue | null>(null);
 
@@ -875,6 +875,7 @@ function EintragenInhalt({
           uebungen={uebungen}
           ohneVorschlaege={ohneVorschlaege}
           vorschlaegeLaden={laedt}
+          schonBewertet={!!vorgabeEntwurf}
           verfassung={<ConditionPicker value={verfassung} onChange={setVerfassung} disabled={speichert} />}
         />
 

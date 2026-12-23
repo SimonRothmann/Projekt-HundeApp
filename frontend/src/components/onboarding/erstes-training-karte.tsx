@@ -1,18 +1,20 @@
 "use client";
 
-import { ChevronRight, PawPrint } from "lucide-react";
+import Link from "next/link";
+import { PawPrint, Play } from "lucide-react";
 import { erstesTrainingHund } from "@/lib/erststart";
 import type { Dog, OnboardingStatus } from "@/lib/types";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AusblendenKnopf } from "@/components/onboarding/ausblenden-knopf";
 import { ZielvorschlagZeile } from "@/components/onboarding/zielvorschlag-zeile";
 import { useT } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 
 /**
- * "Erstes Training eintragen" - die Karte für Konten mit Hund, aber ohne Training (erststartZustand
- * "erstesTraining"). Der Hauptknopf öffnet das Eintragen-Fenster des (ältesten) Hundes; dort sind die Übungen
- * der Einstiegsprüfung schon vorgeschlagen (lib/einstieg.ts).
+ * "Das erste Training" - die Karte für Konten mit Hund, aber ohne Training (erststartZustand "erstesTraining").
+ * Der Hauptknopf startet das geführte Training des (ältesten) Hundes, darunter der Weg für alle, die schon
+ * trainiert haben: das Eintragen-Fenster mit den Übungen der Einstiegsprüfung (lib/einstieg.ts).
  *
  * Darunter, nur ohne Ziel und mit bekannter Sportart (Profil), ein Vorschlag: die Einstiegsprüfung als Ziel in
  * 12 Wochen. Ein Tipp legt das Ziel samt Plan an (das Datum lässt sich später ändern); danach steht hier der
@@ -42,19 +44,24 @@ export function ErstesTrainingKarte({
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <PawPrint className="size-5 shrink-0" aria-hidden />
-          {t("Erstes Training eintragen")}
+          {t("Das erste Training mit {name}", { name: hund.name })}
         </CardTitle>
       </CardHeader>
 
       <CardContent className="flex flex-col gap-3">
         <p className="text-sm text-muted-foreground">
-          {t("Das dauert nur ein paar Sekunden – die Übungen sind schon vorgeschlagen.")}
+          {t("Zehn Minuten reichen. Dogity sucht passende Übungen aus und führt euch durch, das Eintragen ist danach ein Tipp.")}
         </p>
 
-        <Button type="button" className="h-11 w-full text-base" onClick={() => onEintragen(hund.id)}>
-          {t("Training mit {name} eintragen", { name: hund.name })}
-          <ChevronRight className="size-4" aria-hidden />
-        </Button>
+        <div className="flex flex-col gap-1">
+          <Link href={`/dogs/${hund.id}/training?from=/dashboard`} className={cn(buttonVariants(), "h-11 w-full text-base")}>
+            <Play className="size-4" aria-hidden />
+            {t("Training starten")}
+          </Link>
+          <Button type="button" variant="ghost" className="min-h-11 text-primary-text" onClick={() => onEintragen(hund.id)}>
+            {t("Schon trainiert? Eintragen")}
+          </Button>
+        </div>
 
         <ZielvorschlagZeile dogId={hund.id} hatZiel={status.hasGoal} onChanged={onChanged} />
 

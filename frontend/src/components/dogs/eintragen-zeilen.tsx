@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Abschnittsname } from "@/components/dogs/abschnittsname";
-import { BEWERTUNGEN, type AufgeloesteZeile, type Bewertung, type EintragZeile, type Werte } from "@/lib/eintragen";
+import { BEWERTUNGEN, sammelWerte, type AufgeloesteZeile, type Bewertung, type EintragZeile, type Werte } from "@/lib/eintragen";
 import { useSprache, useT } from "@/lib/i18n";
 import { katalogName, katalogText } from "@/lib/katalog-name";
 import { uebersetzbar } from "@/lib/i18n/sprachen";
@@ -41,6 +41,7 @@ export function EintragenZeilen({
   uebungen,
   ohneVorschlaege = false,
   vorschlaegeLaden = false,
+  schonBewertet = false,
   verfassung,
 }: {
   zeilen: readonly AufgeloesteZeile[];
@@ -60,6 +61,8 @@ export function EintragenZeilen({
   ohneVorschlaege?: boolean;
   /** Die Vorschläge laden noch: Der Leertext käme zu früh und würde wieder verschwinden. */
   vorschlaegeLaden?: boolean;
+  /** Die Zeilen kommen schon bewertet an (geführtes Training, Probeprüfung): "Wie lief es?" fragt nur, was noch keinen Wert hat. */
+  schonBewertet?: boolean;
   /** Die Verfassung des Hundes (fließt in die Statistik): steht direkt unter "Wie lief es?". */
   verfassung: ReactNode;
 }) {
@@ -81,29 +84,31 @@ export function EintragenZeilen({
     <section className="flex flex-col gap-3" aria-labelledby="eintragen-gewaehlt">
       <Abschnittsname id="eintragen-gewaehlt">{t("Gewählt")}</Abschnittsname>
 
-      <div className="flex flex-col gap-2">
-        <p id="eintragen-wie-lief-es" className="text-base font-medium">
-          {t("Wie lief es?")}
-        </p>
-        <div role="group" aria-labelledby="eintragen-wie-lief-es" className="grid grid-cols-3 gap-2">
-          {BEWERTUNGEN.map((stufe) => (
-            <button
-              key={stufe}
-              type="button"
-              aria-pressed={bewertung === stufe}
-              onClick={() => onBewertung(stufe)}
-              className={cn(
-                "min-h-12 rounded-xl border px-2 text-base font-medium transition-colors",
-                bewertung === stufe
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-input text-foreground hover:border-primary/50 hover:bg-accent/30",
-              )}
-            >
-              {t(BEWERTUNG_TEXT[stufe])}
-            </button>
-          ))}
+      {!(schonBewertet && zeilen.every(({ zeile }) => zeile.eigeneWerte)) && (
+        <div className="flex flex-col gap-2">
+          <p id="eintragen-wie-lief-es" className="text-base font-medium">
+            {t("Wie lief es?")}
+          </p>
+          <div role="group" aria-labelledby="eintragen-wie-lief-es" className="grid grid-cols-3 gap-2">
+            {BEWERTUNGEN.map((stufe) => (
+              <button
+                key={stufe}
+                type="button"
+                aria-pressed={bewertung === stufe}
+                onClick={() => onBewertung(stufe)}
+                className={cn(
+                  "min-h-12 rounded-xl border px-2 text-base font-medium transition-colors",
+                  bewertung === stufe
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-input text-foreground hover:border-primary/50 hover:bg-accent/30",
+                )}
+              >
+                {t(BEWERTUNG_TEXT[stufe])}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="flex flex-col gap-2">
         <p className="text-sm font-medium">{t("Verfassung (optional)")}</p>
@@ -116,6 +121,7 @@ export function EintragenZeilen({
           const uebung = zeile.exerciseId ? uebungen.get(zeile.exerciseId) : undefined;
           const kriterien = katalogText(uebung?.scoringCriteria, uebung?.scoringCriteriaEn, sprache);
           const name = katalogName(zeile, sprache).trim() || t("Eigene Übung");
+          const stufe = BEWERTUNGEN.find((b) => sammelWerte(b).rating === rating && sammelWerte(b).success === success);
           return (
             <li key={zeile.schluessel} className="min-w-0 rounded-lg border border-surface-border bg-surface">
               <div className="flex items-center gap-1 pl-3">
@@ -156,7 +162,14 @@ export function EintragenZeilen({
                   onClick={() => onUmschalten(zeile.schluessel)}
                   className="flex min-h-11 shrink-0 items-center gap-0.5 rounded-md px-2 text-xs text-muted-foreground hover:text-foreground"
                 >
-                  {t("genauer")}
+                  {zeile.eigeneWerte ? (
+                    <span className="text-sm font-medium text-foreground">
+                      {stufe ? t(BEWERTUNG_TEXT[stufe]) : t("{wert} von 5", { wert: rating })}
+                      <span className="sr-only">, {t("genauer")}</span>
+                    </span>
+                  ) : (
+                    t("genauer")
+                  )}
                   <ChevronDown className={cn("size-3.5 transition-transform", aufgeklappt && "rotate-180")} aria-hidden />
                 </button>
                 <Button

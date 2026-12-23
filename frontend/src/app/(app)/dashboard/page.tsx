@@ -201,6 +201,7 @@ async function ladeGespeicherteStartdaten(nutzerId: string): Promise<Startdaten 
 export default function DashboardPage() {
   const { user, isTrainer, managesMembers } = useAuth();
   const { moduleEnabled, preferences } = usePreferences();
+  const router = useRouter();
   const t = useT();
   const nutzerId = user?.userId ?? null;
 
@@ -239,9 +240,8 @@ export default function DashboardPage() {
   }
 
   // Der Hund der Karte "Wie heißt dein Hund?" ist angelegt: Startseite neu
-  // laden (damit sie als normale Startseite mit Hund dasteht) und gleich das
-  // Eintragen-Fenster für ihn öffnen - ohne Seitenwechsel. Schließt der
-  // Nutzer es ohne Speichern, bleibt genau diese Startseite stehen.
+  // laden (damit sie beim Zurückkommen als normale Startseite mit Hund dasteht)
+  // und gleich zeigen, was die App damit macht: die ersten Übungen für ihn.
   async function ersterHundAngelegt(hund: HundDaten) {
     const frisch = await ladeStartdaten(nutzerId).catch(() => null);
     // Kam der Hund im Neuladen nicht an (kurz ohne Netz), tragen wir ihn von
@@ -263,7 +263,7 @@ export default function DashboardPage() {
         });
       }
     }
-    oeffneEintragen(hund.id);
+    router.push(`/dogs/${hund.id}/training?from=/dashboard`);
   }
 
   function erststartWegklicken() {
@@ -361,7 +361,6 @@ export default function DashboardPage() {
   // Schnellzugriff am App-Symbol (app/manifest.ts): den Parameter einmal auswerten, sobald Daten da sind, und
   // aus der Adresse nehmen, damit Neuladen nicht wieder öffnet. Aus window.location statt useSearchParams:
   // Die Seite bräuchte dafür sonst eine eigene Suspense-Grenze.
-  const router = useRouter();
   const schnellzugriffGeprueft = useRef(false);
   useEffect(() => {
     if (!daten || schnellzugriffGeprueft.current) return;
@@ -449,6 +448,7 @@ export default function DashboardPage() {
         hunde={daten.hunde}
         faehrtenHundeIds={faehrteAn ? daten.faehrtenHundeIds : []}
         spurArtJeHund={Object.fromEntries(Object.entries(daten.spurArtenJeHund).map(([id, a]) => [id, hauptSpurArt(a)]))}
+        startenHundId={schnellzugriff("training", daten.staende, [])?.dogId ?? null}
         onEintragen={oeffneEintragen} onFaehrte={oeffneFaehrte} />
     ) : null;
 

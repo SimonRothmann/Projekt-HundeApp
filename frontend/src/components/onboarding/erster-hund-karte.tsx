@@ -48,7 +48,7 @@ export function ErsterHundKarte({
   onDismissed,
 }: {
   status: OnboardingStatus | null;
-  /** Der Hund ist angelegt; die Startseite lädt neu und öffnet das Eintragen-Fenster. */
+  /** Der Hund ist angelegt; die Startseite lädt neu und führt zum ersten Training. */
   onAngelegt: (hund: Dog) => Promise<void>;
   onDismissed: () => void;
 }) {

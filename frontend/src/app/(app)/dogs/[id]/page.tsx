@@ -239,6 +239,7 @@ function DogPage({ id }: { id: string }) {
         zeigtFaehrte={zeigtFaehrte}
         spurArt={hauptSpurArt(arten)}
         zeigtMerken={isOwner}
+        startenHref={isOwner && !dog.archivedAt ? `/dogs/${id}/training` : null}
         onTraining={() => oeffneEintragen(null)}
         onFaehrte={() => setFaehrteOffen(true)}
         onMerken={() => oeffneMerken(null)}

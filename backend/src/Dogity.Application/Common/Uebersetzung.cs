@@ -165,7 +165,7 @@ public static partial class Uebersetzung
         ["Eure Woche mit {hund}: {n} Trainings. Stark!"] = "Your week with {hund}: {n} trainings. Great!",
         ["Eure Woche mit {hunde}: {n} Trainings, zusammen {minuten} Minuten. Stark!"] = "Your week with {hunde}: {n} trainings, {minuten} minutes in total. Great!",
         ["Eure Woche mit {hunde}: {n} Trainings. Stark!"] = "Your week with {hunde}: {n} trainings. Great!",
-        ["Zeit fürs erste Training mit {hund}? Eintragen dauert nur ein paar Sekunden – die Übungen sind schon vorgeschlagen."] = "Time for your first training with {hund}? Logging it only takes a few seconds – the exercises are already suggested.",
+        ["Zeit fürs erste Training mit {hund}? Zehn Minuten reichen, die Übungen sind schon ausgesucht."] = "Time for your first training with {hund}? Ten minutes are enough, and the exercises are already picked.",
 
         // Prüfungen des Vereins (ClubExamService) - gehen an die Besitzer:innen des gemeldeten Hundes
         ["{verein} hat {hund} für die {ordnung} am {datum} gemeldet. Die Prüfungsleitung sieht dafür die Prüfungsreife."] = "{verein} has entered {hund} for the {ordnung} on {datum}. The exam organisers can see the exam readiness for it.",

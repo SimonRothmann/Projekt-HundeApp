@@ -1,0 +1,146 @@
+import { describe, expect, it } from "vitest";
+import { heuteIso, plusTage } from "./kalendertag";
+import type { Goal, MerkzettelEintrag, TrainingExercise, TrainingPlanItem, TrainingSession } from "./types";
+import {
+  beende,
+  bewerte,
+  entwurfAusLauf,
+  giltNoch,
+  kandidaten,
+  laufMinuten,
+  restSekunden,
+  starteLauf,
+  stelleZusammen,
+  weiter,
+  type VorschlagsDaten,
+} from "./training-vorschlag";
+import { tippsZu } from "./uebungs-tipps";
+
+const JETZT = Date.now();
+const MIN = 60_000;
+
+const uebung = (id: string, rating = 4, success = true, notes: string | null = null) =>
+  ({ exerciseId: id, exerciseName: `Übung ${id}`, exerciseNameEn: null, rating, success, notes }) as TrainingExercise;
+const einheit = (vorTagen: number, ...exercises: TrainingExercise[]) =>
+  ({ date: plusTage(heuteIso(JETZT), -vorTagen), exercises }) as TrainingSession;
+const planItem = (id: string, teil: Partial<TrainingPlanItem> = {}) =>
+  ({
+    id: `plan-${id}`, weekNumber: 1, exerciseId: id, exerciseName: `Übung ${id}`, freeTextLabel: null, repetitionsTarget: 3,
+    isRestWeek: false, completedCount: 1, isComplete: false, logs: [], reason: null, dayIndex: 0, ...teil,
+  }) as TrainingPlanItem;
+const ziel = (...items: TrainingPlanItem[]) =>
+  ({
+    id: "g", dogId: "d", targetDate: plusTage(heuteIso(JETZT), 60), status: 0, weekConfigs: [],
+    trainingPlan: { id: "p", generatedAt: new Date(JETZT).toISOString(), items },
+  }) as unknown as Goal;
+
+const daten = (teil: Partial<VorschlagsDaten> = {}): VorschlagsDaten => ({
+  goals: [], sessions: [], verlauf: [], gemerkt: [], einstieg: [], kategorie: () => "Unterordnung", t: (s) => s, ...teil,
+});
+const ids = (liste: { exerciseId: string | null; name: string }[]) => liste.map((v) => v.exerciseId ?? v.name);
+
+describe("Was heute dran ist", () => {
+  it("Gemerktes vor Wochenplan, darin zuerst, was zuletzt mäßig lief, dann der Rest", () => {
+    const { geeignet } = kandidaten(
+      daten({
+        goals: [ziel(planItem("a"), planItem("b"))],
+        sessions: [einheit(2, uebung("b", 2, false, "schaut weg"), uebung("c", 2, false), uebung("e")), einheit(9, uebung("a"), uebung("c", 5))],
+        verlauf: [{ exerciseId: "f", name: "Übung f", nameEn: null, tage: 4, zuletzt: plusTage(heuteIso(JETZT), -36) }],
+        gemerkt: [{ exerciseId: "m", exerciseName: "Übung m", exerciseNameEn: null, text: "ohne Leine" } as MerkzettelEintrag],
+      }),
+      JETZT,
+    );
+    expect(ids(geeignet)).toEqual(["m", "b", "a", "c", "f", "e"]);
+    expect(geeignet.map((v) => v.grund.art)).toEqual(["gemerkt", "woche", "woche", "maessig", "lange", "zuletzt"]);
+    // Der Plan bleibt verknüpft, und die Notiz vom letzten Mal kommt mit.
+    expect(geeignet[1]).toMatchObject({ plan: { id: "plan-b" }, zuletzt: { maessig: true, notiz: "schaut weg" } });
+  });
+
+  it("schlägt Fährte, Schutzdienst und Verkehr nicht vor, bietet sie aber an", () => {
+    const { geeignet, sonst } = kandidaten(
+      daten({ sessions: [einheit(1, uebung("faehrte"), uebung("fuss"))], kategorie: (id) => (id === "faehrte" ? "Fährte" : "Abteilung B") }),
+      JETZT,
+    );
+    expect(ids(sonst)).toEqual(["faehrte"]);
+    expect(ids(geeignet)).not.toContain("faehrte");
+  });
+
+  it("ohne alles: vier Grundübungen; mit Einstiegsprüfung deren Übungen", () => {
+    expect(kandidaten(daten()).geeignet.map((v) => v.grund.art)).toEqual(["basis", "basis", "basis", "basis"]);
+    const einstieg = ["x", "y", "z"].map((id) => ({ exerciseId: id, exerciseName: id }));
+    expect(ids(kandidaten(daten({ einstieg })).geeignet)).toEqual(["x", "y", "z"]);
+  });
+});
+
+describe("Zusammenstellung", () => {
+  const sessions = [einheit(1, uebung("a", 2, false), uebung("b", 1, false), uebung("c", 2, false), uebung("d", 2, false), uebung("gut", 5))];
+
+  it("passt die Zahl der Übungen an die Zeit an und endet mit etwas, das sitzt", () => {
+    const { geeignet } = kandidaten(daten({ sessions }), JETZT);
+    const kurz = stelleZusammen(geeignet, 10);
+    expect(ids(kurz)).toEqual(["a", "b", "gut"]);
+    expect(kurz[2].grund.art).toBe("abschluss");
+    expect(stelleZusammen(geeignet, 15)).toHaveLength(4);
+    expect(new Set(ids(stelleZusammen(geeignet, 30))).size).toBe(5);
+  });
+
+  it("bleibt bei der Reihenfolge, wenn noch nichts sitzt", () => {
+    const { geeignet } = kandidaten(daten({ einstieg: ["x", "y", "z", "w"].map((id) => ({ exerciseId: id, exerciseName: id })) }), JETZT);
+    expect(ids(stelleZusammen(geeignet, 10))).toEqual(["x", "y", "z"]);
+    expect(stelleZusammen([], 10)).toEqual([]);
+  });
+});
+
+describe("Ablauf", () => {
+  const { geeignet } = kandidaten(daten({ goals: [ziel(planItem("a"))], sessions: [einheit(1, uebung("b"), uebung("c"))] }), JETZT);
+  const start = starteLauf("d", geeignet.slice(0, 3), 10, JETZT);
+
+  it("zählt die Zeit der Übung an der Uhr herunter und bleibt bei 0 stehen", () => {
+    expect(restSekunden(start, JETZT)).toBe(200);
+    expect(restSekunden(start, JETZT + 50_000)).toBe(150);
+    expect(restSekunden(start, JETZT + 20 * MIN)).toBe(0);
+  });
+
+  it("trägt je Übung die eigene Bewertung und das Plan-Ziel ein, Übersprungenes nicht", () => {
+    let lauf = weiter(bewerte(start, "maessig"), JETZT + 3 * MIN);
+    expect(restSekunden(lauf, JETZT + 3 * MIN)).toBe(200);
+    lauf = weiter(bewerte(lauf, null), JETZT + 4 * MIN);
+    lauf = weiter(bewerte(lauf, "top"), JETZT + 9 * MIN);
+    expect(lauf.ende).toBe(JETZT + 9 * MIN);
+    const entwurf = entwurfAusLauf(lauf);
+    expect(entwurf.dauer).toBe(9);
+    expect(entwurf.zeilen.map((z) => [z.exerciseId, z.eigeneWerte, z.vorgabePlan?.id])).toEqual([
+      ["a", { rating: 2, success: false }, "plan-a"],
+      ["c", { rating: 5, success: true }, undefined],
+    ]);
+  });
+
+  it("nimmt die geplante Länge, wenn das Handy danach liegen blieb, und mindestens eine Minute", () => {
+    expect(laufMinuten(beende(start, JETZT + 180 * MIN))).toBe(10);
+    expect(laufMinuten(beende(start, JETZT + 5000))).toBe(1);
+  });
+
+  it("lässt sich sechs Stunden lang fortsetzen", () => {
+    expect(giltNoch(start, JETZT + 5 * 60 * MIN)).toBe(true);
+    expect(giltNoch(start, JETZT + 7 * 60 * MIN)).toBe(false);
+    expect(giltNoch(null)).toBe(false);
+  });
+});
+
+describe("Wenn es hakt", () => {
+  it.each([
+    ["Bringen über eine 1 Meter hohe Hürde", "Fangt niedrig an"],
+    ["Bringen auf ebener Erde", "Zerlegt die Übung"],
+    ["Ablegen unter Ablenkung", "Steigert nur eines"],
+    ["Ablegen in Verbindung mit Herankommen", "Ruf aus wenigen"],
+    ["Voraussenden mit Hinlegen", "Leg das Ziel"],
+    ["Begegnung mit Personengruppe", "Mehr Abstand"],
+    ["Sitz aus der Bewegung", "Übt die Position"],
+    ["Fußarbeit", "Kurze Stücke"],
+    ["Blickkontakt halten", "Warte still"],
+    ["Geruchsidentifizierung", "Macht es leichter"],
+  ])("%s", (name, anfang) => {
+    expect(tippsZu(name)).toHaveLength(3);
+    expect(tippsZu(name)[0]).toMatch(new RegExp(`^${anfang}`));
+  });
+});

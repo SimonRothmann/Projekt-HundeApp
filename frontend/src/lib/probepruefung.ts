@@ -17,7 +17,7 @@ export type ProbeUebung = Pick<RegulationExerciseInfo, "exerciseId" | "exerciseN
 export type ProbeWerte = Record<string, string>;
 
 /** Was das Eintragen-Fenster schon ausgefüllt bekommt. */
-export type EintragEntwurf = { zeilen: EintragZeile[]; notiz: string };
+export type EintragEntwurf = { zeilen: EintragZeile[]; notiz: string; /** Minuten; fehlt sie, gilt die übliche Vorgabe. */ dauer?: number };
 
 /** Punkte einer Übung; null = leer. NaN, wenn der Text keine Zahl ist. Das Komma geht wie der Punkt. */
 function punkte(text: string | undefined): number | null {

@@ -699,7 +699,7 @@ public class ErinnerungService(
         // Das Tagebuch reicht acht Wochen zurück und deckt damit die 20 Tage der Regel.
         var daten = await TrainingsDaten.LadenAsync(db, hundeIds, nutzerIds, frueh, ct, spaet);
         var pausiert = await PausiertJeTagAsync(jetzt, hundeIds, nutzerIds, zoneVon, ct);
-        var (mitPlan, uebungen) = await OffeneUebungenAsync(hundeIds, spaet, ct);
+        var uebungen = await OffeneUebungenAsync(hundeIds, spaet, ct);
 
         var kandidaten = besitzer
             .Where(b => daten.Rhythmus(b.DogId) is not null)
@@ -709,7 +709,7 @@ public class ErinnerungService(
                 return new TrainingstagKandidat(
                     b.UserId, b.DogId, hunde[b.DogId].Name, erlaubt.Contains(b.UserId), pausiert[heute].Contains(b.DogId),
                     daten.Rhythmus(b.DogId)!.Value, Ortszeit.Tag(hunde[b.DogId].Seit, zoneVon(b.UserId)), daten.Tagebuch(b.DogId).Select(t => t.Datum).ToList(),
-                    daten.Gruppentermine(b.UserId), uebungen(b.DogId, heute), mitPlan.Contains(b.DogId));
+                    daten.Gruppentermine(b.UserId), uebungen(b.DogId, heute));
             })
             .ToList();
 
@@ -724,10 +724,9 @@ public class ErinnerungService(
     }
 
     /// <summary>
-    /// Welche dieser Hunde einen Plan haben (aktives Ziel mit Übungen), und je Hund und Tag die offenen Übungen der laufenden
-    /// Planwoche in Planreihenfolge - Woche und "erfüllt" wie im GoalService. Namen sind die deutschen Katalognamen.
+    /// Je Hund und Tag die offenen Übungen der laufenden Planwoche seiner aktiven Ziele in Planreihenfolge - Woche und "erfüllt" wie im GoalService. Namen sind die deutschen Katalognamen.
     /// </summary>
-    private async Task<(HashSet<Guid> MitPlan, Func<Guid, DateOnly, IReadOnlyList<string>> Offen)> OffeneUebungenAsync(
+    private async Task<Func<Guid, DateOnly, IReadOnlyList<string>>> OffeneUebungenAsync(
         IReadOnlyCollection<Guid> hundeIds, DateOnly spaet, CancellationToken ct)
     {
         var ziele = await db.Goals
@@ -737,8 +736,7 @@ public class ErinnerungService(
             .ThenInclude(i => i.Exercise)
             .AsNoTracking()
             .ToListAsync(ct);
-        var mitPlan = ziele.Select(z => z.DogId).ToHashSet();
-        if (ziele.Count == 0) return (mitPlan, (_, _) => []);
+        if (ziele.Count == 0) return (_, _) => [];
 
         var itemIds = ziele.SelectMany(z => z.TrainingPlan!.Items.Select(i => i.Id)).ToList();
         var erledigt = (await db.TrainingExercises
@@ -749,7 +747,7 @@ public class ErinnerungService(
             .ToDictionary(e => e.ItemId, e => e.Anzahl);
         var pausen = await db.PauseZeitraeumeAsync(hundeIds, ct);
         // Planbeginn in Vereinszeit: Die wenigen Stunden Unterschied zur Zone der Person ändern die Woche nur an ihrem Rand.
-        return (mitPlan, (hundId, heute) => ziele
+        return (hundId, heute) => ziele
             .Where(z => z.DogId == hundId && z.TargetDate >= heute)
             .OrderBy(z => z.TargetDate)
             .SelectMany(z =>
@@ -763,7 +761,7 @@ public class ErinnerungService(
                     .Select(i => i.Exercise?.Name ?? i.FreeTextLabel)
                     .OfType<string>();
             })
-            .ToList());
+            .ToList();
     }
 
     /// <summary>"Pausiert heute" gilt am Tag der Person - je vorkommendem Tag eine Abfrage.</summary>

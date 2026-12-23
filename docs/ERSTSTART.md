@@ -47,9 +47,13 @@ noch kein Training, nicht ausgeblendet - **unabhängig davon, ob schon eine Grup
 besteht** (der Server-Entscheid `isComplete` gilt hier bewusst nicht: Wer nur in
 der Gruppe ist, hat sein Training noch nicht eingetragen).
 
-Die Karte (`ErstesTrainingKarte`) hat eine Hauptaktion: das Eintragen-Fenster
-des ältesten Hundes, in dem die Übungen der Einstiegsprüfung schon
-vorgeschlagen sind (`lib/einstieg.ts`). Darunter, nur ohne Ziel und mit bekannter
+Die Karte (`ErstesTrainingKarte`) hat eine Hauptaktion: das
+[geführte Training](GEFUEHRTES_TRAINING.md) des ältesten Hundes. Wer noch nichts
+trainiert hat, hat auch nichts einzutragen, deshalb steht "Schon trainiert?
+Eintragen" nur darunter; es öffnet das Eintragen-Fenster, in dem die Übungen der
+Einstiegsprüfung schon vorgeschlagen sind (`lib/einstieg.ts`). Gleich nach dem
+Anlegen des ersten Hundes führt die Startseite direkt ins geführte Training.
+Darunter, nur ohne Ziel und mit bekannter
 Profil-Sportart, der Vorschlag "{Einstiegsprüfung} als Ziel in 12 Wochen?"
 (`zielvorschlag`): ein Tipp legt Ziel und Plan an (Zieldatum heute + 84 Tage,
 später änderbar), danach steht der Hinweis "Ziel gesetzt" mit dem Weg zum Plan.
@@ -60,7 +64,7 @@ dann folgt (falls zutreffend) die Gabelung.
 
 Wer drei Tage nach dem ersten Hund noch kein Training hat, bekommt **einmal**
 eine Erinnerung (Glocke und Push, keine Mail): "Zeit fürs erste Training mit
-{Hund}? ..." mit Link auf die Startseite. Sie folgt dem Muster der übrigen
+{Hund}? ..." mit Link ins geführte Training. Sie folgt dem Muster der übrigen
 Erinnerungen (`ErinnerungService`, `Erinnerungsregeln.ErstesTrainingErinnerungen`,
 `sent_reminders`):
 

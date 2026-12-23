@@ -1,0 +1,215 @@
+import {
+  freitextZeile,
+  inhaltsSchluessel,
+  istGueltigeDauer,
+  katalogZeile,
+  langeNichtChips,
+  sammelWerte,
+  wochenChips,
+  zeileAusPlanItem,
+  zuletztChips,
+  type Bewertung,
+  type UebungsVerlauf,
+} from "@/lib/eintragen";
+import { uebersetzbar } from "@/lib/i18n/sprachen";
+import type { EintragEntwurf } from "@/lib/probepruefung";
+import type { Goal, MerkzettelEintrag, TrainingPlanItem, TrainingSession } from "@/lib/types";
+
+/**
+ * "Training starten" (docs/GEFUEHRTES_TRAINING.md): Was übt ihr heute, warum gerade das, und was kommt danach?
+ * Reine Funktionen: die Auswahl aus Merkzettel, Wochenplan und Tagebuch, der Ablauf mit seinen Zeiten und der
+ * fertige Eintrag fürs Tagebuch. Die Oberfläche steht in components/training.
+ */
+
+export type Grund =
+  | { art: "gemerkt"; text: string }
+  | { art: "woche"; erledigt: number; ziel: number }
+  | { art: "maessig" }
+  | { art: "lange"; wochen: number }
+  | { art: "zuletzt" }
+  | { art: "einstieg" }
+  | { art: "basis" }
+  | { art: "abschluss" }
+  | { art: "selbst" };
+
+export type Vorschlag = {
+  exerciseId: string | null;
+  name: string;
+  nameEn: string | null;
+  /** Das Plan-Ziel, für das die Übung zählt. */
+  plan: TrainingPlanItem | null;
+  grund: Grund;
+  /** Wie es beim letzten Mal lief; null, wenn das Tagebuch es nicht weiß. */
+  zuletzt: Stand | null;
+};
+
+export const vorschlagsSchluessel = (v: Pick<Vorschlag, "exerciseId" | "name">) => inhaltsSchluessel(v.exerciseId, v.name);
+
+/** Zur Wahl stehende Längen in Minuten und wie viele Übungen hineinpassen - kurze Blöcke von gut drei bis fünf Minuten. */
+export const LAENGEN = [10, 15, 20, 30] as const;
+export type Laenge = (typeof LAENGEN)[number];
+const UEBUNGEN_JE_LAENGE: Record<Laenge, number> = { 10: 3, 15: 4, 20: 5, 30: 6 };
+
+/**
+ * Was sich nicht allein in ein paar Minuten auf der Wiese üben lässt (Fährte, Schutzdienst, Revier, Verkehr,
+ * Gruppe): Das schlägt die App nicht von sich aus vor, es bleibt aber wählbar.
+ */
+const NICHT_ZWISCHENDURCH: ReadonlySet<string> = new Set([
+  "Abteilung A", "Abteilung C", "Ansatz", "Ausdauer", "CaniCross", "Fährte", "Feld", "Finden und Anzeigen", "Gesamteindruck",
+  "Gruppenübung", "Revier", "Schweiß", "Stöbern", "Team", "Trailarbeit", "Verein", "Verhalten", "Vorprüfung", "Wald", "Wasser",
+]);
+
+/** Womit man ohne Sportart, Plan und Tagebuch anfängt. */
+const BASIS = [
+  uebersetzbar("Blickkontakt halten"),
+  uebersetzbar("Locker an der Leine gehen"),
+  uebersetzbar("Sitz und kurz bleiben"),
+  uebersetzbar("Herankommen"),
+];
+
+export type VorschlagsDaten = {
+  goals: readonly Goal[] | null;
+  sessions: readonly TrainingSession[] | null;
+  verlauf: readonly UebungsVerlauf[];
+  /** Was fürs heutige Training auf dem Merkzettel steht (fuerHeutigesTraining). */
+  gemerkt: readonly MerkzettelEintrag[];
+  /** Die Übungen der Einstiegsprüfung, wenn das Tagebuch noch leer ist. */
+  einstieg: readonly { exerciseId: string; exerciseName: string; exerciseNameEn?: string | null }[];
+  /** Die Kategorie einer Katalog-Übung; undefined, wenn der Katalog sie nicht kennt. */
+  kategorie: (exerciseId: string) => string | null | undefined;
+  t: (text: string) => string;
+};
+
+type Stand = { maessig: boolean; sitzt: boolean; notiz: string | null };
+
+/** Je Übung, wie es beim letzten Mal lief (jüngste Einheit zuerst gefunden). */
+function letzteStaende(sessions: readonly TrainingSession[] | null): Map<string, Stand> {
+  const staende = new Map<string, Stand>();
+  for (const einheit of [...(sessions ?? [])].sort((a, b) => b.date.localeCompare(a.date)))
+    for (const u of einheit.exercises) {
+      const schluessel = inhaltsSchluessel(u.exerciseId, u.exerciseName);
+      if (!staende.has(schluessel)) 
+        staende.set(schluessel, { maessig: !u.success || u.rating <= 2, sitzt: u.success && u.rating >= 4, notiz: u.notes?.trim() || null });
+    }
+  return staende;
+}
+
+/**
+ * Alle Übungen, die heute in Frage kommen, die wichtigste zuerst: Gemerktes, offene Wochenziele (davon zuerst, was
+ * zuletzt mäßig lief), sonst Mäßiges, lange Liegengebliebenes, zuletzt Geübtes. Reicht das nicht für ein Training,
+ * folgen die Einstiegsprüfung und einfache Grundübungen. `sonst` ist, was nicht zwischendurch geht.
+ */
+export function kandidaten(d: VorschlagsDaten, jetzt: number = Date.now()): { geeignet: Vorschlag[]; sonst: Vorschlag[] } {
+  const staende = letzteStaende(d.sessions);
+  const wochen = wochenChips(d.goals, jetzt);
+  const planVon = new Map(wochen.map((c) => [inhaltsSchluessel(c.item.exerciseId, c.name), c]));
+  const liste = new Map<string, Vorschlag>();
+  const nimm = (exerciseId: string | null, name: string, nameEn: string | null, grund: Grund) => {
+    const schluessel = inhaltsSchluessel(exerciseId, name);
+    if (!name.trim() || liste.has(schluessel)) return;
+    liste.set(schluessel, { exerciseId, name, nameEn, grund, plan: planVon.get(schluessel)?.item ?? null, zuletzt: staende.get(schluessel) ?? null });
+  };
+
+  for (const e of d.gemerkt) if (e.exerciseId && e.exerciseName) nimm(e.exerciseId, e.exerciseName, e.exerciseNameEn, { art: "gemerkt", text: e.text });
+  const schwach = (schluessel: string) => Number(staende.get(schluessel)?.maessig ?? false);
+  for (const [, c] of [...planVon].sort(([a], [b]) => schwach(b) - schwach(a)))
+    nimm(c.item.exerciseId, c.name, c.nameEn, { art: "woche", erledigt: c.erledigt, ziel: c.ziel });
+  const zuletzt = zuletztChips(d.sessions, new Set(), 20);
+  for (const c of zuletzt) if (schwach(inhaltsSchluessel(c.exerciseId, c.name))) nimm(c.exerciseId, c.name, c.nameEn, { art: "maessig" });
+  for (const c of langeNichtChips(d.verlauf, new Set(), jetzt)) nimm(c.exerciseId, c.name, c.nameEn, { art: "lange", wochen: c.wochen });
+  for (const c of zuletzt) nimm(c.exerciseId, c.name, c.nameEn, { art: "zuletzt" });
+  for (const u of d.einstieg) nimm(u.exerciseId, u.exerciseName, u.exerciseNameEn ?? null, { art: "einstieg" });
+
+  const gehtHier = (v: Vorschlag) => !v.exerciseId || !NICHT_ZWISCHENDURCH.has(d.kategorie(v.exerciseId) ?? "");
+  if ([...liste.values()].filter(gehtHier).length < UEBUNGEN_JE_LAENGE[10]) for (const name of BASIS) nimm(null, d.t(name), null, { art: "basis" });
+  const alle = [...liste.values()];
+  return { geeignet: alle.filter(gehtHier), sonst: alle.filter((v) => !gehtHier(v)) };
+}
+
+/**
+ * Das Training für heute: die wichtigsten Übungen der Reihe nach und zum Schluss, wenn es so etwas gibt, eine, die
+ * beim letzten Mal gut lief - so endet das Training mit etwas, das klappt.
+ */
+export function stelleZusammen(geeignet: readonly Vorschlag[], laenge: Laenge): Vorschlag[] {
+  const auswahl = geeignet.slice(0, UEBUNGEN_JE_LAENGE[laenge]);
+  const letzte = auswahl.length - 1;
+  if (letzte < 1 || auswahl[letzte].zuletzt?.sitzt) return auswahl;
+  const schluss = [...geeignet.slice(letzte + 1), ...auswahl.slice(1)].find((v) => v.zuletzt?.sitzt);
+  if (!schluss) return auswahl;
+  const vorne = auswahl.filter((v) => v !== schluss).slice(0, letzte);
+  return [...vorne, schluss.grund.art === "zuletzt" ? { ...schluss, grund: { art: "abschluss" } } : schluss];
+}
+
+// ---- Ablauf ----
+
+/** Ein laufendes Training. Zeiten sind Uhrzeiten (ms): So stimmt der Stand auch nach Sperre oder Neuladen. */
+export type Lauf = {
+  dogId: string;
+  beginn: number;
+  /** Beginn der laufenden Übung. */
+  seit: number;
+  laenge: number;
+  uebungen: Vorschlag[];
+  index: number;
+  /** Je Übung die Bewertung; null = nicht gemacht. */
+  werte: (Bewertung | null)[];
+  /** Gesetzt, sobald alles durch ist oder jemand beendet hat - dann fehlt nur noch der Eintrag. */
+  ende: number | null;
+};
+
+/** So lange lässt sich ein angefangenes Training fortsetzen; danach ist es vergessen worden. */
+const LAUF_GILT_MS = 6 * 60 * 60 * 1000;
+
+export const laufSchluessel = (dogId: string) => `training-lauf-${dogId}`;
+
+export function starteLauf(dogId: string, uebungen: Vorschlag[], laenge: number, jetzt: number = Date.now()): Lauf {
+  return { dogId, beginn: jetzt, seit: jetzt, laenge, uebungen, index: 0, werte: uebungen.map(() => null), ende: null };
+}
+
+export function giltNoch(lauf: Lauf | null, jetzt: number = Date.now()): lauf is Lauf {
+  return lauf !== null && jetzt - lauf.beginn < LAUF_GILT_MS;
+}
+
+/** Die laufende Übung bewerten (null = übersprungen), ohne weiterzugehen: Bei "Mäßig" kommt erst der Tipp. */
+export function bewerte(lauf: Lauf, bewertung: Bewertung | null): Lauf {
+  return { ...lauf, werte: lauf.werte.map((w, i) => (i === lauf.index ? bewertung : w)) };
+}
+
+export function weiter(lauf: Lauf, jetzt: number = Date.now()): Lauf {
+  return lauf.index + 1 >= lauf.uebungen.length ? beende(lauf, jetzt) : { ...lauf, index: lauf.index + 1, seit: jetzt };
+}
+
+export function beende(lauf: Lauf, jetzt: number = Date.now()): Lauf {
+  return { ...lauf, ende: jetzt };
+}
+
+/** Dieselbe Übung noch einmal: Ihre Zeit beginnt von vorn, die nächste Bewertung ersetzt die erste. */
+export function nochmal(lauf: Lauf, jetzt: number = Date.now()): Lauf {
+  return { ...lauf, seit: jetzt };
+}
+
+/** Sekunden, die der laufenden Übung noch bleiben; 0 = die Zeit ist um (es geht trotzdem erst auf Tippen weiter). */
+export function restSekunden(lauf: Lauf, jetzt: number): number {
+  const block = (lauf.laenge * 60) / lauf.uebungen.length;
+  return Math.max(0, Math.ceil(block - Math.max(0, jetzt - lauf.seit) / 1000));
+}
+
+/** Dauer fürs Tagebuch. Lag das Handy danach noch lange offen, zählt die geplante Länge. */
+export function laufMinuten(lauf: Lauf): number {
+  const minuten = Math.max(1, Math.round(((lauf.ende ?? lauf.seit) - lauf.beginn) / 60_000));
+  return minuten <= lauf.laenge * 2 && istGueltigeDauer(minuten) ? minuten : lauf.laenge;
+}
+
+/** Der fertige Eintrag: jede gemachte Übung mit ihrer eigenen Bewertung und ihrem Plan-Ziel, dazu die Dauer. */
+export function entwurfAusLauf(lauf: Lauf): EintragEntwurf {
+  return {
+    zeilen: lauf.uebungen.flatMap((v, i) => {
+      const bewertung = lauf.werte[i];
+      if (bewertung === null) return [];
+      const zeile = v.plan ? zeileAusPlanItem(v.plan) : v.exerciseId ? katalogZeile({ id: v.exerciseId, name: v.name, nameEn: v.nameEn }) : freitextZeile(v.name);
+      return [{ ...zeile, eigeneWerte: sammelWerte(bewertung) }];
+    }),
+    notiz: "",
+    dauer: laufMinuten(lauf),
+  };
+}
