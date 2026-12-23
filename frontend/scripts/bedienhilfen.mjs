@@ -27,15 +27,18 @@ const AUSNAHMEN = [
   // Die Zahl am Knopf (9+, 0/3) ist ein Zähler, keine Beschriftung - der Name sagt sie in Worten.
   { regel: "label-content-name-mismatch", html: 'aria-label="Benachrichtigungen, ' },
   { regel: "label-content-name-mismatch", html: "× erledigt" },
+  // Eine Schalterzeile ist 52 px hoch. axe misst nur, was die feste Leiste unten davon gerade frei lässt.
+  { regel: "target-size", html: "min-h-[3.25rem]" },
 ];
 
 // Konto (Beschriftung des Demo-Login-Knopfs) → Ansichten; "" ist ohne Anmeldung.
-// /dogs leitet auf den zuletzt gewählten Hund weiter.
+// /dogs leitet auf den zuletzt gewählten Hund weiter. Geführtes Training und Probeprüfung merken sich den Stand:
+// Die Ansicht danach macht dort weiter.
 const ANSICHTEN = {
-  "": ["/", "/login", "/register", "/datenschutz", "/impressum", "/neuerungen", "/laufschema", "/laufschema/bh", "/pruefungstag/bh", "/pruefungsordnungen/neu-2027"],
+  "": ["/", "/login", "/register", "/datenschutz", "/impressum", "/neuerungen", "/laufschema", "/laufschema/bh", "/pruefungstag/bh", "/pruefungsordnungen/neu-2027", "/vierkampf-rechner"],
   "Mitglied 1": [
     "/dashboard", "/dashboard>Training eintragen", "/dashboard>Benachrichtigungen", "/dogs", "/dogs>Plan", "/dogs>Tagebuch",
-    "/dogs>Gesundheit", "/dogs>Training starten", "/dogs>Training starten>Los geht's>Mäßig", "/lernen/laufschema/bh", "/lernen/laufschema/bh>Auf dem Platz ablaufen", "/lernen/pruefungstag/igp", "/stats", "/profile", "/clubs", "/verein", "/verein/kalender", "/lernen", "/sports",
+    "/dogs>Gesundheit", "/dogs>Training starten", "/dogs>Training starten>Los geht's", "/dogs>Training starten>Los mit den Übungen>Mäßig", "/dogs>Plan>Probeprüfung>Mit Helfer:in", "/dogs>Plan>Probeprüfung>Los geht’s", "/lernen/vierkampf-rechner", "/lernen/laufschema/bh", "/lernen/laufschema/bh>Auf dem Platz ablaufen", "/lernen/pruefungstag/igp", "/stats", "/profile", "/clubs", "/verein", "/verein/kalender", "/lernen", "/sports",
   ],
   Trainer: [
     "/dashboard", "/trainer", "/trainer>Welpengruppe Dienstag>Mitglieder", "/trainer>Welpengruppe Dienstag>Anmeldungen",
