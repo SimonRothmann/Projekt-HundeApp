@@ -612,9 +612,14 @@ public class GoalService(IApplicationDbContext db, TimeProvider timeProvider, IN
         var pausen = await db.PauseZeitraeumeAsync([goal.DogId], ct);
         var reife = await PruefungsreifeLader.LadeAsync(db, [goal], heute, pausen, userId, ct);
 
-        return reife.TryGetValue(goal.Id, out var dto)
-            ? Result<PruefungsreifeDto>.Success(dto)
-            : Result<PruefungsreifeDto>.NotFound("Für dieses Ziel gibt es keine Prüfungsreife.");
+        if (!reife.TryGetValue(goal.Id, out var dto))
+            return Result<PruefungsreifeDto>.NotFound("Für dieses Ziel gibt es keine Prüfungsreife.");
+
+        var orte = await db.TrainingSessions
+            .Where(s => s.DogId == goal.DogId && s.Date >= heute.AddDays(-Pruefungsreife.OrtTage) && s.LocationName != null)
+            .Select(s => s.LocationName!)
+            .ToListAsync(ct);
+        return Result<PruefungsreifeDto>.Success(dto with { EinzigerOrt = Pruefungsreife.EinzigerOrt(orte) });
     }
 
     public async Task<Result<IReadOnlyList<WeightableExerciseDto>>> GetWeightableExercisesAsync(Guid userId, Guid goalId, CancellationToken ct = default)

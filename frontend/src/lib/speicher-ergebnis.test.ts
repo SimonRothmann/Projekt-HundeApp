@@ -39,7 +39,16 @@ describe("speicherErgebnis", () => {
     expect(speicherErgebnis([montag], heute, DIENSTAG)).toMatchObject({ art: "stufe", uebung: { exerciseName: "Sitzübung" } });
     // Am selben Tag ergänzt: Das stand schon da.
     expect(speicherErgebnis([heute, montag], { ...heute, durationMinutes: 40 }, DIENSTAG)).toMatchObject({ art: "woche" });
-    expect(speicherErgebnis([einheit("a", "2026-12-21", 30, [sitz(3)])], heute, DIENSTAG)).toMatchObject({ art: "woche" });
+  });
+
+  it("nennt eine Übung, die beim letzten Mal nicht gut lief und heute schon", () => {
+    const sitz = (rating: number) => ({ exerciseId: "s", exerciseName: "Sitzübung", success: rating > 2, rating });
+    const am = (id: string, tag: string, rating: number) => einheit(id, tag, 30, [sitz(rating)]);
+    const heute = am("b", DIENSTAG, 4);
+    expect(speicherErgebnis([am("a", "2026-12-21", 2)], heute, DIENSTAG)).toMatchObject({ art: "besser", uebung: { exerciseName: "Sitzübung" } });
+    // Wieder mäßig oder zum ersten Mal geübt: Dazu gibt es nichts zu vergleichen.
+    expect(speicherErgebnis([am("a", "2026-12-21", 2)], am("b", DIENSTAG, 2), DIENSTAG)).toMatchObject({ art: "woche" });
+    expect(speicherErgebnis([einheit("a", "2026-12-21")], heute, DIENSTAG)).toMatchObject({ art: "woche" });
   });
 
   it("schweigt beim Nachtragen älterer Tage und ohne geladenen Verlauf", () => {

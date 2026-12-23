@@ -183,3 +183,7 @@ betreuende Trainer:innen; Fremde 404). Oberfläche: Chip „Prüfungsreife: gelb
 der Startseite und im Plan der Hundeseite (dort sehen sie auch Trainer:innen); Tipp öffnet das Fenster
 (`PruefungsreifeKarte`).
 
+**Immer am selben Ort:** Steht bei allen Trainings mit Ort der letzten acht Wochen derselbe (mindestens fünf,
+`Pruefungsreife.EinzigerOrt`), sagt das Fenster es und rät zu einem Training auf fremdem Platz. "Zu Hause klappt es, dort
+nicht" ist eines der häufigsten Themen in den Foren. Die Ampel ändert das nicht, und Trainings ohne Ort zählen nicht mit.
+

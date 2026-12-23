@@ -57,6 +57,7 @@ Lief eine Übung zuletzt mindestens zweimal hintereinander gut (Bewertung 4 oder
 "Heute eine Stufe schwerer" mit genau einer neuen Schwierigkeit: Dauer, Abstand, Ablenkung oder Ort. Mit jedem
 weiteren guten Mal kommt der nächste Schritt (`steigerungZu`), beim Erreichen sagt es die Meldung nach dem Speichern
 (`speicherErgebnis`). Nach einem mäßigen beginnt die Zählung neu. Sprünge werden nie höher vorgeschlagen.
+Lief eine Übung beim letzten Mal nicht gut und heute schon, sagt die Meldung das ebenfalls, sonst nennt sie die Woche.
 
 ## Mit Ansage
 

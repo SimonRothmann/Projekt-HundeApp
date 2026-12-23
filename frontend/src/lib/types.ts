@@ -504,6 +504,8 @@ export type Pruefungsreife = {
   pausiert: boolean;
   uebungen: PruefungsreifeUebung[];
   theorie: PruefungsreifeTheorie | null;
+  /** Steht bei allen Trainings der letzten acht Wochen derselbe Ort (mindestens fünf mit Ort). */
+  einzigerOrt: { name: string; trainings: number } | null;
 };
 
 // Ein von mir betreuter Hund (TrainerAssignment) - für die Trainerübersicht.

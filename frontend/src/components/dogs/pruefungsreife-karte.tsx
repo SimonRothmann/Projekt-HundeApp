@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ComponentType } from "react";
 import Link from "next/link";
-import { ChevronRight, CircleCheck, CircleDashed, CirclePause, CircleX, Footprints, TriangleAlert } from "lucide-react";
+import { ChevronRight, CircleCheck, CircleDashed, CirclePause, CircleX, Footprints, MapPin, TriangleAlert } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import { useSprache, useT } from "@/lib/i18n";
 import { katalogName } from "@/lib/katalog-name";
@@ -179,6 +179,22 @@ function Ansicht({ goal }: { goal: Goal }) {
       {fehlend.length > 0 && (
         <UebungsListe titel={t("Das fehlt noch")} uebungen={fehlend} sprache={sprache} />
       )}
+
+      {reife.einzigerOrt && reife.tage > 0 && (
+        <section className="flex min-w-0 flex-col gap-1.5">
+          <h3 className="text-sm font-semibold">{t("Immer am selben Ort")}</h3>
+          <div className="flex min-w-0 items-start gap-2 rounded-lg border border-surface-border bg-surface px-3 py-2 text-sm">
+            <MapPin className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+            <p className="min-w-0 [overflow-wrap:anywhere]">
+              {t(
+                "Bei allen {n} Trainings mit Ort in den letzten {wochen} Wochen steht „{ort}“. Ist die Prüfung woanders, übt vorher einmal auf einem fremden Platz. Dort sind viele Hunde abgelenkter.",
+                { n: reife.einzigerOrt.trainings, wochen: REGELN.ortWochen, ort: reife.einzigerOrt.name },
+              )}
+            </p>
+          </div>
+        </section>
+      )}
+
       {sicher.length > 0 && <UebungsListe titel={t("Das sitzt")} uebungen={sicher} sprache={sprache} />}
 
       {reife.theorie && (

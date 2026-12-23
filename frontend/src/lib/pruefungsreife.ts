@@ -173,4 +173,5 @@ export const REGELN = {
   gruenProzent: 80,
   rotProzent: 50,
   verschiebenWochen: 3,
+  ortWochen: 8,
 } as const;

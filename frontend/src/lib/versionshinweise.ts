@@ -89,7 +89,11 @@ export const VERSIONSHINWEISE: Versionshinweis[] = [
       },
       {
         art: "neu",
-        text: uebersetzbar("Nach dem Speichern siehst du sofort, was ihr geschafft habt: wie viele Trainings und Minuten es diese Woche mit deinem Hund sind."),
+        text: uebersetzbar("Nach dem Speichern siehst du sofort, was ihr geschafft habt: wie viele Trainings und Minuten es diese Woche mit deinem Hund sind, oder welche Übung besser lief als beim letzten Mal."),
+      },
+      {
+        art: "neu",
+        text: uebersetzbar("Prüfungsreife: Habt ihr in den letzten acht Wochen nur an einem Ort trainiert, sagt Dogity es dir, bevor es auf den fremden Prüfungsplatz geht."),
       },
       {
         art: "neu",

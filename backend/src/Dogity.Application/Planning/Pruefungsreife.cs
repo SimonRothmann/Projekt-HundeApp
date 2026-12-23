@@ -92,6 +92,7 @@ public record TheorieZeileDto(ReifeZustand Zustand, string CatalogCode, int Gewe
 /// <param name="PausenTage">Pausentage zwischen heute und dem Zieldatum, die nicht als Trainingszeit zählen.</param>
 /// <param name="ZieldatumVerschieben">Rot und nur noch wenig Zeit: Die Oberfläche zeigt den Hinweis "Zieldatum verschieben?".</param>
 /// <param name="Pausiert">Der Hund pausiert heute.</param>
+/// <param name="EinzigerOrt">Steht bei allen Trainings der letzten Wochen derselbe Ort: dieser Ort, sonst null. Nur im Endpunkt des Ziels.</param>
 public record PruefungsreifeDto(
     Reifeampel Ampel,
     int Sicher,
@@ -103,7 +104,11 @@ public record PruefungsreifeDto(
     bool ZieldatumVerschieben,
     bool Pausiert,
     IReadOnlyList<PruefungsreifeUebungDto> Uebungen,
-    TheorieZeileDto? Theorie);
+    TheorieZeileDto? Theorie,
+    EinzigerOrtDto? EinzigerOrt = null);
+
+/// <summary>Der eine Ort, der bei allen Trainings mit Ort steht, und wie viele das sind.</summary>
+public record EinzigerOrtDto(string Name, int Trainings);
 
 /// <summary>
 /// Die Kurzfassung für die Zielkarten: Ampel und Zahlen, dazu ob der Hinweis
@@ -349,6 +354,26 @@ public static class Pruefungsreife
     /// <summary>Die Kurzfassung für die Zielkarte.</summary>
     public static PruefungsreifeKurzDto Kurz(PruefungsreifeDto reife) =>
         new(reife.Ampel, reife.Offen, reife.Wackelig, reife.Sicher, reife.ZieldatumVerschieben);
+
+    // ---------- Trainingsort ----------
+
+    /// <summary>So weit zurück zählen die Trainingsorte.</summary>
+    public const int OrtTage = 56;
+
+    /// <summary>Erst ab so vielen Trainings mit Ort sagt "immer derselbe" etwas aus.</summary>
+    public const int OrtAbTrainings = 5;
+
+    /// <summary>
+    /// Der Ort, wenn bei allen Trainings mit Ort derselbe steht: Was nur auf dem eigenen Platz geübt ist, klappt auf dem
+    /// fremden oft nicht. Trainings ohne Ort zählen nicht mit.
+    /// </summary>
+    public static EinzigerOrtDto? EinzigerOrt(IReadOnlyList<string> orte)
+    {
+        var namen = orte.Select(o => o.Trim()).Where(o => o.Length > 0).ToList();
+        return namen.Count >= OrtAbTrainings && namen.Distinct(StringComparer.OrdinalIgnoreCase).Count() == 1
+            ? new EinzigerOrtDto(namen[0], namen.Count)
+            : null;
+    }
 
     // ---------- Theorie ----------
 

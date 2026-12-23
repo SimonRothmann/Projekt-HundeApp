@@ -459,6 +459,10 @@ function EintragenInhalt({
                 ? t("{uebung} lief zweimal hintereinander gut. Bereit für die nächste Stufe: „Training starten“ sagt dir, wie.", {
                     uebung: katalogName({ name: ergebnis.uebung.exerciseName, nameEn: ergebnis.uebung.exerciseNameEn }, sprache),
                   })
+              : ergebnis.art === "besser"
+                ? t("{uebung} lief besser als beim letzten Mal.", {
+                    uebung: katalogName({ name: ergebnis.uebung.exerciseName, nameEn: ergebnis.uebung.exerciseNameEn }, sprache),
+                  })
               : ergebnis.trainings === 1
                 ? t("Diese Woche mit {hund}: 1 Training, {minuten} Minuten.", { ...name, minuten: ergebnis.minuten })
                 : t("Diese Woche mit {hund}: {n} Trainings, {minuten} Minuten.", { ...name, n: ergebnis.trainings, minuten: ergebnis.minuten }),

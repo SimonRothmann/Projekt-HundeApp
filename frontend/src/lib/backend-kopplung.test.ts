@@ -110,6 +110,7 @@ describe("Frontend und Backend meinen dieselben Zahlen", () => {
     expect(REGELN.gruenProzent).toBe(zahl(datei, "GruenAbProzent"));
     expect(REGELN.rotProzent).toBe(zahl(datei, "RotUnterProzent"));
     expect(REGELN.verschiebenWochen).toBe(zahl(datei, "VerschiebenBisWochen"));
+    expect(REGELN.ortWochen * 7).toBe(zahl(datei, "OrtTage"));
   });
 
   it("Sachkunde-Übungsprüfung: Punkte je Antwort (SachkundePruefung)", () => {

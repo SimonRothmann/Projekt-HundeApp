@@ -5,6 +5,7 @@ using Dogity.Domain.Dogs;
 using Dogity.Domain.Learning;
 using Dogity.Domain.Planning;
 using Dogity.Domain.Sports;
+using Dogity.Domain.Training;
 using Dogity.Infrastructure.Persistence;
 
 namespace Dogity.Application.Tests.Planning;
@@ -159,6 +160,30 @@ public class GoalServicePruefungsreifeTests
 
         Assert.True(ergebnis.Succeeded);
         Assert.Equal(1, ergebnis.Value!.Sicher);
+    }
+
+    [Theory]
+    [InlineData("Hundeplatz", 5)]
+    [InlineData("Wald", null)]
+    public async Task Endpunkt_ImmerDerselbeOrt_NurWennAlleTrainingsMitOrtDortWaren(string letzterOrt, int? erwartet)
+    {
+        var a = await AufbauAsync();
+        void Training(int vorTagen, string? ort) => a.Db.TrainingSessions.Add(new TrainingSession
+        {
+            DogId = a.Hund.Id, UserId = a.OwnerId, Date = Heute.AddDays(-vorTagen), DurationMinutes = 20, LocationName = ort,
+        });
+        Training(1, letzterOrt);
+        Training(3, "hundeplatz ");
+        Training(8, null); // ohne Ort: sagt nichts
+        Training(20, "Hundeplatz");
+        Training(40, "Hundeplatz");
+        Training(56, "Hundeplatz");
+        Training(57, "Früher woanders"); // zu lange her
+        await a.Db.SaveChangesAsync();
+
+        var reife = (await a.Ziele.GetPruefungsreifeAsync(a.OwnerId, a.Ziel.Id)).Value!;
+
+        Assert.Equal(erwartet, reife.EinzigerOrt?.Trainings);
     }
 
     [Fact]
