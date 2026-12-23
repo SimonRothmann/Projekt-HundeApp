@@ -56,6 +56,21 @@ describe("Laufschemata nach der FCI-PO 2025", () => {
     for (const id of ["ablegen", "steh"]) expect(p3.uebungen.find((u) => u.id === id)!.schritte.find((s) => s.hundBleibt)!.gang).toBe("lauf");
   });
 
+  it("nach dem Rufen und Bringen sitzt der Hund bei BH und IGP vor, in der IBGH darf er gleich in die Grundstellung", () => {
+    for (const [name, u] of jede.filter(([, u]) => u.schritte.some((s) => s.richter?.includes("rufen") || s.ansage?.includes("abnehmen")))) {
+      const letzter = u.schritte[u.schritte.length - 1].text;
+      expect(letzter.startsWith("Sitzt er vor dir"), name).toBe(name.startsWith("ibgh"));
+      expect(letzter, name).toContain("mit einem Hörzeichen in die Grundstellung");
+    }
+  });
+
+  it("die zwei Hürdensprünge der IGP 1 sind eine Übung: ein Beginn, gelobt wird erst am Ende", () => {
+    const { schritte } = programm("igp-1").uebungen.find((u) => u.id === "huerde")!;
+    expect(schritte.filter((s) => s.richter?.includes("beginn"))).toHaveLength(1);
+    expect(schritte.filter((s) => s.richter?.includes("rufen"))).toHaveLength(2);
+    expect(schritte.filter((s) => s.text.includes("dann kurz loben")).map((s) => schritte.indexOf(s))).toEqual([schritte.length - 1]);
+  });
+
   it("nur die IGP-Freifolge hat zwei Schüsse, etwa 5 Sekunden auseinander", () => {
     for (const p of LAUFPROGRAMME) {
       const ablauf = baueAblauf(p.uebungen, "pruefung", "normal", clipLaenge);

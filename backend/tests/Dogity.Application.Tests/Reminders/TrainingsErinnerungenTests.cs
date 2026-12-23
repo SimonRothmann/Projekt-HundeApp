@@ -180,6 +180,15 @@ public class TrainingsErinnerungenTests
     }
 
     [Fact]
+    public async Task Versand_Trainingstag_NieAnGaeste()
+    {
+        var s = await AufbauenAsync();
+        s.Nutzer.Gaeste.Add(s.Besitzerin);
+
+        Assert.Equal(0, await s.Dienst.VersendeFaelligeAsync());
+    }
+
+    [Fact]
     public async Task Versand_TrainingstagUndPause_NieAmSelbenTag()
     {
         // Letztes Training am 3.11., Tage am 23.11. neu gespeichert; Dienstag, 24.11.: 16:05 und 18:05 Uhr.

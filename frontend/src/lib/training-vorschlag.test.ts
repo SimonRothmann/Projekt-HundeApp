@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { inhaltsSchluessel } from "./eintragen";
 import { heuteIso, plusTage } from "./kalendertag";
 import type { Goal, MerkzettelEintrag, TrainingExercise, TrainingPlanItem, TrainingSession } from "./types";
 import {
@@ -8,6 +9,7 @@ import {
   giltNoch,
   kandidaten,
   laufMinuten,
+  letzteStaende,
   restSekunden,
   starteLauf,
   stelleZusammen,
@@ -114,6 +116,14 @@ describe("Was heute dran ist", () => {
   });
 });
 
+describe("Letzter Stand", () => {
+  it("zweimal am selben Tag geübt: Es zählt, was zuletzt eingetragen wurde", () => {
+    const stand = (...tag: TrainingExercise[]) => letzteStaende([einheit(1, ...tag), einheit(2, uebung("a", 5))]).get(inhaltsSchluessel("a", "Übung a"));
+    expect(stand(uebung("a", 5), uebung("a", 2, false))).toMatchObject({ maessig: true, gutInFolge: 0 });
+    expect(stand(uebung("a", 2, false), uebung("a", 5))).toMatchObject({ sitzt: true, gutInFolge: 1 });
+  });
+});
+
 describe("Zusammenstellung", () => {
   const sessions = [einheit(1, uebung("a", 2, false), uebung("b", 1, false), uebung("c", 2, false), uebung("d", 2, false), uebung("gut", 5))];
 
@@ -146,7 +156,7 @@ describe("Ablauf", () => {
   it("trägt je Übung die eigene Bewertung und das Plan-Ziel ein, Übersprungenes nicht", () => {
     let lauf = weiter(bewerte(start, "maessig"), JETZT + 3 * MIN);
     expect(restSekunden(lauf, JETZT + 3 * MIN)).toBe(200);
-    lauf = weiter(bewerte(lauf, null), JETZT + 4 * MIN);
+    lauf = weiter(lauf, JETZT + 4 * MIN);
     lauf = weiter(bewerte(lauf, "top"), JETZT + 9 * MIN);
     expect(lauf.ende).toBe(JETZT + 9 * MIN);
     const entwurf = entwurfAusLauf(lauf);

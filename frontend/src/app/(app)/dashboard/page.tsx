@@ -438,13 +438,17 @@ export default function DashboardPage() {
   // Prüfungstag vorbei, Ergebnis fehlt: kurz danach als Frage weit oben, später als schmale Zeile.
   const ergebnis = ergebnisFragen(daten?.ziele.abgelaufen ?? []);
 
+  // Vor dem ersten Training bietet dessen Karte Starten und Eintragen schon an. Dann steht hier nur, was dort fehlt:
+  // die Fährte und weitere Hunde.
+  const vorErstemTraining = erststartKarte === "erstesTraining";
+  const faehrtenHundeIds = daten !== null && faehrteAn ? daten.faehrtenHundeIds : [];
   const erfassen =
-    daten !== null && daten.hunde.length > 0 ? (
+    daten !== null && daten.hunde.length > (vorErstemTraining && faehrtenHundeIds.length === 0 ? 1 : 0) ? (
       <ErfassenKarte
         hunde={daten.hunde}
-        faehrtenHundeIds={faehrteAn ? daten.faehrtenHundeIds : []}
+        faehrtenHundeIds={faehrtenHundeIds}
         spurArtJeHund={Object.fromEntries(Object.entries(daten.spurArtenJeHund).map(([id, a]) => [id, hauptSpurArt(a)]))}
-        starten={startenHund(daten.staende, heuteIso())}
+        starten={vorErstemTraining ? null : startenHund(daten.staende, heuteIso())}
         onEintragen={oeffneEintragen} onFaehrte={oeffneFaehrte} />
     ) : null;
 

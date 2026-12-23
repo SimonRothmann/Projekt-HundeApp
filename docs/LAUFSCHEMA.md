@@ -43,7 +43,8 @@ Die drei Tipps gegen das Lampenfieber kommen aus Foren, nicht aus der Ordnung.
 FCI-Prüfungsordnung 2025 (deutsche Fassung), in eigenen Worten. Festgehalten in `lib/laufschema.ts`, geprüft
 in `lib/laufschema.test.ts`: mindestens 50 Schritte auf der ersten Geraden, 10 bis 15 Schritte je Tempo und
 Entwicklung, mindestens 15 Schritte beim Entfernen und 30 beim Abrufen, zwei Schüsse nur bei IGP. Die Pausen
-sind Richtwerte. Bei IBGH 3 lost die Prüfung die Reihenfolge aus; das Programm nimmt eine feste.
+sind Richtwerte. Bei IBGH 3 lost die Prüfung die Reihenfolge aus; das Programm nimmt eine feste. Nach dem Abrufen und
+Bringen sitzt der Hund bei BH/VT und IGP erst vor, in der IBGH darf er gleich in die Grundstellung kommen.
 
 Eine neue Prüfungsordnung heißt: Schritte in `lib/laufschema.ts` ändern, Tests anpassen, Stand im Text der
 Seite nachziehen.

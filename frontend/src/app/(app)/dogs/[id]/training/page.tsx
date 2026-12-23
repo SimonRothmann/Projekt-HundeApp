@@ -10,6 +10,7 @@ import { Chip } from "@/components/ui/chip";
 import { Ladefehler } from "@/components/ui/ladefehler";
 import { getWithCache } from "@/lib/get-with-cache";
 import { useSprache, useT } from "@/lib/i18n";
+import { heuteIso } from "@/lib/kalendertag";
 import { katalogText } from "@/lib/katalog-name";
 import { fuerHeutigesTraining } from "@/lib/merkzettel";
 import { aktuellePause, pausenZeile } from "@/lib/pausen";
@@ -60,6 +61,8 @@ function Training({ hund, hunde, start }: { hund: Dog; hunde: Dog[]; start: Lauf
   const router = useRouter();
   const [lauf, setLauf] = useState<Lauf | null>(start);
   const [eintragen, setEintragen] = useState(false);
+  // Bis die Startseite da ist, darf hier nichts mehr stehen, das dasselbe Training noch einmal speichert.
+  const [gespeichert, setGespeichert] = useState(false);
 
   const daten = useEintragenDaten(hund.id, null);
   const merkzettel = useMerkzettel(hund.id);
@@ -121,7 +124,11 @@ function Training({ hund, hunde, start }: { hund: Dog; hunde: Dog[]; start: Lauf
         {!lauf && pause && <p className="text-sm text-muted-foreground">{pausenZeile(t, pause, sprache)}</p>}
       </div>
 
-      {lauf === null ? (
+      {gespeichert ? (
+        <p className="text-sm text-muted-foreground" aria-busy="true">
+          {t("Lädt…")}
+        </p>
+      ) : lauf === null ? (
         bereit || ungeduldig ? (
           <TrainingVorschau
             geeignet={geeignet}
@@ -174,7 +181,10 @@ function Training({ hund, hunde, start }: { hund: Dog; hunde: Dog[]; start: Lauf
         dogId={hund.id}
         hunde={[hund]}
         vorgabeEntwurf={entwurf}
+        // Kurz vor Mitternacht trainiert, danach eingetragen: Es zählt der Tag des Trainings.
+        startDatum={entwurf && lauf ? heuteIso(lauf.beginn) : null}
         onSaved={async () => {
+          setGespeichert(true);
           await clearCachedData(laufSchluessel(hund.id));
           router.replace("/dashboard");
         }}

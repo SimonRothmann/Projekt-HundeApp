@@ -177,7 +177,7 @@ export function TrainingLaeuft({
               <h3 className="text-sm font-medium" id="wie-lief-es">
                 {t("Wie lief es?")}
               </h3>
-              <Button type="button" variant="ghost" size="sm" className="-mr-2 text-muted-foreground coarse:min-h-11" onClick={() => geheWeiter(bewerte(lauf, null))}>
+              <Button type="button" variant="ghost" size="sm" className="-mr-2 text-muted-foreground coarse:min-h-11" onClick={() => geheWeiter(lauf)}>
                 {t("Überspringen")}
               </Button>
             </div>

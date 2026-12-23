@@ -113,12 +113,12 @@ export type VorschlagsDaten = {
 /** `gutInFolge`: wie oft die Übung zuletzt ohne Unterbrechung gut lief. */
 type Stand = { maessig: boolean; sitzt: boolean; gutInFolge: number; notiz: string | null };
 
-/** Je Übung, wie es beim letzten Mal lief (jüngste Einheit zuerst gefunden). */
+/** Je Übung, wie es beim letzten Mal lief: der jüngste Tag zuerst, an einem Tag die zuletzt eingetragene Zeile (der Server liefert sie in Eintragsfolge). */
 export function letzteStaende(sessions: readonly Pick<TrainingSession, "date" | "exercises">[] | null): Map<string, Stand> {
   const staende = new Map<string, Stand>();
   const unterbrochen = new Set<string>();
   for (const einheit of [...(sessions ?? [])].sort((a, b) => b.date.localeCompare(a.date)))
-    for (const u of einheit.exercises) {
+    for (const u of [...einheit.exercises].reverse()) {
       const schluessel = inhaltsSchluessel(u.exerciseId, u.exerciseName);
       const sitzt = u.success && u.rating >= 4;
       const stand = staende.get(schluessel) ?? { maessig: !u.success || u.rating <= 2, sitzt, gutInFolge: 0, notiz: u.notes?.trim() || null };
@@ -217,8 +217,8 @@ export function giltNoch(lauf: Lauf | null, jetzt: number = Date.now()): lauf is
   return lauf !== null && jetzt - lauf.beginn < LAUF_GILT_MS;
 }
 
-/** Die laufende Übung bewerten (null = übersprungen), ohne weiterzugehen: Bei "Mäßig" kommt erst der Tipp. */
-export function bewerte(lauf: Lauf, bewertung: Bewertung | null): Lauf {
+/** Die laufende Übung bewerten, ohne weiterzugehen: Bei "Mäßig" kommt erst der Tipp. Wer überspringt, bewertet nicht. */
+export function bewerte(lauf: Lauf, bewertung: Bewertung): Lauf {
   return { ...lauf, werte: lauf.werte.map((w, i) => (i === lauf.index ? bewertung : w)) };
 }
 

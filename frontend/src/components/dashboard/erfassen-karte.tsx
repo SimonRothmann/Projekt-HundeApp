@@ -39,7 +39,7 @@ export function ErfassenKarte({
   faehrtenHundeIds: string[];
   /** Was der Hund legt (hauptSpurArt): "Trail legen" bzw. "Schweißfährte legen" statt "Fährte legen". Fehlt ein Hund: Fährte. */
   spurArtJeHund?: Record<string, SpurArtName>;
-  /** Für welchen Hund "Training starten" gilt und sein nächster Trainingstag; null = keiner in Frage (alle archiviert). */
+  /** Für welchen Hund "Training starten" gilt und sein nächster Trainingstag; null = keiner in Frage (alle archiviert) oder eine andere Karte bietet es schon an. */
   starten: { dogId: string; trainingstag: string | null } | null;
   onEintragen: (dogId: string) => void;
   onFaehrte: (dogId: string) => void;
@@ -47,28 +47,30 @@ export function ErfassenKarte({
   const t = useT();
   const sprache = useSprache();
   // Ein angefangenes Training (App neu geladen, Reiter gewechselt) geht vor.
-  const [laeuftFuer, setLaeuftFuer] = useState<string | null>(null);
+  const [lauf, setLauf] = useState<Lauf | null>(null);
   const hundeIds = hunde.map((h) => h.id).join(",");
   useEffect(() => {
     let abgebrochen = false;
     void Promise.all(hundeIds.split(",").map((id) => getCachedData<Lauf>(laufSchluessel(id)))).then((laeufe) => {
-      if (!abgebrochen) setLaeuftFuer(laeufe.find((lauf) => giltNoch(lauf))?.dogId ?? null);
+      if (!abgebrochen) setLauf(laeufe.find((l) => giltNoch(l)) ?? null);
     });
     return () => {
       abgebrochen = true;
     };
   }, [hundeIds]);
-  const startenId = laeuftFuer ?? startenVorgabe?.dogId;
+  const startenId = lauf?.dogId ?? startenVorgabe?.dogId;
   const trainingstag = startenVorgabe?.trainingstag;
   const rest = trainingstag ? tageBis(trainingstag) : null;
   const name = hunde.find((h) => h.id === startenId)?.name ?? "";
   const starten = startenId && (
     <Zeile
       icon={Play}
-      titel={laeuftFuer ? t("Training fortsetzen") : t("Training starten")}
+      titel={lauf ? (lauf.ende ? t("Training abschließen") : t("Training fortsetzen")) : t("Training starten")}
       beschreibung={
-        laeuftFuer
-          ? t("Euer Training mit {name} läuft noch", { name })
+        lauf
+          ? lauf.ende
+            ? t("Euer Training mit {name} ist noch nicht eingetragen", { name })
+            : t("Euer Training mit {name} läuft noch", { name })
           : rest === 0
             ? t("Heute ist Trainingstag mit {name}. Zehn Minuten reichen.", { name })
             : trainingstag

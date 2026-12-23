@@ -1173,7 +1173,8 @@ public class TrainingService(IApplicationDbContext db, INotificationService noti
         s.Date,
         s.DurationMinutes,
         s.Notes,
-        s.Exercises.Select(e => new TrainingExerciseDto(
+        // In der Reihenfolge des Eintragens: Zweimal am selben Tag geübt, zählt das letzte Mal (letzteStaende im Frontend).
+        s.Exercises.OrderBy(e => e.CreatedAt).Select(e => new TrainingExerciseDto(
             e.Id,
             e.ExerciseId,
             e.Exercise?.Name ?? e.FreeTextLabel ?? string.Empty,

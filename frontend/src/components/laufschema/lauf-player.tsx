@@ -208,7 +208,7 @@ export function LaufPlayer({ slug, titel, uebungen, einfach, inApp, nachher }: {
                 }}
               >
                 {laeuft ? <Pause className="size-5" /> : <Play className="size-5" />}
-                {laeuft ? t("Pause") : !datei && !fehler ? t("Ansage wird vorbereitet…") : fertig ? t("Noch einmal") : zeit > 0 ? t("Weiter") : t("Starten")}
+                {laeuft ? t("Anhalten") : !datei && !fehler ? t("Ansage wird vorbereitet…") : fertig ? t("Noch einmal") : zeit > 0 ? t("Weiter") : t("Starten")}
               </Button>
               <Button type="button" variant="outline" size="icon" className="size-14 shrink-0 rounded-full" aria-label={t("Einen Schritt weiter")} onClick={() => springe(index + 1)}>
                 <SkipForward className="size-5" />
@@ -219,7 +219,11 @@ export function LaufPlayer({ slug, titel, uebungen, einfach, inApp, nachher }: {
             ref={ton}
             src={datei ?? undefined}
             preload="auto"
-            onPlay={() => setLaeuft(true)}
+            onPlay={() => {
+              setLaeuft(true);
+              // Nach dem Ende am Kopfhörer oder Sperrbildschirm neu gestartet.
+              setFertig(false);
+            }}
             onPause={() => setLaeuft(false)}
             onTimeUpdate={(e) => {
               const stelle = e.currentTarget.currentTime;

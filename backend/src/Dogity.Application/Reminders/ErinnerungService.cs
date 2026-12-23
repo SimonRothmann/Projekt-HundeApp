@@ -688,8 +688,9 @@ public class ErinnerungService(
         if (hunde.Count == 0) return 0;
 
         var hundeIds = hunde.Keys.ToList();
+        var gaeste = await userLookup.ListGuestUserIdsAsync(ct);
         var besitzer = await db.DogOwners
-            .Where(o => hundeIds.Contains(o.DogId))
+            .Where(o => hundeIds.Contains(o.DogId) && !gaeste.Contains(o.UserId))
             .Select(o => new { o.DogId, o.UserId })
             .AsNoTracking()
             .ToListAsync(ct);

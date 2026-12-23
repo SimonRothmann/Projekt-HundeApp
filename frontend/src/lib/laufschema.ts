@@ -55,6 +55,21 @@ const ANLAUF = uebersetzbar("Anlaufen: 10 bis 15 Schritte Normalschritt.");
 
 const grund = (ansage: Clip, text: string = GRUND): Schritt => ({ text, ansage: [ansage], sekunden: 5 });
 const ende: Schritt = { text: uebersetzbar("Grundstellung, etwa 3 Sekunden. Dann kurz loben."), ansage: ["grund"], sekunden: 5 };
+/** Nach dem Vorsitz. In der IBGH darf der Hund auch gleich in die Grundstellung kommen (S. 26). */
+const endeVorsitz = (pflicht: boolean): Schritt => ({
+  text: pflicht
+    ? uebersetzbar("Nach etwa 3 Sekunden holst du ihn mit einem Hörzeichen in die Grundstellung. Wieder etwa 3 Sekunden warten, dann kurz loben.")
+    : uebersetzbar("Sitzt er vor dir, holst du ihn nach etwa 3 Sekunden mit einem Hörzeichen in die Grundstellung. Wieder etwa 3 Sekunden warten, dann kurz loben."),
+  ansage: ["grund"],
+  sekunden: 6,
+});
+const heranrufen = (vorsitz: boolean): Schritt => ({
+  text: vorsitz
+    ? uebersetzbar("Auf Anweisung den Hund heranrufen. Er setzt sich dicht und gerade vor dich.")
+    : uebersetzbar("Auf Anweisung den Hund heranrufen. Er setzt sich gerade vor dich oder geht gleich in die Grundstellung."),
+  richter: ["rufen"],
+  sekunden: 9,
+});
 const anlauf: Schritt = { text: ANLAUF, richter: ["beginn"], gang: "normal", schritte: 12 };
 
 /** 50 Schritte, Kehrtwendung, die drei Gangarten. */
@@ -137,7 +152,7 @@ const sitz = (katalog: string[], darfStehen: boolean): LaufUebung => ({
   ],
 });
 
-const ablegen = (katalog: string[], darfStehen: boolean, laufschritt = false): LaufUebung => ({
+const ablegen = (katalog: string[], darfStehen: boolean, vorsitz: boolean, laufschritt = false): LaufUebung => ({
   id: "ablegen",
   titel: uebersetzbar("Ablegen mit Herankommen"),
   katalog,
@@ -157,8 +172,8 @@ const ablegen = (katalog: string[], darfStehen: boolean, laufschritt = false): L
       hundBleibt: true,
     },
     { text: uebersetzbar("Zum Hund umdrehen und warten."), ansage: ["umdrehen"], sekunden: 4 },
-    { text: uebersetzbar("Auf Anweisung den Hund heranrufen."), richter: ["rufen"], sekunden: 7 },
-    ende,
+    heranrufen(vorsitz),
+    endeVorsitz(vorsitz),
   ],
 });
 
@@ -179,28 +194,43 @@ const steh = (katalog: string[], abrufen: boolean): LaufUebung => ({
       hundBleibt: true,
     },
     { text: uebersetzbar("Zum Hund umdrehen und warten."), ansage: ["umdrehen"], sekunden: 4 },
-    abrufen
-      ? { text: uebersetzbar("Auf Anweisung den Hund heranrufen."), richter: ["rufen"], sekunden: 7 }
-      : { text: uebersetzbar("Auf Anweisung zurück zum Hund, direkt in die Grundstellung."), richter: ["zum-hund"], wende: "kehrt", gang: "normal", schritte: 16 },
-    ende,
+    ...(abrufen
+      ? [heranrufen(true), endeVorsitz(true)]
+      : [
+          { text: uebersetzbar("Auf Anweisung zurück zum Hund und rechts neben ihn stellen."), richter: ["zum-hund"], wende: "kehrt", gang: "normal", schritte: 16 } satisfies Schritt,
+          { text: uebersetzbar("Mit einem Hörzeichen in die Grundstellung. Etwa 3 Sekunden warten, dann kurz loben."), ansage: ["grund"], sekunden: 5 } satisfies Schritt,
+        ]),
   ],
 });
 
-const bringen = (id: string, titel: string, katalog: string[], clip: Clip, start: string, holz: string): LaufUebung => ({
+const bringen = (id: string, titel: string, katalog: string[], clip: Clip, start: string, holz: string, vorsitz: boolean): LaufUebung => ({
   id,
   titel,
   katalog,
   schritte: [
     { ...grund(clip, start), sekunden: 12 },
     { text: holz, richter: ["beginn"], ansage: ["werfen"], sekunden: 6 },
-    { text: uebersetzbar("Hörzeichen erst geben, wenn das Holz ruhig liegt. Der Hund bringt es."), ansage: ["hz"], sekunden: 11 },
-    { text: uebersetzbar("Nach etwa 3 Sekunden das Holz abnehmen."), ansage: ["abnehmen"], sekunden: 4 },
-    ende,
+    {
+      text:
+        id === "bringen"
+          ? uebersetzbar("Hörzeichen erst geben, wenn das Holz ruhig liegt. Der Hund bringt es.")
+          : uebersetzbar("Liegt das Holz ruhig, gibst du das Hörzeichen zum Springen. Während er springt, gibst du das zum Bringen."),
+      ansage: ["hz"],
+      sekunden: 11,
+    },
+    {
+      text: vorsitz
+        ? uebersetzbar("Er setzt sich gerade vor dich. Nach etwa 3 Sekunden das Holz abnehmen.")
+        : uebersetzbar("Nach etwa 3 Sekunden das Holz abnehmen."),
+      ansage: ["abnehmen"],
+      sekunden: 4,
+    },
+    endeVorsitz(vorsitz),
   ],
 });
 
-const eben = (holz: string, katalog = ["Bringen auf ebener Erde"]) =>
-  bringen("bringen", uebersetzbar("Bringen auf ebener Erde"), katalog, "u-holz", uebersetzbar("Holz nehmen, dann Grundstellung."), holz);
+const eben = (holz: string, vorsitz: boolean) =>
+  bringen("bringen", uebersetzbar("Bringen auf ebener Erde"), ["Bringen auf ebener Erde"], "u-holz", uebersetzbar("Holz nehmen, dann Grundstellung."), holz, vorsitz);
 
 const HUERDE = ["Freisprünge / Bringen über eine 1 Meter hohe Hürde"];
 const WAND = ["Klettersprung / Bringen über die Schrägwand", "Bringen über die Schrägwand"];
@@ -212,10 +242,11 @@ const huerdeBringen = bringen(
   "u-huerde",
   uebersetzbar("Grundstellung, mindestens 4 Meter vor der Hürde."),
   uebersetzbar("Holz (650 Gramm) über die Hürde werfen, ruhig stehen."),
+  true,
 );
 
-const wandBringen = (katalog: string[], holz: string) =>
-  bringen("wand", uebersetzbar("Bringen über die Schrägwand"), katalog, "u-wand", uebersetzbar("Grundstellung, mindestens 4 Meter vor der Schrägwand."), holz);
+const wandBringen = (holz: string, vorsitz: boolean) =>
+  bringen("wand", uebersetzbar("Bringen über die Schrägwand"), WAND, "u-wand", uebersetzbar("Grundstellung, mindestens 4 Meter vor der Schrägwand."), holz, vorsitz);
 
 /** Sprünge ohne Holz: Der Hund bleibt sitzen, die Hundeführer:in geht auf die andere Seite und ruft. */
 const sprung = (id: string, titel: string, katalog: string[], clip: Clip, start: string, wege: string[]): LaufUebung => ({
@@ -224,11 +255,18 @@ const sprung = (id: string, titel: string, katalog: string[], clip: Clip, start:
   katalog,
   schritte: [
     { ...grund(clip, start), sekunden: 12 },
-    ...wege.flatMap((text): Schritt[] => [
-      { text, richter: ["beginn"], ansage: ["seite-wechseln"], gang: "normal", schritte: 14, hundBleibt: true },
+    // Mehrere Sprünge sind eine Übung: Den zweiten sagt niemand an, und gelobt wird erst ganz am Ende (S. 45, 50).
+    ...wege.flatMap((text, i): Schritt[] => [
+      { text, ...(i === 0 ? { richter: ["beginn"] } : { wende: "kehrt" }), ansage: ["seite-wechseln"], gang: "normal", schritte: 14, hundBleibt: true },
       { text: uebersetzbar("Zum Hund umdrehen und warten."), ansage: ["umdrehen"], sekunden: 3 },
-      { text: uebersetzbar("Auf Anweisung den Hund herüberrufen."), richter: ["rufen"], sekunden: 6 },
-      ende,
+      {
+        text: uebersetzbar("Auf Anweisung rufst du ihn mit zwei Hörzeichen, eins für den Sprung und eins fürs Kommen. Er setzt sich gerade vor dich."),
+        richter: ["rufen"],
+        sekunden: 8,
+      },
+      i < wege.length - 1
+        ? { text: uebersetzbar("Nach etwa 3 Sekunden holst du ihn mit einem Hörzeichen in die Grundstellung. Noch nicht loben, etwa 3 Sekunden später kommt der zweite Sprung."), ansage: ["grund"], sekunden: 5 }
+        : endeVorsitz(true),
     ]),
   ],
 });
@@ -290,7 +328,7 @@ export const LAUFPROGRAMME: Laufprogramm[] = [
         ABLEINEN,
       ]),
       sitz(SITZ, true),
-      ablegen(ABLEGEN, true),
+      ablegen(ABLEGEN, true, true),
     ],
     ablage: uebersetzbar("Etwa 10 Meter entfernt, seitlich zum Hund."),
   },
@@ -302,7 +340,7 @@ export const LAUFPROGRAMME: Laufprogramm[] = [
       mit(lang("leine", LEINE, FUSSARBEIT, "u-leine"), ABLEINEN),
       kurz("frei", FREI, ["Freifolge"], "u-frei", []),
       sitz(SITZ, true),
-      ablegen(ABLEGEN, true),
+      ablegen(ABLEGEN, true, false),
     ],
     ablage: uebersetzbar("Mindestens 10 Meter entfernt, seitlich zum Hund."),
   },
@@ -314,8 +352,8 @@ export const LAUFPROGRAMME: Laufprogramm[] = [
       kurz("leine", LEINE, FUSSARBEIT, "u-leine", [ABLEINEN]),
       lang("frei", FREI, ["Freifolge"], "u-frei"),
       sitz(SITZ, false),
-      ablegen(ABLEGEN, false),
-      eben(uebersetzbar("Holz werfen, dann ruhig stehen.")),
+      ablegen(ABLEGEN, false, false),
+      eben(uebersetzbar("Holz werfen, dann ruhig stehen."), false),
       voraus,
     ],
     ablage: uebersetzbar("Mindestens 20 Meter entfernt in Sicht, mit dem Rücken zum Hund."),
@@ -323,14 +361,14 @@ export const LAUFPROGRAMME: Laufprogramm[] = [
   {
     slug: "ibgh-3",
     titel: "IBGH 3",
-    beschreibung: uebersetzbar("Internationale Begleithundeprüfung, Stufe 3. In der Prüfung wird die Reihenfolge nach der Freifolge ausgelost."),
+    beschreibung: uebersetzbar("Internationale Begleithundeprüfung, Stufe 3. In der Prüfung wird die Reihenfolge der Übungen 2 bis 6 ausgelost, das Voraussenden kommt zum Schluss."),
     uebungen: [
       lang("frei", FREI, ["Freifolge"], "u-frei"),
       sitz(SITZ, false),
-      ablegen(ABLEGEN, false),
+      ablegen(ABLEGEN, false, false),
       steh(STEH, false),
-      eben(uebersetzbar("Holz werfen, dann ruhig stehen.")),
-      wandBringen(WAND, uebersetzbar("Holz über die Schrägwand (140 cm) werfen, ruhig stehen.")),
+      eben(uebersetzbar("Holz werfen, dann ruhig stehen."), false),
+      wandBringen(uebersetzbar("Holz über die Schrägwand (140 cm) werfen, ruhig stehen."), false),
       voraus,
     ],
     ablage: uebersetzbar("Mindestens 30 Meter entfernt, außer Sicht des Hundes."),
@@ -342,8 +380,8 @@ export const LAUFPROGRAMME: Laufprogramm[] = [
     uebungen: [
       lang("frei", FREI, ["Freifolge"], "u-frei", GERADEAUS_SCHUSS),
       sitz(SITZ, true),
-      ablegen(ABLEGEN, true),
-      eben(uebersetzbar("Holz (650 Gramm) werfen, dann ruhig stehen.")),
+      ablegen(ABLEGEN, true, true),
+      eben(uebersetzbar("Holz (650 Gramm) werfen, dann ruhig stehen."), true),
       huerdeSprung,
       wandSprung,
       voraus,
@@ -357,9 +395,9 @@ export const LAUFPROGRAMME: Laufprogramm[] = [
     uebungen: [
       lang("frei", FREI, ["Freifolge", "Freifolge mit Leine"], "u-frei", GERADEAUS_SCHUSS),
       sitz(SITZ, false),
-      ablegen(ABLEGEN, false),
+      ablegen(ABLEGEN, false, true),
       steh(STEH, false),
-      eben(uebersetzbar("Holz (1000 Gramm) werfen, dann ruhig stehen.")),
+      eben(uebersetzbar("Holz (1000 Gramm) werfen, dann ruhig stehen."), true),
       huerdeBringen,
       wandSprung,
       voraus,
@@ -373,11 +411,11 @@ export const LAUFPROGRAMME: Laufprogramm[] = [
     uebungen: [
       lang("frei", FREI, ["Freifolge"], "u-frei", GERADEAUS_SCHUSS),
       sitz(SITZ, false),
-      ablegen(ABLEGEN, false, true),
+      ablegen(ABLEGEN, false, true, true),
       steh(STEH, true),
-      eben(uebersetzbar("Holz (2000 Gramm) werfen, dann ruhig stehen.")),
+      eben(uebersetzbar("Holz (2000 Gramm) werfen, dann ruhig stehen."), true),
       huerdeBringen,
-      wandBringen(WAND, uebersetzbar("Holz (650 Gramm) über die Schrägwand werfen, ruhig stehen.")),
+      wandBringen(uebersetzbar("Holz (650 Gramm) über die Schrägwand werfen, ruhig stehen."), true),
       voraus,
     ],
     ablage: uebersetzbar("Mindestens 30 Meter entfernt, außer Sicht des Hundes."),
