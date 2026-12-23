@@ -61,6 +61,12 @@ const NICHT_ZWISCHENDURCH: ReadonlySet<string> = new Set([
   "Gruppenübung", "Revier", "Schweiß", "Stöbern", "Team", "Trailarbeit", "Verein", "Verhalten", "Vorprüfung", "Wald", "Wasser",
 ]);
 
+/** Zählt zur Fährte, geht aber auch ohne: Gegenstand hinlegen, verweisen lassen, belohnen. */
+const GEHT_OHNE_FAEHRTE: ReadonlySet<string> = new Set(["Gegenstände verweisen"]);
+
+/** So viele Trainings lang kommt Neues dazu, danach trägt das Tagebuch die Auswahl. */
+export const EINSTIEG_BIS = 5;
+
 /** Womit man ohne Sportart, Plan und Tagebuch anfängt. */
 const BASIS = [
   uebersetzbar("Blickkontakt halten"),
@@ -130,7 +136,8 @@ export function letzteStaende(sessions: readonly Pick<TrainingSession, "date" | 
  */
 export function kandidaten(d: VorschlagsDaten, jetzt: number = Date.now()): { geeignet: Vorschlag[]; sonst: Vorschlag[] } {
   const staende = letzteStaende(d.sessions);
-  const gehtHier = (v: { exerciseId: string | null }) => !v.exerciseId || !NICHT_ZWISCHENDURCH.has(d.katalog(v.exerciseId)?.category ?? "");
+  const gehtHier = (v: { exerciseId: string | null; name: string }) =>
+    !v.exerciseId || GEHT_OHNE_FAEHRTE.has(v.name) || !NICHT_ZWISCHENDURCH.has(d.katalog(v.exerciseId)?.category ?? "");
   const wochen = wochenChips(d.goals, jetzt);
   const planVon = new Map(wochen.map((c) => [inhaltsSchluessel(c.item.exerciseId, c.name), c]));
   const liste = new Map<string, Vorschlag>();
@@ -153,9 +160,15 @@ export function kandidaten(d: VorschlagsDaten, jetzt: number = Date.now()): { ge
   const stufe = (u: { exerciseId: string }) => d.katalog(u.exerciseId)?.difficulty ?? 1;
   for (const u of [...d.einstieg].sort((a, b) => stufe(a) - stufe(b)))
     if (!staende.has(inhaltsSchluessel(u.exerciseId, u.exerciseName))) nimm(u.exerciseId, u.exerciseName, u.exerciseNameEn ?? null, { art: "einstieg" });
+  const zuWenig = () => [...liste.values()].filter(gehtHier).length < UEBUNGEN_JE_LAENGE[10];
+  const basis = BASIS.map((name) => d.t(name));
+  // Wer mit Grundübungen angefangen hat, bekommt erst die übrigen, statt das erste Training zu wiederholen.
+  const neueBasis = basis.filter((name) => !staende.has(inhaltsSchluessel(null, name)));
+  if (neueBasis.length < basis.length && (d.sessions ?? []).length < EINSTIEG_BIS && zuWenig())
+    for (const name of neueBasis) nimm(null, name, null, { art: "basis" });
   for (const c of zuletzt) nimm(c.exerciseId, c.name, c.nameEn, { art: "zuletzt" });
 
-  if ([...liste.values()].filter(gehtHier).length < UEBUNGEN_JE_LAENGE[10]) for (const name of BASIS) nimm(null, d.t(name), null, { art: "basis" });
+  if (zuWenig()) for (const name of basis) nimm(null, name, null, { art: "basis" });
   const alle = [...liste.values()];
   return { geeignet: alle.filter(gehtHier), sonst: alle.filter((v) => !gehtHier(v)) };
 }

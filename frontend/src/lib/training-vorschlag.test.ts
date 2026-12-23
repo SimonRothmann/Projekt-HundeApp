@@ -90,6 +90,15 @@ describe("Was heute dran ist", () => {
     expect(ids(geeignet)).not.toContain("faehrte");
   });
 
+  it("Gegenstände verweisen geht auch ohne Fährte; neue Grundübungen kommen am Anfang vor den bekannten", () => {
+    const sessions = [einheit(1, { ...uebung("g"), exerciseName: "Gegenstände verweisen" }, { ...uebung(""), exerciseId: null, exerciseName: "Blickkontakt halten" })];
+    const { geeignet, sonst } = kandidaten(daten({ sessions, katalog: () => ({ category: "Fährte", difficulty: 0 }) }), JETZT);
+    expect(sonst).toEqual([]);
+    expect(geeignet.map((v) => v.name)).toEqual([
+      "Locker an der Leine gehen", "Sitz und kurz bleiben", "Herankommen", "Gegenstände verweisen", "Blickkontakt halten",
+    ]);
+  });
+
   it("ohne alles: vier Grundübungen; mit Einstiegsprüfung deren Übungen", () => {
     expect(kandidaten(daten()).geeignet.map((v) => v.grund.art)).toEqual(["basis", "basis", "basis", "basis"]);
     const einstieg = ["x", "y", "z"].map((id) => ({ exerciseId: id, exerciseName: id }));
@@ -164,6 +173,7 @@ describe("Wenn es hakt", () => {
   it.each([
     ["Bringen über eine 1 Meter hohe Hürde", "Fangt niedrig an"],
     ["Bringen auf ebener Erde", "Zerlegt die Übung"],
+    ["Gegenstände verweisen", "Übt es erst ohne Fährte"],
     ["Ablegen unter Ablenkung", "Steigert nur eines"],
     ["Ablegen in Verbindung mit Herankommen", "Ruf aus wenigen"],
     ["Voraussenden mit Hinlegen", "Leg das Ziel"],

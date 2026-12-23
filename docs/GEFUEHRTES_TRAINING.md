@@ -15,7 +15,8 @@ durch, hilft, wenn etwas hakt, und füllt den Eintrag aus.
    und das Laufschema, wenn es zum Ziel eines gibt.
 2. **Übung für Übung:** Name, Zeit, Notiz vom letzten Mal, worauf es ankommt, Hilfe zum Aufklappen. Bewertet
    wird mit Mäßig, Gut oder Top. Nach "Mäßig" steht da, wie es leichter wird, und "Noch einmal, leichter".
-3. **Eintrag:** Das Eintragen-Fenster ist ausgefüllt (Übungen, Bewertung je Übung, Dauer, Planbezug).
+3. **Eintrag:** Das Eintragen-Fenster ist ausgefüllt (Übungen, Bewertung je Übung, Dauer, Planbezug) und zeigt nur
+   das Gemachte. Weitere Übungen kommen über "Andere Übung" dazu.
 
 Der Bildschirm bleibt an, solange das Training läuft. Es übersteht ein Neuladen: Der Stand liegt im
 Zwischenspeicher des Geräts (`training-lauf-<Hund>`), gilt sechs Stunden und verschwindet mit dem Speichern,
@@ -39,6 +40,9 @@ Verwerfen oder Abmelden. Die Startseite zeigt so lange "Training fortsetzen".
 
 Am Schluss steht, wenn es so etwas gibt, eine Übung, die beim letzten Mal gut lief. Fährte, Schutzdienst, Revier,
 Verkehr und Gruppenübungen schlägt die App nicht von sich aus vor (`NICHT_ZWISCHENDURCH`), sie bleiben wählbar.
+Ausnahme: "Gegenstände verweisen" geht auch zu Hause ohne Fährte. Wer mit
+Grundübungen anfängt, bekommt in den ersten fünf Trainings (`EINSTIEG_BIS`) zuerst die übrigen, damit das zweite
+Training nicht das erste wiederholt.
 
 ## Hilfe, wenn es hakt
 

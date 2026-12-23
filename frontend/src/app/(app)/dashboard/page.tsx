@@ -480,7 +480,7 @@ export default function DashboardPage() {
           }}
         />
       )}
-      {erststart ? (
+      {erststart && erststartKarte !== "gabelung" ? (
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
             {t("Willkommen bei Dogity, {name}", { name: user?.firstName ?? "" })}

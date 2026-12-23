@@ -275,6 +275,8 @@ function EintragenInhalt({
     [zeilen, bewertung, daten.goals, datum],
   );
   const anzahl = aufgeloest.filter((a) => istGueltig(a.zeile)).length;
+  // Ausgefüllt geöffnet (geführtes Training, Laufschema, Probeprüfung): Vorschläge schöben die Bewertungen aus dem Bild.
+  const schonGewaehlt = !!vorgabeEntwurf && aufgeloest.length > 0;
 
   // "Mehr" liegt im Fuß, was es aufklappt im Inhalt darüber: ins Bild holen,
   // sonst tippt man und sieht nichts geschehen.
@@ -755,9 +757,9 @@ function EintragenInhalt({
         )}
 
         {/* Feste Höhe, solange Ziele und letzte Einheiten laden: nichts darunter rutscht, wenn die Chips kommen. */}
-        {laedt && <div role="status" className="h-24 shrink-0 animate-pulse rounded-lg bg-muted" aria-label={t("Lädt…")} />}
+        {laedt && !schonGewaehlt && <div role="status" className="h-24 shrink-0 animate-pulse rounded-lg bg-muted" aria-label={t("Lädt…")} />}
 
-        {wochen.length > 0 && (
+        {!schonGewaehlt && wochen.length > 0 && (
           <section className="flex flex-col gap-2" aria-labelledby="eintragen-woche">
             <Abschnittsname id="eintragen-woche">{t("Diese Woche")}</Abschnittsname>
             <div className="flex flex-wrap gap-2">
@@ -776,7 +778,7 @@ function EintragenInhalt({
           </section>
         )}
 
-        {(letzte || zuletzt.length > 0) && (
+        {!schonGewaehlt && (letzte || zuletzt.length > 0) && (
           <section className="flex flex-col gap-2" aria-labelledby="eintragen-zuletzt">
             <Abschnittsname id="eintragen-zuletzt">{t("Zuletzt geübt")}</Abschnittsname>
             <div className="flex flex-wrap gap-2">
@@ -805,7 +807,7 @@ function EintragenInhalt({
           </section>
         )}
 
-        {einstieg?.map(({ sportId, pruefung, exerciseIds }) => {
+        {!schonGewaehlt && einstieg?.map(({ sportId, pruefung, exerciseIds }) => {
           const liste = exerciseIds
             .map((id) => uebungen.get(id))
             .filter((u): u is Exercise => !!u && u.sportId === sportId)
@@ -834,7 +836,7 @@ function EintragenInhalt({
         </Chip>
 
         {/* Unter "Andere Übung": Der Verlauf kommt nach den anderen Vorschlägen und soll sie weder aufhalten noch verschieben. */}
-        {!laedt && langeNicht.length > 0 && (
+        {!schonGewaehlt && !laedt && langeNicht.length > 0 && (
           <section className="flex flex-col gap-2" aria-labelledby="eintragen-lange-nicht">
             <Abschnittsname id="eintragen-lange-nicht">{t("Lange nicht geübt")}</Abschnittsname>
             <div className="flex flex-wrap gap-2">

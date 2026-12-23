@@ -22,6 +22,19 @@ const TIPPS: readonly { muster: RegExp; tipps: readonly string[]; steigern: read
     ],
   },
   {
+    muster: /gegenstände/i,
+    tipps: [
+      uebersetzbar("Übt es erst ohne Fährte: ein Gegenstand vor ihm, er legt sich davor, das Futter gibt es direkt am Gegenstand."),
+      uebersetzbar("Belohne zwischen den Pfoten, nicht aus der Hand von oben. So bleibt er mit der Nase am Gegenstand."),
+      uebersetzbar("Schiebt er ihn weg oder nimmt er ihn auf? Dann früher belohnen, solange er ruhig davor liegt."),
+    ],
+    steigern: [
+      uebersetzbar("Leg drei Gegenstände hintereinander aus und führ ihn an der Leine von einem zum nächsten."),
+      uebersetzbar("Nimm anderes Material: Holz, Leder, Stoff oder Teppich."),
+      uebersetzbar("Leg den Gegenstand ins höhere Gras, sodass er ihn riecht, bevor er ihn sieht."),
+    ],
+  },
+  {
     muster: /bringen|apport/i,
     tipps: [
       uebersetzbar("Zerlegt die Übung: ruhig halten, abgeben, holen. Übt jedes Teil für sich."),

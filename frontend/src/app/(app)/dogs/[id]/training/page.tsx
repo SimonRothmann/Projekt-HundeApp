@@ -14,13 +14,11 @@ import { katalogText } from "@/lib/katalog-name";
 import { fuerHeutigesTraining } from "@/lib/merkzettel";
 import { aktuellePause, pausenZeile } from "@/lib/pausen";
 import { clearCachedData, getCachedData, setCachedData } from "@/lib/read-cache";
-import { entwurfAusLauf, giltNoch, kandidaten, laufSchluessel, starteLauf, type Lauf } from "@/lib/training-vorschlag";
+import { EINSTIEG_BIS, entwurfAusLauf, giltNoch, kandidaten, laufSchluessel, starteLauf, type Lauf } from "@/lib/training-vorschlag";
 import type { Dog, Exercise } from "@/lib/types";
 import { useEinstiegsUebungen, useEintragenDaten, useLetztePruefung, useUebungsKatalog } from "@/lib/use-eintragen-daten";
 import { useMerkzettel } from "@/lib/use-merkzettel";
 
-/** Ohne Ziel kommen in den ersten Trainings die Übungen der Einstiegsprüfung dazu; danach kennt Dogity eure eigenen. */
-const EINSTIEG_BIS = 5;
 
 /**
  * "Training starten" (docs/GEFUEHRTES_TRAINING.md): Vorschlag für heute, dann Übung für Übung durchs Training, am
