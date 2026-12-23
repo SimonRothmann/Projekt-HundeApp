@@ -699,6 +699,7 @@ export const EN: Record<string, string> = {
   "Fährtenleine: 5 Meter in IGP 1, 10 Meter in IGP 2 und 3. Eine Rollleine ist nicht erlaubt.": "Tracking line: 5 metres in IGP 1, 10 metres in IGP 2 and 3. A retractable leash is not allowed.",
   "Zur Fährte meldest du dich mit suchfertigem Hund an, die Leine ist schon ausgelegt. Du sagst dabei, ob er Gegenstände aufnimmt, bringt oder verweist.": "For the track you report in with your dog ready to search and the line already laid out. You say whether your dog picks up, brings or indicates articles.",
   "Zur Unterordnung meldet ihr euch zu zweit an, in der Grundstellung: Name, Name des Hundes und Stufe. In IGP 1 sind die Hunde angeleint, in IGP 2 und 3 frei.": "For obedience two teams report in together, in the basic position: your name, your dog's name and the level. In IGP 1 the dogs are on leash, in IGP 2 and 3 off leash.",
+  "UPr und GPr laufen nach denselben Regeln, nur mit den Teilen, für die ihr gemeldet seid.": "UPr and GPr follow the same rules, only with the parts you have entered for.",
   "In der Unterordnung fallen zwei Schüsse, während ihr geradeaus geht. Geht einfach weiter.": "In obedience two shots are fired while you walk straight ahead. Just keep walking.",
   "Läufige Hündinnen dürfen starten. Auf der Fährte laufen sie mit den anderen, danach kommen sie zuletzt dran. Sag es der Prüfungsleitung vorher.": "Bitches in heat may take part. They track along with the others and go last after that. Tell the trial secretary beforehand.",
   "Prüfungstag {pruefung}": "{pruefung} exam day",

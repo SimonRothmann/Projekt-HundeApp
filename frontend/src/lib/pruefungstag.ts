@@ -139,6 +139,7 @@ export const PRUEFUNGSTAGE: Pruefungstag[] = [
     fehler: [FEHLER.nochmal, FEHLER.name, FEHLER.position, FEHLER.abruf, ABLAGE_STUFEN, FEHLER.entgegen, FEHLER.vergessen, FEHLER.weg, FEHLER.krank],
     loben: LOBEN_STUFEN,
     gutZuWissen: [
+      uebersetzbar("UPr und GPr laufen nach denselben Regeln, nur mit den Teilen, für die ihr gemeldet seid."), // S. 10
       uebersetzbar("In der Unterordnung fallen zwei Schüsse, während ihr geradeaus geht. Geht einfach weiter."),
       uebersetzbar("Läufige Hündinnen dürfen starten. Auf der Fährte laufen sie mit den anderen, danach kommen sie zuletzt dran. Sag es der Prüfungsleitung vorher."), // S. 11
       HANDICAP,
