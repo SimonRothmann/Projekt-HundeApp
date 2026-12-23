@@ -11,7 +11,7 @@ const alsWeg = (punkte: Punkt[]) => `M${punkte.map(([x, y]) => `${x.toFixed(1)} 
  * Der Laufweg einer Übung von oben: durchgezogen = Normalschritt, gepunktet = Laufschritt, gestrichelt = langsam.
  * Der Punkt folgt dem Ton (liest die Stelle direkt aus dem Audio-Element, ohne die Seite neu zu zeichnen).
  */
-export function LaufKarte({ uebung, marken, aktuell, ton, laeuft, zeit }: {
+export function LaufKarte({ uebung, marken, aktuell, ton, laeuft, zeit, verdeckt }: {
   uebung: LaufUebung;
   /** Die Marken dieser Übung, eine je Schritt. */
   marken: Marke[];
@@ -19,6 +19,8 @@ export function LaufKarte({ uebung, marken, aktuell, ton, laeuft, zeit }: {
   ton: RefObject<HTMLAudioElement | null>;
   laeuft: boolean;
   zeit: number;
+  /** Aus dem Kopf: Diese Wegstücke werden nicht gezeichnet; der Ausschnitt bleibt derselbe. */
+  verdeckt?: (schritt: number) => boolean;
 }) {
   const punkt = useRef<SVGCircleElement>(null);
   const weg = useMemo(() => wegVon(uebung), [uebung]);
@@ -55,7 +57,7 @@ export function LaufKarte({ uebung, marken, aktuell, ton, laeuft, zeit }: {
       strokeLinejoin="round"
     >
       {weg.map((w, i) =>
-        w.gang ? (
+        verdeckt?.(i) ? null : w.gang ? (
           <path
             key={i}
             d={alsWeg(w.punkte)}

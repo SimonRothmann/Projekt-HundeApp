@@ -503,11 +503,74 @@ const ABLENKUNGEN: Schritt[] = [
 /** Zu dieser Katalog-Übung passt die Ablage auf Zeit, egal in welcher Prüfung. */
 export const ABLAGE_UEBUNG = "Ablegen unter Ablenkung";
 
+export type AblageStufe = {
+  minuten: number;
+  abstand: 5 | 10 | 20 | 30;
+  ablenkung: "keine" | "kleine" | "team";
+  sicht: boolean;
+};
+
+const stufe = (minuten: number, abstand: AblageStufe["abstand"], ablenkung: AblageStufe["ablenkung"] = "keine", sicht = true): AblageStufe => ({ minuten, abstand, ablenkung, sicht });
+
+/** Von leicht nach schwer; von Stufe zu Stufe ändert sich genau eine Sache. */
+export const ABLAGE_STUFEN: readonly AblageStufe[] = [
+  stufe(1, 5),
+  stufe(1, 10),
+  stufe(3, 10),
+  stufe(3, 20),
+  stufe(3, 20, "kleine"),
+  stufe(5, 20, "kleine"),
+  stufe(5, 30, "kleine"),
+  stufe(5, 30, "team"),
+  stufe(5, 30, "team", false),
+  stufe(10, 30, "team", false),
+];
+
+/** Was auf Stufe `nr` (ab 1) gegenüber der davor neu ist. */
+export function ablageNeu(nr: number): keyof AblageStufe | null {
+  const vorher = ABLAGE_STUFEN[nr - 2];
+  if (!vorher) return null;
+  const jetzt = ABLAGE_STUFEN[nr - 1];
+  return (Object.keys(jetzt) as (keyof AblageStufe)[]).find((k) => jetzt[k] !== vorher[k]) ?? null;
+}
+
+/** Blieb der Hund liegen, geht es eine Stufe weiter, sonst eine zurück. */
+export const naechsteStufe = (nr: number, blieb: boolean) => Math.min(ABLAGE_STUFEN.length, Math.max(1, nr + (blieb ? 1 : -1)));
+
+// shortcut: eine Stufe je Gerät statt je Hund - wer zwei Hunde übt, stellt um; je Hund, sobald das jemandem fehlt.
+const STUFE_SCHLUESSEL = "dogity-ablage-stufe";
+
+export function leseStufe(): number {
+  try {
+    const nr = Number(window.localStorage.getItem(STUFE_SCHLUESSEL));
+    return Number.isInteger(nr) && nr >= 1 && nr <= ABLAGE_STUFEN.length ? nr : 1;
+  } catch {
+    return 1;
+  }
+}
+
+export function merkeStufe(nr: number): void {
+  try {
+    window.localStorage.setItem(STUFE_SCHLUESSEL, String(nr));
+  } catch {
+    // Ohne Speicher gilt die Stufe nur, solange die Seite offen ist.
+  }
+}
+
+const WEGGEHEN: Record<AblageStufe["abstand"], string> = {
+  5: uebersetzbar("Hund ablegen und 5 Meter weggehen."),
+  10: uebersetzbar("Hund ablegen und 10 Meter weggehen."),
+  20: uebersetzbar("Hund ablegen und 20 Meter weggehen."),
+  30: uebersetzbar("Hund ablegen und 30 Meter weggehen."),
+};
+/** Außer Sicht wird erst bei 30 Metern geübt (laufschema.test.ts hält das fest). */
+const AUSSER_SICHT = uebersetzbar("Hund ablegen, 30 Meter weggehen und dich außer Sicht stellen.");
+
 /** Die Ablage auf Zeit: jede Minute eine Zeitansage, auf Wunsch dazwischen eine kleine Ablenkung. */
-export function ablageAufZeit(minuten: number, ablenkung: boolean, zufall: () => number): LaufUebung {
-  const schritte: Schritt[] = [
-    { text: uebersetzbar("Hund ablegen und auf Abstand gehen."), ansage: ["ablage"], sekunden: 12, hundBleibt: true },
-  ];
+export function ablageAufZeit(minuten: number, ablenkung: boolean, zufall: () => number, ort?: Pick<AblageStufe, "abstand" | "sicht">): LaufUebung {
+  const los = !ort ? uebersetzbar("Hund ablegen und auf Abstand gehen.") : ort.sicht ? WEGGEHEN[ort.abstand] : AUSSER_SICHT;
+  // Etwa eine Sekunde je Meter, damit die Zeit nicht schon unterwegs läuft.
+  const schritte: Schritt[] = [{ text: los, ansage: ["ablage"], sekunden: Math.max(12, ort?.abstand ?? 0), hundBleibt: true }];
   let letzte = 0;
   // Halbe Minuten: volle Minuten werden angesagt, die letzte halbe auch, Ablenkungen kommen dazwischen.
   for (let halbe = 0; halbe < minuten * 2; halbe++) {
@@ -612,6 +675,9 @@ export function baueAblauf(uebungen: readonly LaufUebung[], modus: Modus, tempo:
 export function markeBei(ablauf: Ablauf, sekunde: number): Marke {
   return ablauf.marken.find((m) => sekunde < m.bis) ?? ablauf.marken[ablauf.marken.length - 1];
 }
+
+/** Aus dem Kopf: Was noch kommt und nicht aufgedeckt wurde, bleibt verdeckt. */
+export const istVerdeckt = (schritt: number, aktuell: number, aufgedeckt: ReadonlySet<number>) => schritt > aktuell && !aufgedeckt.has(schritt);
 
 // ---- Weg ----
 

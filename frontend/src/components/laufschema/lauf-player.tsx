@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { MapPinned, Pause, Play, SkipBack, SkipForward } from "lucide-react";
 import { baueTonspur, clipLaenge, ladeAnsagen } from "@/lib/ansagen";
-import { baueAblauf, markeBei, type LaufUebung, type Modus, type Tempo } from "@/lib/laufschema";
+import { baueAblauf, istVerdeckt, markeBei, type LaufUebung, type Modus, type Tempo } from "@/lib/laufschema";
 import { useT } from "@/lib/i18n";
 import { lohntKarte } from "@/lib/laufschema-weg";
 import { useWakeLock } from "@/lib/use-wake-lock";
@@ -27,7 +27,7 @@ const uhr = (sekunden: number) => `${Math.floor(sekunden / 60)}:${String(Math.fl
  * lib/ansagen.ts): Wer die Ansage einschaltet, hört sie auch, wenn das Handy gesperrt in der Tasche steckt. Ohne Ansage
  * bleibt sie stumm und unterbricht keine Musik.
  */
-export function LaufPlayer({ slug, titel, uebungen, einfach, inApp, nachher, onVollbild }: {
+export function LaufPlayer({ slug, titel, uebungen, einfach, inApp, nachher, onVollbild, frage, onFertig, behalteFertig }: {
   /** Das Prüfungsprogramm; fehlt bei freien Übungen. */
   slug?: string;
   titel: string;
@@ -40,12 +40,21 @@ export function LaufPlayer({ slug, titel, uebungen, einfach, inApp, nachher, onV
   nachher?: ReactNode;
   /** Meldet das Ablaufen auf der Karte: Ein Fenster darunter darf sich solange nicht schließen. */
   onVollbild?: (offen: boolean) => void;
+  /** Eine Frage nach dem Lauf; `danach` ist, was sonst gleich dastünde. */
+  frage?: (danach: ReactNode) => ReactNode;
+  onFertig?: () => void;
+  /** Das Ergebnis bleibt stehen, obwohl sich die Übung ändert (Ablage: nächste Stufe nach der Antwort). */
+  behalteFertig?: boolean;
 }) {
   const t = useT();
   const ton = useRef<HTMLAudioElement>(null);
   const [auswahl, setAuswahl] = useState<string[]>([]);
   const [mitTon, setMitTon] = useState(false);
   const [aufKarte, setAufKarte] = useState(false);
+  const [ausDemKopf, setAusDemKopf] = useState(false);
+  /** Aus dem Kopf: Stellen in den Marken, die angetippt wurden, und wie weit der Ablauf schon war. */
+  const [aufgedeckt, setAufgedeckt] = useState<ReadonlySet<number>>(new Set());
+  const [weitest, setWeitest] = useState(0);
   const [modus, setModus] = useState<Modus>("ansage");
   const [tempo, setTempo] = useState<Tempo>("normal");
   const [takt, setTakt] = useState(true);
@@ -94,12 +103,22 @@ export function LaufPlayer({ slug, titel, uebungen, einfach, inApp, nachher, onV
     setFehler(false);
     setZeit(0);
     setLaeuft(false);
-    setFertig(null);
+    if (!behalteFertig) setFertig(null);
     setDatei(null);
+    setAufgedeckt(new Set());
+    setWeitest(0);
   }
 
   const marke = markeBei(ablauf, zeit);
   const index = ablauf.marken.indexOf(marke);
+  // Nicht im Durchlauf mit neuem Ablauf und alter Zeit: Das Zurücksetzen oben ginge sonst verloren.
+  if (zuletzt.ablauf === ablauf && index > weitest) setWeitest(index);
+  // Überraschung und Ablage haben nichts auswendig zu lernen.
+  const lernbar = !einfach && uebungen[0].id !== "ueberraschung";
+  const blind = lernbar && ausDemKopf;
+  const verdeckt = (stelle: number) => blind && istVerdeckt(stelle, Math.max(index, weitest), aufgedeckt);
+  /** Das Ende steht da, bis die Übung wechselt; danach bleibt nur das Ergebnis darunter. */
+  const amEnde = fertig && !(behalteFertig && zeit === 0);
   const uebung = gewaehlt[marke.uebung];
   const schritt = uebung.schritte[marke.schritt];
   const folgende = ablauf.marken[index + 1];
@@ -182,14 +201,21 @@ export function LaufPlayer({ slug, titel, uebungen, einfach, inApp, nachher, onV
           </p>
         </div>
       )}
+      {lernbar && (
+        <ListenGruppe>
+          <SchalterZeile an={ausDemKopf} onChange={setAusDemKopf} titel={t("Aus dem Kopf")} beschreibung={t("Der nächste Schritt bleibt verdeckt, bis du ihn antippst.")} />
+        </ListenGruppe>
+      )}
       {aufKarte && (
         <LaufschemaAblaufen
           uebungen={fuerKarte}
+          ausDemKopf={blind}
           onSchliessen={(gelaufen) => {
             setAufKarte(false);
             onVollbild?.(false);
             if (!gelaufen) return;
             setFertig(fuerKarte);
+            onFertig?.();
             requestAnimationFrame(() => danachRef.current?.scrollIntoView({ block: "center" }));
           }}
         />
@@ -209,13 +235,13 @@ export function LaufPlayer({ slug, titel, uebungen, einfach, inApp, nachher, onV
               {uhr(Math.round(Math.max(0, marken[marken.length - 2].ab - Math.max(zeit, marken[1].ab))))}
             </p>
           ) : (
-            <LaufKarte uebung={uebung} marken={marken} aktuell={marke.schritt} ton={ton} laeuft={laeuft} zeit={zeit} />
+            <LaufKarte uebung={uebung} marken={marken} aktuell={marke.schritt} ton={ton} laeuft={laeuft} zeit={zeit} verdeckt={(j) => verdeckt(ablauf.marken.indexOf(marken[j]))} />
           )}
           {/* Platz für zwei Zeilen Ansage und zwei Zeilen "Danach": Die Knöpfe darunter bleiben beim Laufen stehen. */}
           <div className="flex min-h-32 flex-col gap-1" aria-live={laeuft ? "off" : "polite"}>
             <p className="text-sm font-medium text-primary-text">{t(uebung.titel)}</p>
-            <p className="text-xl font-semibold tracking-tight text-balance">{fertig ? t("Geschafft!") : text}</p>
-            {!fertig && danach && danach.text !== schritt.text && <p className="text-sm text-muted-foreground">{t("Danach: {schritt}", { schritt: t(danach.text) })}</p>}
+            <p className="text-xl font-semibold tracking-tight text-balance">{amEnde ? t("Geschafft!") : text}</p>
+            {!blind && !amEnde && danach && danach.text !== schritt.text && <p className="text-sm text-muted-foreground">{t("Danach: {schritt}", { schritt: t(danach.text) })}</p>}
           </div>
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-2 text-xs text-muted-foreground tabular-nums">
@@ -246,7 +272,7 @@ export function LaufPlayer({ slug, titel, uebungen, einfach, inApp, nachher, onV
                 }}
               >
                 {laeuft ? <Pause className="size-5" /> : <Play className="size-5" />}
-                {laeuft ? t("Anhalten") : mitTon && !datei && !fehler ? t("Ansage wird vorbereitet…") : fertig && (einfach || mitTon) ? t("Noch einmal") : zeit > 0 ? t("Weiter") : einfach || mitTon ? t("Starten") : t("Vorschau ansehen")}
+                {laeuft ? t("Anhalten") : mitTon && !datei && !fehler ? t("Ansage wird vorbereitet…") : amEnde && (einfach || mitTon) ? t("Noch einmal") : zeit > 0 ? t("Weiter") : einfach || mitTon ? t("Starten") : t("Vorschau ansehen")}
               </Button>
               <Button type="button" variant="outline" size="icon" className="size-14 shrink-0 rounded-full" aria-label={t("Einen Schritt weiter")} onClick={() => springe(index + 1)}>
                 <SkipForward className="size-5" />
@@ -272,11 +298,17 @@ export function LaufPlayer({ slug, titel, uebungen, einfach, inApp, nachher, onV
             onEnded={() => {
               setLaeuft(false);
               // Die Vorschau ansehen ist kein Training.
-              if (einfach || mitTon) setFertig(gewaehlt);
-              else setZeit(0);
+              if (einfach || mitTon) {
+                setFertig(gewaehlt);
+                onFertig?.();
+              } else setZeit(0);
             }}
           />
-          {fertig && <div ref={danachRef}>{nachher ?? (inApp ? <NachDemLaufApp slug={slug} titel={titel} gelaufen={fertig} /> : <NachDemLaufGast />)}</div>}
+          {fertig && (
+            <div ref={danachRef}>
+              {(frage ?? ((danach: ReactNode) => danach))(nachher ?? (inApp ? <NachDemLaufApp slug={slug} titel={titel} gelaufen={fertig} /> : <NachDemLaufGast />))}
+            </div>
+          )}
         </CardContent>
       </Card>
 
@@ -330,26 +362,54 @@ export function LaufPlayer({ slug, titel, uebungen, einfach, inApp, nachher, onV
       )}
 
       <section className="flex min-w-0 flex-col gap-3">
-        <h2 className="text-lg font-semibold tracking-tight">{t("Der ganze Ablauf")}</h2>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="min-w-0 text-lg font-semibold tracking-tight">{t("Der ganze Ablauf")}</h2>
+          {blind && (
+            <Button
+              type="button"
+              variant="ghost"
+              className="min-h-11 shrink-0 text-primary-text"
+              onClick={() => {
+                ton.current?.pause();
+                springe(0);
+                setAufgedeckt(new Set());
+                setWeitest(0);
+              }}
+            >
+              {t("Wieder verdecken")}
+            </Button>
+          )}
+        </div>
         {gewaehlt.map((u, i) => (
           <div key={u.id} className="flex min-w-0 flex-col gap-1">
             <h3 className="text-sm font-semibold">{t(u.titel)}</h3>
             <ol className="flex min-w-0 flex-col">
               {u.schritte.map((s, j) => {
                 const hier = i === marke.uebung && j === marke.schritt;
+                const stelle = ablauf.marken.findIndex((m) => m.uebung === i && m.schritt === j);
+                const zu = verdeckt(stelle);
                 return (
                   <li key={j}>
                     <button
                       type="button"
                       aria-current={hier ? "step" : undefined}
-                      onClick={() => springe(ablauf.marken.findIndex((m) => m.uebung === i && m.schritt === j))}
+                      onClick={() => (zu ? setAufgedeckt((v) => new Set(v).add(stelle)) : springe(stelle))}
                       className={cn(
                         "flex min-h-11 w-full min-w-0 items-baseline gap-3 rounded-lg px-2 py-2 text-left text-sm transition-colors hover:bg-muted",
                         hier ? "bg-primary/10 text-foreground" : "text-muted-foreground",
                       )}
                     >
-                      <span className="w-5 shrink-0 text-right tabular-nums">{j + 1}</span>
-                      <span className="min-w-0 [overflow-wrap:anywhere]">{t(s.text)}</span>
+                      {zu ? (
+                        <span className="flex min-w-0 flex-1 flex-wrap justify-between gap-x-3 pl-8">
+                          <span className="font-medium">{t("Schritt {n}", { n: j + 1 })}</span>
+                          <span>{t("Antippen zum Aufdecken")}</span>
+                        </span>
+                      ) : (
+                        <>
+                          <span className="w-5 shrink-0 text-right tabular-nums">{j + 1}</span>
+                          <span className="min-w-0 [overflow-wrap:anywhere]">{t(s.text)}</span>
+                        </>
+                      )}
                     </button>
                   </li>
                 );

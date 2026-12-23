@@ -37,6 +37,36 @@ Mit eingeschalteter Ansage (Schalter „Ansage einschalten“):
   Laufweg (`app/laufschema/[slug]/opengraph-image.tsx`).
 - Danach lässt sich der Lauf eintragen (App) bzw. steht dort der Weg zum Konto (öffentlich).
 
+## Aus dem Kopf
+
+Den Ablauf lernen, ohne den Hund damit zu langweilen. Schalter bei den festen Übungen (nicht bei Überraschung und
+Ablage), Standard aus, gilt nur für die offene Seite. Auf dem Platz steht statt des nächsten Schritts „Was kommt?“ mit
+„Nachsehen“, die kommenden Wegstücke fehlen auf der Karte (beim Hinlegen sieht man den ganzen Weg). Am Ende jeder Übung
+steht, bei welchen Schritten nachgesehen wurde. Zu Hause sind die Schritte in „Der ganze Ablauf“ verdeckt, bis man sie
+antippt oder sie dran waren; „Wieder verdecken“ fängt von vorn an.
+
+## Ablage in Stufen
+
+Zeit, Abstand und Ablenkung einzeln steigern. Daten in `ABLAGE_STUFEN` (`lib/laufschema.ts`), ein Test hält fest, dass
+sich je Stufe genau eine Sache ändert. „Frei einstellen“ bleibt daneben. Die Stufen sind ein eigener Vorschlag, nicht
+aus der Prüfungsordnung.
+
+| Stufe | Minuten | Abstand | Ablenkung | Sicht |
+|---|---|---|---|---|
+| 1 | 1 | 5 m | keine | in Sicht |
+| 2 | 1 | 10 m | keine | in Sicht |
+| 3 | 3 | 10 m | keine | in Sicht |
+| 4 | 3 | 20 m | keine | in Sicht |
+| 5 | 3 | 20 m | kleine | in Sicht |
+| 6 | 5 | 20 m | kleine | in Sicht |
+| 7 | 5 | 30 m | kleine | in Sicht |
+| 8 | 5 | 30 m | zweites Team | in Sicht |
+| 9 | 5 | 30 m | zweites Team | außer Sicht |
+| 10 | 10 | 30 m | zweites Team | außer Sicht |
+
+Nach dem Lauf fragt die App „Blieb er liegen?“: Ja geht eine Stufe weiter, Nein eine zurück. Die Stufe merkt sich das
+Gerät (nicht je Hund).
+
 ## Der Prüfungstag
 
 `/pruefungstag/bh`, `/ibgh`, `/igp` (in der App `/lernen/pruefungstag/...`): was mitkommt, wie der Tag abläuft, was ein

@@ -1,8 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import sprite from "./ansagen.json";
 import { baueTonspur, clipLaenge, RATE } from "./ansagen";
 import {
-  ablageAufZeit, uebungImLaufschema, baueAblauf, LAUFPROGRAMME, laufschemaZu, markeBei, passendeUebung, punktAuf, TAKT, ueberraschung, wegVon, zufallAus,
+  ABLAGE_STUFEN, ablageAufZeit, ablageNeu, istVerdeckt, leseStufe, naechsteStufe, uebungImLaufschema, baueAblauf, LAUFPROGRAMME, laufschemaZu, markeBei, passendeUebung, punktAuf, TAKT, ueberraschung, wegVon, zufallAus,
   type Laufprogramm,
 } from "./laufschema";
 
@@ -207,5 +207,50 @@ describe("baueTonspur", () => {
     const puffer = baueTonspur({ marken: [], clips: [], takte: [0.2], dauer: 1 }, new Float32Array(1), false);
     expect(new Int16Array(puffer, 44).every((w) => w === 0)).toBe(true);
     expect(TAKT.lauf).toBeGreaterThan(TAKT.normal);
+  });
+});
+
+describe("Ablage in Stufen", () => {
+  it("ändert je Stufe genau eine Sache", () => {
+    ABLAGE_STUFEN.slice(1).forEach((s, i) => {
+      const anders = (Object.keys(s) as (keyof typeof s)[]).filter((k) => s[k] !== ABLAGE_STUFEN[i][k]);
+      expect(anders).toEqual([ablageNeu(i + 2)]);
+    });
+    expect(ablageNeu(1)).toBeNull();
+  });
+
+  it("erreicht die Abstände der Prüfungen und nennt sie im Ablauf", () => {
+    for (const p of LAUFPROGRAMME) {
+      const meter = Number(/(\d+) Meter/.exec(p.ablage)![1]);
+      expect(ABLAGE_STUFEN.some((s) => s.abstand === meter && (s.sicht || p.ablage.includes("außer Sicht")))).toBe(true);
+    }
+    for (const s of ABLAGE_STUFEN) {
+      const [los] = ablageAufZeit(s.minuten, false, zufallAus(1), s).schritte;
+      expect(los.text).toContain(`${s.abstand} Meter`);
+      expect(los.text.includes("außer Sicht")).toBe(!s.sicht);
+    }
+  });
+
+  it("geht nach der Antwort eine Stufe weiter oder zurück und bleibt in den Grenzen", () => {
+    expect(naechsteStufe(3, true)).toBe(4);
+    expect(naechsteStufe(3, false)).toBe(2);
+    expect(naechsteStufe(1, false)).toBe(1);
+    expect(naechsteStufe(ABLAGE_STUFEN.length, true)).toBe(ABLAGE_STUFEN.length);
+  });
+
+  it("fängt fehlenden und kaputten Gerätespeicher ab", () => {
+    expect(leseStufe()).toBe(1);
+    for (const [wert, erwartet] of [["4", 4], ["0", 1], ["11", 1], ["2.5", 1], ["x", 1]] as const) {
+      vi.stubGlobal("window", { localStorage: { getItem: () => wert } });
+      expect(leseStufe()).toBe(erwartet);
+    }
+    vi.unstubAllGlobals();
+  });
+});
+
+describe("Aus dem Kopf", () => {
+  it("verdeckt nur, was noch kommt und nicht aufgedeckt ist", () => {
+    const auf = new Set([4]);
+    expect([1, 2, 3, 4, 5].map((i) => istVerdeckt(i, 2, auf))).toEqual([false, false, true, false, true]);
   });
 });

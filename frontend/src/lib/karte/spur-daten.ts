@@ -44,7 +44,8 @@ export type Merkmale<G> = { type: "FeatureCollection"; features: Merkmal<G>[] };
  * Immer gestrichelt, damit es sich von der wirklich gelegten Linie auch ohne Farbe unterscheidet.
  */
 export type KartenSchema = {
-  linien: { orte: KartenPunkt[]; farbe: string }[];
+  /** `verdeckt`: zählt für den Ausschnitt, wird aber nicht gezeichnet. */
+  linien: { orte: KartenPunkt[]; farbe: string; verdeckt?: boolean }[];
   /** `zeichen` steht im Punkt; ohne Zeichen bleibt er leer. */
   punkte: { ort: KartenPunkt; farbe: string; zeichen?: string }[];
   standort?: KartenPunkt | null;
@@ -58,7 +59,7 @@ export const STANDORT_FARBE = "#2563eb";
 
 export function schemaDaten(schema: KartenSchema | null | undefined): { linie: Merkmale<Linie>; punkte: Merkmale<Punkt> } {
   return {
-    linie: { type: "FeatureCollection", features: (schema?.linien ?? []).flatMap((l) => linienMerkmale(l.orte.map(position), { farbe: l.farbe })) },
+    linie: { type: "FeatureCollection", features: (schema?.linien ?? []).filter((l) => !l.verdeckt).flatMap((l) => linienMerkmale(l.orte.map(position), { farbe: l.farbe })) },
     punkte: {
       type: "FeatureCollection",
       features: [
