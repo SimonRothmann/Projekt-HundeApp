@@ -6,7 +6,10 @@ import { Download, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { mitBausteinen, useT } from "@/lib/i18n";
+import { useAuth } from "@/lib/auth-context";
+import { istGastAdresse } from "@/lib/gast";
 import { istTouchGeraet } from "@/lib/geraet";
+import { beiGespeichert } from "@/lib/installations-moment";
 import { merkeWeggeklickt, warWeggeklickt } from "@/lib/weggeklickt";
 // Chrome/Edge/Android fire this event before showing the native install prompt.
 // iOS Safari has no equivalent — we show manual instructions there instead.
@@ -40,7 +43,9 @@ function isInStandaloneMode() {
 export function PwaInstallPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const t = useT();
-  const [showIosHint, setShowIosHint] = useState(false);
+  const { user } = useAuth();
+  // Erst nach dem ersten gespeicherten Eintrag dieses Besuchs (siehe installations-moment.ts), kurz nach der Bestätigung.
+  const [anbieten, setAnbieten] = useState(false);
   const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
@@ -49,18 +54,22 @@ export function PwaInstallPrompt() {
     // selbst an, ein eigener Hinweis wäre dort nur Lärm.
     if (isInStandaloneMode() || warWeggeklickt(SPEICHER_SCHLUESSEL) || !istTouchGeraet()) return;
 
-    if (isIos()) {
-      // iOS: kein beforeinstallprompt — manuellen Hinweis nach 3 s zeigen.
-      const zeitgeber = window.setTimeout(() => setShowIosHint(true), 3000);
-      return () => window.clearTimeout(zeitgeber);
-    }
+    let zeitgeber: number | undefined;
+    const abmelden = beiGespeichert(() => {
+      window.clearTimeout(zeitgeber);
+      zeitgeber = window.setTimeout(() => setAnbieten(true), 5000);
+    });
 
     function handlePrompt(e: Event) {
       e.preventDefault();
       setDeferredPrompt(e as BeforeInstallPromptEvent);
     }
     window.addEventListener("beforeinstallprompt", handlePrompt);
-    return () => window.removeEventListener("beforeinstallprompt", handlePrompt);
+    return () => {
+      window.clearTimeout(zeitgeber);
+      abmelden();
+      window.removeEventListener("beforeinstallprompt", handlePrompt);
+    };
   }, []);
 
   async function installAndroid() {
@@ -78,13 +87,14 @@ export function PwaInstallPrompt() {
     setDismissed(true);
   }
 
-  if (dismissed) return null;
+  // Gäste nicht: Ihr Zugang endet nach Stunden, und die App vom Home-Bildschirm hätte ihn am iPhone gar nicht.
+  if (dismissed || !anbieten || !user || istGastAdresse(user.email)) return null;
 
   if (deferredPrompt) {
     return (
       <div className={`${POSITION} flex items-center gap-3 rounded-xl border bg-background px-4 py-3 shadow-lg text-sm max-w-sm w-[calc(100%-2rem)]`}>
         <Download className="size-5 shrink-0 text-primary-text" />
-        <span className="min-w-0 flex-1">{t("Als App installieren – für die beste Erfahrung offline.")}</span>
+        <span className="min-w-0 flex-1">{t("Als App installieren: auch ohne Netz da, mit Erinnerung ans nächste Training.")}</span>
         <Button size="sm" onClick={installAndroid}>
           {t("Installieren")}
         </Button>
@@ -100,7 +110,8 @@ export function PwaInstallPrompt() {
     );
   }
 
-  if (showIosHint) {
+  // iOS kennt kein beforeinstallprompt - dort steht der Weg von Hand.
+  if (isIos()) {
     return (
       <div className={`${POSITION} flex flex-col gap-2 rounded-xl border bg-background px-4 py-3 shadow-lg text-sm max-w-sm w-[calc(100%-2rem)]`}>
         <div className="flex items-center gap-2">
@@ -116,7 +127,7 @@ export function PwaInstallPrompt() {
           </button>
         </div>
         <p className="text-muted-foreground text-xs leading-relaxed">
-          {mitBausteinen(t("Tippe auf {teilen} und wähle {homebildschirm}, um Dogity offline zu nutzen und Mitteilungen zu bekommen."), {
+          {mitBausteinen(t("Damit Dogity auch ohne Netz da ist und dich ans nächste Training erinnern kann: Tippe auf {teilen} und wähle {homebildschirm}."), {
             teilen: (
               <span className="font-medium text-foreground">
                 {t("Teilen")}{" "}

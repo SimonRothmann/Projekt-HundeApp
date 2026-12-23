@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AudioLines, ChevronRight, Play, Plus, StickyNote, X } from "lucide-react";
 import { EintragenSuche } from "@/components/dogs/eintragen-suche";
+import { DAUMENLEISTE } from "@/components/training/training-laeuft";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { ListenGruppe } from "@/components/profile/einstellungs-liste";
@@ -14,11 +15,13 @@ import { katalogName } from "@/lib/katalog-name";
 import { laufschemaZu } from "@/lib/laufschema";
 import { LAENGEN, stelleZusammen, vorschlagsSchluessel, type Grund, type Laenge, type Vorschlag } from "@/lib/training-vorschlag";
 import type { Exercise, Goal, MerkzettelEintrag, Sport } from "@/lib/types";
+import { steigerungZu } from "@/lib/uebungs-tipps";
+import { cn } from "@/lib/utils";
 
 /** So viele weitere Übungen stehen als Chips bereit. */
 const MAX_WEITERE = 5;
 
-function grundText(t: ReturnType<typeof useT>, { grund, zuletzt }: Vorschlag): string {
+function grundText(t: ReturnType<typeof useT>, { grund, name, zuletzt }: Vorschlag): string {
   const warum = (g: Grund) => {
     switch (g.art) {
       case "gemerkt":
@@ -41,7 +44,8 @@ function grundText(t: ReturnType<typeof useT>, { grund, zuletzt }: Vorschlag): s
         return t("Selbst gewählt");
     }
   };
-  return zuletzt?.maessig && grund.art !== "maessig" ? `${warum(grund)} · ${t("letztes Mal mäßig")}` : warum(grund);
+  if (zuletzt?.maessig && grund.art !== "maessig") return `${warum(grund)} · ${t("letztes Mal mäßig")}`;
+  return steigerungZu(name, zuletzt?.gutInFolge ?? 0) ? `${warum(grund)} · ${t("heute eine Stufe schwerer")}` : warum(grund);
 }
 
 /**
@@ -168,15 +172,15 @@ export function TrainingVorschau({
         </div>
       </div>
 
-      <div className="flex flex-col gap-1">
+      <div className={cn(DAUMENLEISTE, "flex flex-col gap-1")}>
         <Button type="button" className="h-12 w-full text-base" disabled={uebungen.length === 0} onClick={() => onStart(uebungen, laenge)}>
           <Play className="size-4" />
           {t("Los geht's")}
         </Button>
-        <Button type="button" variant="ghost" className="min-h-11 text-primary-text" onClick={onEintragen}>
-          {t("Schon trainiert? Eintragen")}
-        </Button>
       </div>
+      <Button type="button" variant="ghost" className="-mt-4 min-h-11 self-center text-primary-text" onClick={onEintragen}>
+        {t("Schon trainiert? Eintragen")}
+      </Button>
 
       {laufschema && (
         <Link href={`/lernen/laufschema/${laufschema.slug}?from=${pfad}`} className="flex min-h-11 min-w-0 items-center gap-2 text-sm">

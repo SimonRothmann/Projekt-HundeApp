@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ChevronDown, LifeBuoy, StickyNote } from "lucide-react";
+import { ChevronDown, LifeBuoy, StickyNote, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import type { Bewertung } from "@/lib/eintragen";
@@ -9,9 +9,13 @@ import { kurzeHaptik } from "@/lib/haptik";
 import { useSprache, useT } from "@/lib/i18n";
 import { katalogName } from "@/lib/katalog-name";
 import { beende, bewerte, nochmal, restSekunden, weiter, type Lauf } from "@/lib/training-vorschlag";
-import { tippsZu } from "@/lib/uebungs-tipps";
+import { steigerungZu, tippsZu } from "@/lib/uebungs-tipps";
 import { useWakeLock } from "@/lib/use-wake-lock";
 import { cn } from "@/lib/utils";
+
+/** Bleibt beim Scrollen über der unteren Leiste stehen: Auf dem Platz muss der nächste Tipp ohne Suchen gehen. */
+export const DAUMENLEISTE =
+  "sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 -mx-4 border-t border-border/60 bg-background px-4 py-2 md:bottom-0 md:mx-0 md:px-0";
 
 const uhr = (sekunden: number) => `${Math.floor(sekunden / 60)}:${String(sekunden % 60).padStart(2, "0")}`;
 
@@ -46,6 +50,7 @@ export function TrainingLaeuft({
   const rest = restSekunden(lauf, jetzt);
   const letzte = lauf.index + 1 === lauf.uebungen.length;
   const tipps = tippsZu(uebung.name);
+  const schwerer = steigerungZu(uebung.name, uebung.zuletzt?.gutInFolge ?? 0);
 
   function geheWeiter(von: Lauf) {
     setHakt(false);
@@ -114,6 +119,22 @@ export function TrainingLaeuft({
         </Card>
       ) : (
         <>
+          {/* Nach dem zweiten Versuch nicht mehr: Da soll es gerade leichter werden. */}
+          {schwerer && lauf.werte[lauf.index] === null && (
+            <Card size="sm" className="border-primary/40 bg-primary/5">
+              <CardContent className="flex min-w-0 items-start gap-3">
+                <TrendingUp className="mt-0.5 size-5 shrink-0 text-primary-text" aria-hidden />
+                <div className="min-w-0 [overflow-wrap:anywhere]">
+                  <p className="font-medium">{t("Heute eine Stufe schwerer")}</p>
+                  <p>{t(schwerer)}</p>
+                  <p className="pt-1 text-sm text-muted-foreground">
+                    {t("Lief zuletzt {n}-mal hintereinander gut. Klappt es nicht, macht es wie beim letzten Mal.", { n: uebung.zuletzt!.gutInFolge })}
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
           {uebung.zuletzt?.notiz && (
             <p className="flex min-w-0 items-start gap-2 text-sm">
               <StickyNote className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
@@ -144,10 +165,15 @@ export function TrainingLaeuft({
             </div>
           </details>
 
-          <div className="flex flex-col gap-2">
-            <h3 className="text-sm font-medium" id="wie-lief-es">
-              {t("Wie lief es?")}
-            </h3>
+          <div className={cn(DAUMENLEISTE, "flex flex-col gap-1")}>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-medium" id="wie-lief-es">
+                {t("Wie lief es?")}
+              </h3>
+              <Button type="button" variant="ghost" size="sm" className="-mr-2 text-muted-foreground coarse:min-h-11" onClick={() => geheWeiter(bewerte(lauf, null))}>
+                {t("Überspringen")}
+              </Button>
+            </div>
             <div className="grid grid-cols-3 gap-2" role="group" aria-labelledby="wie-lief-es">
               {(
                 [
@@ -156,14 +182,11 @@ export function TrainingLaeuft({
                   ["top", t("Top")],
                 ] as const
               ).map(([wert, text]) => (
-                <Button key={wert} type="button" variant="outline" className="h-16 min-w-0 text-base" onClick={() => tippe(wert)}>
+                <Button key={wert} type="button" variant="outline" className="h-14 min-w-0 text-base" onClick={() => tippe(wert)}>
                   {text}
                 </Button>
               ))}
             </div>
-            <Button type="button" variant="ghost" className="min-h-11 self-center text-muted-foreground" onClick={() => geheWeiter(bewerte(lauf, null))}>
-              {t("Überspringen")}
-            </Button>
           </div>
         </>
       )}

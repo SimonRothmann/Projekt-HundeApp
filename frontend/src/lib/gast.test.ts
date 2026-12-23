@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { gastUhrzeit } from "./gast";
+import { gastUhrzeit, istGastAdresse } from "./gast";
+
+describe("istGastAdresse", () => {
+  it("erkennt nur die erfundenen Adressen des Gastzugangs", () => {
+    expect(istGastAdresse("gast-1a2b3c4d@gast.invalid")).toBe(true);
+    expect(istGastAdresse("gast@example.org")).toBe(false);
+  });
+});
 
 describe("gastUhrzeit", () => {
   it("zeigt Stunde und Minute zweistellig, in beiden Sprachen", () => {

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { kurzeHaptik } from "@/lib/haptik";
+import { meldeGespeichert } from "@/lib/installations-moment";
 import type { Goal, GpsMarkerType, GpsPoint, GpsTrack } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
@@ -451,6 +452,7 @@ export function FahrteRecorder({
     if (ergebnis.ausgang === "gespeichert") {
       setGelegt(ergebnis.faehrte);
       setWeitere(false);
+      meldeGespeichert();
     }
     await onSaved();
   }

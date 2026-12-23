@@ -2,19 +2,22 @@
 
 import { useEffect, useState, type ComponentType } from "react";
 import Link from "next/link";
-import { ChevronRight, CircleCheck, CircleDashed, CirclePause, CircleX, TriangleAlert } from "lucide-react";
+import { ChevronRight, CircleCheck, CircleDashed, CirclePause, CircleX, Footprints, TriangleAlert } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import { useSprache, useT } from "@/lib/i18n";
 import { katalogName } from "@/lib/katalog-name";
-import { pruefungsName } from "@/lib/pruefung";
+import { pruefungsName, tageBisPruefung } from "@/lib/pruefung";
 import { usePreferences } from "@/lib/preferences-context";
 import {
   AMPEL_WORT,
   REGELN,
+  WARNUNG_AB_WOCHEN,
   ZUSTAND_WORT,
   ampelSatz,
   chipText,
+  fortschrittText,
   grundText,
+  istNochZeit,
   letztePruefungText,
   teileUebungen,
   theorieLink,
@@ -46,6 +49,9 @@ export const AMPEL: Record<ReifeAmpel, { symbol: Symbol; klassen: string }> = {
   },
 };
 
+/** Statt Rot, solange bis zur Prüfung noch viel Zeit ist (istNochZeit). */
+const UNTERWEGS = { symbol: Footprints, klassen: "border-surface-border bg-surface text-foreground" };
+
 export const ZUSTAND: Record<ReifeZustand, { symbol: Symbol; klassen: string }> = {
   [REIFE_ZUSTAND.Sicher]: { symbol: CircleCheck, klassen: "text-erfolg-text" },
   [REIFE_ZUSTAND.Wackelig]: { symbol: TriangleAlert, klassen: "text-warnung-text" },
@@ -71,7 +77,8 @@ export function PruefungsreifeKarte({ goal, onChanged }: { goal: Goal; onChanged
 
   if (!kurz || goal.status !== 0) return null;
 
-  const { symbol: Zeichen, klassen } = AMPEL[kurz.ampel];
+  const nochZeit = istNochZeit(kurz.ampel, tageBisPruefung(goal.targetDate));
+  const { symbol: Zeichen, klassen } = nochZeit ? UNTERWEGS : AMPEL[kurz.ampel];
 
   return (
     <>
@@ -85,7 +92,7 @@ export function PruefungsreifeKarte({ goal, onChanged }: { goal: Goal; onChanged
         )}
       >
         <Zeichen className="size-4 shrink-0" aria-hidden />
-        <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{chipText(t, kurz)}</span>
+        <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{nochZeit ? fortschrittText(t, kurz) : chipText(t, kurz)}</span>
         <ChevronRight className="size-4 shrink-0" aria-hidden />
       </button>
 
@@ -135,7 +142,8 @@ function Ansicht({ goal }: { goal: Goal }) {
   if (fehler) return <p className="px-4 pb-4 text-sm text-destructive">{fehler}</p>;
   if (!reife) return <p className="px-4 pb-4 text-sm text-muted-foreground">{t("Lädt…")}</p>;
 
-  const { symbol: Zeichen, klassen } = AMPEL[reife.ampel];
+  const nochZeit = istNochZeit(reife.ampel, reife.tage);
+  const { symbol: Zeichen, klassen } = nochZeit ? UNTERWEGS : AMPEL[reife.ampel];
   const { fehlend, sicher } = teileUebungen(reife.uebungen);
 
   return (
@@ -143,8 +151,16 @@ function Ansicht({ goal }: { goal: Goal }) {
       <div className={cn("flex min-w-0 items-start gap-3 rounded-lg border px-3 py-3", klassen)}>
         <Zeichen className="mt-0.5 size-8 shrink-0" aria-hidden />
         <div className="flex min-w-0 flex-col gap-0.5">
-          <p className="text-lg font-semibold">{t(AMPEL_WORT[reife.ampel])}</p>
-          <p className="[overflow-wrap:anywhere]">{ampelSatz(t, reife)}</p>
+          <p className="text-lg font-semibold">{nochZeit ? t("Unterwegs") : t(AMPEL_WORT[reife.ampel])}</p>
+          <p className="[overflow-wrap:anywhere]">
+            {nochZeit
+              ? t("Bis zur Prüfung ist noch Zeit. Sicher: {sicher}, in Arbeit: {wackelig}, noch nicht angefangen: {offen}.", {
+                  sicher: reife.sicher,
+                  wackelig: reife.wackelig,
+                  offen: reife.offen,
+                })
+              : ampelSatz(t, reife)}
+          </p>
         </div>
       </div>
 
@@ -279,6 +295,7 @@ function Berechnung({ mitTheorie }: { mitTheorie: boolean }) {
             { gruen: REGELN.gruenProzent, rot: REGELN.rotProzent },
           )}
         </p>
+        <p>{t("Rot erscheint erst in den letzten {wochen} Wochen vor der Prüfung. Davor zeigt Dogity nur, wie weit ihr seid.", { wochen: WARNUNG_AB_WOCHEN })}</p>
         {mitTheorie && (
           <p>{t("Bei der Begleithundeprüfung gehört die Theorie dazu: Sie ist sicher, wenn du die letzten beiden Übungsprüfungen bestanden hast. Nur du siehst diese Zeile, nicht deine Trainer:in.")}</p>
         )}

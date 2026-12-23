@@ -1,6 +1,6 @@
 import {
   BookOpenCheck,
-  CalendarRange,
+  ClipboardCheck,
   CloudSun,
   Dog,
   Footprints,
@@ -38,9 +38,9 @@ export const FEATURES = [
     text: uebersetzbar("Temperatur beim Legen und beim Suchen samt Änderung dazwischen. Genau die bestimmt maßgeblich, wie sich die Geruchsspur hält - ermittelt wird sie ohne eine einzige Eingabe."),
   },
   {
-    icon: CalendarRange,
-    title: uebersetzbar("Trainingsplan, der mitdenkt"),
-    text: uebersetzbar("Aus Prüfungstermin und Ziel entsteht ein Wochenplan, der schwache Übungen häufiger einplant und sitzende seltener. Was mehr geübt werden soll, lässt sich von Hand höher gewichten."),
+    icon: ClipboardCheck,
+    title: uebersetzbar("Probeprüfung"),
+    text: uebersetzbar("Geht alle Übungen eurer Prüfung der Reihe nach durch und tragt Punkte ein. Dogity rechnet zusammen und merkt sich, was noch wackelt."),
   },
   {
     icon: BookOpenCheck,
@@ -65,6 +65,16 @@ export const FEATURES = [
 ];
 
 export const FAQ = [
+  {
+    question: uebersetzbar("Ich fange gerade erst an. Ist Dogity etwas für mich?"),
+    answer:
+      uebersetzbar("Ja. Leg deinen Hund an und tippe auf „Training starten“: Dogity schlägt einfache Übungen vor und sagt, wie sie leichter werden, wenn etwas hakt. Einen Verein oder ein Prüfungsziel brauchst du dafür nicht. Eine gute Trainerin oder einen guten Trainer ersetzt die App nicht."),
+  },
+  {
+    question: uebersetzbar("Was ist das Laufschema mit Ansage?"),
+    answer:
+      uebersetzbar("Eine Stimme sagt dir auf dem Platz an, was in der Unterordnung als Nächstes kommt, nach der FCI-Prüfungsordnung 2025. Du kannst jede Wendung ansagen lassen oder nur hören, was die Richter:in sagt. Es läuft auch ohne Konto, die Ansagen sind auf Deutsch."),
+  },
   {
     question: uebersetzbar("Was kostet Dogity?"),
     answer:

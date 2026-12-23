@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   ampelSatz,
   chipText,
+  fortschrittText,
   grundText,
+  istNochZeit,
   letztePruefungText,
   teileUebungen,
   theorieLink,
@@ -58,6 +60,22 @@ describe("chipText", () => {
   it("gibt es auf Englisch", () => {
     expect(chipText(tEn, { ampel: REIFE_AMPEL.Gelb, offen: 2, wackelig: 3 })).toBe("Exam readiness: yellow · 2 open, 3 shaky");
     expect(chipText(tEn, { ampel: REIFE_AMPEL.Gruen, offen: 0, wackelig: 0 })).toBe("Exam readiness: green · all secure");
+  });
+});
+
+describe("vor den letzten sechs Wochen", () => {
+  it("wird aus Rot der Fortschritt, Gelb und Grün bleiben", () => {
+    expect(istNochZeit(REIFE_AMPEL.Rot, 43)).toBe(true);
+    expect(istNochZeit(REIFE_AMPEL.Rot, 42)).toBe(false);
+    expect(istNochZeit(REIFE_AMPEL.Gelb, 90)).toBe(false);
+  });
+
+  it("nennt, was sitzt und was in Arbeit ist", () => {
+    expect(fortschrittText(tDe, { offen: 3, wackelig: 3, sicher: 2 })).toBe("Prüfungsreife: 2 von 8 Übungen sitzen, 3 in Arbeit");
+    expect(fortschrittText(tDe, { offen: 6, wackelig: 0, sicher: 2 })).toBe("Prüfungsreife: 2 von 8 Übungen sitzen");
+    expect(fortschrittText(tDe, { offen: 6, wackelig: 1, sicher: 0 })).toBe("Prüfungsreife: 1 von 7 Übungen in Arbeit");
+    expect(fortschrittText(tDe, { offen: 7, wackelig: 0, sicher: 0 })).toBe("Prüfungsreife: noch ganz am Anfang");
+    expect(fortschrittText(tEn, { offen: 3, wackelig: 3, sicher: 2 })).toBe("Exam readiness: 2 of 8 exercises secure, 3 in progress");
   });
 });
 

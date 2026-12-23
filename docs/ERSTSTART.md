@@ -93,6 +93,12 @@ Push, nie Mail; kein Vorwurf, keine Serien):
 Gastkonten bekommen die Meldungen am Abend nicht; pausierte und archivierte
 Hunde zählen nicht. Die Regeln stehen in `Erinnerungsregeln`.
 
+## Installieren erst nach dem ersten Eintrag
+
+Der Hinweis "Als App installieren" erscheint nicht mehr beim Ansehen der Seite, sondern fünf Sekunden nach dem
+ersten gespeicherten Training oder der ersten gespeicherten Fährte eines Besuchs (`lib/installations-moment.ts`).
+Weggeklickt bleibt er weg, Gäste sehen ihn nicht.
+
 ## Nach dem ersten Training auf der Startseite
 
 Damit die Startseite nach dem ersten Training nicht leer steht, gibt es zwei Karten (Regeln in

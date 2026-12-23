@@ -23,11 +23,11 @@ export function GastBanner({ umgebung }: { umgebung?: string }) {
     <div className={umgebung}>
       <div
         role="status"
-        className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-warnung/40 bg-warnung/10 px-3 py-2 text-sm text-warnung-text"
+        className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm"
       >
-        <FlaskConical className="size-4 shrink-0" aria-hidden />
+        <FlaskConical className="size-4 shrink-0 text-primary-text" aria-hidden />
         <p className="min-w-0 flex-1 break-words">
-          {t("Demo - wird um {zeit} Uhr gelöscht", { zeit: gastUhrzeit(profil.guestUntil, sprache) })}
+          {t("Demo bis {zeit} Uhr, danach gelöscht", { zeit: gastUhrzeit(profil.guestUntil, sprache) })}
         </p>
         <Button
           type="button"
@@ -42,7 +42,7 @@ export function GastBanner({ umgebung }: { umgebung?: string }) {
             window.location.assign("/register?von=gast");
           }}
         >
-          {t("Eigenes Konto anlegen")}
+          {t("Konto anlegen")}
         </Button>
       </div>
     </div>

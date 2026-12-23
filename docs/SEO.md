@@ -25,6 +25,10 @@ strukturierte Daten.
 `/` rendert jetzt serverseitig eine vollwertige Seite (Funktionen, Zielgruppen,
 FAQ) — **3570 Zeichen** statt 0, mit einer `h1`, vier `h2` und elf `h3`.
 
+Seit 2.1 (2026-12-23) steht oben, wofür Dogity da ist („Dein Prüfungstag steht.
+Dogity bringt euch hin.“), darunter der Weg in drei Schritten
+(`startseite-weg.tsx`). Die Suchbegriffe bleiben Teil der `h1`.
+
 Die Weiterleitung für angemeldete Besucher bleibt, wandert aber in ein eigenes
 Client-Component (`AuthedRedirect`). Suchmaschinen führen kein JavaScript-Redirect
 aus und sehen deshalb den Inhalt; angemeldete Nutzer landen weiterhin im

@@ -7,6 +7,7 @@ import { MAX_MINUTEN, MAX_SOLL_STUNDEN, MAX_TAGE_VORAUS, MAX_TAGE_VORAUS_VEREINS
 import { DAUER_MAX } from "./eintragen";
 import { ALLE_TAGE, ERSTE_STUNDE, GESUNDHEIT_VORLAUF_TAGE, LETZTE_STUNDE, VORGABE_STUNDE, VORGABE_TAGE } from "./erinnerungen";
 import { ABLAUF_FRIST_STUNDEN, ABLAUF_FRIST_STUNDEN_SCHWEISS, ABLAUF_FRIST_STUNDEN_TRAIL, FAEHRTEN_SPORTARTEN } from "./faehrte";
+import { istGastAdresse } from "./gast";
 import { BALD_TAGE, MAX_FRIST_JAHRE, MAX_JAHRE_VORAUS as GESUNDHEIT_VORAUS, MAX_JAHRE_ZURUECK as GESUNDHEIT_ZURUECK } from "./gesundheit";
 import { ANSCHUSS_RADIUS_METER, RUECKRUF_ABWEICHUNG_METER, RUECKRUF_WEG_METER } from "./rueckruf";
 import { MAX_SCHWEISS_ML, MAX_STEHZEIT_STUNDEN, SCHWEISS_VERFAHREN, SCHWEISS_WILDARTEN } from "./schweiss";
@@ -144,6 +145,10 @@ describe("Frontend und Backend meinen dieselben Zahlen", () => {
     expect(liste).not.toBeNull();
     const codes = [...liste![1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
     expect([...FAEHRTEN_SPORTARTEN].sort()).toEqual([...codes].sort());
+  });
+
+  it("Gastzugang: die Adressen der Gastkonten (Gastkonto.MailDomain)", () => {
+    expect(istGastAdresse(`gast-1@${ausdruck("Account/Gastkonto.cs", "MailDomain").replace(/"/g, "")}`)).toBe(true);
   });
 
   it("Training: Dauer höchstens 600 Minuten (TrainingService)", () => {

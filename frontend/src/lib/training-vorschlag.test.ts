@@ -14,7 +14,7 @@ import {
   weiter,
   type VorschlagsDaten,
 } from "./training-vorschlag";
-import { tippsZu } from "./uebungs-tipps";
+import { steigerungZu, tippsZu } from "./uebungs-tipps";
 
 const JETZT = Date.now();
 const MIN = 60_000;
@@ -54,6 +54,14 @@ describe("Was heute dran ist", () => {
     expect(geeignet.map((v) => v.grund.art)).toEqual(["gemerkt", "woche", "woche", "maessig", "lange", "zuletzt"]);
     // Der Plan bleibt verknüpft, und die Notiz vom letzten Mal kommt mit.
     expect(geeignet[1]).toMatchObject({ plan: { id: "plan-b" }, zuletzt: { maessig: true, notiz: "schaut weg" } });
+  });
+
+  it("zählt, wie oft eine Übung zuletzt ohne Unterbrechung gut lief", () => {
+    const { geeignet } = kandidaten(
+      daten({ sessions: [einheit(9, uebung("a", 5)), einheit(2, uebung("a"), uebung("b", 2, false)), einheit(5, uebung("a"), uebung("b")), einheit(7, uebung("a", 2, false))] }),
+      JETZT,
+    );
+    expect(Object.fromEntries(geeignet.map((v) => [v.exerciseId ?? v.name, v.zuletzt?.gutInFolge]))).toMatchObject({ a: 2, b: 0 });
   });
 
   it("schlägt Fährte, Schutzdienst und Verkehr nicht vor, bietet sie aber an", () => {
@@ -142,5 +150,15 @@ describe("Wenn es hakt", () => {
   ])("%s", (name, anfang) => {
     expect(tippsZu(name)).toHaveLength(3);
     expect(tippsZu(name)[0]).toMatch(new RegExp(`^${anfang}`));
+  });
+});
+
+describe("Eine Stufe schwerer", () => {
+  it("kommt erst nach dem zweiten guten Mal und geht mit jedem weiteren einen Schritt weiter", () => {
+    expect(steigerungZu("Fußarbeit", 1)).toBeNull();
+    const schritte = [2, 3, 4, 5].map((n) => steigerungZu("Fußarbeit", n));
+    expect(new Set(schritte).size).toBe(4);
+    expect(steigerungZu("Fußarbeit", 6)).toBe(schritte[0]);
+    expect(steigerungZu("Geruchsidentifizierung", 2)).toMatch(/^Ein bisschen länger/);
   });
 });

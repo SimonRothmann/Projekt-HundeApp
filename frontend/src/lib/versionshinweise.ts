@@ -59,7 +59,7 @@ export const VERSIONSHINWEISE: Versionshinweis[] = [
     aenderungen: [
       {
         art: "neu",
-        text: uebersetzbar("Training starten: Dogity stellt euch für 10 bis 30 Minuten passende Übungen zusammen, sagt, warum gerade diese dran sind, und führt euch durch. Hakt etwas, steht da, wie es leichter wird. Danach ist der Eintrag schon ausgefüllt."),
+        text: uebersetzbar("Training starten: Dogity stellt euch für 10 bis 30 Minuten passende Übungen zusammen, sagt, warum gerade diese dran sind, und führt euch durch. Hakt etwas, steht da, wie es leichter wird. Läuft eine Übung mehrmals gut, kommt die nächste Stufe. Danach ist der Eintrag schon ausgefüllt."),
       },
       {
         art: "neu",

@@ -8,6 +8,7 @@ import { GastZugangKnopf } from "@/components/gast-zugang-knopf";
 import { LetzteNeuerung } from "@/components/letzte-neuerung";
 import { useT } from "@/lib/i18n";
 import { FAQ, FEATURES } from "@/components/marketing/startseite-daten";
+import { StartseiteWeg } from "@/components/marketing/startseite-weg";
 
 /**
  * Der sichtbare Inhalt der Startseite.
@@ -24,27 +25,28 @@ export function StartseiteInhalt() {
     <main className="mx-auto w-full max-w-5xl flex-1 px-4">
       <section className="py-14 sm:py-20">
         <h1 className="text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">
-          {t("Die Trainingstagebuch-App für den Hundesport")}
+          {/* Wonach gesucht wird, gehört in die Überschrift; wofür Dogity steht, soll man lesen. */}
+          <span className="mb-3 block text-sm font-semibold tracking-normal text-primary-text sm:text-base">
+            {t("Die Trainingstagebuch-App für den Hundesport")}
+          </span>
+          {t("Dein Prüfungstag steht. Dogity bringt euch hin.")}
         </h1>
         <p className="mt-4 max-w-2xl text-base text-muted-foreground sm:text-lg">
-          {t("Training festhalten, Fährten per GPS aufzeichnen und auswerten, Prüfungen vorbereiten. Für Hundesportler, Trainer und Vereine im Gebrauchshundesport – kostenlos und ohne Umweg über einen App-Store.")}
+          {t("Dogity sagt dir, was heute dran ist, führt euch durchs Training und sagt dir auf dem Platz das Laufschema an. Vom ersten Sitz bis zur BH, IBGH oder IGP.")}
         </p>
-        <div className="mt-7 flex flex-wrap gap-3">
+        <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <Link href="/register" className={cn(buttonVariants({ size: "lg" }), "h-11 px-6 text-sm")}>
             {t("Kostenlos starten")}
           </Link>
-          <Link
-            href="/pruefungsordnungen"
-            className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11 px-6 text-sm")}
-          >
-            {t("Prüfungsordnungen ansehen")}
-          </Link>
           <GastZugangKnopf />
         </div>
+        <p className="mt-4 text-sm text-muted-foreground">{t("Kostenlos, ohne Abo und ohne Werbung.")}</p>
       </section>
 
+      <StartseiteWeg />
+
       <section className="border-t border-border/60 py-12">
-        <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{t("Was Dogity kann")}</h2>
+        <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{t("Was Dogity noch kann")}</h2>
         <div className="mt-8 grid gap-6 sm:grid-cols-2">
           {FEATURES.map(({ icon: Icon, title, text }) => (
             <article key={title} className="flex min-w-0 gap-3">
@@ -115,7 +117,7 @@ export function StartseiteInhalt() {
       <section className="border-t border-border/60 py-12">
         <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{t("Loslegen")}</h2>
         <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
-          {t("Konto anlegen, Hund eintragen, erstes Training eintragen. Mehr braucht es nicht.")}
+          {t("Konto anlegen, Hund eintragen, Training starten. Mehr braucht es nicht.")}
         </p>
         <Link
           href="/register"

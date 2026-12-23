@@ -128,6 +128,7 @@ public class GastzugangTests
 
         var hund = await db.Dogs.SingleAsync(d => d.Name == "Ayla");
         Assert.True(await db.DogOwners.AnyAsync(o => o.DogId == hund.Id && o.UserId == gast.Id));
+        Assert.True(await db.DogTrainingRhythms.AnyAsync(r => r.DogId == hund.Id));
         var einheiten = await db.TrainingSessions.Where(s => s.UserId == gast.Id).ToListAsync();
         Assert.True(einheiten.Count >= 8);
         Assert.True(await db.TrainingExercises.AnyAsync());
@@ -421,6 +422,7 @@ public class GastzugangTests
         Assert.Equal([echt.Id], await users.Users.Select(u => u.Id).ToListAsync());
         Assert.Equal(1, await db.Dogs.IgnoreQueryFilters().CountAsync());
         Assert.Equal(1, await db.DogOwners.IgnoreQueryFilters().CountAsync());
+        Assert.Equal(0, await db.DogTrainingRhythms.IgnoreQueryFilters().CountAsync());
         Assert.Equal(1, await db.TrainingSessions.IgnoreQueryFilters().CountAsync());
         Assert.Equal(0, await db.TrainingExercises.IgnoreQueryFilters().CountAsync());
         Assert.Equal(0, await db.Goals.IgnoreQueryFilters().CountAsync());

@@ -35,7 +35,7 @@ function RegisterForm() {
   const einladung = einladungscodeAus(suchparameter.get("einladung"));
   const kurs = einladungscodeAus(suchparameter.get("kurs"));
   const pruefungsordnung = poSlugAus(suchparameter.get("po"));
-  // Vom Knopf "Eigenes Konto anlegen" im Gast-Banner: Der Server zählt solche Registrierungen (nur eine Zahl).
+  // Vom Knopf "Konto anlegen" im Gast-Banner: Der Server zählt solche Registrierungen (nur eine Zahl).
   const vonGast = suchparameter.get("von") === "gast";
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");

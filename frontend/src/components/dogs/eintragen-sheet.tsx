@@ -6,6 +6,7 @@ import { Check, ChevronDown, CirclePause, History, Plus, StickyNote, X } from "l
 import { toast } from "sonner";
 import { api, ApiError, istVoruebergehendUnerreichbar } from "@/lib/api";
 import { kurzeHaptik } from "@/lib/haptik";
+import { meldeGespeichert } from "@/lib/installations-moment";
 import { enqueueRequest } from "@/lib/offline-queue";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -448,6 +449,7 @@ function EintragenInhalt({
         gespeichert = await api.post<TrainingSession>("/api/trainings", ohne);
       }
       kurzeHaptik();
+      meldeGespeichert();
       const ergebnis = speicherErgebnis(daten.sessions, gespeichert, heuteIso());
       const name = { hund: hunde.find((h) => h.id === hundId)?.name ?? "" };
       toast.success(t("Training gespeichert."), {

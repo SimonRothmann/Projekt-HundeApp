@@ -175,6 +175,8 @@ public class GastkontoService(
         var ayla = new Dog { Name = "Ayla", Breed = "Malinois", Gender = DogGender.Female, Birthday = heute.AddYears(-2).AddDays(-40) };
         db.Dogs.Add(ayla);
         db.DogOwners.Add(new DogOwner { DogId = ayla.Id, UserId = gast.Id });
+        // Trainingstage schon gewählt (Mo, Mi, Sa): Sonst fragt die Startseite einen Gast nach Tagen für Erinnerungen, die er nie bekommt.
+        db.DogTrainingRhythms.Add(new DogTrainingRhythm { DogId = ayla.Id, Days = 0b0100101, Hour = 18 });
         await db.SaveChangesAsync(ct);
 
         var sportarten = await db.Sports.Where(s => s.ClubId == null && (s.Code == "BH" || s.Code == "IGP1" || s.Code == "FAERTE")).ToListAsync(ct);

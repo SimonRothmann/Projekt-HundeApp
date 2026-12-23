@@ -80,16 +80,21 @@ export type VorschlagsDaten = {
   t: (text: string) => string;
 };
 
-type Stand = { maessig: boolean; sitzt: boolean; notiz: string | null };
+/** `gutInFolge`: wie oft die Übung zuletzt ohne Unterbrechung gut lief. */
+type Stand = { maessig: boolean; sitzt: boolean; gutInFolge: number; notiz: string | null };
 
 /** Je Übung, wie es beim letzten Mal lief (jüngste Einheit zuerst gefunden). */
 function letzteStaende(sessions: readonly TrainingSession[] | null): Map<string, Stand> {
   const staende = new Map<string, Stand>();
+  const unterbrochen = new Set<string>();
   for (const einheit of [...(sessions ?? [])].sort((a, b) => b.date.localeCompare(a.date)))
     for (const u of einheit.exercises) {
       const schluessel = inhaltsSchluessel(u.exerciseId, u.exerciseName);
-      if (!staende.has(schluessel)) 
-        staende.set(schluessel, { maessig: !u.success || u.rating <= 2, sitzt: u.success && u.rating >= 4, notiz: u.notes?.trim() || null });
+      const sitzt = u.success && u.rating >= 4;
+      const stand = staende.get(schluessel) ?? { maessig: !u.success || u.rating <= 2, sitzt, gutInFolge: 0, notiz: u.notes?.trim() || null };
+      if (!sitzt) unterbrochen.add(schluessel);
+      else if (!unterbrochen.has(schluessel)) stand.gutInFolge++;
+      staende.set(schluessel, stand);
     }
   return staende;
 }

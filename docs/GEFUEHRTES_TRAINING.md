@@ -43,6 +43,13 @@ Verkehr und Gruppenübungen schlägt die App nicht von sich aus vor (`NICHT_ZWIS
 Ferndiagnose, kein Ersatz für die Trainer:in. Die Texte sind selbst geschrieben und nicht von einer
 Trainer:in gegengelesen.
 
+## Eine Stufe schwerer
+
+Lief eine Übung zuletzt mindestens zweimal hintereinander gut (Bewertung 4 oder 5, `gutInFolge`), steht im Training
+"Heute eine Stufe schwerer" mit genau einer neuen Schwierigkeit: Dauer, Abstand, Ablenkung oder Ort. Mit jedem
+weiteren guten Mal kommt der nächste Schritt (`steigerungZu`), nach einem mäßigen beginnt die Zählung neu. Sprünge
+werden nie höher vorgeschlagen.
+
 ## Wo es losgeht
 
 Startseite (erste Zeile), Hundeseite, die Karte vor dem ersten Training und gleich nach dem Anlegen des ersten
