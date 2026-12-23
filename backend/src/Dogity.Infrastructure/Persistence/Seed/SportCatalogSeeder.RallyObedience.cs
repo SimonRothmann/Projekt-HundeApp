@@ -39,7 +39,7 @@ namespace Dogity.Infrastructure.Persistence.Seed;
 /// Ordnung und Gruppe nennt die Seite, wie sie im Dokument steht (beim VDH die
 /// Nummer im Seitenfuß, beim ÖKV die Nummer in der Kopfzeile der Seite). Die
 /// VDH-Ordnung gilt ab 01.01.2027; bis 31.12.2026 gilt noch die Fassung von
-/// 2017, hinterlegt ist wie beim Hoopers die künftige. Die Texte sind eigene
+/// 2022, hinterlegt ist wie beim Hoopers die künftige. Die Texte sind eigene
 /// Beschreibungen, keine Kopie der Ordnungen.
 ///
 /// Bestand: Der Seeder läuft auch gegen eine Datenbank, in der es schon eine
@@ -166,7 +166,7 @@ public static partial class SportCatalogSeeder
             new("Fußarbeit zwischen den Schildern", true, 0, "RO B, S. 14. Jedes Schild steht auf dem Wertungsbogen, bewertet wird auch die Fußarbeit zwischen den Übungen (S. 14). Abstand zwischen Hund und Hundeführer über 30 bis 50 cm: 1 bis 10; stramme Leine, Anspringen, exzessives Bellen, Schnüffeln: 1 bis 10 (S. 70)."),
         ],
         Description:
-            "VDH Rally Obedience Beginner (RO B) nach dem Regelwerk Rally Obedience des VDH, gültig ab 01.01.2027 (Beschluss 25.09.2026, 81 Seiten; Seitenangaben wie im Seitenfuß). Für Prüfungen bis 31.12.2026 gilt die Fassung des VDH von 2017 (vdh.de).\n" +
+            "VDH Rally Obedience Beginner (RO B) nach dem Regelwerk Rally Obedience des VDH, gültig ab 01.01.2027 (Beschluss 25.09.2026, 81 Seiten; Seitenangaben wie im Seitenfuß). Für Prüfungen bis 31.12.2026 gilt das Regelwerk des VDH von 2022 (vdh.de).\n" +
             "Aufbau: 15 bis 18 Übungsschilder (B-001 bis B-036) zuzüglich Start, Ziel und Zusatzschilder a-e; es wird keine Mehrschildübung gestellt; der Hund darf mit oder ohne Leine laufen (S. 8, 12).\n" +
             "Bewertung (S. 13 f., 69-71): 100 Startpunkte, ganze Abzugspunkte (mindestens 1, je Übung höchstens 10); eine Wiederholung kostet 5, höchstens dreimal im Parcours (S. 18, 69). Die Laufzeit entscheidet nur bei Punktgleichheit, ein Zeitlimit gibt es nicht (S. 9). Auszeichnung (S. 15): 90 bis 100 Vorzüglich, 80 bis 89 Sehr gut, 70 bis 79 Gut, 60 bis 69 Bestanden, darunter teilgenommen.\n" +
             "Mindestalter: 15 Monate (S. 5). Aufstieg nach RO 1 (S. 14): ein Ergebnis von mindestens 90 Punkten oder dreimal mindestens 70 Punkte in der Klasse.\n" +
@@ -196,7 +196,7 @@ public static partial class SportCatalogSeeder
             new("Fußarbeit zwischen den Schildern", true, 0, "RO 1, S. 14. Jedes Schild steht auf dem Wertungsbogen, bewertet wird auch die Fußarbeit zwischen den Übungen (S. 14). Abstand zwischen Hund und Hundeführer über 30 bis 50 cm: 1 bis 10; stramme Leine, Anspringen, exzessives Bellen, Schnüffeln: 1 bis 10 (S. 70)."),
         ],
         Description:
-            "VDH Rally Obedience Klasse 1 (RO 1) nach dem Regelwerk Rally Obedience des VDH, gültig ab 01.01.2027 (Beschluss 25.09.2026, 81 Seiten; Seitenangaben wie im Seitenfuß). Für Prüfungen bis 31.12.2026 gilt die Fassung des VDH von 2017 (vdh.de).\n" +
+            "VDH Rally Obedience Klasse 1 (RO 1) nach dem Regelwerk Rally Obedience des VDH, gültig ab 01.01.2027 (Beschluss 25.09.2026, 81 Seiten; Seitenangaben wie im Seitenfuß). Für Prüfungen bis 31.12.2026 gilt das Regelwerk des VDH von 2022 (vdh.de).\n" +
             "Aufbau: 18 bis 20 Übungsschilder aus RO B und RO 1 zuzüglich Start, Ziel und Zusatzschilder a-e; mit oder ohne Leine; mindestens 1 Seitenwechsel von links auf rechts, höchstens 2 (S. 8, 12 f.).\n" +
             "Bewertung (S. 13 f., 69-71): 100 Startpunkte, ganze Abzugspunkte (mindestens 1, je Übung höchstens 10); eine Wiederholung kostet 5, höchstens dreimal im Parcours (S. 18, 69). Die Laufzeit entscheidet nur bei Punktgleichheit, ein Zeitlimit gibt es nicht (S. 9). Auszeichnung (S. 15): 90 bis 100 Vorzüglich, 80 bis 89 Sehr gut, 70 bis 79 Gut, 60 bis 69 Bestanden, darunter teilgenommen.\n" +
             "Mindestalter: 15 Monate (S. 5). Aufstieg nach RO 2 (S. 14): mindestens 90 Punkte oder dreimal mindestens 70 Punkte in der Klasse.\n" +
@@ -230,7 +230,7 @@ public static partial class SportCatalogSeeder
             new("Fußarbeit zwischen den Schildern", true, 0, "RO 2, S. 14. Jedes Schild steht auf dem Wertungsbogen, bewertet wird auch die Fußarbeit zwischen den Übungen (S. 14). Abstand zwischen Hund und Hundeführer über 30 bis 50 cm: 1 bis 10; stramme Leine, Anspringen, exzessives Bellen, Schnüffeln: 1 bis 10 (S. 70)."),
         ],
         Description:
-            "VDH Rally Obedience Klasse 2 (RO 2) nach dem Regelwerk Rally Obedience des VDH, gültig ab 01.01.2027 (Beschluss 25.09.2026, 81 Seiten; Seitenangaben wie im Seitenfuß). Für Prüfungen bis 31.12.2026 gilt die Fassung des VDH von 2017 (vdh.de).\n" +
+            "VDH Rally Obedience Klasse 2 (RO 2) nach dem Regelwerk Rally Obedience des VDH, gültig ab 01.01.2027 (Beschluss 25.09.2026, 81 Seiten; Seitenangaben wie im Seitenfuß). Für Prüfungen bis 31.12.2026 gilt das Regelwerk des VDH von 2022 (vdh.de).\n" +
             "Aufbau: 20 bis 22 Übungsschilder aus RO B, RO 1 und RO 2 zuzüglich Start, Ziel und Zusatzschilder a-e; immer ohne Leine; mindestens 1 Seitenwechsel und eine rechtsgeführte Übung (S. 8, 13).\n" +
             "Bewertung (S. 13 f., 69-71): 100 Startpunkte, ganze Abzugspunkte (mindestens 1, je Übung höchstens 10); eine Wiederholung kostet 5, höchstens dreimal im Parcours (S. 18, 69). Die Laufzeit entscheidet nur bei Punktgleichheit, ein Zeitlimit gibt es nicht (S. 9). Auszeichnung (S. 15): 90 bis 100 Vorzüglich, 80 bis 89 Sehr gut, 70 bis 79 Gut, 60 bis 69 Bestanden, darunter teilgenommen.\n" +
             "Mindestalter: 15 Monate (S. 5). Aufstieg nach RO 3 (S. 14): mindestens 90 Punkte oder dreimal mindestens 70 Punkte in der Klasse.\n" +
@@ -265,7 +265,7 @@ public static partial class SportCatalogSeeder
             new("Fußarbeit zwischen den Schildern", true, 0, "RO 3, S. 14. Jedes Schild steht auf dem Wertungsbogen, bewertet wird auch die Fußarbeit zwischen den Übungen (S. 14). Abstand zwischen Hund und Hundeführer über 30 bis 50 cm: 1 bis 10; stramme Leine, Anspringen, exzessives Bellen, Schnüffeln: 1 bis 10 (S. 70)."),
         ],
         Description:
-            "VDH Rally Obedience Klasse 3 (RO 3) nach dem Regelwerk Rally Obedience des VDH, gültig ab 01.01.2027 (Beschluss 25.09.2026, 81 Seiten; Seitenangaben wie im Seitenfuß). Für Prüfungen bis 31.12.2026 gilt die Fassung des VDH von 2017 (vdh.de).\n" +
+            "VDH Rally Obedience Klasse 3 (RO 3) nach dem Regelwerk Rally Obedience des VDH, gültig ab 01.01.2027 (Beschluss 25.09.2026, 81 Seiten; Seitenangaben wie im Seitenfuß). Für Prüfungen bis 31.12.2026 gilt das Regelwerk des VDH von 2022 (vdh.de).\n" +
             "Aufbau: 22 bis 24 Übungsschilder aus RO B bis RO 3 zuzüglich Start, Ziel und Zusatzschilder a-e; immer ohne Leine; mindestens 3, höchstens 1/3 aller Schilder rechtsgeführt (S. 8, 13).\n" +
             "Bewertung (S. 13 f., 69-71): 100 Startpunkte, ganze Abzugspunkte (mindestens 1, je Übung höchstens 10); eine Wiederholung kostet 5, höchstens dreimal im Parcours (S. 18, 69). Die Laufzeit entscheidet nur bei Punktgleichheit, ein Zeitlimit gibt es nicht (S. 9). Auszeichnung (S. 15): 90 bis 100 Vorzüglich, 80 bis 89 Sehr gut, 70 bis 79 Gut, 60 bis 69 Bestanden, darunter teilgenommen.\n" +
             "Mindestalter: 15 Monate (S. 5). Wer in Klasse 3 gestartet ist oder in Klasse 2 ein vorzügliches Ergebnis erreicht hat, darf in der International Class (FCI-Reglement) starten (S. 15).\n" +
@@ -298,7 +298,7 @@ public static partial class SportCatalogSeeder
             new("Fußarbeit zwischen den Schildern", true, 0, "RO S, S. 14. Jedes Schild steht auf dem Wertungsbogen, bewertet wird auch die Fußarbeit zwischen den Übungen (S. 14). Abstand zwischen Hund und Hundeführer über 30 bis 50 cm: 1 bis 10; stramme Leine, Anspringen, exzessives Bellen, Schnüffeln: 1 bis 10 (S. 70)."),
         ],
         Description:
-            "VDH Rally Obedience Senioren (RO S) nach dem Regelwerk Rally Obedience des VDH, gültig ab 01.01.2027 (Beschluss 25.09.2026, 81 Seiten; Seitenangaben wie im Seitenfuß). Für Prüfungen bis 31.12.2026 gilt die Fassung des VDH von 2017 (vdh.de).\n" +
+            "VDH Rally Obedience Senioren (RO S) nach dem Regelwerk Rally Obedience des VDH, gültig ab 01.01.2027 (Beschluss 25.09.2026, 81 Seiten; Seitenangaben wie im Seitenfuß). Für Prüfungen bis 31.12.2026 gilt das Regelwerk des VDH von 2022 (vdh.de).\n" +
             "Aufbau: 12 bis 14 Übungsschilder aus der Auswahl in Anhang 3 (als Bilder, S. 64-68) zuzüglich Start, Ziel und Zusatzschilder Z-a, Z-c und Z-e; mit oder ohne Leine; Futter und Streicheln jederzeit, solange es den Ablauf nicht unterbricht; bei jeder Übung darf ein Signal einmal ohne Abzug wiederholt werden; nur ein Führseitenwechsel (S. 8, 13).\n" +
             "Bewertung (S. 13 f., 69-71): 100 Startpunkte, ganze Abzugspunkte (mindestens 1, je Übung höchstens 10); eine Wiederholung kostet 5, höchstens dreimal im Parcours (S. 18, 69). Die Laufzeit entscheidet nur bei Punktgleichheit, ein Zeitlimit gibt es nicht (S. 9). Auszeichnung (S. 15): 90 bis 100 Vorzüglich, 80 bis 89 Sehr gut, 70 bis 79 Gut, 60 bis 69 Bestanden, darunter teilgenommen.\n" +
             "Mindestalter: Hunde ab 8 Jahren, ab 6 Jahren bei mindestens 55 cm Widerristhöhe (S. 5). Der Wechsel in die Seniorenklasse ist freiwillig; ein Hund, der dort geführt wurde, darf danach in keiner anderen Klasse mehr starten (S. 14).\n" +

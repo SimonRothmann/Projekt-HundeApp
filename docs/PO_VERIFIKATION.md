@@ -1014,7 +1014,7 @@ VDH-Ordnung laufen bei 375 px ohne horizontalen Scroll.
   Gruppen, die sie führt, haben sie. „OeKV“ steht in den englischen Texten für „ÖKV“ (Umlaut, wie
   „OePO“ bei Obedience).
 - **Die künftige VDH-Fassung (ab 01.01.2027) ist hinterlegt**, wie beim Hoopers. Die bisherige
-  Fassung (2017, vdh.de) gilt bis 31.12.2026 und ist in jeder VDH-Beschreibung erwähnt, aber nicht
+  Fassung (2022, vdh.de) gilt bis 31.12.2026 und ist in jeder VDH-Beschreibung erwähnt, aber nicht
   abgebildet. `SourceUrl` ist die Kopie beim SV, die der Auftrag nennt.
 - **FCI-Gültigkeit:** `ValidFrom` ist der 01.02.2025 (Datum des Dokuments); die Regeln gelten
   international schon seit 01.01.2024 (S. 4), die Änderungen vom 08.01.2025 sind eingearbeitet.
@@ -1243,3 +1243,23 @@ Preisgrenzen) und eigene Formulierungen - keine Textpassagen, wie bei DVG und SV
   teils zerhackt); die VGP-Summen (124/44/104/68) bestätigen die Ziffern, VJP und HZP sollten einmal gegen das PDF
   gesehen werden.
 - VGPO und VZPO laufen am 31.12.2027 aus; eine Nachfolgefassung kommt als neue `RegulationVersion` dazu.
+
+## Neu ab 2027 (2026-12-23)
+
+Die öffentliche Seite `/pruefungsordnungen/neu-2027` stellt alte und neue Regeln der beiden VDH-Ordnungen gegenüber,
+die zum 01.01.2027 wechseln. Der Vergleich ist an den Dokumenten selbst entstanden, nicht an fremden Zusammenfassungen:
+
+| Dokument | gelesene Fassung | Stellen |
+|---|---|---|
+| Rally Obedience 2022 | [Kopie beim HSV Schutterwald](https://hsv-schutterwald.de/wp-content/uploads/2024/12/RO-Regelwerk_2022_V1-5_HPm.pdf) (Original auf vdh.de) | Kap. 1-4, Anhang 3 |
+| Rally Obedience 2027 | siehe oben, SV | S. 5-19, Anhang 4 (S. 69-71) |
+| Schilder 2027 | [Kopie beim HSVRM](https://www.hsvrm.de/app/download/37231878/03-VDH_RO_RW_2027_Schilder.pdf) | Nummern gegen 2022 abgeglichen: 16 neue Übungsschilder |
+| Hoopers 2023 | [Kopie beim DVG](https://dvg-hundesport.de/file/aa8184086f236805016f330eb46806e7.de.0/vdh_po_hoopers_01_2023_v1_1_hp.pdf) | 4.1, 7, 9, 14, 17, 18 |
+| Hoopers, Ergänzungen bis 12.06.2025 | [HSVRM](https://www.hsvrm.de/app/download/36778808/Zusammenfassung+Informationen+zur+PO+Hoopers+-+Stand+12.6.2025.pdf) | ganz |
+| Hoopers 2027 | siehe oben, vdh.de | 4.1, 7, 9, 14, 17, 18 |
+
+- **Berichtigt:** Die Beschreibungen der fünf VDH-Klassen nannten als bisherige Rally-Fassung 2017. Bis 31.12.2026 gilt
+  das Regelwerk von **2022**.
+- Die Seite ist eine Auswahl. Reine Vorgaben für Veranstalter (Schilderhalter, Vorbereitungsring, Wertungsbögen) fehlen.
+- Eine Übergangsregel für bestehende Meldungen nennt keine der beiden neuen Ordnungen.
+- Jede Ordnung im Katalog mit „gültig ab 01.01.2027“ verlinkt die Seite von selbst.

@@ -70,6 +70,11 @@ export const NEUESTE_VERSION: Versionshinweis = {
     },
     {
       art: "neu",
+      text: uebersetzbar("Neu ab 2027: Rally Obedience und Hoopers bekommen am 1. Januar neue Regeln im VDH. Was bisher galt und was neu ist, steht jetzt nebeneinander."),
+      link: "/pruefungsordnungen/neu-2027",
+    },
+    {
+      art: "neu",
       text: uebersetzbar("Trainingstage: Sag Dogity, wann du mit deinem Hund trainierst, dann erinnert es dich an diesen Tagen – mit offenen Übungen aus eurem Trainingsplan, und die Startseite zeigt den nächsten Trainingstag. Du findest die Auswahl nach dem ersten Training auf der Startseite und immer beim Hund unter „Verwalten“. Ohne Mitteilungen legst du sie mit einem Tipp in den Kalender deines Telefons."),
     },
     {

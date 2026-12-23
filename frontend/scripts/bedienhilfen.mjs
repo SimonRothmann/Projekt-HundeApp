@@ -32,7 +32,7 @@ const AUSNAHMEN = [
 // Konto (Beschriftung des Demo-Login-Knopfs) → Ansichten; "" ist ohne Anmeldung.
 // /dogs leitet auf den zuletzt gewählten Hund weiter.
 const ANSICHTEN = {
-  "": ["/", "/login", "/register", "/datenschutz", "/impressum", "/neuerungen", "/laufschema", "/laufschema/bh", "/pruefungstag/bh"],
+  "": ["/", "/login", "/register", "/datenschutz", "/impressum", "/neuerungen", "/laufschema", "/laufschema/bh", "/pruefungstag/bh", "/pruefungsordnungen/neu-2027"],
   "Mitglied 1": [
     "/dashboard", "/dashboard>Training eintragen", "/dashboard>Benachrichtigungen", "/dogs", "/dogs>Plan", "/dogs>Tagebuch",
     "/dogs>Gesundheit", "/dogs>Training starten", "/dogs>Training starten>Los geht's>Mäßig", "/lernen/laufschema/bh", "/lernen/laufschema/bh>Auf dem Platz ablaufen", "/lernen/pruefungstag/igp", "/stats", "/profile", "/clubs", "/verein", "/verein/kalender", "/lernen", "/sports",

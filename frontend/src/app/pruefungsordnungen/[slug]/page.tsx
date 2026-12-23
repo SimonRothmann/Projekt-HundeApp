@@ -116,6 +116,14 @@ export default async function RegulationPage({ params }: Params) {
           </div>
         )}
 
+        {entry.regulation.currentVersionValidFrom === "2027-01-01" && (
+          <p className="mt-6 text-sm">
+            <Link href="/pruefungsordnungen/neu-2027" className="text-primary-text hover:underline">
+              Was sich 2027 gegenüber den bisherigen Regeln ändert
+            </Link>
+          </p>
+        )}
+
         {naechsteStufen.length > 0 && (
           <p className="mt-6 text-sm">
             <span className="font-medium">Nächste Stufe: </span>

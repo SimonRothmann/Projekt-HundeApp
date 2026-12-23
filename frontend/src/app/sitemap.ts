@@ -35,6 +35,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 0.8,
     },
+    { url: absoluteUrl("/pruefungsordnungen/neu-2027"), lastModified: "2026-12-23", changeFrequency: "yearly", priority: 0.8 },
     { url: absoluteUrl("/sachkunde"), changeFrequency: "monthly", priority: 0.8 },
     { url: absoluteUrl("/laufschema"), changeFrequency: "monthly", priority: 0.8 },
     ...LAUFSCHEMA_SLUGS.map((slug) => ({ url: absoluteUrl(`/laufschema/${slug}`), changeFrequency: "yearly" as const, priority: 0.7 })),

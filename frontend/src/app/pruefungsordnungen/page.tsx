@@ -47,6 +47,14 @@ export default async function RegulationsIndexPage() {
           Grundlage für Ziele und Trainingsplanung – hier stehen sie zum Nachschlagen offen.
         </p>
 
+        <Link
+          href="/pruefungsordnungen/neu-2027"
+          className="mt-6 flex max-w-2xl flex-col rounded-lg border border-surface-border bg-surface px-4 py-3 transition-colors hover:bg-muted"
+        >
+          <span className="font-medium">Neu ab 2027: Rally Obedience und Hoopers</span>
+          <span className="text-sm text-muted-foreground">Was sich am 1. Januar ändert, alt und neu nebeneinander.</span>
+        </Link>
+
         {groups.length === 0 ? (
           <p className="mt-10 text-sm text-muted-foreground">
             Die Übersicht ist gerade nicht abrufbar. Bitte später erneut versuchen.

@@ -57,6 +57,9 @@ Begleithundeprüfung 1/2/3" sind im Backend drei getrennte Sportarten, die Seite
 zeigte deshalb vierzehn Überschriften mit oft nur einem Eintrag. Wer IBGH sucht,
 will die drei Stufen beieinander sehen.
 
+Seit 2.1 gibt es daneben eine feste Seite `/pruefungsordnungen/neu-2027` (Rally Obedience und Hoopers, alt und neu
+nebeneinander). Danach wird zum Jahreswechsel gesucht, und der Vergleich fehlt anderswo. Die Adresse bleibt.
+
 **Reihenfolge beim Ausrollen:** Die Seiten und ihre Adressen entstehen aus den
 Daten, die beim Bauen des Frontends von der API kommen. Ändern sich Namen von
 Prüfungsordnungen, muss erst das Backend deployt werden und dann das Frontend -
