@@ -234,6 +234,18 @@ const FAMILIES: { key: string; title: string; description: string; matches: (nam
     matches: (name) => name.startsWith("Hoopers "),
   },
   {
+    key: "mantrailing",
+    title: "Mantrailing",
+    description: "Der Hund sucht eine Person über ihren Geruch: die Stufen von DVG und SV.",
+    matches: (name) => name.startsWith("DVG MT-") || name.startsWith("SV-MT "),
+  },
+  {
+    key: "jagd",
+    title: "Jagd – JGHV",
+    description: "Zucht- und Leistungsprüfungen des Jagdgebrauchshundverbands, dazu die Prüfungen auf der Schweißfährte.",
+    matches: (name) => name.startsWith("JGHV "),
+  },
+  {
     // Die nationalen Ordnungen des Österreichischen Kynologenverbands tragen alle
     // das Präfix "ÖKV" - sie gehören nach Land zusammen, nicht zu BH/Agility/Hoopers
     // der deutschen und internationalen Ordnungen, deren Regeln sie nicht teilen.

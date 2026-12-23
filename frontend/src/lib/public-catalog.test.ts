@@ -37,6 +37,10 @@ describe("groupIntoFamilies", () => {
     expect(titles(["Hoopers 0 (H0)", "Hoopers 3 (H3)", "Agility 1 (A1)"])).toEqual(["Agility", "Hoopers"]);
   });
 
+  it("gibt Mantrailing und Jagd eigene Familien statt „Weitere“", () => {
+    expect(titles(["JGHV VGP", "SV-MT 1", "DVG MT-III"])).toEqual(["Mantrailing", "Jagd – JGHV"]);
+  });
+
   it("bündelt die österreichischen Ordnungen unter „Österreich – ÖKV“ statt unter „Weitere“", () => {
     expect(titles(["ÖKV BH/VT (Mensch-Hund-Team-Prüfung)", "ÖKV Agility LK 1 (A 1)", "ÖKV Hoopers 1 (H1)", "ÖKV Slalomlauf"])).toEqual([
       "Österreich – ÖKV",

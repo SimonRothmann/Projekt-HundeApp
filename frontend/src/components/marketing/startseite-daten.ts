@@ -45,7 +45,7 @@ export const FEATURES = [
   {
     icon: BookOpenCheck,
     title: uebersetzbar("Prüfungsordnungen hinterlegt"),
-    text: uebersetzbar("BH, IBGH 1-3, IGP 1-3 sowie FPr, GPr, SPr, StöPr und UPr mit ihren Übungen und Punkten - als Grundlage für Ziele und Trainingsplanung."),
+    text: uebersetzbar("BH, IBGH, IGP und Fährte, dazu Obedience, Rally Obedience, Agility, Hoopers, Turnierhundsport, Mantrailing und Jagd - als Grundlage für Ziele und Trainingsplanung."),
   },
   {
     icon: Users,
@@ -88,7 +88,7 @@ export const FAQ = [
   {
     question: uebersetzbar("Für welche Hundesportarten ist Dogity gedacht?"),
     answer:
-      uebersetzbar("Für den Gebrauchshundesport nach VDH und FCI: Begleithundeprüfung (BH), IBGH 1 bis 3 und IGP 1 bis 3 mit Fährte, Unterordnung und Schutzdienst, dazu die Einzelprüfungen FPr, GPr, SPr, StöPr und UPr."),
+      uebersetzbar("Für alle, deren Prüfungsordnung hinterlegt ist: Begleithundeprüfung (BH), IBGH und IGP mit den Einzelprüfungen, Fährte, Obedience, Rally Obedience, Agility, Hoopers, Turnierhundsport, Mantrailing und Jagd, auch mit Ordnungen aus Österreich und der Schweiz. Das Laufschema mit Ansage gibt es für BH/VT, IBGH und IGP."),
   },
   {
     question: uebersetzbar("Brauche ich eine App aus dem App Store?"),
