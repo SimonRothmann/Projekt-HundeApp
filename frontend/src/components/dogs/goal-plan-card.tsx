@@ -16,7 +16,7 @@ import { ZieldatumHinweis } from "@/components/dogs/zieldatum-hinweis";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Check, Headphones, Pencil, UserCog } from "lucide-react";
+import { Check, Pencil, Route, UserCog } from "lucide-react";
 import { toast } from "sonner";
 
 import { useSprache, useT } from "@/lib/i18n";
@@ -154,8 +154,8 @@ export function GoalPlanCard({
             <Probepruefung goal={goal} hundName={dogName} onFertig={onProbe} />
             {laufschema && (
               <Link href={`/lernen/laufschema/${laufschema.slug}?from=${encodeURIComponent(`/dogs/${goal.dogId}#trainingsplan`)}`} className={cn(buttonVariants({ size: "sm", variant: "ghost" }), "text-primary-text coarse:min-h-11")}>
-                <Headphones className="size-4" />
-                {t("Laufschema anhören")}
+                <Route className="size-4" />
+                {t("Laufschema ablaufen")}
               </Link>
             )}
           </div>

@@ -3,6 +3,7 @@ import { estimateLengthMeters, markerPunkte } from "@/lib/geo";
 import { enqueueRequest } from "@/lib/offline-queue";
 import { type TrailAngabenVorLegen } from "@/lib/mantrailing";
 import { ART_MANTRAILING, ART_SCHWEISS } from "@/lib/spurart";
+import type { FaehrtenVorlage } from "@/lib/faehrten-form";
 import type { SchweissAngabenVorLegen } from "@/lib/schweiss";
 import { heuteIso } from "@/lib/kalendertag";
 import { untergrundAlsText } from "@/lib/untergrund";
@@ -64,6 +65,8 @@ export type FaehrtenSicherung = Gemeinsam & {
   bodenzustand?: string[];
   /** Die im Leitfaden gewählte Prüfungsstufe (nur Fährte, Kennung aus lib/faehrte-leitfaden.ts); fehlt, wenn keine gewählt ist. */
   pruefungsstufe?: string;
+  /** Die auf der Karte platzierte Fährtenform, an der entlang gelegt wird (nur auf dem Gerät, geht nicht an den Server). */
+  vorlage?: FaehrtenVorlage;
   points: GpsPoint[];
   /**
    * Nur beim Mantrailing: die vor dem Legen gewählten Angaben zum Trail. Ihr Vorhandensein heißt

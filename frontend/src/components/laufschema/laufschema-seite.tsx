@@ -87,13 +87,17 @@ export function LaufschemaInhalt({ slug, inApp = false }: { slug: string; inApp?
           <ol className="flex list-decimal flex-col gap-1.5 pl-5">
             <li>{t("Lauf das Schema erst ohne Hund, bis der Weg sitzt.")}</li>
             <li>{t("Mit Hund lieber einzelne Übungen als das ganze Schema. Sonst weiß er bald, was kommt, und nimmt es vorweg.")}</li>
-            <li>{t("Kurz vor der Prüfung einmal alles am Stück, „Wie in der Prüfung“.")}</li>
+            <li>{t("Kurz vor der Prüfung einmal alles am Stück.")}</li>
           </ol>
         )}
+        {slug !== "ablage" && (
+          <p>
+            {t("Das GPS ist auf einige Meter genau. Passt der Schritt nicht zu dem, was ihr gerade tut, tippe auf „Weiter“ oder „Zurück“. Dein Standort wird dabei nicht gespeichert.")}
+          </p>
+        )}
         <p>
-          {t("Handy in die Tasche, am besten mit einem Ohrhörer. Der Ton ist eine normale Wiedergabe: Pause, Vor und Zurück gehen auch am Sperrbildschirm und am Kopfhörer.")}
+          {t("Mit eingeschalteter Ansage kann das Handy in der Tasche bleiben: Der Ton läuft bei gesperrtem Bildschirm weiter, Pause, Vor und Zurück gehen auch am Kopfhörer.")}
         </p>
-        <p>{t("Die Stimme sagt nie ein Hörzeichen, damit dein Hund nicht auf sie hört statt auf dich.")}</p>
         {sprache === "en" && <p>{t("Die Ansagen gibt es bisher nur auf Deutsch.")}</p>}
         {programm && (
           <>
@@ -154,7 +158,7 @@ export function Ablage({ inApp, nachher }: { inApp: boolean; nachher?: ReactNode
             setAblenkung(an);
             setSamen(Math.floor(Math.random() * 1e9));
           }}
-          titel={t("Ablenkungen ansagen")}
+          titel={t("Mit Ablenkungen")}
           beschreibung={t("Zum Beispiel klatschen oder in die Hocke gehen. Fang damit erst an, wenn die Zeit allein klappt.")}
         />
       </div>

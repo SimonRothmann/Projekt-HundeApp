@@ -39,6 +39,36 @@ export type Punkt = { type: "Point"; coordinates: Position };
 export type Flaeche = { type: "Polygon"; coordinates: Position[][] };
 export type Merkmale<G> = { type: "FeatureCollection"; features: Merkmal<G>[] };
 
+/**
+ * Ein Schema auf der Karte (lib/schema-karte.ts): der Weg, den jemand erst noch gehen soll, und der eigene Standort.
+ * Immer gestrichelt, damit es sich von der wirklich gelegten Linie auch ohne Farbe unterscheidet.
+ */
+export type KartenSchema = {
+  linien: { orte: KartenPunkt[]; farbe: string }[];
+  /** `zeichen` steht im Punkt; ohne Zeichen bleibt er leer. */
+  punkte: { ort: KartenPunkt; farbe: string; zeichen?: string }[];
+  standort?: KartenPunkt | null;
+  /** Ändert sich der Wert, rückt die Karte das ganze Schema ins Bild. Beim Ziehen bleibt sie stehen. */
+  sicht: string;
+  /** Himmelsrichtung, die auf der Karte oben steht (0 = Norden). */
+  oben?: number;
+};
+export const SCHEMA_FARBE = "#4338ca";
+export const STANDORT_FARBE = "#2563eb";
+
+export function schemaDaten(schema: KartenSchema | null | undefined): { linie: Merkmale<Linie>; punkte: Merkmale<Punkt> } {
+  return {
+    linie: { type: "FeatureCollection", features: (schema?.linien ?? []).flatMap((l) => linienMerkmale(l.orte.map(position), { farbe: l.farbe })) },
+    punkte: {
+      type: "FeatureCollection",
+      features: [
+        ...(schema?.punkte ?? []).map((p) => punkt(p.ort, { farbe: p.farbe, zeichen: p.zeichen ?? "" })),
+        ...(schema?.standort ? [punkt(schema.standort, { farbe: STANDORT_FARBE, zeichen: "", standort: 1 })] : []),
+      ],
+    },
+  };
+}
+
 // Eigene Farbe pro Ablauf-Versuch, damit mehrere Wiederholungen auf der
 // Karte unterscheidbar bleiben (zyklisch wiederverwendet, falls mehr
 // Versuche als Farben vorhanden sind). Gilt für den gerade laufenden und für

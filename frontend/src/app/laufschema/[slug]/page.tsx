@@ -18,9 +18,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const programm = LAUFPROGRAMME.find((p) => p.slug === slug);
   const frei = FREIE_UEBUNGEN.find((f) => f.slug === slug);
-  const title = programm ? `Laufschema ${programm.titel} zum Anhören` : frei?.titel;
+  const title = programm ? `Laufschema ${programm.titel} zum Ablaufen` : frei?.titel;
   const description = programm
-    ? `Laufschema ${programm.titel} Schritt für Schritt mit gesprochener Ansage: ${programm.uebungen.map((u) => u.titel).join(", ")}. Nach der FCI-Prüfungsordnung 2025, kostenlos und ohne Konto.`
+    ? `Laufschema ${programm.titel} Schritt für Schritt auf der Karte ablaufen: ${programm.uebungen.map((u) => u.titel).join(", ")}. Nach der FCI-Prüfungsordnung 2025, kostenlos und ohne Konto.`
     : frei?.beschreibung;
   return {
     title,
@@ -38,7 +38,7 @@ export default async function LaufschemaPage({ params }: Props) {
   const jsonLd = programm && {
     "@context": "https://schema.org",
     "@type": "LearningResource",
-    name: `Laufschema ${programm.titel} mit Ansage`,
+    name: `Laufschema ${programm.titel}`,
     url: absoluteUrl(`/laufschema/${slug}`),
     inLanguage: "de",
     isAccessibleForFree: true,

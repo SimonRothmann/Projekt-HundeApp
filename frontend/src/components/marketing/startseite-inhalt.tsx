@@ -32,7 +32,7 @@ export function StartseiteInhalt() {
           {t("Dein Prüfungstag steht. Dogity bringt euch hin.")}
         </h1>
         <p className="mt-4 max-w-2xl text-base text-muted-foreground sm:text-lg">
-          {t("Dogity sagt dir, was heute dran ist, führt euch durchs Training und sagt dir auf dem Platz das Laufschema an. Vom ersten Sitz bis zur BH, IBGH oder IGP.")}
+          {t("Dogity sagt dir, was heute dran ist, führt euch durchs Training und zeigt dir auf dem Platz den Weg durchs Laufschema. Vom ersten Sitz bis zur BH, IBGH oder IGP.")}
         </p>
         <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <Link href="/register" className={cn(buttonVariants({ size: "lg" }), "h-11 px-6 text-sm")}>

@@ -24,7 +24,7 @@ export function LaufschemaKopf({ slug, zurueck }: { slug: string; zurueck?: stri
       )}
       <div className="flex items-start justify-between gap-2">
         <h1 className="min-w-0 text-2xl font-semibold tracking-tight text-balance">{titel}</h1>
-        <TeilenKnopf titel={titel} text={t("{titel} mit Ansage zum Anhören, kostenlos und ohne Konto:", { titel })} pfad={`/laufschema/${slug}`} />
+        <TeilenKnopf titel={titel} text={t("{titel} zum Üben auf dem Platz, kostenlos und ohne Konto:", { titel })} pfad={`/laufschema/${slug}`} />
       </div>
       <p className="text-sm text-muted-foreground">{t(eintrag.beschreibung)}</p>
     </div>

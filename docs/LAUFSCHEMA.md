@@ -1,4 +1,4 @@
-# Laufschema mit Ansage
+# Laufschema auf der Karte
 
 Status: **umgesetzt** (2026-12-23, Fassung 2.1). Öffentlich unter `/laufschema`, in der App unter
 `/lernen/laufschema` (Angemeldete werden wie bei der Sachkunde dorthin geleitet).
@@ -7,9 +7,11 @@ Status: **umgesetzt** (2026-12-23, Fassung 2.1). Öffentlich unter `/laufschema`
 
 In Foren kommt vor der ersten Begleithundeprüfung immer wieder dieselbe Frage: Wie lerne ich das Laufschema,
 ohne dem Hund die Lust zu nehmen, und wie bleibe ich in der Prüfung ruhig? Skizzen und Videos helfen am
-Schreibtisch, auf dem Platz sind die Hände voll. Eine Stimme in der Tasche sagt an, was als Nächstes kommt.
-Für Obedience gibt es das schon; für BH/VT, IBGH und IGP haben wir bei der Suche im Dezember 2026 nichts
-Vergleichbares auf Deutsch gefunden. Das belegt keine Alleinstellung - in der App behaupten wir sie nicht.
+Schreibtisch, auf dem Platz fehlt der Weg. Deshalb liegt das Schema auf der Karte: dorthin ziehen, wo man übt,
+und ablaufen.
+
+Die erste Fassung war eine Stimme fürs Ohr. Entscheidung des Betreibers vom 23.12.2026: Kaum jemand steht allein mit
+Kopfhörern auf dem Platz. Die Karte ist der Hauptweg, die Ansage bleibt als Schalter und ist aus.
 
 ## Was es gibt
 
@@ -17,7 +19,15 @@ Vergleichbares auf Deutsch gefunden. Das belegt keine Alleinstellung - in der Ap
 |---|---|
 | BH/VT, IBGH 1–3, IGP 1–3 | die Unterordnung in Prüfungsreihenfolge, einzeln wählbar |
 | Überraschungs-Fußarbeit | 1, 2, 3 oder 5 Minuten, zufällige Folge |
-| Ablage auf Zeit | 1 bis 10 Minuten mit Zeitansage, auf Wunsch mit Ablenkungen |
+| Ablage auf Zeit | 1 bis 10 Minuten mit großer Uhr, auf Wunsch mit Ablenkungen |
+
+- **Auf dem Platz ablaufen:** Der Laufweg erscheint am eigenen Standort, lässt sich mit dem Finger ziehen (oder den Start
+  antippen) und mit dem Regler drehen. Beim Ablaufen steht groß, was gerade dran ist und in wie vielen Schritten was
+  kommt. Beim Halt läuft die Zeit, „Weiter“ und „Zurück“ gehen immer. Nur Übungen mit mindestens 30 m Weg
+  (`lohntKarte`); Sprünge und Bringen stehen in der Vorschau.
+- **Vorschau:** Derselbe Weg von oben, gerafft auf den Bildschirm, stumm.
+
+Mit eingeschalteter Ansage (Schalter „Ansage einschalten“):
 
 - **Mit Ansage:** Jede Wendung, jedes Tempo und jeder Halt kommt kurz vorher.
 - **Wie in der Prüfung:** Nur, was die Richter:in sagt (Beginn, Rückkehr, Abrufen, Gruppe verlassen).
@@ -49,8 +59,22 @@ Bringen sitzt der Hund bei BH/VT und IGP erst vor, in der IBGH darf er gleich in
 Eine neue Prüfungsordnung heißt: Schritte in `lib/laufschema.ts` ändern, Tests anpassen, Stand im Text der
 Seite nachziehen.
 
+## Wo bin ich im Schema?
+
+Das GPS ist auf ein paar Meter genau, Hin- und Rückweg liegen nach einer Kehrtwendung aber nur 3 m auseinander. Der
+nächstgelegene Punkt wäre deshalb oft der falsche. `folgeWeg` (`lib/schema-karte.ts`) hält alle Stellen des Wegs im
+Rennen und bewertet jede danach, wie gut sie zum gemessenen Ort **und** zur gelaufenen Strecke passt (Viterbi), nie
+rückwärts. In der Simulation mit 2,5 m wanderndem Fehler liegen neun von zehn Messungen im Mittel keine 5 m daneben
+(`lib/laufschema-weg.test.ts`). Für „was kommt als Nächstes“ reicht das, für eine Bewertung nicht - deshalb gibt es keine.
+
+Der Standort wird dafür nur im Speicher gehalten, nicht auf dem Gerät abgelegt und nicht an den Server geschickt. Die
+Karte lädt wie sonst auch den gezeigten Ausschnitt bei OpenStreetMap (bzw. Esri beim Luftbild).
+
 ## Technik
 
+- `components/tracking/schema-platzieren.tsx` - ein Schema an seinen Platz legen; auch für die
+  [Fährtenform](FAEHRTE_AUFZEICHNUNG.md). `components/laufschema/laufschema-ablaufen.tsx` - das Ablaufen.
+- `lib/laufschema-weg.ts` - der Weg in Metern mit der eigenen Schrittlänge.
 - `lib/laufschema.ts` - Übungen als Daten, `baueAblauf` macht daraus einen Zeitplan (Schritte, Ansagen, Takt).
 - `lib/ansagen.ts` - setzt aus dem Zeitplan auf dem Gerät **eine** fertige Tondatei (WAV, 16 kHz) zusammen.
   Nur so läuft der Ton bei gesperrtem Bildschirm weiter; einzelne Clips oder die Sprachausgabe des Browsers
@@ -67,5 +91,6 @@ jedes Mal einen neuen Namen, weil der Service Worker die alte sonst behält.
 
 ## Noch offen
 
-- Auf einem echten iPhone mit gesperrtem Bildschirm, Musik daneben und einem Anruf dazwischen ausprobieren.
+- Auf einem echten Platz ablaufen: Wie gut passt die Stelle unter Bäumen und neben Gebäuden?
+- Mit Ansage auf einem echten iPhone mit gesperrtem Bildschirm, Musik daneben und einem Anruf dazwischen ausprobieren.
 - Englische Stimme (die Oberfläche ist übersetzt und sagt, dass die Ansagen deutsch sind).

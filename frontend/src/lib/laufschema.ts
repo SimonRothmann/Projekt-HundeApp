@@ -2,7 +2,7 @@ import { uebersetzbar } from "@/lib/i18n/sprachen";
 import type { Clip } from "@/lib/ansagen";
 
 /**
- * Laufschemata zum Mithören: Die Übungen der Unterordnung als Folge von Schritten, dazu die gesprochene Ansage.
+ * Laufschemata: die Übungen der Unterordnung als Folge von Schritten, für die Karte, die Vorschau und die Ansage.
  * Quelle: FCI-Prüfungsordnung 2025 (BH/VT S. 22-23, IBGH S. 26-35, IGP S. 44-53), in eigenen Worten.
  *
  * Die Stimme sagt nie ein Hörzeichen ("Sitz", "Platz", "Fuß", …) - der Hund hört mit. Sie sagt "Jetzt dein Hörzeichen".
@@ -427,12 +427,12 @@ export const FREIE_UEBUNGEN = [
   {
     slug: "ueberraschung",
     titel: uebersetzbar("Überraschungs-Fußarbeit"),
-    beschreibung: uebersetzbar("Wendungen, Tempo und Halt in zufälliger Folge, angesagt wie von einer Ringsteward:in. Gut für Obedience und gegen auswendig gelernte Muster."),
+    beschreibung: uebersetzbar("Wendungen, Tempo und Halt in zufälliger Folge. Gut für Obedience und gegen auswendig gelernte Muster."),
   },
   {
     slug: "ablage",
     titel: uebersetzbar("Ablage auf Zeit"),
-    beschreibung: uebersetzbar("Ein bis zehn Minuten mit Zeitansage. Auf Wunsch sagt die Stimme kleine Ablenkungen an."),
+    beschreibung: uebersetzbar("Ein bis zehn Minuten mit großer Uhr, auf Wunsch mit kleinen Ablenkungen."),
   },
 ] as const;
 
@@ -553,8 +553,8 @@ export function passendeUebung<U extends { name: string }>(uebung: LaufUebung, k
   }
 }
 
-/** Die gesprochene Fassung einer Katalog-Übung aus dem ersten Laufschema der genannten Prüfungen, das sie enthält. */
-export function ansageZu(name: string, pruefungen: readonly (string | null)[]): LaufUebung | undefined {
+/** Eine Katalog-Übung als Laufschema: aus der ersten der genannten Prüfungen, die sie enthält. */
+export function uebungImLaufschema(name: string, pruefungen: readonly (string | null)[]): LaufUebung | undefined {
   return pruefungen.flatMap((p) => laufschemaZu(p)?.uebungen ?? []).find((u) => u.katalog.includes(name));
 }
 
@@ -624,15 +624,20 @@ const drehe = (o: Ort, wende: NonNullable<Schritt["wende"]>): Ort => ({ ...o, wi
 export type Punkt = [number, number];
 export type Wegstueck = { punkte: Punkt[]; gang: Gangart | null; personen?: Punkt[]; hund?: Punkt };
 
-/** Der Weg einer Übung zum Zeichnen: je Schritt ein Stück, Einheit = ein Schritt. Stehen ist ein einzelner Punkt. */
-export function wegVon(uebung: LaufUebung): Wegstueck[] {
+const GLEICH: Record<Gangart, number> = { normal: 1, lauf: 1, langsam: 1 };
+
+/**
+ * Der Weg einer Übung zum Zeichnen: je Schritt ein Stück, Einheit = ein Schritt. Stehen ist ein einzelner Punkt.
+ * `weite` = Länge eines Schritts je Gangart im Verhältnis zum Normalschritt; gezeichnet sind alle gleich lang.
+ */
+export function wegVon(uebung: LaufUebung, weite: Record<Gangart, number> = GLEICH): Wegstueck[] {
   // Los geht es nach rechts: Die langen Geraden passen so auf ein hochkant gehaltenes Handy.
   let ort: Ort = { x: 0, y: 0, winkel: 90 };
   return uebung.schritte.map((s) => {
     const punkte: Punkt[] = [[ort.x, ort.y]];
     const hund: Punkt | undefined = s.hundBleibt ? [ort.x, ort.y] : undefined;
     if (!s.gang) return { punkte, gang: null, hund };
-    const n = s.schritte ?? 0;
+    const n = (s.schritte ?? 0) * weite[s.gang];
     let personen: Punkt[] | undefined;
     if (s.um) {
       // Halber Kreis: Umfang = Schrittzahl.

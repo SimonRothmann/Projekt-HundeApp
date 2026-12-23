@@ -63,7 +63,7 @@ export function NachDemLaufApp({ slug, titel, gelaufen }: { slug?: string; titel
             const treffer = kataloge.map((k) => passendeUebung(u, k)).find(Boolean);
             return treffer ? katalogZeile(treffer) : freitextZeile(t(u.titel));
           }),
-          notiz: t("Laufschema {titel} mit Ansage", { titel }),
+          notiz: t("Laufschema {titel}", { titel }),
         },
       });
       setOffen(true);

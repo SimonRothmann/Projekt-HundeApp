@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, ChevronRight, CirclePause, ClipboardCheck, GraduationCap, Headphones, Plus, Target } from "lucide-react";
+import { Check, ChevronRight, CirclePause, ClipboardCheck, GraduationCap, Plus, Route, Target } from "lucide-react";
 import type { Dog, DogPause, TrainingPlanItem } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -173,8 +173,8 @@ function ZielKarte({
           )}
           {laufschema && (
             <Link href={`/lernen/laufschema/${laufschema.slug}?from=/dashboard`} className={LINK}>
-              <Headphones className="size-4" aria-hidden />
-              {t("Laufschema anhören")}
+              <Route className="size-4" aria-hidden />
+              {t("Laufschema ablaufen")}
               <ChevronRight className="size-4" aria-hidden />
             </Link>
           )}

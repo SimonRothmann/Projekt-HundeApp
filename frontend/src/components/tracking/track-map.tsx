@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { useTheme } from "next-themes";
-import type { Map as KartenObjekt, Marker, Popup } from "maplibre-gl";
+import type { Map as KartenObjekt, MapMouseEvent, MapTouchEvent, Marker, Popup } from "maplibre-gl";
 import { Map as KartenSymbol, Satellite } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -35,7 +35,9 @@ import {
   RUECKRUF_FORM,
   markerArt,
   winkelDaten,
+  schemaDaten,
   type KartenPunkt,
+  type KartenSchema,
   type MarkerArt,
   type Position,
 } from "@/lib/karte/spur-daten";
@@ -58,6 +60,9 @@ const LIVE_INITIAL_ZOOM = 17;
 // Wie weit neben einer Linie oder einem Punkt ein Tipp noch trifft. Die Linien
 // sind 4 px schmal, ein Finger ist es nicht.
 const TREFFER_RADIUS_PX = 12;
+
+// Ein Schema zieht man mit dem Finger: Der darf auch daneben liegen, verdeckt er die Linie doch sowieso.
+const GREIF_RADIUS_PX = 28;
 
 // Das Nachführen der Karte zur eigenen Position: lang genug, dass es nicht
 // ruckelt, kürzer als der GPS-Takt, damit es nicht hinterherhinkt.
@@ -97,6 +102,26 @@ function textAn(map: KartenObjekt, x: number, y: number): string | null {
   );
   const text = treffer[0]?.properties?.text;
   return typeof text === "string" ? text : null;
+}
+
+function amSchema(map: KartenObjekt, { x, y }: { x: number; y: number }): boolean {
+  const r = GREIF_RADIUS_PX;
+  return !!map.getLayer("schema-linie") && map.queryRenderedFeatures([[x - r, y - r], [x + r, y + r]], { layers: ["schema-fassung", "schema-punkt"] }).length > 0;
+}
+
+/** Rückt alle Orte ins Bild, auch auf einer gedrehten Karte so groß wie möglich (fitBounds kennt nur Nord-Süd-Rechtecke). */
+function insBild(map: KartenObjekt, orte: KartenPunkt[], oben: number): void {
+  // Beim ersten Mal steht die Karte noch auf ganz Deutschland: Dort wäre das Schema kleiner als ein Pixel.
+  const erstesMal = map.getZoom() < 10;
+  map.jumpTo({ bearing: oben, ...(erstesMal ? { center: [orte[0].longitude, orte[0].latitude], zoom: 17 } : {}) });
+  const punkte = orte.map((p) => map.project([p.longitude, p.latitude]));
+  const [xs, ys] = [punkte.map((p) => p.x), punkte.map((p) => p.y)];
+  const [links, rechts, hoch, tief] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const { clientWidth: b, clientHeight: h } = map.getContainer();
+  const zoom = map.getZoom() + Math.log2(Math.min((b - 56) / Math.max(1, rechts - links), (h - 120) / Math.max(1, tief - hoch)));
+  const sicht = { center: map.unproject([(links + rechts) / 2, (hoch + tief) / 2]), zoom: Math.min(19.5, zoom) };
+  if (erstesMal) map.jumpTo(sicht);
+  else map.easeTo({ ...sicht, duration: NACHFUEHR_DAUER_MS });
 }
 
 /**
@@ -160,6 +185,8 @@ export function TrackMap({
   flaeche = null,
   tempoRun = null,
   punktRef,
+  schema = null,
+  onSchema,
 }: {
   points: KartenPunkt[];
   /** Verdeckt arbeitende Schweißfährte: das Quadrat um den Anschuss (Ring als [lon, lat]) statt der Legung. */
@@ -182,6 +209,10 @@ export function TrackMap({
   tempoRun?: GpsWalkRun | null;
   /** Hier hinein legt die Karte die Funktion, die den Abspielpunkt setzt - ohne React-Rendern je Bild. */
   punktRef?: RefObject<((stelle: Position | null) => void) | null>;
+  /** Ein Schema zum Nachlaufen unter allem anderen. */
+  schema?: KartenSchema | null;
+  /** Gesetzt: Das Schema lässt sich ziehen (Verschiebung in Grad), und ein Tipp auf die Karte wählt eine Stelle. */
+  onSchema?: { ziehen: (breite: number, laenge: number) => void; tippen: (ort: { latitude: number; longitude: number }) => void };
 }) {
   const t = useT();
   const ort = ortsformat(useSprache());
@@ -224,6 +255,10 @@ export function TrackMap({
   const pfeilFarbeRef = useRef<string | null>(null);
   const popupRef = useRef<Popup | null>(null);
   const nadelRef = useRef<SVGSVGElement>(null);
+  const onSchemaRef = useRef(onSchema);
+  useEffect(() => {
+    onSchemaRef.current = onSchema;
+  });
 
   // Kartenhintergrund. Der Anfangswert wird erst nach dem Einhängen gelesen -
   // beim Serverrendern gibt es keinen localStorage, und ein abweichender
@@ -407,6 +442,10 @@ export function TrackMap({
         // Antippen: Text der Linie oder des Punkts als Popup. setText, nie
         // HTML - Labels stammen von Nutzer:innen.
         karte.on("click", (e) => {
+          if (onSchemaRef.current) {
+            if (!amSchema(karte, e.point)) onSchemaRef.current.tippen({ latitude: e.lngLat.lat, longitude: e.lngLat.lng });
+            return;
+          }
           const text = textAn(karte, e.point.x, e.point.y);
           popupRef.current?.remove();
           popupRef.current = null;
@@ -418,8 +457,29 @@ export function TrackMap({
         });
         // Mit der Maus zeigt der Zeiger, was antippbar ist (Touch hat keinen).
         karte.on("mousemove", (e) => {
-          karte.getCanvas().style.cursor = textAn(karte, e.point.x, e.point.y) !== null ? "pointer" : "";
+          karte.getCanvas().style.cursor = onSchemaRef.current ? (amSchema(karte, e.point) ? "grab" : "") : textAn(karte, e.point.x, e.point.y) !== null ? "pointer" : "";
         });
+        // Schema ziehen: Beginnt die Berührung an ihm, bewegt sich das Schema statt der Karte.
+        const greifen = (e: MapMouseEvent | MapTouchEvent) => {
+          if (!onSchemaRef.current || ("points" in e && e.points.length > 1) || !amSchema(karte, e.point)) return;
+          e.preventDefault();
+          let zuletzt = e.lngLat;
+          const ziehen = (m: MapMouseEvent | MapTouchEvent) => {
+            if ("points" in m && m.points.length > 1) return loslassen();
+            onSchemaRef.current?.ziehen(m.lngLat.lat - zuletzt.lat, m.lngLat.lng - zuletzt.lng);
+            zuletzt = m.lngLat;
+          };
+          const loslassen = () => abos.forEach((abo) => abo.unsubscribe());
+          const abos = [
+            karte.on("mousemove", ziehen),
+            karte.on("touchmove", ziehen),
+            karte.on("mouseup", loslassen),
+            karte.on("touchend", loslassen),
+            karte.on("touchcancel", loslassen),
+          ];
+        };
+        karte.on("mousedown", greifen);
+        karte.on("touchstart", greifen);
 
         mapRef.current = karte;
         maplibreRef.current = maplibre;
@@ -504,6 +564,22 @@ export function TrackMap({
       punktRef.current = null;
     };
   }, [punktRef]);
+
+  useEffect(() => {
+    const d = schemaDaten(schema);
+    const teil = { "schema-linie": d.linie, "schema-punkte": d.punkte };
+    Object.assign(datenRef.current, teil);
+    datenAnwenden(mapRef.current, teil);
+  }, [mapReady, schema]);
+
+  const schemaSicht = schema?.sicht;
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!mapReady || !map || isLive || !schema) return;
+    insBild(map, schema.linien.flatMap((l) => l.orte), schema.oben ?? 0);
+    // Nur auf Wunsch (sicht), nicht bei jeder Verschiebung.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mapReady, isLive, schemaSicht]);
 
   useEffect(() => {
     const teil = { pruefflaeche: flaecheDaten(flaeche) };
@@ -628,7 +704,7 @@ export function TrackMap({
   // Im Live-Modus die Karte schon vor dem ersten Punkt anzeigen (wartet auf
   // die erste Positionsmessung), damit sie nicht erst nach einigen Sekunden
   // "einschnappt".
-  if (!isLive && points.length === 0 && walkRuns.length === 0) {
+  if (!isLive && points.length === 0 && walkRuns.length === 0 && !schema) {
     return <p className="text-sm text-muted-foreground">{t("Keine GPS-Punkte aufgezeichnet.")}</p>;
   }
 

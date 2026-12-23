@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AudioLines, ClipboardCheck } from "lucide-react";
+import { ClipboardCheck, Route } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing/marketing-chrome";
@@ -134,13 +134,13 @@ export default async function RegulationPage({ params }: Params) {
           <section className="mt-8 flex flex-col gap-3 rounded-lg border border-surface-border bg-surface p-4">
             <h2 className="font-semibold">Auf dem Platz üben, ohne Konto</h2>
             <p className="text-sm text-muted-foreground">
-              Eine Stimme sagt dir die Unterordnung Schritt für Schritt an. Und du liest nach, was am Prüfungstag passiert und
-              was ein Fehler kostet.
+              Zieh den Laufweg der Unterordnung auf der Karte auf euren Platz und lauf ihn ab. Und lies nach, was am Prüfungstag
+              passiert und was ein Fehler kostet.
             </p>
             <div className="flex flex-wrap gap-2">
               <Link href={`/laufschema/${laufschema.slug}`} className={cn(buttonVariants({ variant: "outline" }), "h-11 px-4")}>
-                <AudioLines className="size-4" aria-hidden />
-                Laufschema anhören
+                <Route className="size-4" aria-hidden />
+                Laufschema ablaufen
               </Link>
               <Link href={`/pruefungstag/${pruefungstag.art}`} className={cn(buttonVariants({ variant: "outline" }), "h-11 px-4")}>
                 <ClipboardCheck className="size-4" aria-hidden />

@@ -6,7 +6,7 @@ import { SITE } from "@/lib/seo";
  * Vorschaubild, wenn jemand ein Laufschema in die Gruppe schickt: die Prüfung und ihr Laufweg statt der allgemeinen
  * Vorschau der Startseite. Aufbau wie app/opengraph-image.tsx.
  */
-export const alt = "Laufschema mit Ansage | Dogity";
+export const alt = "Laufschema zum Ablaufen | Dogity";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const dynamicParams = false;
@@ -43,7 +43,7 @@ export default async function LaufschemaBild({ params }: { params: Promise<{ slu
         <div style={{ fontSize: 40, fontWeight: 700, color: "#a5b4fc" }}>{SITE.name}</div>
         <div style={{ fontSize: 76, fontWeight: 800, lineHeight: 1.1, marginTop: 12 }}>{titel}</div>
         <div style={{ fontSize: 34, color: "#c7d2fe", marginTop: 16 }}>
-          Mit Ansage zum Anhören auf dem Platz · kostenlos, ohne Konto
+          Zum Üben auf eurem Platz · kostenlos, ohne Konto
         </div>
         {weg.length > 0 && (
           <svg

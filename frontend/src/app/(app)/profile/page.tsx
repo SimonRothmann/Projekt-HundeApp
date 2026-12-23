@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
-import { Building2, Database, GraduationCap, Headphones, PanelBottom, Palette, SlidersHorizontal, Sparkles, Trophy, Dumbbell } from "lucide-react";
+import { Building2, Database, GraduationCap, PanelBottom, Palette, Route, SlidersHorizontal, Sparkles, Trophy, Dumbbell } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { useProfil } from "@/lib/use-profil";
 import { usePreferences } from "@/lib/preferences-context";
@@ -68,7 +68,7 @@ export default function ProfilePage() {
         {moduleEnabled(MODULE.sachkunde) && (
           <ListenZeile href="/lernen" icon={GraduationCap} titel={t("Sachkunde üben")} untertitel={t("Sachkunde üben wie beim Führerschein")} />
         )}
-        <ListenZeile href="/lernen/laufschema?from=/profile" icon={Headphones} titel={t("Laufschema mit Ansage")} untertitel={t("BH, IBGH und IGP zum Mithören auf dem Platz")} />
+        <ListenZeile href="/lernen/laufschema?from=/profile" icon={Route} titel={t("Laufschema")} untertitel={t("BH, IBGH und IGP auf eurem Platz ablaufen")} />
         <ListenZeile
           href="/profile/sportarten"
           icon={Dumbbell}

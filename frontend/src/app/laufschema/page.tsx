@@ -5,9 +5,9 @@ import { LaufschemaListe } from "@/components/laufschema/laufschema-seite";
 import { LaufschemaUeberschrift } from "@/components/laufschema/laufschema-ueberschrift";
 import { absoluteUrl, SITE } from "@/lib/seo";
 
-const title = "Laufschema mit Ansage: BH/VT, IBGH und IGP";
+const title = "Laufschema zum Ablaufen: BH/VT, IBGH und IGP";
 const description =
-  "Das Laufschema der Begleithundeprüfung (BH/VT), IBGH 1–3 und IGP 1–3 zum Anhören: Eine Stimme sagt auf dem Platz an, was als Nächstes kommt. Kostenlos und ohne Konto.";
+  "Das Laufschema der Begleithundeprüfung (BH/VT), IBGH 1–3 und IGP 1–3 auf der Karte: Zieh es auf euren Platz und lauf es ab. Dogity zeigt, wo du bist und was als Nächstes kommt. Kostenlos und ohne Konto.";
 
 export const metadata: Metadata = {
   title,

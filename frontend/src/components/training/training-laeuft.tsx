@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ChevronDown, LifeBuoy, StickyNote, TrendingUp } from "lucide-react";
-import { MitAnsage } from "@/components/training/mit-ansage";
+import { LaufschemaKnopf } from "@/components/training/laufschema-knopf";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import type { Bewertung } from "@/lib/eintragen";
@@ -34,7 +34,7 @@ export function TrainingLaeuft({
   lauf: Lauf;
   /** Woran die Richter:in die laufende Übung misst (Katalog); null bei eigenen Übungen. */
   kriterien: string | null;
-  /** Ziele und Sportarten des Hundes, die eigenen Ziele zuerst: Daraus kommt die Ansage. */
+  /** Ziele und Sportarten des Hundes, die eigenen Ziele zuerst: Daraus kommt das Laufschema. */
   pruefungen: readonly (string | null)[];
   onChange: (lauf: Lauf) => void;
 }) {
@@ -94,7 +94,7 @@ export function TrainingLaeuft({
               <span className={cn("text-5xl font-semibold tabular-nums", rest === 0 && "text-muted-foreground")}>{uhr(rest)}</span>
               <span className="text-sm text-muted-foreground">{rest === 0 ? t("Zeit ist um. Hört mit etwas auf, das klappt.") : t("für diese Übung")}</span>
             </p>
-            <MitAnsage key={lauf.index} name={uebung.name} pruefungen={pruefungen} />
+            <LaufschemaKnopf key={lauf.index} name={uebung.name} pruefungen={pruefungen} />
           </div>
         )}
       </div>

@@ -6,7 +6,7 @@ import { meldeGespeichert } from "@/lib/installations-moment";
 import type { Goal, GpsMarkerType, GpsPoint, GpsTrack } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
-import { Bed, Check, Cookie, Droplet, MapPin, MapPinPlus, Package, Undo2, Waypoints, type LucideIcon } from "lucide-react";
+import { Bed, Check, Cookie, Droplet, MapPin, MapPinned, MapPinPlus, Package, Undo2, Waypoints, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth-context";
 import { api } from "@/lib/api";
@@ -33,6 +33,8 @@ import {
 } from "@/lib/aufzeichnung-sicherung";
 import { BODENZUSTAENDE, SCHWEISS_UNTERGRUENDE, TRAIL_UNTERGRUENDE, UNTERGRUENDE, untergrundUmschalten } from "@/lib/untergrund";
 import { automatischePunkte, estimateLengthMeters, markerPunkte, PUNKT_AUTOMATISCH, PUNKT_MARKER } from "@/lib/geo";
+import { EINSTIEG, type FaehrtenVorlage } from "@/lib/faehrten-form";
+import { wirksameSchrittlaenge } from "@/lib/schritte";
 import { ABLAUF_FRIST_STUNDEN_SCHWEISS, ABLAUF_FRIST_STUNDEN_TRAIL } from "@/lib/faehrte";
 import type { SpurArtName } from "@/lib/spurart";
 import {
@@ -54,6 +56,7 @@ import { useGpsRecorder } from "@/lib/use-gps-recorder";
 import { medienMarkerAn, setzeMedienMarker, useMedienMarker } from "@/lib/use-medien-marker";
 import { GENAUIGKEIT_KLASSE } from "@/components/tracking/genauigkeit-klasse";
 import { genauigkeitsStufe, GPS_PROFIL_LEGEN } from "@/lib/gps-profil";
+import { FaehrtenformKarte, FaehrtenformPlatzieren } from "@/components/tracking/faehrtenform";
 import { TrackMap } from "@/components/tracking/track-map";
 import { AufzeichnungVollbild } from "@/components/tracking/aufzeichnung-vollbild";
 import { WalkRunRecorder } from "@/components/tracking/walk-run-recorder";
@@ -144,9 +147,12 @@ export function FahrteRecorder({
   // Auch der Ablauf der eben gelegten Fährte (Karte "Fährte gespeichert") ist
   // eine Aufzeichnung, die das Fenster nicht überleben würde.
   const [ablaufLaeuft, setAblaufLaeuft] = useState(false);
+  // Eine Form zum Nachlegen: erst auf der Karte platziert (Vollbild), dann liegt sie beim Legen unter der Spur.
+  const [platziert, setPlatziert] = useState(false);
+  const [vorlage, setVorlage] = useState<FaehrtenVorlage | null>(null);
   useEffect(() => {
-    onAufzeichnung?.(isRecording || ablaufLaeuft);
-  }, [isRecording, ablaufLaeuft, onAufzeichnung]);
+    onAufzeichnung?.(isRecording || ablaufLaeuft || platziert);
+  }, [isRecording, ablaufLaeuft, platziert, onAufzeichnung]);
   const [untergrund, setUntergrund] = useState<string[]>([]);
   const [bodenzustand, setBodenzustand] = useState<string[]>([]);
   // Der zuletzt gesetzte Marker, solange er sich zurücknehmen lässt (siehe ZURUECKNEHMEN_MS) - als Objekt,
@@ -225,7 +231,7 @@ export function FahrteRecorder({
   const [speichert, setSpeichert] = useState(false);
   // Was die Sicherung über die Punkte hinaus braucht: die schon beim Start
   // vergebene Id der Fährte, Beginn und Seite. Bleibt beim Fortsetzen gleich.
-  const laufendRef = useRef<{ trackId: string; begonnen: number; seite: string; pruefungsstufe?: string } | null>(null);
+  const laufendRef = useRef<{ trackId: string; begonnen: number; seite: string; pruefungsstufe?: string; vorlage?: FaehrtenVorlage } | null>(null);
 
   // Angemeldet beim Hinweis der App-Hülle: Was dieser Recorder zeigt, muss
   // der nicht noch einmal zeigen.
@@ -273,7 +279,7 @@ export function FahrteRecorder({
     zeile: t("{n} Marker", { n: markerZahl }),
   });
 
-  function startRecording() {
+  function startRecording(form: FaehrtenVorlage | null = null) {
     if (schweissModus) schweissLeitfadenMerken(dogId, schweissLeitfaden?.id ?? null);
     else if (!trailModus) leitfadenMerken(dogId, leitfaden?.id ?? null);
     medien.starten();
@@ -283,7 +289,10 @@ export function FahrteRecorder({
       seite: window.location.pathname,
       // Die Stufe des Leitfadens steht mit der Aufzeichnung fest und geht mit in die Sicherung (siehe laufend).
       ...(leitfaden ? { pruefungsstufe: leitfaden.id } : {}),
+      ...(form ? { vorlage: form } : {}),
     };
+    setVorlage(form);
+    setPlatziert(false);
     setZuruecknehmbar(null);
     start();
   }
@@ -295,7 +304,9 @@ export function FahrteRecorder({
       begonnen: gesichert.begonnen,
       seite: gesichert.seite,
       ...(gesichert.pruefungsstufe ? { pruefungsstufe: gesichert.pruefungsstufe } : {}),
+      ...(gesichert.vorlage ? { vorlage: gesichert.vorlage } : {}),
     };
+    setVorlage(gesichert.vorlage ?? null);
     setUntergrund(gesichert.untergrund);
     setBodenzustand(gesichert.bodenzustand ?? []);
     setZuruecknehmbar(null);
@@ -614,6 +625,15 @@ export function FahrteRecorder({
                   </SelectContent>
                 </Select>
                 {leitfaden && <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">{leitfadenZeile(leitfaden, t)}</p>}
+                <Button type="button" variant="outline" className="mt-1 min-h-11 w-full" disabled={speichert} onClick={() => setPlatziert(true)}>
+                  <MapPinned className="size-4" />
+                  {t("Form auf der Karte vorschlagen")}
+                </Button>
+                <p className="text-xs text-muted-foreground">
+                  {leitfaden
+                    ? t("Passend zu {stufe}, jedes Mal anders. Du ziehst sie auf deine Wiese und legst die Fährte daran entlang.", { stufe: leitfaden.name })
+                    : t("Eine kurze Form mit einem Winkel. Du ziehst sie auf deine Wiese und legst die Fährte daran entlang. Mit Leitfaden passt sie zur Prüfungsstufe.")}
+                </p>
               </div>
             )}
             {trailModus && <TrailLegenFormular werte={trailAngaben} onChange={setTrailAngaben} />}
@@ -657,11 +677,20 @@ export function FahrteRecorder({
                 )}
               </span>
             </label>
-            <Button onClick={startRecording} disabled={speichert || mlWert === undefined} className="w-full coarse:min-h-11">
+            <Button onClick={() => startRecording()} disabled={speichert || mlWert === undefined} className="w-full coarse:min-h-11">
               <MapPin className="size-4" />
               {speichert ? t("Speichert…") : t("Legen starten")}
             </Button>
           </>
+        )}
+        {platziert && (
+          <FaehrtenformPlatzieren
+            stufe={leitfaden?.id ?? EINSTIEG}
+            titel={leitfaden ? t("Fährtenform {stufe}", { stufe: leitfaden.name }) : t("Fährtenform für den Anfang")}
+            schrittM={wirksameSchrittlaenge(preferences.stepLengthCm) / 100}
+            onLos={startRecording}
+            onAbbrechen={() => setPlatziert(false)}
+          />
         )}
       </div>
     );
@@ -752,7 +781,7 @@ export function FahrteRecorder({
       onAbschluss={() => (isMarking ? setBeendenNachMarker(true) : void stopRecording())}
       onAbbrechen={abbrechen}
     >
-      <TrackMap points={points} live fill />
+      {vorlage ? <FaehrtenformKarte vorlage={vorlage} points={points} /> : <TrackMap points={points} live fill />}
       {/* Über der Karte statt in der Bedienleiste: Erschiene der Knopf dort, rutschten die Marker-Knöpfe
           im ungünstigsten Moment unter dem Daumen weg. bottom-12 lässt Maßstab und Quellenangabe der Karte frei. */}
       {zuruecknehmbar && (

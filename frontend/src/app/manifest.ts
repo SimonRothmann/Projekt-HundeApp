@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Dogity",
     short_name: "Dogity",
-    description: "Geführtes Training, Plan bis zur Prüfung, Laufschema mit Ansage und Fährten per GPS für den Hundesport.",
+    description: "Geführtes Training, Plan bis zur Prüfung, Laufschema auf der Karte und Fährten per GPS für den Hundesport.",
     start_url: "/dashboard",
     display: "standalone",
     // Markenfarbe Indigo (primary) und heller Hintergrund, siehe DESIGN.md.

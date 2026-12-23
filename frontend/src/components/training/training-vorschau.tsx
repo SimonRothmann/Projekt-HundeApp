@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AudioLines, ChevronRight, Play, Plus, StickyNote, X } from "lucide-react";
+import { ChevronRight, Play, Plus, Route, StickyNote, X } from "lucide-react";
 import { EintragenSuche } from "@/components/dogs/eintragen-suche";
 import { DAUMENLEISTE } from "@/components/training/training-laeuft";
 import { Button } from "@/components/ui/button";
@@ -186,7 +186,7 @@ export function TrainingVorschau({
 
       {laufschema && (
         <Link href={`/lernen/laufschema/${laufschema.slug}?from=${pfad}`} className="flex min-h-11 min-w-0 items-center gap-2 text-sm">
-          <AudioLines className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+          <Route className="size-4 shrink-0 text-muted-foreground" aria-hidden />
           <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{t("Lieber die ganze Prüfung durchlaufen? Laufschema {titel}", { titel: laufschema.titel })}</span>
           <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
         </Link>

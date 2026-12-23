@@ -59,10 +59,10 @@ weiteren guten Mal kommt der nächste Schritt (`steigerungZu`), beim Erreichen s
 (`speicherErgebnis`). Nach einem mäßigen beginnt die Zählung neu. Sprünge werden nie höher vorgeschlagen.
 Lief eine Übung beim letzten Mal nicht gut und heute schon, sagt die Meldung das ebenfalls, sonst nennt sie die Woche.
 
-## Mit Ansage
+## Laufschema
 
 Gehört die laufende Übung zu einem [Laufschema](LAUFSCHEMA.md) der eigenen Prüfung (erst die Ziele, dann die
-Sportarten des Hundes, `ansageZu`), öffnet "Mit Ansage" den Player in einem Fenster über dem Training, für
+Sportarten des Hundes, `uebungImLaufschema`), öffnet "Laufschema" es in einem Fenster über dem Training, für
 "Ablegen unter Ablenkung" die Ablage auf Zeit. Gibt es kein passendes Schema, steht dort nichts: Eine Freifolge im
 THS läuft anders als in der BH.
 
@@ -76,4 +76,4 @@ ebenfalls hierher.
 
 - keine Serien, Abzeichen oder Punkte fürs Dranbleiben
 - keine KI: Die Auswahl sind Regeln, die sich begründen lassen
-- keine eigene Stimme fürs ganze Training: Die Ansage gibt es je Übung
+- keine Stimme fürs ganze Training: Auf dem Platz sagt sonst die Trainer:in an

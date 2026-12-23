@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Headphones } from "lucide-react";
+import { Route } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { auswahlRahmen } from "@/components/ui/chip";
 import { TeilenKnopf } from "@/components/laufschema/teilen-knopf";
@@ -94,8 +94,8 @@ export function PruefungstagSeite({ art, inApp = false }: { art: string; inApp?:
           <li>{t("Geht etwas schief, geh weiter, als wäre nichts. Die nächste Übung beginnt wieder mit voller Punktzahl.")}</li>
         </ul>
         <Link href={`${basis}/laufschema${art === "bh" ? "/bh" : ""}`} className={cn(buttonVariants({ variant: "outline" }), "min-h-11 self-start")}>
-          <Headphones className="size-4" />
-          {t("Laufschema anhören")}
+          <Route className="size-4" />
+          {t("Laufschema ablaufen")}
         </Link>
       </section>
 

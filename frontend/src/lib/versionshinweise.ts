@@ -55,16 +55,20 @@ export const VERSIONSHINWEISE: Versionshinweis[] = [
   {
     version: "2.1",
     datum: "2026-12-23",
-    titel: uebersetzbar("Dogity geht mit auf den Platz: geführtes Training und Laufschema mit Ansage"),
+    titel: uebersetzbar("Dogity geht mit auf den Platz: geführtes Training und Laufschema auf der Karte"),
     aenderungen: [
       {
         art: "neu",
-        text: uebersetzbar("Training starten: Dogity stellt euch für 10 bis 30 Minuten passende Übungen zusammen, sagt, warum gerade diese dran sind, und führt euch durch. Hakt etwas, steht da, wie es leichter wird. Läuft eine Übung mehrmals gut, kommt die nächste Stufe. Nach einer Prüfung mit Punkten je Übung setzt das Training dort an, wo welche gefehlt haben. Zu vielen Übungen gibt es die Ansage zum Mitlaufen. Danach ist der Eintrag schon ausgefüllt."),
+        text: uebersetzbar("Training starten: Dogity stellt euch für 10 bis 30 Minuten passende Übungen zusammen, sagt, warum gerade diese dran sind, und führt euch durch. Hakt etwas, steht da, wie es leichter wird. Läuft eine Übung mehrmals gut, kommt die nächste Stufe. Nach einer Prüfung mit Punkten je Übung setzt das Training dort an, wo welche gefehlt haben. Zu vielen Übungen gibt es das Laufschema auf der Karte. Danach ist der Eintrag schon ausgefüllt."),
       },
       {
         art: "neu",
-        text: uebersetzbar("Laufschema mit Ansage: Handy in die Tasche, und eine Stimme sagt dir auf dem Platz an, was als Nächstes kommt. Für BH/VT, IBGH 1–3 und IGP 1–3, dazu Überraschungs-Fußarbeit und Ablage auf Zeit. Auch ohne Konto, schick es ruhig an deine Trainingsgruppe."),
+        text: uebersetzbar("Laufschema auf eurem Platz: Zieh den Laufweg auf der Karte dorthin, wo ihr übt, und lauf ihn ab. Du siehst, wo du bist und was als Nächstes kommt. Für BH/VT, IBGH 1–3 und IGP 1–3, dazu Überraschungs-Fußarbeit und Ablage auf Zeit. Auch ohne Konto, schick es ruhig an deine Trainingsgruppe."),
         link: "/laufschema",
+      },
+      {
+        art: "neu",
+        text: uebersetzbar("Fährtenformen zum Nachlegen: Dogity schlägt beim Legen eine Form passend zur Prüfungsstufe vor, mit Winkeln und Gegenständen. Du ziehst und drehst sie auf der Karte, bis sie auf deine Wiese passt, und legst die Fährte daran entlang. Beim Legen steht da, wann der nächste Winkel oder Gegenstand kommt."),
       },
       {
         art: "neu",

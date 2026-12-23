@@ -2,14 +2,14 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { AudioLines, Target, TriangleAlert } from "lucide-react";
+import { Route, Target, TriangleAlert } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 /**
- * Der Kern von Dogity in drei Schritten: Plan bis zum Prüfungstag, geführtes Training, Laufschema mit Ansage. Die
+ * Der Kern von Dogity in drei Schritten: Plan bis zum Prüfungstag, geführtes Training, Laufschema auf der Karte. Die
  * Ausschnitte sind nachgebaut statt Bildschirmfotos: Sie folgen Sprache und Darstellung und bleiben scharf. Sie
  * zeigen nur, was die App wirklich so anzeigt.
  */
@@ -66,12 +66,12 @@ export function StartseiteWeg() {
 
         <Schritt
           nummer={3}
-          titel={t("Eine Stimme sagt das Laufschema an")}
-          text={t("Handy in die Tasche und loslaufen: Dogity sagt jede Wendung und jeden Tempowechsel an. Oder du hörst nur die Richter:in, wie in der Prüfung. Für BH/VT, IBGH 1–3 und IGP 1–3.")}
+          titel={t("Das Laufschema auf eurem Platz")}
+          text={t("Zieh den Laufweg auf der Karte dorthin, wo ihr übt, und lauf ihn ab. Du siehst, wo du bist und was als Nächstes kommt. Für BH/VT, IBGH 1–3 und IGP 1–3.")}
           darunter={
             <Link href="/laufschema/bh" className={cn(buttonVariants({ variant: "outline" }), "h-11 self-start px-4")}>
-              <AudioLines className="size-4" aria-hidden />
-              {t("Gleich anhören, ohne Konto")}
+              <Route className="size-4" aria-hidden />
+              {t("Gleich ausprobieren, ohne Konto")}
             </Link>
           }
         >

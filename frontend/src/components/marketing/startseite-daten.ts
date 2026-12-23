@@ -71,9 +71,9 @@ export const FAQ = [
       uebersetzbar("Ja. Leg deinen Hund an und tippe auf „Training starten“: Dogity schlägt einfache Übungen vor und sagt, wie sie leichter werden, wenn etwas hakt. Einen Verein oder ein Prüfungsziel brauchst du dafür nicht. Eine gute Trainerin oder einen guten Trainer ersetzt die App nicht."),
   },
   {
-    question: uebersetzbar("Was ist das Laufschema mit Ansage?"),
+    question: uebersetzbar("Wie laufe ich das Laufschema mit Dogity ab?"),
     answer:
-      uebersetzbar("Eine Stimme sagt dir auf dem Platz an, was in der Unterordnung als Nächstes kommt, nach der FCI-Prüfungsordnung 2025. Du kannst jede Wendung ansagen lassen oder nur hören, was die Richter:in sagt. Es läuft auch ohne Konto, die Ansagen sind auf Deutsch."),
+      uebersetzbar("Du ziehst den Laufweg auf der Karte dorthin, wo ihr übt, und läufst ihn ab. Das Handy zeigt, wo du bist und was in der Unterordnung als Nächstes kommt, nach der FCI-Prüfungsordnung 2025. Das geht auch ohne Konto, und dein Standort wird dabei nicht gespeichert."),
   },
   {
     question: uebersetzbar("Was kostet Dogity?"),
@@ -88,7 +88,7 @@ export const FAQ = [
   {
     question: uebersetzbar("Für welche Hundesportarten ist Dogity gedacht?"),
     answer:
-      uebersetzbar("Für alle, deren Prüfungsordnung hinterlegt ist: Begleithundeprüfung (BH), IBGH und IGP mit den Einzelprüfungen, Fährte, Obedience, Rally Obedience, Agility, Hoopers, Turnierhundsport, Mantrailing und Jagd, auch mit Ordnungen aus Österreich und der Schweiz. Das Laufschema mit Ansage gibt es für BH/VT, IBGH und IGP."),
+      uebersetzbar("Für alle, deren Prüfungsordnung hinterlegt ist: Begleithundeprüfung (BH), IBGH und IGP mit den Einzelprüfungen, Fährte, Obedience, Rally Obedience, Agility, Hoopers, Turnierhundsport, Mantrailing und Jagd, auch mit Ordnungen aus Österreich und der Schweiz. Das Laufschema zum Ablaufen gibt es für BH/VT, IBGH und IGP."),
   },
   {
     question: uebersetzbar("Brauche ich eine App aus dem App Store?"),
@@ -98,7 +98,7 @@ export const FAQ = [
   {
     question: uebersetzbar("Kann ich Fährten wirklich mit dem Handy aufzeichnen?"),
     answer:
-      uebersetzbar("Ja. Beim Legen zeichnet das Handy die Fährte samt Winkeln und Gegenständen auf, beim Ablauf den Weg des Hundes. Beides wird übereinandergelegt und ausgewertet."),
+      uebersetzbar("Ja. Beim Legen zeichnet das Handy die Fährte samt Winkeln und Gegenständen auf, beim Ablauf den Weg des Hundes. Beides wird übereinandergelegt und ausgewertet. Auf Wunsch schlägt Dogity eine Form passend zur Prüfungsstufe vor: Du ziehst sie auf der Karte auf deine Wiese und legst die Fährte daran entlang."),
   },
   {
     question: uebersetzbar("Kann unser Verein Dogity nutzen?"),
