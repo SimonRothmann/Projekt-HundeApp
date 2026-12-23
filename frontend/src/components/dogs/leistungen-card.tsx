@@ -222,14 +222,17 @@ function ErgebnisBearbeiten({
         </SheetHeader>
         <div className="flex min-w-0 flex-col gap-4 p-4 pt-0">
           <ErgebnisFelder eingabe={eingabe} onChange={setEingabe} hoechstens={goal.maxPoints} idPrefix="ergebnis" />
-          {einzel && (
-            <EinzelpunkteFelder
-              uebungen={einzel.uebungen}
-              werte={einzelWerte}
-              onChange={setEinzelWerte}
-              gesamt={eingabe.punkte.trim() === "" ? null : Number(eingabe.punkte)}
-              idPrefix="ergebnis-uebung"
-            />
+          {einzel && einzel.uebungen.length > 0 && (
+            <div className="flex min-w-0 flex-col">
+              <EinzelpunkteFelder
+                uebungen={einzel.uebungen}
+                werte={einzelWerte}
+                onChange={setEinzelWerte}
+                gesamt={eingabe.punkte.trim() === "" ? null : Number(eingabe.punkte)}
+                idPrefix="ergebnis-uebung"
+              />
+              <p className="text-sm text-muted-foreground">{t("Damit setzt das nächste Training dort an, wo Punkte gefehlt haben.")}</p>
+            </div>
           )}
           {fehler && eingabe.datum !== "" && <p className="text-sm text-destructive">{fehler}</p>}
           <Button disabled={speichert || fehler !== null} onClick={speichern} className="coarse:min-h-11">

@@ -3,11 +3,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/api";
 import { angeboteneSportarten, neuererCacheTeil, type CacheTeil, type UebungsVerlauf } from "@/lib/eintragen";
-import { heuteIso } from "@/lib/kalendertag";
+import type { Uebungsergebnisse } from "@/lib/einzelpunkte";
+import { getWithCache } from "@/lib/get-with-cache";
+import { heuteIso, plusMonate } from "@/lib/kalendertag";
 import { getCachedData, getCachedEntry, setCachedData } from "@/lib/read-cache";
 import type { Dog, Exercise, Goal, GroupTrainingSession, Regulation, RegulationDetail, RegulationExerciseInfo, Sport, TrainingSession } from "@/lib/types";
 import { ladeSportarten } from "@/lib/sportarten";
 import { einstiegsOrdnung } from "@/lib/einstieg";
+import type { LetztePruefung } from "@/lib/training-vorschlag";
 import { ordnungenPfad } from "@/lib/katalog-land";
 import { VORGABE_LAND } from "@/lib/i18n/laender";
 import { usePreferences } from "@/lib/preferences-context";
@@ -336,4 +339,31 @@ export function useEinstiegsUebungen(dogId: string, sports: readonly Sport[], ak
 
   if (!aktiv || eigene.length === 0) return [];
   return ergebnis?.schluessel === schluessel ? ergebnis.gruppen : null;
+}
+
+/**
+ * Die jüngste Prüfung der letzten zwölf Monate mit ihren Punkten je Übung - woraus das nächste Training schöpft.
+ * `undefined`, solange geladen wird; `null`, wenn es keine gibt oder sie nicht zu laden ist.
+ */
+export function useLetztePruefung(goals: readonly Goal[] | null): LetztePruefung | null | undefined {
+  const ab = plusMonate(heuteIso(), -12);
+  const ziel = (goals ?? []).filter((g) => g.examDate && g.examDate >= ab).sort((a, b) => b.examDate!.localeCompare(a.examDate!))[0];
+  const zielId = ziel?.id;
+  const [geladen, setGeladen] = useState<{ zielId: string; ergebnis: Uebungsergebnisse | null } | null>(null);
+
+  useEffect(() => {
+    if (!zielId) return;
+    let abgebrochen = false;
+    getWithCache<Uebungsergebnisse>(`/api/goals/${zielId}/uebungsergebnisse`).then(
+      (ergebnis) => !abgebrochen && setGeladen({ zielId, ergebnis }),
+      () => !abgebrochen && setGeladen({ zielId, ergebnis: null }),
+    );
+    return () => {
+      abgebrochen = true;
+    };
+  }, [zielId]);
+
+  const tag = ziel?.examDate;
+  const ergebnis = geladen?.zielId === zielId ? geladen?.ergebnis : undefined;
+  return useMemo(() => (!tag ? null : ergebnis ? { ...ergebnis, tag } : ergebnis), [tag, ergebnis]);
 }

@@ -26,6 +26,8 @@ function grundText(t: ReturnType<typeof useT>, { grund, name, zuletzt }: Vorschl
     switch (g.art) {
       case "gemerkt":
         return t("Gemerkt: {text}", { text: g.text });
+      case "pruefung":
+        return t("Letzte Prüfung: {punkte} von {max} Punkten", { punkte: g.punkte, max: g.hoechstens });
       case "woche":
         return t("Diese Woche {erledigt} von {ziel}", { erledigt: g.erledigt, ziel: g.ziel });
       case "maessig":

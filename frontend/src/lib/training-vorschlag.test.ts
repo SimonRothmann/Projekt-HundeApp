@@ -35,7 +35,7 @@ const ziel = (...items: TrainingPlanItem[]) =>
   }) as unknown as Goal;
 
 const daten = (teil: Partial<VorschlagsDaten> = {}): VorschlagsDaten => ({
-  goals: [], sessions: [], verlauf: [], gemerkt: [], einstieg: [], katalog: () => ({ category: "Unterordnung", difficulty: 0 }), t: (s) => s, ...teil,
+  goals: [], sessions: [], verlauf: [], gemerkt: [], pruefung: null, einstieg: [], katalog: () => ({ category: "Unterordnung", difficulty: 0 }), t: (s) => s, ...teil,
 });
 const ids = (liste: { exerciseId: string | null; name: string }[]) => liste.map((v) => v.exerciseId ?? v.name);
 
@@ -54,6 +54,23 @@ describe("Was heute dran ist", () => {
     expect(geeignet.map((v) => v.grund.art)).toEqual(["gemerkt", "woche", "woche", "maessig", "lange", "zuletzt"]);
     // Der Plan bleibt verknüpft, und die Notiz vom letzten Mal kommt mit.
     expect(geeignet[1]).toMatchObject({ plan: { id: "plan-b" }, zuletzt: { maessig: true, notiz: "schaut weg" } });
+  });
+
+  it("holt Punktverluste der letzten Prüfung nach vorn, bis die Übung seitdem zweimal hintereinander gut lief", () => {
+    const tag = plusTage(heuteIso(JETZT), -20);
+    const punkte = { a: 10, b: 14, c: 5, d: 6, faehrte: 0 };
+    const pruefung = {
+      tag,
+      uebungen: Object.keys(punkte).map((id) => ({ regulationExerciseId: `r-${id}`, exerciseId: id, name: `Übung ${id}`, nameEn: null, maxPoints: 15 })),
+      punkte: Object.entries(punkte).map(([id, points]) => ({ regulationExerciseId: `r-${id}`, points })),
+    };
+    const vorschlag = (...sessions: TrainingSession[]) =>
+      kandidaten(daten({ pruefung, sessions, katalog: (id) => ({ category: id === "faehrte" ? "Fährte" : "Unterordnung", difficulty: 0 }) }), JETZT)
+        .geeignet.filter((v) => v.grund.art === "pruefung");
+    // Vor der Prüfung lief c gut - das zählt nicht mehr. b hat genug Punkte, Fährte geht nicht zwischendurch.
+    expect(ids(vorschlag(einheit(25, uebung("c")), einheit(30, uebung("c"))))).toEqual(["c", "d"]);
+    expect(vorschlag()[0].grund).toEqual({ art: "pruefung", punkte: 5, hoechstens: 15 });
+    expect(ids(vorschlag(einheit(3, uebung("c")), einheit(8, uebung("c"))))).toEqual(["d", "a"]);
   });
 
   it("zählt, wie oft eine Übung zuletzt ohne Unterbrechung gut lief", () => {

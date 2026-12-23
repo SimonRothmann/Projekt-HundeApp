@@ -16,7 +16,7 @@ import { aktuellePause, pausenZeile } from "@/lib/pausen";
 import { clearCachedData, getCachedData, setCachedData } from "@/lib/read-cache";
 import { entwurfAusLauf, giltNoch, kandidaten, laufSchluessel, starteLauf, type Lauf } from "@/lib/training-vorschlag";
 import type { Dog, Exercise } from "@/lib/types";
-import { useEinstiegsUebungen, useEintragenDaten, useUebungsKatalog } from "@/lib/use-eintragen-daten";
+import { useEinstiegsUebungen, useEintragenDaten, useLetztePruefung, useUebungsKatalog } from "@/lib/use-eintragen-daten";
 import { useMerkzettel } from "@/lib/use-merkzettel";
 
 /** Ohne Ziel kommen in den ersten Trainings die Übungen der Einstiegsprüfung dazu; danach kennt Dogity eure eigenen. */
@@ -69,6 +69,7 @@ function Training({ hund, hunde, start }: { hund: Dog; hunde: Dog[]; start: Lauf
   const uebungen = useMemo(() => new Map(Object.values(katalog).flat().map((u): [string, Exercise] => [u.id, u])), [katalog]);
   const ohneVorlage = !daten.vorschlaegeLaden && !daten.goals?.length && (daten.sessions?.length ?? 0) < EINSTIEG_BIS;
   const einstieg = useEinstiegsUebungen(hund.id, daten.sports, ohneVorlage);
+  const pruefung = useLetztePruefung(daten.goals);
   const gemerkt = useMemo(() => fuerHeutigesTraining(merkzettel.eintraege), [merkzettel.eintraege]);
   const { geeignet, sonst } = useMemo(
     () =>
@@ -77,16 +78,17 @@ function Training({ hund, hunde, start }: { hund: Dog; hunde: Dog[]; start: Lauf
         sessions: daten.sessions,
         verlauf: daten.verlauf,
         gemerkt,
+        pruefung: pruefung ?? null,
         einstieg: (einstieg ?? []).flatMap((g) => g.uebungen),
         katalog: (exerciseId) => uebungen.get(exerciseId),
         t,
       }),
-    [daten.goals, daten.sessions, daten.verlauf, gemerkt, einstieg, uebungen, t],
+    [daten.goals, daten.sessions, daten.verlauf, gemerkt, pruefung, einstieg, uebungen, t],
   );
 
   // Kurz warten, bis Plan, Tagebuch und Katalog da sind - sonst sprängen die Vorschläge unter dem Finger. Bei
   // schlechtem Netz nach drei Sekunden mit dem, was da ist.
-  const bereit = !daten.vorschlaegeLaden && (daten.offline || (einstieg !== null && daten.sports.length > 0 && daten.sports.every((s) => katalog[s.id])));
+  const bereit = !daten.vorschlaegeLaden && (daten.offline || (einstieg !== null && pruefung !== undefined && daten.sports.length > 0 && daten.sports.every((s) => katalog[s.id])));
   const [ungeduldig, setUngeduldig] = useState(false);
   useEffect(() => {
     const timer = setTimeout(() => setUngeduldig(true), 3000);

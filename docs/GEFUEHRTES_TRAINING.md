@@ -26,13 +26,16 @@ Verwerfen oder Abmelden. Die Startseite zeigt so lange "Training fortsetzen".
 `kandidaten` in `lib/training-vorschlag.ts`, das Wichtigste zuerst:
 
 1. was fürs heutige Training auf dem Merkzettel steht,
-2. offene Übungen der laufenden Planwoche, davon zuerst, was zuletzt mäßig lief,
-3. Mäßiges aus dem Tagebuch,
-4. lange nicht Geübtes,
-5. ohne Ziel und in den ersten fünf Trainings Neues aus der Einstiegsprüfung der gewählten Sportart
+2. bis zu zwei Übungen, bei denen in der letzten Prüfung (zwölf Monate) weniger als 80 % der Punkte herauskamen,
+   das Schwächste zuerst - bis sie seit der Prüfung zweimal hintereinander gut liefen. Dafür müssen beim Ergebnis
+   die Punkte je Übung eingetragen sein; im Wochenplan zählen sie schon länger mit,
+3. offene Übungen der laufenden Planwoche, davon zuerst, was zuletzt mäßig lief,
+4. Mäßiges aus dem Tagebuch,
+5. lange nicht Geübtes,
+6. ohne Ziel und in den ersten fünf Trainings Neues aus der Einstiegsprüfung der gewählten Sportart
    (`lib/einstieg.ts`), das Leichte zuerst,
-6. zuletzt Geübtes,
-7. reicht das nicht: vier einfache Grundübungen.
+7. zuletzt Geübtes,
+8. reicht das nicht: vier einfache Grundübungen.
 
 Am Schluss steht, wenn es so etwas gibt, eine Übung, die beim letzten Mal gut lief. Fährte, Schutzdienst, Revier,
 Verkehr und Gruppenübungen schlägt die App nicht von sich aus vor (`NICHT_ZWISCHENDURCH`), sie bleiben wählbar.

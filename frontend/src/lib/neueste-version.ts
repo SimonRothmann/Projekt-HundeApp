@@ -52,7 +52,7 @@ export const NEUESTE_VERSION: Versionshinweis = {
   aenderungen: [
     {
       art: "neu",
-      text: uebersetzbar("Training starten: Dogity stellt euch für 10 bis 30 Minuten passende Übungen zusammen, sagt, warum gerade diese dran sind, und führt euch durch. Hakt etwas, steht da, wie es leichter wird. Läuft eine Übung mehrmals gut, kommt die nächste Stufe. Zu vielen Übungen gibt es die Ansage zum Mitlaufen. Danach ist der Eintrag schon ausgefüllt."),
+      text: uebersetzbar("Training starten: Dogity stellt euch für 10 bis 30 Minuten passende Übungen zusammen, sagt, warum gerade diese dran sind, und führt euch durch. Hakt etwas, steht da, wie es leichter wird. Läuft eine Übung mehrmals gut, kommt die nächste Stufe. Nach einer Prüfung mit Punkten je Übung setzt das Training dort an, wo welche gefehlt haben. Zu vielen Übungen gibt es die Ansage zum Mitlaufen. Danach ist der Eintrag schon ausgefüllt."),
     },
     {
       art: "neu",

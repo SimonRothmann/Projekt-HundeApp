@@ -12,6 +12,7 @@ import {
   type UebungsVerlauf,
 } from "@/lib/eintragen";
 import { uebersetzbar } from "@/lib/i18n/sprachen";
+import { anteil, type Uebungsergebnisse } from "@/lib/einzelpunkte";
 import type { EintragEntwurf } from "@/lib/probepruefung";
 import type { Exercise, Goal, MerkzettelEintrag, TrainingPlanItem, TrainingSession } from "@/lib/types";
 
@@ -23,6 +24,7 @@ import type { Exercise, Goal, MerkzettelEintrag, TrainingPlanItem, TrainingSessi
 
 export type Grund =
   | { art: "gemerkt"; text: string }
+  | { art: "pruefung"; punkte: number; hoechstens: number }
   | { art: "woche"; erledigt: number; ziel: number }
   | { art: "maessig" }
   | { art: "lange"; wochen: number }
@@ -67,12 +69,34 @@ const BASIS = [
   uebersetzbar("Herankommen"),
 ];
 
+export type LetztePruefung = Uebungsergebnisse & { tag: string };
+
+/** Unter 80 % der Punkte ist eine Übung ein Fall fürs Training, wie im Wochenplan (Backend: PruefungsEinzelpunkte.Prioritaet). */
+const PRUEFUNG_SCHWACH = 0.8;
+/** Höchstens so viele davon je Training, sonst übt man nur noch, was nicht klappt. */
+const AUS_PRUEFUNG = 2;
+
+/** Womit in der letzten Prüfung Punkte weg waren, das Schwächste zuerst - bis es seitdem zweimal hintereinander gut lief. */
+function ausPruefung(p: LetztePruefung | null, sessions: readonly TrainingSession[] | null) {
+  if (!p) return [];
+  const seitdem = letzteStaende((sessions ?? []).filter((s) => s.date > p.tag));
+  return p.uebungen
+    .flatMap((u) => {
+      const punkte = p.punkte.find((x) => x.regulationExerciseId === u.regulationExerciseId)?.points;
+      return punkte === undefined ? [] : [{ ...u, punkte, anteil: anteil(punkte, u.maxPoints) }];
+    })
+    .filter((u) => u.anteil < PRUEFUNG_SCHWACH && (seitdem.get(inhaltsSchluessel(u.exerciseId, u.name))?.gutInFolge ?? 0) < 2)
+    .sort((a, b) => a.anteil - b.anteil);
+}
+
 export type VorschlagsDaten = {
   goals: readonly Goal[] | null;
   sessions: readonly TrainingSession[] | null;
   verlauf: readonly UebungsVerlauf[];
   /** Was fürs heutige Training auf dem Merkzettel steht (fuerHeutigesTraining). */
   gemerkt: readonly MerkzettelEintrag[];
+  /** Die letzte Prüfung, wenn Punkte je Übung eingetragen sind. */
+  pruefung: LetztePruefung | null;
   /** Die Übungen der Einstiegsprüfung, solange es kein Ziel gibt und das Tagebuch noch jung ist. */
   einstieg: readonly { exerciseId: string; exerciseName: string; exerciseNameEn?: string | null }[];
   /** Die Übung im Katalog; undefined, wenn er sie nicht kennt. */
@@ -100,12 +124,13 @@ function letzteStaende(sessions: readonly TrainingSession[] | null): Map<string,
 }
 
 /**
- * Alle Übungen, die heute in Frage kommen, die wichtigste zuerst: Gemerktes, offene Wochenziele (davon zuerst, was
- * zuletzt mäßig lief), sonst Mäßiges, lange Liegengebliebenes, Neues aus der Einstiegsprüfung, zuletzt Geübtes.
+ * Alle Übungen, die heute in Frage kommen, die wichtigste zuerst: Gemerktes, Punktverluste der letzten Prüfung,
+ * offene Wochenziele (davon zuerst, was zuletzt mäßig lief), sonst Mäßiges, lange Liegengebliebenes, Neues aus der Einstiegsprüfung, zuletzt Geübtes.
  * Reicht das nicht für ein Training, folgen einfache Grundübungen. `sonst` ist, was nicht zwischendurch geht.
  */
 export function kandidaten(d: VorschlagsDaten, jetzt: number = Date.now()): { geeignet: Vorschlag[]; sonst: Vorschlag[] } {
   const staende = letzteStaende(d.sessions);
+  const gehtHier = (v: { exerciseId: string | null }) => !v.exerciseId || !NICHT_ZWISCHENDURCH.has(d.katalog(v.exerciseId)?.category ?? "");
   const wochen = wochenChips(d.goals, jetzt);
   const planVon = new Map(wochen.map((c) => [inhaltsSchluessel(c.item.exerciseId, c.name), c]));
   const liste = new Map<string, Vorschlag>();
@@ -116,6 +141,8 @@ export function kandidaten(d: VorschlagsDaten, jetzt: number = Date.now()): { ge
   };
 
   for (const e of d.gemerkt) if (e.exerciseId && e.exerciseName) nimm(e.exerciseId, e.exerciseName, e.exerciseNameEn, { art: "gemerkt", text: e.text });
+  for (const u of ausPruefung(d.pruefung, d.sessions).filter(gehtHier).slice(0, AUS_PRUEFUNG))
+    nimm(u.exerciseId, u.name, u.nameEn, { art: "pruefung", punkte: u.punkte, hoechstens: u.maxPoints });
   const schwach = (schluessel: string) => Number(staende.get(schluessel)?.maessig ?? false);
   for (const [, c] of [...planVon].sort(([a], [b]) => schwach(b) - schwach(a)))
     nimm(c.item.exerciseId, c.name, c.nameEn, { art: "woche", erledigt: c.erledigt, ziel: c.ziel });
@@ -128,7 +155,6 @@ export function kandidaten(d: VorschlagsDaten, jetzt: number = Date.now()): { ge
     if (!staende.has(inhaltsSchluessel(u.exerciseId, u.exerciseName))) nimm(u.exerciseId, u.exerciseName, u.exerciseNameEn ?? null, { art: "einstieg" });
   for (const c of zuletzt) nimm(c.exerciseId, c.name, c.nameEn, { art: "zuletzt" });
 
-  const gehtHier = (v: Vorschlag) => !v.exerciseId || !NICHT_ZWISCHENDURCH.has(d.katalog(v.exerciseId)?.category ?? "");
   if ([...liste.values()].filter(gehtHier).length < UEBUNGEN_JE_LAENGE[10]) for (const name of BASIS) nimm(null, d.t(name), null, { art: "basis" });
   const alle = [...liste.values()];
   return { geeignet: alle.filter(gehtHier), sonst: alle.filter((v) => !gehtHier(v)) };
