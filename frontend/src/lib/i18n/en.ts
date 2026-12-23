@@ -4070,12 +4070,12 @@ export const EN: Record<string, string> = {
 
   // ---- Startseite: der Weg zum Prüfungstag ----
   "Dein Prüfungstag steht. Dogity bringt euch hin.": "Your trial day is set. Dogity gets you there.",
-  "Dogity sagt dir, was heute dran ist, führt euch durchs Training und sagt dir auf dem Platz das Laufschema an. Vom ersten Sitz bis zur BH, IBGH oder IGP.": "Dogity tells you what's up today, guides you through the session and calls out the heeling pattern on the field. From the first sit to BH, IBGH or IGP.",
+  "Dogity sagt dir, was heute dran ist, führt euch durchs Training und sagt dir auf dem Platz das Laufschema an. Vom ersten Sitz bis zur BH, IBGH oder IGP.": "Dogity tells you what's on today, guides you through the session and calls out the heeling pattern on the field. From the first sit to BH, IBGH or IGP.",
   "Kostenlos, ohne Abo und ohne Werbung.": "Free, no subscription and no ads.",
   "So kommt ihr zum Prüfungstag": "How you get to trial day",
   "Dein Termin wird zum Plan": "Your date becomes a plan",
-  "Wähle Prüfung und Datum. Daraus entsteht ein Wochenplan, der schwache Übungen öfter einplant. Die Prüfungsreife zeigt dir, was schon sicher sitzt und was noch wackelt.": "Pick a trial and a date. They turn into a weekly plan that schedules weak exercises more often. Trial readiness shows what is already solid and what is still shaky.",
-  "Du weißt, was heute dran ist": "You know what's up today",
+  "Wähle Prüfung und Datum. Daraus entsteht ein Wochenplan, der schwache Übungen öfter einplant. Die Prüfungsreife zeigt dir, was schon sicher sitzt und was noch wackelt.": "Pick a trial and a date. They turn into a weekly plan that schedules weak exercises more often. Exam readiness shows what is already solid and what is still shaky.",
+  "Du weißt, was heute dran ist": "You know what's on today",
   "Tippe auf „Training starten“. Dogity stellt für 10 bis 30 Minuten die passenden Übungen zusammen, führt euch durch und hilft, wenn etwas hakt. Der Eintrag ist danach fertig.": "Tap “Start training”. Dogity puts together suitable exercises for 10 to 30 minutes, guides you through and helps when you get stuck. The diary entry is ready afterwards.",
   "Eine Stimme sagt das Laufschema an": "A voice calls out the heeling pattern",
   "Handy in die Tasche und loslaufen: Dogity sagt jede Wendung und jeden Tempowechsel an. Oder du hörst nur die Richter:in, wie in der Prüfung. Für BH/VT, IBGH 1–3 und IGP 1–3.": "Put your phone in your pocket and start walking: Dogity calls out every turn and change of pace. Or you only hear the judge, just like in the trial. For BH/VT, IBGH 1–3 and IGP 1–3, voice in German.",
