@@ -12,6 +12,7 @@ import {
   type DogHealthRecord,
   type GesundheitsArt,
   type GesundheitsZustand,
+  type Goal,
 } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { GewichtSection } from "@/components/dogs/gewicht-section";
 import { PausenSection } from "@/components/dogs/pausen-section";
+import { NaechsteLaeufigkeit } from "@/components/dogs/naechste-laeufigkeit";
+import { useLaeufigkeit } from "@/lib/use-laeufigkeit";
 import {
   ARTEN,
   ART_TEXT,
@@ -63,7 +66,7 @@ import { cn } from "@/lib/utils";
  * Geladen wird erst, wenn der Reiter zum ersten Mal offen ist - die Hundeseite selbst braucht
  * die Liste nicht.
  */
-export function GesundheitTab({ dog, aktiv, onChanged }: { dog: Dog; aktiv: boolean; onChanged: () => Promise<void> }) {
+export function GesundheitTab({ dog, goals, aktiv, onChanged }: { dog: Dog; goals: Goal[]; aktiv: boolean; onChanged: () => Promise<void> }) {
   const t = useT();
   const rueckfrage = useRueckfrage();
   const sprache = useSprache();
@@ -107,6 +110,9 @@ export function GesundheitTab({ dog, aktiv, onChanged }: { dog: Dog; aktiv: bool
       toast.error(err instanceof ApiError ? err.message : t("Das hat nicht geklappt."));
     }
   }
+
+  // `dog` als Stand: Nach jeder Änderung an einer Pause lädt die Hundeseite ihn neu.
+  const laeufigkeit = useLaeufigkeit(dog.id, dog.gender, aktiv, dog);
 
   const heute = heuteIso();
   const { aktuell, verlauf } = gliedere(eintraege ?? []);
@@ -154,11 +160,13 @@ export function GesundheitTab({ dog, aktiv, onChanged }: { dog: Dog; aktiv: bool
           <ChevronDown className={cn("size-4 shrink-0 transition-transform", !pauseOffen && "-rotate-90")} aria-hidden />
         </Button>
         <Zuklappbar offen={pauseOffen} className="pt-2">
-          <PausenSection dog={dog} onChanged={onChanged} sofortNeu />
+          <PausenSection dog={dog} goals={goals} onChanged={onChanged} sofortNeu mitSchaetzung={false} />
         </Zuklappbar>
       </div>
 
       {eintraege !== null && <GewichtSection dog={dog} eintraege={eintraege} onChanged={nachAenderung} />}
+
+      {laeufigkeit && <NaechsteLaeufigkeit schaetzung={laeufigkeit} goals={goals} heute={heute} />}
 
       {ladefehler && eintraege === null ? (
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -174,7 +182,7 @@ export function GesundheitTab({ dog, aktiv, onChanged }: { dog: Dog; aktiv: bool
       ) : (
         <>
           <section className="flex min-w-0 flex-col gap-2" aria-label={t("Als Nächstes")}>
-            <h3 className="text-sm font-medium">{t("Als Nächstes")}</h3>
+            <h2 className="text-sm font-medium">{t("Als Nächstes")}</h2>
             {zeilen.length === 0 ? (
               <p className="text-sm text-muted-foreground">{t("Nichts Dringendes in den nächsten {tage} Tagen.", { tage: BALD_TAGE })}</p>
             ) : (
@@ -195,7 +203,7 @@ export function GesundheitTab({ dog, aktiv, onChanged }: { dog: Dog; aktiv: bool
           {aktuell.map((gruppe) => (
             <Card key={gruppe.art} size="sm" aria-label={t(ART_UEBERSCHRIFT[gruppe.art])}>
               <CardContent className="flex min-w-0 flex-col gap-2">
-                <h3 className="text-sm font-medium">{t(ART_UEBERSCHRIFT[gruppe.art])}</h3>
+                <h2 className="text-sm font-medium">{t(ART_UEBERSCHRIFT[gruppe.art])}</h2>
                 <ul className="flex flex-col divide-y">
                   {gruppe.eintraege.map((e) => (
                     <EintragZeile key={e.id} eintrag={e} heute={heute} onBearbeiten={() => setFormular(e)} onLoeschen={() => loeschen(e)} />
@@ -260,9 +268,9 @@ function NaechstesZeileEintrag({ zeile }: { zeile: NaechstesZeile }) {
       <div className="flex min-w-0 flex-col">
         <p className="font-medium [overflow-wrap:anywhere]">
           {zeile.titel}
-          <span className="font-normal text-muted-foreground"> · {wort}</span>
+          <span className="font-normal"> · {wort}</span>
         </p>
-        <p className="text-muted-foreground [overflow-wrap:anywhere]">{zeile.text}</p>
+        <p className="[overflow-wrap:anywhere]">{zeile.text}</p>
       </div>
     </li>
   );

@@ -15,6 +15,7 @@ import { Chip } from "@/components/ui/chip";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Sheet, BottomSheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { useEingabeSchutz } from "@/components/ui/eingabe-schutz";
 
 /**
  * Das Ergebnis eines Teams: bestanden, nicht bestanden oder nicht angetreten, dazu Punkte (wenn die
@@ -39,9 +40,10 @@ export function ErgebnisSheet({
   onGespeichert: () => Promise<void>;
 }) {
   const t = useT();
+  const schutz = useEingabeSchutz(team !== null, onOpenChange);
   return (
-    <Sheet open={team !== null} onOpenChange={onOpenChange}>
-      <BottomSheetContent>
+    <Sheet open={team !== null} onOpenChange={schutz.onOpenChange}>
+      <BottomSheetContent onChange={schutz.onEingabe}>
         <SheetHeader>
           <SheetTitle>{t("Ergebnis eintragen")}</SheetTitle>
           {team && (

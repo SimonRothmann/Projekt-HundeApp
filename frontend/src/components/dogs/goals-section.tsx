@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Goal, NextStage, Sport, TrainingPlanItem } from "@/lib/types";
+import type { DogGender, Goal, NextStage, Sport, TrainingPlanItem } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { ChevronDown, ChevronRight, Plus, Target } from "lucide-react";
 import { GoalCreateForm } from "@/components/dogs/goal-create-form";
 import { GoalPlanCard } from "@/components/dogs/goal-plan-card";
+import type { EintragEntwurf } from "@/lib/probepruefung";
 import { Zuklappbar } from "@/components/ui/zuklappbar";
 
 import { useT } from "@/lib/i18n";
@@ -26,19 +27,24 @@ import { useT } from "@/lib/i18n";
 export function GoalsSection({
   dogId,
   dogName,
+  geschlecht,
   sports,
   goals,
   onEintragen,
+  onProbe,
   onChanged,
   zielAnstoss = 0,
   sichtbar = true,
 }: {
   dogId: string;
   dogName: string;
+  geschlecht: DogGender;
   sports: Sport[];
   goals: Goal[] | null;
   /** Eine Planübung wurde angetippt: das Eintragen-Fenster mit ihr öffnen. */
   onEintragen: (item: TrainingPlanItem) => void;
+  /** Eine Probeprüfung ist durch: das Eintragen-Fenster mit ihrem Ergebnis öffnen. */
+  onProbe: (entwurf: EintragEntwurf) => void;
   onChanged: () => Promise<void>;
   /** Zählt die Aufforderungen von außen (#ziel-setzen), das Formular "Neues Ziel" zu öffnen. */
   zielAnstoss?: number;
@@ -121,6 +127,7 @@ export function GoalsSection({
           <GoalCreateForm
             key={vorauswahl?.regulationId ?? "neu"}
             dogId={dogId}
+            geschlecht={geschlecht}
             sports={sports}
             vorauswahl={vorauswahl}
             onCreated={handleCreated}
@@ -154,6 +161,7 @@ export function GoalsSection({
                   goal={goal}
                   dogName={dogName}
                   onEintragen={onEintragen}
+                  onProbe={onProbe}
                   onChanged={onChanged}
                   onFolgeziel={handleFolgeziel}
                 />
@@ -179,6 +187,7 @@ export function GoalsSection({
                     goal={goal}
                     dogName={dogName}
                     onEintragen={onEintragen}
+                    onProbe={onProbe}
                     onChanged={onChanged}
                     onFolgeziel={handleFolgeziel}
                   />

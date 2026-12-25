@@ -58,4 +58,23 @@ describe("findTurnPoints", () => {
     ];
     expect(findTurnPoints(track)).toHaveLength(2);
   });
+
+  it("erkennt Winkel auch bei Punkten alle 2 m, jeden nur einmal", () => {
+    // So zeichnet die App auf: im Schritttempo alle 2 bis 4 m ein Punkt. 60 m Nord, 60 m Ost, 60 m Nord.
+    const track = [
+      ...Array.from({ length: 30 }, (_, i) => pt(i * 2, 0)),
+      ...Array.from({ length: 30 }, (_, i) => pt(60, i * 2)),
+      ...Array.from({ length: 30 }, (_, i) => pt(60 + i * 2, 60)),
+    ];
+    const turns = findTurnPoints(track);
+    expect(turns).toHaveLength(2);
+    expect(turns[0].latitude).toBeCloseTo(BASE_LAT + 60 / M_PER_DEG_LAT, 5);
+    expect(turns[0].longitude).toBeCloseTo(BASE_LON, 5);
+    expect(turns[1].longitude).toBeCloseTo(BASE_LON + 60 / M_PER_DEG_LON, 5);
+  });
+
+  it("meldet auf einer geraden Strecke mit etwas Zittern nichts", () => {
+    const track = Array.from({ length: 40 }, (_, i) => pt(i * 2, i % 2 === 0 ? 0.7 : -0.7));
+    expect(findTurnPoints(track)).toHaveLength(0);
+  });
 });

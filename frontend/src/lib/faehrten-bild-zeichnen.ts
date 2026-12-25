@@ -61,7 +61,7 @@ function rundesRechteck(ctx: CanvasRenderingContext2D, x: number, y: number, bre
 }
 
 /** Verkleinert die Schrift, bis der Text in die Breite passt. */
-function passendeSchrift(
+export function passendeSchrift(
   ctx: CanvasRenderingContext2D,
   text: string,
   gewicht: number,
@@ -80,7 +80,7 @@ function passendeSchrift(
 }
 
 /** Kürzt auf die Breite, falls auch die kleinste Schrift nicht reicht. */
-function gekuerzt(ctx: CanvasRenderingContext2D, text: string, maxBreite: number): string {
+export function gekuerzt(ctx: CanvasRenderingContext2D, text: string, maxBreite: number): string {
   if (ctx.measureText(text).width <= maxBreite) return text;
   let kurz = text;
   while (kurz.length > 1 && ctx.measureText(`${kurz}…`).width > maxBreite) kurz = kurz.slice(0, -1);

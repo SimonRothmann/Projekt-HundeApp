@@ -14,6 +14,7 @@ import { datumLang, ergebnisWort, gruppiereTeams, hatErgebnisse, hundName, teamN
 import { PRUEFUNG_ERGEBNIS, TEAM_ART, type PruefungTeam, type VereinsPruefung } from "@/lib/types";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { EinzelpunkteZeile, useEinzelpunkteJePruefung } from "@/components/pruefungen/einzelpunkte-zeile";
+import { Ladefehler } from "@/components/ui/ladefehler";
 
 /**
  * Druckansicht eines Prüfungstags: die Starterliste (Ordnung, Startnummer, Hundeführer:in, Hund, Rasse
@@ -27,6 +28,7 @@ export default function PruefungDruckPage() {
   const [pruefung, setPruefung] = useState<VereinsPruefung | null>(null);
   const [vereinId, setVereinId] = useState("");
   const [nichtGefunden, setNichtGefunden] = useState(false);
+  const [ladeFehler, setLadeFehler] = useState(false);
 
   useEffect(() => {
     const verein = new URLSearchParams(window.location.search).get("verein");
@@ -39,7 +41,11 @@ export default function PruefungDruckPage() {
     api
       .get<VereinsPruefung>(`/api/clubs/${verein}/exams/${examId}`)
       .then(setPruefung)
-      .catch((err) => toast.error(err instanceof ApiError ? err.message : t("Prüfung konnte nicht geladen werden.")));
+      .catch((err) => {
+        if (err instanceof ApiError && err.status === 404) return setNichtGefunden(true);
+        setLadeFehler(true);
+        toast.error(err instanceof ApiError ? err.message : t("Prüfung konnte nicht geladen werden."));
+      });
     // t bewusst nicht in der Liste: nur für die Fehlermeldung, ein Sprachwechsel soll nicht neu laden.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [examId]);
@@ -47,6 +53,13 @@ export default function PruefungDruckPage() {
   const einzel = useEinzelpunkteJePruefung(vereinId || null, examId, pruefung);
 
   if (nichtGefunden) return <p className="p-6 text-muted-foreground">{t("Diese Prüfung gibt es nicht.")}</p>;
+  if (!pruefung && ladeFehler) {
+    return (
+      <div className="p-6">
+        <Ladefehler text={t("Prüfung konnte nicht geladen werden.")} />
+      </div>
+    );
+  }
   if (!pruefung) return <p className="p-6 text-muted-foreground">{t("Lädt…")}</p>;
 
   const gruppen = gruppiereTeams(pruefung);

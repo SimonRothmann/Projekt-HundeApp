@@ -301,6 +301,7 @@ public class ClubService(IApplicationDbContext db, IUserLookupService userLookup
         var verliertAlleGruppen = (entry.Role & ClubRollen.AlleGruppen) != 0 && (role & ClubRollen.AlleGruppen) == 0;
         entry.Role = role;
         entry.UpdatedAt = DateTimeOffset.UtcNow;
+        if ((role & ClubRollen.Trainer) == 0) await EntferneAusKuenftigenTerminenAsync(clubId, userId, ct);
         await db.SaveChangesAsync(ct);
         if (verliertAlleGruppen) await BeendeBetreuungenOhneGruppeAsync(clubId, userId, ct);
         // Training kann dazugekommen oder weggefallen sein: das Trainer-Kennzeichen nachziehen.
@@ -322,8 +323,12 @@ public class ClubService(IApplicationDbContext db, IUserLookupService userLookup
 
         var darf = await PruefeRollenwechselAsync(callerId, isAdmin, clubId, entry.Role, 0, ct, userId);
         if (!darf.Succeeded) return darf;
+        // Ohne Mitgliedschaft verlässt die Person mit der letzten Rolle den Verein - wie beim Austritt nicht mit einer Gruppe.
+        if ((await FreigegebeneZeilenAsync(clubId, userId, ct)).Count == 0 && await GeleiteteGruppeAsync(clubId, userId, ct) is { } gruppe)
+            return Result.Failure($"Diese Person leitet noch die Gruppe „{gruppe}“. Weise die Gruppe zuerst jemand anderem zu.");
 
         entry.DeletedAt = DateTimeOffset.UtcNow;
+        await EntferneAusKuenftigenTerminenAsync(clubId, userId, ct);
         await db.SaveChangesAsync(ct);
         // Eine Person nur mit Rolle (ohne Mitgliedschaft) verlässt den Verein mit der letzten Rolle.
         if (!await db.GehoertZumVereinAsync(userId, clubId, ct))
@@ -371,6 +376,15 @@ public class ClubService(IApplicationDbContext db, IUserLookupService userLookup
         var jetzt = DateTimeOffset.UtcNow;
         foreach (var b in betreuungen) b.DeletedAt = jetzt;
         await db.SaveChangesAsync(ct);
+    }
+
+    /// <summary>Wer keine Trainer-Rolle mehr hat, steht an künftigen Terminen des Vereins nicht mehr. Speichert nicht selbst.</summary>
+    private async Task EntferneAusKuenftigenTerminenAsync(Guid clubId, Guid userId, CancellationToken ct)
+    {
+        var jetzt = DateTimeOffset.UtcNow;
+        db.GroupTrainingSessionTrainers.RemoveRange(await db.GroupTrainingSessionTrainers
+            .Where(t => t.UserId == userId && t.Session!.ClubId == clubId && t.Session.StartsAt > jetzt)
+            .ToListAsync(ct));
     }
 
     /// <summary>
@@ -595,15 +609,17 @@ public class ClubService(IApplicationDbContext db, IUserLookupService userLookup
 
     public async Task<Result> RemoveMemberAsync(Guid clubId, Guid userId, CancellationToken ct = default)
     {
-        var membership = await db.ClubMemberships
-            .FirstOrDefaultAsync(m => m.ClubId == clubId && m.UserId == userId && m.Status == ClubMembershipStatus.Approved, ct);
-        if (membership is null)
+        var mitgliedschaften = await FreigegebeneZeilenAsync(clubId, userId, ct);
+        if (mitgliedschaften.Count == 0)
             return Result.NotFound("Mitgliedschaft nicht gefunden.");
 
         var letzte = await PruefeLetzteVerwaltungAsync(clubId, userId, ct);
         if (!letzte.Succeeded) return letzte;
+        var gruppe = await GeleiteteGruppeAsync(clubId, userId, ct);
+        if (gruppe is not null)
+            return Result.Failure($"Diese Person leitet noch die Gruppe „{gruppe}“. Weise die Gruppe zuerst jemand anderem zu.");
 
-        membership.DeletedAt = DateTimeOffset.UtcNow;
+        foreach (var m in mitgliedschaften) m.DeletedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(ct);
         await DetachFromClubAsync(clubId, userId, ct);
         return Result.Success();
@@ -745,6 +761,16 @@ public class ClubService(IApplicationDbContext db, IUserLookupService userLookup
         membership.DecidedAt = DateTimeOffset.UtcNow;
         membership.DecidedByUserId = callerId;
 
+        // Weitere offene Zeilen derselben Person sind mit dieser Entscheidung erledigt.
+        foreach (var doppelt in await db.ClubMemberships
+                     .Where(m => m.ClubId == clubId && m.UserId == membership.UserId && m.Id != membershipId
+                         && (m.Status == ClubMembershipStatus.Pending || m.Status == ClubMembershipStatus.Invited))
+                     .ToListAsync(ct))
+        {
+            doppelt.DeletedAt = DateTimeOffset.UtcNow;
+            doppelt.InvitedEmail = null;
+        }
+
         // Eine Einladung, keine Aufnahme: Die Vereinsanfrage ist keine
         // Zustimmung zur Gruppe (siehe GroupInvitations). Beides wird in einem
         // Rutsch gespeichert.
@@ -839,6 +865,8 @@ public class ClubService(IApplicationDbContext db, IUserLookupService userLookup
             .ToListAsync(ct);
         foreach (var a in assignments) a.DeletedAt = now;
 
+        await EntferneAusKuenftigenTerminenAsync(clubId, userId, ct);
+
         // Zu- und Absagen zu künftigen Vereinsterminen gehen mit (vergangene bleiben als Verlauf; beim Löschen des Kontos gehen alle).
         var kuenftigeTermine = await db.ClubEvents.Where(e => e.ClubId == clubId && e.StartsAt > now).Select(e => e.Id).ToListAsync(ct);
         foreach (var a in await db.ClubEventResponses.Where(r => r.UserId == userId && kuenftigeTermine.Contains(r.ClubEventId)).ToListAsync(ct))
@@ -856,25 +884,54 @@ public class ClubService(IApplicationDbContext db, IUserLookupService userLookup
         await ClubMemberRecordCleanup.MitgliedAusVereinAsync(db, clubId, userId, ct);
 
         await db.SaveChangesAsync(ct);
+
+        // Auch Leitung, Mit-Betreuung und Mitglieder der Vereinsgruppen ohne eigene Vereinsrolle oder -mitgliedschaft.
+        // Erst nach dem Speichern: Die Abfrage nach gemeinsamen Gruppen liest den Stand ohne die eigenen Vereinsgruppen.
+        var gruppenTrainerIds = db.GruppenTrainerinnen().Where(p => groupIds.Contains(p.GroupId)).Select(p => p.UserId);
+        var gruppenMitglieder = db.GroupMembers
+            .Where(m => m.Status == GroupMemberStatus.Active && groupIds.Contains(m.GroupId))
+            .Select(m => m.UserId);
+        foreach (var a in await db.TrainerAssignments
+                     .Where(a => (myDogIds.Contains(a.DogId) && gruppenTrainerIds.Contains(a.TrainerId))
+                         || (a.TrainerId == userId && gruppenMitglieder.Contains(a.MemberId)))
+                     .OhneGemeinsameGruppe(db)
+                     .ToListAsync(ct))
+            a.DeletedAt = now;
+        await db.SaveChangesAsync(ct);
         // Wer dadurch nirgends mehr Trainer:in ist, verliert das Kennzeichen.
         await trainerRoles.SyncAsync(userId, ct);
     }
 
     public async Task<Result> LeaveClubAsync(Guid userId, Guid clubId, CancellationToken ct = default)
     {
-        var membership = await db.ClubMemberships
-            .FirstOrDefaultAsync(m => m.ClubId == clubId && m.UserId == userId && m.Status == ClubMembershipStatus.Approved, ct);
-        if (membership is null)
+        var mitgliedschaften = await FreigegebeneZeilenAsync(clubId, userId, ct);
+        if (mitgliedschaften.Count == 0)
             return Result.Failure("Keine aktive Mitgliedschaft gefunden.");
 
         var letzte = await PruefeLetzteVerwaltungAsync(clubId, userId, ct);
         if (!letzte.Succeeded) return letzte;
+        var gruppe = await GeleiteteGruppeAsync(clubId, userId, ct);
+        if (gruppe is not null)
+            return Result.Failure($"Du leitest noch die Gruppe „{gruppe}“. Gib die Leitung zuerst ab oder löse die Gruppe auf.");
 
-        membership.DeletedAt = DateTimeOffset.UtcNow;
+        foreach (var m in mitgliedschaften) m.DeletedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(ct);
         await DetachFromClubAsync(clubId, userId, ct);
         return Result.Success();
     }
+
+    /// <summary>Alle freigegebenen Zeilen - gleichzeitige Anfragen können mehr als eine hinterlassen haben.</summary>
+    private Task<List<ClubMembership>> FreigegebeneZeilenAsync(Guid clubId, Guid userId, CancellationToken ct) =>
+        db.ClubMemberships
+            .Where(m => m.ClubId == clubId && m.UserId == userId && m.Status == ClubMembershipStatus.Approved)
+            .ToListAsync(ct);
+
+    /// <summary>Eine Gruppe des Vereins, die die Person leitet (sonst null) - eine Gruppe bliebe sonst mit Leitung von außen zurück.</summary>
+    private Task<string?> GeleiteteGruppeAsync(Guid clubId, Guid userId, CancellationToken ct) =>
+        db.Groups.Where(g => g.ClubId == clubId && g.TrainerId == userId)
+            .OrderBy(g => g.Name)
+            .Select(g => (string?)g.Name)
+            .FirstOrDefaultAsync(ct);
 
     /// <summary>Die Rollen aller Personen mit einer Rolle im Verein (je Person eine Zeile).</summary>
     private async Task<IReadOnlyDictionary<Guid, ClubRole>> RollenAsync(Guid clubId, CancellationToken ct) =>

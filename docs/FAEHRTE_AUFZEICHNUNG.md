@@ -486,3 +486,24 @@ Ablauf läuft bewusst mit den Standardwerten (25 m, ohne Glättung), bis ein
 Feldtest anderes zeigt: strengere Filter könnten bei schlechtem Empfang leere
 Läufe ergeben. Beide Profile stehen mit den Farbgrenzen der Genauigkeitsanzeige
 in `frontend/src/lib/gps-profil.ts`.
+
+Die Glättung rechnet seit 2026-12-22 mit 2 m Bewegung je Sekunde und dem
+echten Abstand der Messungen (vorher fest 0,5 m je Messung): Die gelegte Linie
+hinkte beim Gehen rund 10 m hinterher (±5 m Genauigkeit) und schnitt Winkel ab,
+nach einer Lücke noch viel länger. Nachgerechnet sind es jetzt etwa 2 m; ein
+Feldtest steht aus.
+
+## Fährtenform zum Nachlegen (2026-12-23)
+
+Vor dem Legen schlägt „Form auf der Karte vorschlagen“ eine Fährte vor: passend zum gewählten Leitfaden, ohne Leitfaden
+eine kurze mit einem Winkel. Man zieht und dreht sie auf der Karte (`schema-platzieren.tsx`, auch fürs
+[Laufschema](LAUFSCHEMA.md)), geht zum Start und legt daran entlang. Abgelaufen wird danach wie jede andere Fährte.
+
+- **Regeln** (`lib/faehrten-form.ts`): Schenkel, Winkel und Gegenstände nach dem Leitfaden der Stufe, dazu die Abstände
+  aus der FCI-Prüfungsordnung 2025 (S. 36–37 und 69–70), etwa Gegenstände nicht in der Nähe eines Winkels, spitze Winkel
+  bei IFH und der Halbkreis bei IFH 3. Schenkel kreuzen sich nie. Verleitungen gehören nicht dazu, die legt jemand anderes.
+- **Beim Legen** liegt die Form gestrichelt unter der gelegten Linie, darüber steht, in wie vielen Schritten der nächste
+  Winkel oder Gegenstand kommt. Gegenstände markiert man wie immer selbst: Gewertet wird, was wirklich liegt.
+- **Gespeichert** wird nur die gelegte Fährte. Die Form (Stufe, Startwert, Schrittlänge, Platz) steht während des Legens
+  in der Sicherung auf dem Gerät, damit sie ein Neuladen übersteht, und geht nicht an den Server.
+- Nicht für Trail und Schweißfährte.

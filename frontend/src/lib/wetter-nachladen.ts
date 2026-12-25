@@ -81,16 +81,17 @@ export function faehrteWetterOffen(
 }
 
 /**
- * Schweißfährte oder Trail mit Ablauf, bei der das Wetter über die Stehzeit noch fehlt. Der Server fragt es
- * nur ab, wenn zwischen Ende des Legens und Beginn des ersten Ablaufs mindestens eine Stunde liegt -
- * dieselbe Grenze gilt hier, sonst bliebe der Knopf bei kurzen Standzeiten für immer stehen.
+ * Fährte mit Ablauf, bei der das Wetter über die Liege- bzw. Stehzeit noch fehlt. Der Server fragt es nur ab,
+ * wenn zwischen Ende des Legens und Beginn des ersten Ablaufs genug Zeit liegt (Fährte 30 Minuten, Trail und
+ * Schweißfährte eine Stunde) - dieselbe Grenze gilt hier, sonst bliebe der Knopf für immer stehen.
  */
 export function stehzeitWetterOffen(
   spur: Pick<GpsTrack, "points" | "walkRuns" | "kind" | "standTempMinC">,
 ): boolean {
-  if (spur.kind == null || spur.kind === 0 || spur.standTempMinC != null) return false;
+  if (spur.standTempMinC != null) return false;
   const ende = legeEnde(spur);
   const ablaeufe = (spur.walkRuns ?? []).flatMap((lauf) => lauf.points.map((p) => new Date(p.timestamp).getTime()));
   if (!ende || ablaeufe.length === 0) return false;
-  return Math.min(...ablaeufe) - ende.getTime() >= 3_600_000;
+  const mindestMinuten = spur.kind == null || spur.kind === 0 ? 30 : 60;
+  return Math.min(...ablaeufe) - ende.getTime() >= mindestMinuten * 60_000;
 }

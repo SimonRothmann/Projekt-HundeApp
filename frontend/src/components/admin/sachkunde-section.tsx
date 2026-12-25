@@ -164,7 +164,7 @@ export function SachkundeSection() {
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap gap-2">
             <Select value={katalog} onValueChange={(v) => { setKatalog(v ?? ALLE); setKomplex(ALLE); }}>
-              <SelectTrigger className="w-full sm:w-64">
+              <SelectTrigger aria-label="Katalog" className="w-full sm:w-64">
                 <SelectValue placeholder="Katalog" />
               </SelectTrigger>
               <SelectContent>
@@ -178,7 +178,7 @@ export function SachkundeSection() {
             </Select>
 
             <Select value={komplex} onValueChange={(v) => setKomplex(v ?? ALLE)}>
-              <SelectTrigger className="w-full sm:w-64">
+              <SelectTrigger aria-label="Komplex" className="w-full sm:w-64">
                 <SelectValue placeholder="Komplex" />
               </SelectTrigger>
               <SelectContent>

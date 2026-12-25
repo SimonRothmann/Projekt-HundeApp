@@ -1,0 +1,275 @@
+{
+  "datei": "/ansagen/de-1.mp3",
+  "clips": {
+    "abl-hocke": {
+      "ab": 0.25,
+      "laenge": 1.32,
+      "text": "Jetzt kurz in die Hocke gehen."
+    },
+    "abl-klatschen": {
+      "ab": 1.82,
+      "laenge": 1.497,
+      "text": "Klatsche zweimal in die Hände."
+    },
+    "abl-ruecken": {
+      "ab": 3.567,
+      "laenge": 1.515,
+      "text": "Drehe deinem Hund den Rücken zu."
+    },
+    "abl-seite": {
+      "ab": 5.332,
+      "laenge": 1.496,
+      "text": "Jetzt fünf Schritte zur Seite."
+    },
+    "abl-stelle": {
+      "ab": 7.078,
+      "laenge": 1.64,
+      "text": "Laufe ein paar Schritte auf der Stelle."
+    },
+    "ablage": {
+      "ab": 8.968,
+      "laenge": 2.399,
+      "text": "Lege deinen Hund ab und gehe auf Abstand."
+    },
+    "ableinen": {
+      "ab": 11.617,
+      "laenge": 1.42,
+      "text": "Ableinen und kurz loben."
+    },
+    "abnehmen": {
+      "ab": 13.287,
+      "laenge": 1.255,
+      "text": "Nimm jetzt das Holz ab."
+    },
+    "beginn": {
+      "ab": 14.792,
+      "laenge": 0.769,
+      "text": "Bitte beginnen."
+    },
+    "ende": {
+      "ab": 15.81,
+      "laenge": 1.675,
+      "text": "Geschafft! Lobe deinen Hund."
+    },
+    "grund": {
+      "ab": 17.735,
+      "laenge": 1.072,
+      "text": "In die Grundstellung."
+    },
+    "gruppe": {
+      "ab": 19.057,
+      "laenge": 0.714,
+      "text": "In die Gruppe."
+    },
+    "gruppe-raus": {
+      "ab": 20.02,
+      "laenge": 0.833,
+      "text": "Gruppe verlassen."
+    },
+    "halt": {
+      "ab": 21.103,
+      "laenge": 0.465,
+      "text": "Halt."
+    },
+    "hz": {
+      "ab": 21.819,
+      "laenge": 1.15,
+      "text": "Jetzt dein Hörzeichen."
+    },
+    "kehrt": {
+      "ab": 23.218,
+      "laenge": 0.776,
+      "text": "Kehrtwendung."
+    },
+    "langsam": {
+      "ab": 24.244,
+      "laenge": 0.924,
+      "text": "Langsamer Schritt."
+    },
+    "lauf": {
+      "ab": 25.418,
+      "laenge": 0.683,
+      "text": "Laufschritt."
+    },
+    "links": {
+      "ab": 26.351,
+      "laenge": 0.795,
+      "text": "Linkswendung."
+    },
+    "los": {
+      "ab": 27.396,
+      "laenge": 0.737,
+      "text": "Und los."
+    },
+    "m1": {
+      "ab": 28.383,
+      "laenge": 0.758,
+      "text": "Eine Minute."
+    },
+    "m2": {
+      "ab": 29.391,
+      "laenge": 0.91,
+      "text": "Zwei Minuten."
+    },
+    "m3": {
+      "ab": 30.551,
+      "laenge": 0.867,
+      "text": "Drei Minuten."
+    },
+    "m4": {
+      "ab": 31.668,
+      "laenge": 0.774,
+      "text": "Vier Minuten."
+    },
+    "m5": {
+      "ab": 32.692,
+      "laenge": 0.955,
+      "text": "Fünf Minuten."
+    },
+    "m6": {
+      "ab": 33.897,
+      "laenge": 0.896,
+      "text": "Sechs Minuten."
+    },
+    "m7": {
+      "ab": 35.043,
+      "laenge": 0.89,
+      "text": "Sieben Minuten."
+    },
+    "m8": {
+      "ab": 36.183,
+      "laenge": 0.948,
+      "text": "Acht Minuten."
+    },
+    "m9": {
+      "ab": 37.382,
+      "laenge": 0.999,
+      "text": "Neun Minuten."
+    },
+    "neben": {
+      "ab": 38.631,
+      "laenge": 1.296,
+      "text": "Stell dich neben deinen Hund."
+    },
+    "noch30": {
+      "ab": 40.177,
+      "laenge": 1.378,
+      "text": "Noch dreißig Sekunden."
+    },
+    "normal": {
+      "ab": 41.805,
+      "laenge": 0.974,
+      "text": "Normaler Schritt."
+    },
+    "person-links": {
+      "ab": 43.029,
+      "laenge": 1.369,
+      "text": "Links um eine Person herum."
+    },
+    "person-rechts": {
+      "ab": 44.648,
+      "laenge": 1.423,
+      "text": "Rechts um eine Person herum."
+    },
+    "rechts": {
+      "ab": 46.321,
+      "laenge": 0.913,
+      "text": "Rechtswendung."
+    },
+    "rufen": {
+      "ab": 47.484,
+      "laenge": 1.139,
+      "text": "Jetzt deinen Hund rufen."
+    },
+    "schicken": {
+      "ab": 48.873,
+      "laenge": 0.871,
+      "text": "Schicke deinen Hund."
+    },
+    "schuss1": {
+      "ab": 49.994,
+      "laenge": 0.788,
+      "text": "Erster Schuss."
+    },
+    "schuss2": {
+      "ab": 51.032,
+      "laenge": 0.828,
+      "text": "Zweiter Schuss."
+    },
+    "seite-wechseln": {
+      "ab": 52.11,
+      "laenge": 1.571,
+      "text": "Jetzt auf die andere Seite gehen."
+    },
+    "stelle": {
+      "ab": 53.931,
+      "laenge": 1.179,
+      "text": "Geht in die Grundstellung."
+    },
+    "u-ablegen": {
+      "ab": 55.36,
+      "laenge": 2.226,
+      "text": "Nächste Übung: Ablegen mit Herankommen."
+    },
+    "u-anhalten": {
+      "ab": 57.836,
+      "laenge": 2.343,
+      "text": "Nächste Übung: Anhalten aus der Bewegung."
+    },
+    "u-frei": {
+      "ab": 60.429,
+      "laenge": 1.093,
+      "text": "Jetzt die Freifolge."
+    },
+    "u-hinsetzen": {
+      "ab": 61.771,
+      "laenge": 2.324,
+      "text": "Nächste Übung: Hinsetzen aus der Bewegung."
+    },
+    "u-holz": {
+      "ab": 64.346,
+      "laenge": 2.678,
+      "text": "Nächste Übung: Apportieren auf ebener Erde."
+    },
+    "u-huerde": {
+      "ab": 67.274,
+      "laenge": 1.596,
+      "text": "Nächste Übung: Die Hürde."
+    },
+    "u-leine": {
+      "ab": 69.12,
+      "laenge": 1.331,
+      "text": "Jetzt die Leinenführigkeit."
+    },
+    "u-schicken": {
+      "ab": 70.701,
+      "laenge": 2.083,
+      "text": "Nächste Übung: Schicken und Ablegen."
+    },
+    "u-wand": {
+      "ab": 73.034,
+      "laenge": 2.01,
+      "text": "Nächste Übung: Die Kletterwand."
+    },
+    "umdrehen": {
+      "ab": 75.294,
+      "laenge": 0.664,
+      "text": "Umdrehen."
+    },
+    "weiter": {
+      "ab": 76.208,
+      "laenge": 0.746,
+      "text": "Und weiter."
+    },
+    "werfen": {
+      "ab": 77.204,
+      "laenge": 1.226,
+      "text": "Wirf jetzt das Holz."
+    },
+    "zum-hund": {
+      "ab": 78.68,
+      "laenge": 0.965,
+      "text": "Zurück zu deinem Hund."
+    }
+  }
+}

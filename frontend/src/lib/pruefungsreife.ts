@@ -49,6 +49,24 @@ export function chipText(t: Uebersetzer, kurz: Pick<PruefungsreifeKurz, "ampel" 
   return `${t("Prüfungsreife: {ampel}", { ampel: t(AMPEL_WORT[kurz.ampel]) })} · ${teile.join(", ")}`;
 }
 
+/** Rot warnt erst, wenn es eng wird. Wochen davor fehlt bei jedem Team noch viel - da zeigt Dogity, wie weit ihr seid. */
+export const WARNUNG_AB_WOCHEN = 6;
+
+export function istNochZeit(ampel: ReifeAmpel, tage: number): boolean {
+  return ampel === REIFE_AMPEL.Rot && tage > WARNUNG_AB_WOCHEN * 7;
+}
+
+/** Der Chip, solange noch Zeit ist: "Prüfungsreife: 2 von 8 Übungen sitzen, 3 in Arbeit". */
+export function fortschrittText(t: Uebersetzer, kurz: Pick<PruefungsreifeKurz, "offen" | "wackelig" | "sicher">): string {
+  const gesamt = kurz.offen + kurz.wackelig + kurz.sicher;
+  if (kurz.sicher > 0) {
+    const sitzen = t("Prüfungsreife: {n} von {gesamt} Übungen sitzen", { n: kurz.sicher, gesamt });
+    return kurz.wackelig > 0 ? t("{sitzen}, {n} in Arbeit", { sitzen, n: kurz.wackelig }) : sitzen;
+  }
+  if (kurz.wackelig > 0) return t("Prüfungsreife: {n} von {gesamt} Übungen in Arbeit", { n: kurz.wackelig, gesamt });
+  return t("Prüfungsreife: noch ganz am Anfang");
+}
+
 /**
  * Ein Satz zur Gesamtampel: "Fast so weit: 2 Übungen wackeln noch."
  *
@@ -155,4 +173,5 @@ export const REGELN = {
   gruenProzent: 80,
   rotProzent: 50,
   verschiebenWochen: 3,
+  ortWochen: 8,
 } as const;

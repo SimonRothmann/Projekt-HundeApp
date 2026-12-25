@@ -1,6 +1,6 @@
 import {
   BookOpenCheck,
-  CalendarRange,
+  ClipboardCheck,
   CloudSun,
   Dog,
   Footprints,
@@ -38,14 +38,14 @@ export const FEATURES = [
     text: uebersetzbar("Temperatur beim Legen und beim Suchen samt Änderung dazwischen. Genau die bestimmt maßgeblich, wie sich die Geruchsspur hält - ermittelt wird sie ohne eine einzige Eingabe."),
   },
   {
-    icon: CalendarRange,
-    title: uebersetzbar("Trainingsplan, der mitdenkt"),
-    text: uebersetzbar("Aus Prüfungstermin und Ziel entsteht ein Wochenplan, der schwache Übungen häufiger einplant und sitzende seltener. Was mehr geübt werden soll, lässt sich von Hand höher gewichten."),
+    icon: ClipboardCheck,
+    title: uebersetzbar("Probeprüfung"),
+    text: uebersetzbar("Geht alle Übungen eurer Prüfung der Reihe nach durch und tragt Punkte ein. Dogity rechnet zusammen und merkt sich, was noch wackelt."),
   },
   {
     icon: BookOpenCheck,
     title: uebersetzbar("Prüfungsordnungen hinterlegt"),
-    text: uebersetzbar("BH, IBGH 1-3, IGP 1-3 sowie FPr, GPr, SPr, StöPr und UPr mit ihren Übungen und Punkten - als Grundlage für Ziele und Trainingsplanung."),
+    text: uebersetzbar("BH, IBGH, IGP und Fährte, dazu Obedience, Rally Obedience, Agility, Hoopers, Turnierhundsport, Mantrailing und Jagd - als Grundlage für Ziele und Trainingsplanung."),
   },
   {
     icon: Users,
@@ -66,6 +66,16 @@ export const FEATURES = [
 
 export const FAQ = [
   {
+    question: uebersetzbar("Ich fange gerade erst an. Ist Dogity etwas für mich?"),
+    answer:
+      uebersetzbar("Ja. Leg deinen Hund an und tippe auf „Training starten“: Dogity schlägt einfache Übungen vor und sagt, wie sie leichter werden, wenn etwas hakt. Einen Verein oder ein Prüfungsziel brauchst du dafür nicht. Eine gute Trainerin oder einen guten Trainer ersetzt die App nicht."),
+  },
+  {
+    question: uebersetzbar("Wie laufe ich das Laufschema mit Dogity ab?"),
+    answer:
+      uebersetzbar("Du ziehst den Laufweg auf der Karte dorthin, wo ihr übt, und läufst ihn ab. Das Handy zeigt, wo du bist und was in der Unterordnung als Nächstes kommt, nach der FCI-Prüfungsordnung 2025. Das geht auch ohne Konto, und dein Standort wird dabei nicht gespeichert."),
+  },
+  {
     question: uebersetzbar("Was kostet Dogity?"),
     answer:
       uebersetzbar("Dogity ist kostenlos nutzbar. Es gibt kein Abonnement, keine Bezahlschranke und keine Werbung."),
@@ -78,7 +88,7 @@ export const FAQ = [
   {
     question: uebersetzbar("Für welche Hundesportarten ist Dogity gedacht?"),
     answer:
-      uebersetzbar("Für den Gebrauchshundesport nach VDH und FCI: Begleithundeprüfung (BH), IBGH 1 bis 3 und IGP 1 bis 3 mit Fährte, Unterordnung und Schutzdienst, dazu die Einzelprüfungen FPr, GPr, SPr, StöPr und UPr."),
+      uebersetzbar("Für alle, deren Prüfungsordnung hinterlegt ist: Begleithundeprüfung (BH), IBGH und IGP mit den Einzelprüfungen, Fährte, Obedience, Rally Obedience, Agility, Hoopers, Turnierhundsport, Mantrailing und Jagd, auch mit Ordnungen aus Österreich und der Schweiz. Das Laufschema zum Ablaufen gibt es für BH/VT, IBGH und IGP."),
   },
   {
     question: uebersetzbar("Brauche ich eine App aus dem App Store?"),
@@ -88,7 +98,7 @@ export const FAQ = [
   {
     question: uebersetzbar("Kann ich Fährten wirklich mit dem Handy aufzeichnen?"),
     answer:
-      uebersetzbar("Ja. Beim Legen zeichnet das Handy die Fährte samt Winkeln und Gegenständen auf, beim Ablauf den Weg des Hundes. Beides wird übereinandergelegt und ausgewertet."),
+      uebersetzbar("Ja. Beim Legen zeichnet das Handy die Fährte samt Winkeln und Gegenständen auf, beim Ablauf den Weg des Hundes. Beides wird übereinandergelegt und ausgewertet. Auf Wunsch schlägt Dogity eine Form passend zur Prüfungsstufe vor: Du ziehst sie auf der Karte auf deine Wiese und legst die Fährte daran entlang."),
   },
   {
     question: uebersetzbar("Kann unser Verein Dogity nutzen?"),

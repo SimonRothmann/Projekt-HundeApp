@@ -1,5 +1,7 @@
 "use client";
 
+import { PASSWORT_MINDESTLAENGE } from "@/lib/passwort";
+import { PasswortFeld } from "@/components/passwort-feld";
 import { Suspense, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -33,7 +35,7 @@ function RegisterForm() {
   const einladung = einladungscodeAus(suchparameter.get("einladung"));
   const kurs = einladungscodeAus(suchparameter.get("kurs"));
   const pruefungsordnung = poSlugAus(suchparameter.get("po"));
-  // Vom Knopf "Eigenes Konto anlegen" im Gast-Banner: Der Server zählt solche Registrierungen (nur eine Zahl).
+  // Vom Knopf "Konto anlegen" im Gast-Banner: Der Server zählt solche Registrierungen (nur eine Zahl).
   const vonGast = suchparameter.get("von") === "gast";
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -99,12 +101,11 @@ function RegisterForm() {
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="password">{t("Passwort")}</Label>
-          <Input
+          <PasswortFeld
             id="password"
-            type="password"
             autoComplete="new-password"
             required
-            minLength={8}
+            minLength={PASSWORT_MINDESTLAENGE}
             aria-describedby="password-hinweis"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -140,7 +141,7 @@ function RegisterForm() {
       <p className="mt-4 text-center text-xs text-muted-foreground">
         {mitBausteinen(t("Mit dem Anlegen eines Kontos bestätigst du, die {datenschutz} gelesen zu haben."), {
           datenschutz: (
-            <Link href="/datenschutz" className="text-primary-text underline-offset-4 hover:underline">
+            <Link href="/datenschutz" className="text-primary-text underline underline-offset-4">
               {t("Datenschutzerklärung")}
             </Link>
           ),
@@ -156,7 +157,7 @@ function RegisterForm() {
                 ? `/login?kurs=${encodeURIComponent(kurs)}`
                 : "/login"
           }
-          className="text-primary-text underline-offset-4 hover:underline"
+          className="text-primary-text underline underline-offset-4"
         >
           {t("Anmelden")}
         </Link>
@@ -172,10 +173,10 @@ export default function RegisterPage() {
       <div className="flex w-full max-w-sm flex-col gap-3">
         <AuthKopfzeile />
         <Card className="w-full">
-          <CardHeader className="items-center text-center">
+          <CardHeader className="justify-items-center text-center">
             <PawPrint className="size-8 text-primary-text" />
-            <CardTitle className="text-xl">{t("Konto erstellen")}</CardTitle>
-            <CardDescription>{t("Starte dein Trainingstagebuch")}</CardDescription>
+            <CardTitle className="text-xl"><h1>{t("Konto erstellen")}</h1></CardTitle>
+            <CardDescription>{t("Kostenlos. Danach geht es gleich los mit eurem ersten Training.")}</CardDescription>
           </CardHeader>
           <CardContent>
             <Suspense>

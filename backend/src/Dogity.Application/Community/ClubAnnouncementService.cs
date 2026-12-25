@@ -23,7 +23,8 @@ public class ClubAnnouncementService(IApplicationDbContext db, IUserLookupServic
     {
         // Kursteilnehmende ohne Vereinsmitgliedschaft lesen nur die Mitteilungen ihrer Gruppen, keine vereinsweiten.
         var imVerein = await db.GehoertZumVereinAsync(userId, clubId, ct);
-        if (!imVerein && !await db.IstGruppenMitgliedImVereinAsync(userId, clubId, ct))
+        if (!imVerein && !await db.IstGruppenMitgliedImVereinAsync(userId, clubId, ct)
+            && !await TrainerGruppen(userId, clubId).AnyAsync(ct))
             return Result<IReadOnlyList<ClubAnnouncementDto>>.NotFound("Verein nicht gefunden.");
 
         // Gruppen, deren Mitteilungen die Person liest: als aktives Mitglied oder weil sie dort schreiben darf.
@@ -50,11 +51,10 @@ public class ClubAnnouncementService(IApplicationDbContext db, IUserLookupServic
 
     public async Task<Result<AnnouncementTargetsDto>> GetTargetsAsync(Guid userId, Guid clubId, CancellationToken ct = default)
     {
-        if (!await db.GehoertZumVereinAsync(userId, clubId, ct))
+        if (!await db.GehoertZumVereinAsync(userId, clubId, ct) && !await TrainerGruppen(userId, clubId).AnyAsync(ct))
             return Result<AnnouncementTargetsDto>.NotFound("Verein nicht gefunden.");
 
-        var gruppen = await db.Groups
-            .Where(g => g.ClubId == clubId && db.GruppenIdsDerTrainerin(userId).Contains(g.Id))
+        var gruppen = await TrainerGruppen(userId, clubId)
             .OrderBy(g => g.Name)
             .Select(g => new AnnouncementGroupDto(g.Id, g.Name))
             .AsNoTracking().ToListAsync(ct);
@@ -99,7 +99,9 @@ public class ClubAnnouncementService(IApplicationDbContext db, IUserLookupServic
     public async Task<Result> DeleteAsync(Guid userId, Guid clubId, Guid id, CancellationToken ct = default)
     {
         var mitteilung = await db.ClubAnnouncements.FirstOrDefaultAsync(a => a.Id == id && a.ClubId == clubId, ct);
-        if (mitteilung is null || !await db.GehoertZumVereinAsync(userId, clubId, ct)
+        // Ohne Vereinszugehörigkeit nur die Mitteilungen der eigenen Gruppen.
+        if (mitteilung is null
+            || (!await db.GehoertZumVereinAsync(userId, clubId, ct) && !await TrainerGruppen(userId, clubId).AnyAsync(g => g.Id == mitteilung.GroupId, ct))
             || (mitteilung.CreatedByUserId != userId && !await db.CanManageClubAsync(userId, clubId, ct)))
             return Result.NotFound("Mitteilung nicht gefunden.");
         mitteilung.DeletedAt = DateTimeOffset.UtcNow;
@@ -108,6 +110,9 @@ public class ClubAnnouncementService(IApplicationDbContext db, IUserLookupServic
     }
 
     // ---- Helfer ----
+
+    private IQueryable<Group> TrainerGruppen(Guid userId, Guid clubId) =>
+        db.Groups.Where(g => g.ClubId == clubId && db.GruppenIdsDerTrainerin(userId).Contains(g.Id));
 
     /// <summary>
     /// Sagt allen Lesenden Bescheid, nur nicht der schreibenden Person - mit Mail, wenn die Mitteilung wichtig ist.

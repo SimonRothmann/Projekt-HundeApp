@@ -62,6 +62,18 @@ public class OpenMeteoWeatherProviderTests
     }
 
     [Fact]
+    public async Task GetPeriodAsync_ShortWindowWithinOneHour_CountsTheWholeTouchedHour()
+    {
+        // 11:10 bis 11:45: Temperatur von 11:00, Regen der ganzen Stunde 11-12 (Zeitstempel 12:00).
+        var period = await Make(HttpStatusCode.OK, PeriodJson).GetPeriodAsync(48.9, 8.5,
+            new DateTimeOffset(2026, 8, 13, 11, 10, 0, TimeSpan.Zero), new DateTimeOffset(2026, 8, 13, 11, 45, 0, TimeSpan.Zero));
+
+        Assert.NotNull(period);
+        Assert.Equal(3.0, period!.RainMm);
+        Assert.Equal(period.TemperatureMinC, period.TemperatureMaxC);
+    }
+
+    [Fact]
     public async Task GetPeriodAsync_WithoutHoursInWindow_OnError_OrOldDate_BehavesLikeGetAt()
     {
         var leer = await Make(HttpStatusCode.OK, PeriodJson).GetPeriodAsync(48.9, 8.5,

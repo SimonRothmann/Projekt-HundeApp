@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { X } from "lucide-react";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
@@ -17,6 +17,7 @@ import type { HundVorbelegung } from "@/lib/kurs";
 import { useTastatur } from "@/lib/use-tastatur";
 import type { Dog, DogGender } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { useEingabeSchutz } from "@/components/ui/eingabe-schutz";
 
 /**
  * Das Fenster "Neuer Hund": Name, Rasse, Geschlecht, Geburtsdatum. Es geht auf der Hundeseite
@@ -40,20 +41,14 @@ export function NeuerHundSheet({
   onSpaeter?: () => void;
 }) {
   const t = useT();
-  // Ob schon etwas im Fenster steht, das beim Schließen verloren ginge (siehe MerkenSheet).
-  const entwurfRef = useRef(false);
-  const meldeEntwurf = useCallback((vorhanden: boolean) => {
-    entwurfRef.current = vorhanden;
-  }, []);
+  // Ein Tipp daneben oder Escape verwirft nichts Eingetragenes; Schließen geht dann über das X.
+  const schutz = useEingabeSchutz(open, onOpenChange);
   const tastatur = useTastatur(open);
 
   return (
     <Sheet
       open={open}
-      onOpenChange={(offen, details) => {
-        if (!offen && entwurfRef.current && (details.reason === "outside-press" || details.reason === "escape-key")) return;
-        onOpenChange(offen);
-      }}
+      onOpenChange={schutz.onOpenChange}
     >
       <SheetContent
         side="bottom"
@@ -62,7 +57,7 @@ export function NeuerHundSheet({
         // Bei offener Tastatur (iPhone): über die Tastatur rücken und auf den sichtbaren Bereich schrumpfen.
         style={tastatur.hoehe !== null ? { bottom: tastatur.unten, maxHeight: tastatur.hoehe - 8 } : undefined}
       >
-        <NeuerHundInhalt onEntwurf={meldeEntwurf} onClose={() => onOpenChange(false)} onAngelegt={onAngelegt} vorbelegung={vorbelegung ?? null} onSpaeter={onSpaeter} />
+        <NeuerHundInhalt onEntwurf={schutz.meldeEntwurf} onClose={() => onOpenChange(false)} onAngelegt={onAngelegt} vorbelegung={vorbelegung ?? null} onSpaeter={onSpaeter} />
         <SheetDescription className="sr-only">{t("Lege einen neuen Hund an.")}</SheetDescription>
       </SheetContent>
     </Sheet>

@@ -14,11 +14,15 @@ namespace Dogity.Application.Dashboard;
 // - TracksToday: die noch suchbaren und noch nicht abgelaufenen Spuren (Fährte bis 4, Trail bis 48, Schweißfährte bis 72
 //   Stunden nach dem Ende des Legens, siehe Ablauffristen) - die Quelle für "Heute gelegt". Der Name
 //   stammt aus der Zeit, als es nur die von heute waren.
+// - TrainingDays: die gewählten Trainingstage als Bitmaske (Mo = 1 ... So = 64); 0 = keine gewählt.
 public record DashboardDogDto(
     DogDto Dog,
     IReadOnlyList<Guid> SportIds,
     IReadOnlyList<GoalDto> ActiveGoals,
-    IReadOnlyList<DashboardSpurDto> TracksToday);
+    IReadOnlyList<DashboardSpurDto> TracksToday,
+    LetztesTrainingDto? LastTraining = null,
+    bool HasTrainingRhythm = false,
+    int TrainingDays = 0);
 
 // Eine gelegte Spur, wie die Startseite sie zum Ablaufen braucht: die Legung mit den Angaben, die der
 // Recorder und das Ergebnis-Fenster lesen. Ohne Abläufe (die Spur hat noch keinen, sonst stünde sie

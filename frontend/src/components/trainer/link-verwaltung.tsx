@@ -10,6 +10,7 @@ import { useT } from "@/lib/i18n";
 import { kopiereText, teileLink } from "@/lib/zwischenablage";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { QrCode } from "@/components/ui/qr-code";
+import { Ladefehler } from "@/components/ui/ladefehler";
 
 /** Die Wortlaute, in denen sich Einladungslink (Verein) und Anmeldelink (Gruppe) unterscheiden - schon übersetzt. */
 export type LinkTexte = {
@@ -54,6 +55,9 @@ export function LinkVerwaltung({
   // undefined = wird geladen, null = es gibt keinen (oder abgeschalteten) Link.
   const [code, setCode] = useState<string | null | undefined>(undefined);
   const [arbeitet, setArbeitet] = useState(false);
+  // Gescheitertes Laden ist nicht "kein Link": Sonst böte "erstellen" an, den vorhandenen zu ersetzen.
+  const [ladeFehler, setLadeFehler] = useState(false);
+  const [versuch, setVersuch] = useState(0);
 
   useEffect(() => {
     let abgebrochen = false;
@@ -61,19 +65,21 @@ export function LinkVerwaltung({
       // Ohne Link antwortet der Server mit 204 - die api-Hülle macht daraus undefined.
       .get<{ code: string } | undefined>(pfad)
       .then((antwort) => {
-        if (!abgebrochen) setCode(antwort?.code ?? null);
+        if (abgebrochen) return;
+        setLadeFehler(false);
+        setCode(antwort?.code ?? null);
       })
       .catch((err) => {
         if (abgebrochen) return;
         toast.error(err instanceof ApiError ? err.message : texte.ladenFehler);
-        setCode(null);
+        setLadeFehler(true);
       });
     return () => {
       abgebrochen = true;
     };
     // texte bewusst nicht in der Liste: nur für die Fehlermeldung, ein Sprachwechsel soll nicht neu laden.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pfad]);
+  }, [pfad, versuch]);
 
   const link = code ? linkBauen(window.location.origin, code) : null;
 
@@ -125,7 +131,9 @@ export function LinkVerwaltung({
 
   return (
     <>
-      {code === undefined && (
+      {code === undefined && ladeFehler && <Ladefehler text={texte.ladenFehler} onNochmal={() => setVersuch((n) => n + 1)} />}
+
+      {code === undefined && !ladeFehler && (
         <div aria-busy="true">
           <span className="sr-only">{t("Lädt…")}</span>
           <div className="h-24 rounded-xl bg-muted motion-safe:animate-pulse" />

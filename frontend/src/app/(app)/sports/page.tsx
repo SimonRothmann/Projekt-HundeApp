@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { api, ApiError } from "@/lib/api";
-import { getCachedData, setCachedData } from "@/lib/read-cache";
+import { getWithCache } from "@/lib/get-with-cache";
 import { useAuth } from "@/lib/auth-context";
 import type { Exercise, ExerciseDifficulty, Regulation, RegulationDetail, RegulationExerciseInfo, Sport } from "@/lib/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -36,6 +36,7 @@ import { VORGABE_LAND } from "@/lib/i18n/laender";
 import { ordnungenPfad, sportartenPfad } from "@/lib/katalog-land";
 import { tagAlsDatum } from "@/lib/kalendertag";
 import { sportartenCacheLeeren } from "@/lib/sportarten";
+import { Ladefehler } from "@/components/ui/ladefehler";
 const textareaClass =
   "w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1.5 text-base outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/85 dark:focus-visible:ring-ring/60 md:text-sm dark:bg-input/30";
 
@@ -43,21 +44,6 @@ const DIFFICULTIES: ExerciseDifficulty[] = [0, 1, 2];
 
 function apiError(err: unknown, fallback: string): string {
   return err instanceof ApiError ? err.message : fallback;
-}
-
-// GET mit Offline-Fallback: frische Daten laden und cachen; schlägt das
-// Netz fehl (offline auf dem Hundeplatz), die zuletzt gesehene Version aus
-// dem Read-Cache liefern. Wirft nur, wenn beides fehlschlägt.
-async function getWithCache<T>(path: string): Promise<T> {
-  try {
-    const fresh = await api.get<T>(path);
-    await setCachedData(path, fresh);
-    return fresh;
-  } catch (err) {
-    const cached = await getCachedData<T>(path);
-    if (cached) return cached;
-    throw err;
-  }
 }
 
 export default function SportsPage() {
@@ -68,6 +54,7 @@ export default function SportsPage() {
   const isAdmin = user?.roles.includes("ADMIN") ?? false;
 
   const [sports, setSports] = useState<Sport[] | null>(null);
+  const [ladeFehler, setLadeFehler] = useState(false);
   const [uncategorized, setUncategorized] = useState<Exercise[]>([]);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [showUncategorized, setShowUncategorized] = useState(false);
@@ -84,7 +71,10 @@ export default function SportsPage() {
     // Sportarten ihres Landes - der Server grenzt sie ein.
     getWithCache<Sport[]>(sportartenPfad(isAdmin))
       .then(setSports)
-      .catch((err) => toast.error(apiError(err, t("Sportarten konnten nicht geladen werden."))));
+      .catch((err) => {
+        setLadeFehler(true);
+        toast.error(apiError(err, t("Sportarten konnten nicht geladen werden.")));
+      });
     getWithCache<Exercise[]>("/api/exercises/uncategorized")
       .then(setUncategorized)
       .catch(() => {
@@ -180,7 +170,9 @@ export default function SportsPage() {
         </p>
       </div>
 
-      {sports === null ? (
+      {sports === null && ladeFehler ? (
+        <Ladefehler text={t("Sportarten konnten nicht geladen werden.")} />
+      ) : sports === null ? (
         <p className="text-muted-foreground">{t("Lädt…")}</p>
       ) : (
         <div className="flex flex-col gap-3">
@@ -746,16 +738,16 @@ function RegExerciseRow({
           </label>
           <div className="flex flex-col gap-1">
             <Label className="text-xs">{t("Punkte")}</Label>
-            <Input type="number" min={0} max={1000} className="w-24" value={points} onChange={(e) => setPoints(e.target.value)} />
+            <Input aria-label={t("Punkte")} type="number" min={0} max={1000} className="w-24" value={points} onChange={(e) => setPoints(e.target.value)} />
           </div>
         </div>
         <div className="flex flex-col gap-1">
           <Label className="text-xs">{t("Bewertungshinweise (optional)")}</Label>
-          <textarea className={textareaClass} rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} />
+          <textarea aria-label={t("Bewertungshinweise (optional)")} className={textareaClass} rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} />
         </div>
         <div className="flex flex-col gap-1">
           <Label className="text-xs">{t("Englische Bewertungshinweise (optional)")}</Label>
-          <textarea className={textareaClass} rows={2} value={notesEn} onChange={(e) => setNotesEn(e.target.value)} maxLength={TEXTLAENGE.ordnungsuebungHinweisEn} />
+          <textarea aria-label={t("Englische Bewertungshinweise (optional)")} className={textareaClass} rows={2} value={notesEn} onChange={(e) => setNotesEn(e.target.value)} maxLength={TEXTLAENGE.ordnungsuebungHinweisEn} />
         </div>
         <div className="flex gap-2">
           <Button type="button" size="sm" disabled={saving} onClick={save}>
@@ -855,7 +847,7 @@ function AddRegExerciseForm({
       <div className="flex flex-col gap-1.5">
         <Label className="text-xs">{t("Übung")}</Label>
         <Select value={exerciseId} onValueChange={(v) => setExerciseId(v ?? "")}>
-          <SelectTrigger>
+          <SelectTrigger aria-label={t("Übung")}>
             <SelectValue placeholder={t("Übung wählen…")} />
           </SelectTrigger>
           <SelectContent className="max-h-[60vh] touch-pan-y overscroll-contain">
@@ -874,16 +866,16 @@ function AddRegExerciseForm({
         </label>
         <div className="flex flex-col gap-1">
           <Label className="text-xs">{t("Punkte")}</Label>
-          <Input type="number" min={0} max={1000} className="w-24" value={points} onChange={(e) => setPoints(e.target.value)} />
+          <Input aria-label={t("Punkte")} type="number" min={0} max={1000} className="w-24" value={points} onChange={(e) => setPoints(e.target.value)} />
         </div>
       </div>
       <div className="flex flex-col gap-1">
         <Label className="text-xs">{t("Bewertungshinweise (optional)")}</Label>
-        <textarea className={textareaClass} rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} />
+        <textarea aria-label={t("Bewertungshinweise (optional)")} className={textareaClass} rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} />
       </div>
       <div className="flex flex-col gap-1">
         <Label className="text-xs">{t("Englische Bewertungshinweise (optional)")}</Label>
-        <textarea className={textareaClass} rows={2} value={notesEn} onChange={(e) => setNotesEn(e.target.value)} maxLength={TEXTLAENGE.ordnungsuebungHinweisEn} />
+        <textarea aria-label={t("Englische Bewertungshinweise (optional)")} className={textareaClass} rows={2} value={notesEn} onChange={(e) => setNotesEn(e.target.value)} maxLength={TEXTLAENGE.ordnungsuebungHinweisEn} />
       </div>
       <div className="flex gap-2">
         <Button type="button" size="sm" disabled={saving} onClick={submit}>
@@ -951,17 +943,17 @@ function ExerciseRow({
       <li className="flex flex-col gap-3 rounded-md border border-surface-border bg-surface p-3">
         <div className="flex flex-col gap-1.5">
           <Label className="text-xs">{t("Name")}</Label>
-          <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={200} />
+          <Input aria-label={t("Name")} value={name} onChange={(e) => setName(e.target.value)} maxLength={200} />
         </div>
         <div className="flex flex-col gap-1.5">
           <Label className="text-xs">{t("Englischer Name (optional)")}</Label>
-          <Input value={nameEn} onChange={(e) => setNameEn(e.target.value)} maxLength={TEXTLAENGE.uebungNameEn} />
+          <Input aria-label={t("Englischer Name (optional)")} value={nameEn} onChange={(e) => setNameEn(e.target.value)} maxLength={TEXTLAENGE.uebungNameEn} />
         </div>
         <div className="flex flex-wrap gap-3">
           <div className="flex flex-col gap-1.5">
             <Label className="text-xs">{t("Schwierigkeit")}</Label>
             <Select value={String(difficulty)} onValueChange={(v) => setDifficulty(Number(v ?? "0") as ExerciseDifficulty)}>
-              <SelectTrigger className="w-40">
+              <SelectTrigger aria-label={t("Schwierigkeit")} className="w-40">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -975,24 +967,24 @@ function ExerciseRow({
           </div>
           <div className="flex flex-1 flex-col gap-1.5">
             <Label className="text-xs">{t("Kategorie (optional)")}</Label>
-            <Input value={category} onChange={(e) => setCategory(e.target.value)} maxLength={80} />
+            <Input aria-label={t("Kategorie (optional)")} value={category} onChange={(e) => setCategory(e.target.value)} maxLength={80} />
           </div>
         </div>
         <div className="flex flex-col gap-1.5">
           <Label className="text-xs">{t("Beschreibung (optional)")}</Label>
-          <textarea className={textareaClass} rows={2} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={2000} />
+          <textarea aria-label={t("Beschreibung (optional)")} className={textareaClass} rows={2} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={2000} />
         </div>
         <div className="flex flex-col gap-1.5">
           <Label className="text-xs">{t("Englische Beschreibung (optional)")}</Label>
-          <textarea className={textareaClass} rows={2} value={descriptionEn} onChange={(e) => setDescriptionEn(e.target.value)} maxLength={TEXTLAENGE.uebungBeschreibungEn} />
+          <textarea aria-label={t("Englische Beschreibung (optional)")} className={textareaClass} rows={2} value={descriptionEn} onChange={(e) => setDescriptionEn(e.target.value)} maxLength={TEXTLAENGE.uebungBeschreibungEn} />
         </div>
         <div className="flex flex-col gap-1.5">
           <Label className="text-xs">{t("Bewertungskriterien (optional)")}</Label>
-          <textarea className={textareaClass} rows={2} value={scoring} onChange={(e) => setScoring(e.target.value)} maxLength={2000} />
+          <textarea aria-label={t("Bewertungskriterien (optional)")} className={textareaClass} rows={2} value={scoring} onChange={(e) => setScoring(e.target.value)} maxLength={2000} />
         </div>
         <div className="flex flex-col gap-1.5">
           <Label className="text-xs">{t("Englische Bewertungskriterien (optional)")}</Label>
-          <textarea className={textareaClass} rows={2} value={scoringEn} onChange={(e) => setScoringEn(e.target.value)} maxLength={TEXTLAENGE.uebungBewertungEn} />
+          <textarea aria-label={t("Englische Bewertungskriterien (optional)")} className={textareaClass} rows={2} value={scoringEn} onChange={(e) => setScoringEn(e.target.value)} maxLength={TEXTLAENGE.uebungBewertungEn} />
         </div>
         <div className="flex gap-2">
           <Button type="button" size="sm" disabled={saving} onClick={save}>

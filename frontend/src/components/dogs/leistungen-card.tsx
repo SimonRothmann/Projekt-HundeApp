@@ -9,10 +9,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Sheet, BottomSheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Medal, Pencil, Trash2 } from "lucide-react";
+import { Medal, Pencil, Share2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useRueckfrage } from "@/components/ui/rueckfrage";
 import { useSprache, useT } from "@/lib/i18n";
+import { PruefungTeilen } from "@/components/dogs/pruefung-teilen";
 import { ErgebnisFelder } from "@/components/dogs/ziel-abschliessen";
 import { EinzelpunkteAnzeige } from "@/components/pruefungen/einzelpunkte-anzeige";
 import { EinzelpunkteFelder } from "@/components/pruefungen/einzelpunkte-felder";
@@ -36,12 +37,13 @@ import {
  * Alte Einträge, die vor den Ergebnisfeldern als erreicht markiert wurden,
  * haben weder Tag noch Punkte - sie lassen sich hier nachtragen.
  */
-export function LeistungenCard({ goals, onChanged }: { goals: Goal[] | null; onChanged: () => Promise<void> }) {
+export function LeistungenCard({ goals, hundName, onChanged }: { goals: Goal[] | null; hundName: string; onChanged: () => Promise<void> }) {
   const t = useT();
   const rueckfrage = useRueckfrage();
   const sprache = useSprache();
   const vorschau = useSystemFeatures()?.vorschauVereinsleben === true;
   const [bearbeitet, setBearbeitet] = useState<Goal | null>(null);
+  const [geteilt, setGeteilt] = useState<Goal | null>(null);
 
   const eintraege = leistungen(goals ?? []);
   if (eintraege.length === 0) return null;
@@ -94,11 +96,15 @@ export function LeistungenCard({ goals, onChanged }: { goals: Goal[] | null; onC
                 <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">{goal.examNote}</p>
               )}
               {vorschau && goal.regulationId && goal.examDate && <EinzelpunkteAnzeige goalId={goal.id} />}
-              <div className="flex flex-wrap items-center gap-x-1 gap-y-1">
+              <div className="-ml-2 flex flex-wrap items-center gap-x-1 gap-y-1">
+                <Button size="sm" variant="ghost" className="coarse:min-h-11" onClick={() => setGeteilt(goal)}>
+                  <Share2 className="size-3.5" />
+                  {t("Als Bild teilen")}
+                </Button>
                 <Button
                   size="sm"
                   variant="ghost"
-                  className="-ml-2 coarse:min-h-11"
+                  className="coarse:min-h-11"
                   onClick={() => setBearbeitet(goal)}
                 >
                   <Pencil className="size-3.5" />
@@ -118,6 +124,16 @@ export function LeistungenCard({ goals, onChanged }: { goals: Goal[] | null; onC
           ))}
         </CardContent>
       </Card>
+
+      <Sheet open={geteilt !== null} onOpenChange={(offen) => !offen && setGeteilt(null)}>
+        <BottomSheetContent>
+          <SheetHeader>
+            <SheetTitle>{t("Prüfung als Bild teilen")}</SheetTitle>
+            <SheetDescription>{t("Mit Hund, Prüfung und Punkten. Dein Name und der Ort stehen nicht darauf.")}</SheetDescription>
+          </SheetHeader>
+          <div className="p-4 pt-0">{geteilt && <PruefungTeilen goal={geteilt} hundName={hundName} />}</div>
+        </BottomSheetContent>
+      </Sheet>
 
       {bearbeitet && (
         <ErgebnisBearbeiten
@@ -206,14 +222,17 @@ function ErgebnisBearbeiten({
         </SheetHeader>
         <div className="flex min-w-0 flex-col gap-4 p-4 pt-0">
           <ErgebnisFelder eingabe={eingabe} onChange={setEingabe} hoechstens={goal.maxPoints} idPrefix="ergebnis" />
-          {einzel && (
-            <EinzelpunkteFelder
-              uebungen={einzel.uebungen}
-              werte={einzelWerte}
-              onChange={setEinzelWerte}
-              gesamt={eingabe.punkte.trim() === "" ? null : Number(eingabe.punkte)}
-              idPrefix="ergebnis-uebung"
-            />
+          {einzel && einzel.uebungen.length > 0 && (
+            <div className="flex min-w-0 flex-col">
+              <EinzelpunkteFelder
+                uebungen={einzel.uebungen}
+                werte={einzelWerte}
+                onChange={setEinzelWerte}
+                gesamt={eingabe.punkte.trim() === "" ? null : Number(eingabe.punkte)}
+                idPrefix="ergebnis-uebung"
+              />
+              <p className="text-sm text-muted-foreground">{t("Damit setzt das nächste Training dort an, wo Punkte gefehlt haben.")}</p>
+            </div>
           )}
           {fehler && eingabe.datum !== "" && <p className="text-sm text-destructive">{fehler}</p>}
           <Button disabled={speichert || fehler !== null} onClick={speichern} className="coarse:min-h-11">

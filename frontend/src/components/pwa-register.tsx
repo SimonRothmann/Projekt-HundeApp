@@ -2,11 +2,36 @@
 
 import { useEffect } from "react";
 
+function merkeErstenBesuch() {
+  const geholt = new Set<string>();
+  const hole = (adresse: string) => {
+    if (geholt.has(adresse)) return;
+    geholt.add(adresse);
+    fetch(adresse).catch(() => {});
+  };
+  hole(window.location.pathname);
+  // Beobachten statt einmal auflisten: Was gerade noch lädt (die Ansagen), kommt so auch dran.
+  new PerformanceObserver((liste) => {
+    for (const { name } of liste.getEntries()) {
+      if (name.startsWith(`${window.location.origin}/_next/static/`) || name.startsWith(`${window.location.origin}/ansagen/`)) hole(name);
+    }
+  }).observe({ type: "resource", buffered: true });
+}
+
 export function PwaRegister() {
   useEffect(() => {
+    // Als App installiert: den Browser bitten, die gespeicherten Daten (auch noch nicht gesendete Einträge)
+    // bei knappem Speicher nicht zu löschen. Nur installiert - im Tab würde Firefox danach fragen.
+    if (window.matchMedia("(display-mode: standalone)").matches) navigator.storage?.persist?.().catch(() => {});
+
     if (!("serviceWorker" in navigator)) return;
 
     if (process.env.NODE_ENV === "production") {
+      // Allererster Besuch: Die Seite ist geladen, bevor der Service Worker übernimmt, er hat also nichts davon
+      // gespeichert - ein weitergeschicktes Laufschema ginge auf dem Platz ohne Netz nicht auf. Deshalb holen wir
+      // Seite und Dateien einmal durch ihn (sie kommen aus dem Zwischenspeicher des Browsers).
+      if (!navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", merkeErstenBesuch, { once: true });
+
       // Die Build-Kennung steht in der Skript-Adresse: Eine andere Adresse bei
       // gleichem Scope ist für den Browser ein Update derselben Registrierung
       // (Push-Abos bleiben erhalten) und lässt den Worker pro Build einen

@@ -16,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CsvImportSheet } from "@/components/mitglieder/csv-import-sheet";
 import { PersonSheet } from "@/components/mitglieder/person-sheet";
+import { Ladefehler } from "@/components/ui/ladefehler";
 
 /**
  * Die Vereinsliste mit Stammdaten (VL8, Vorschau Vereinsleben): Konten und Personen ohne Konto, mit Nummer,
@@ -28,6 +29,9 @@ export default function MitgliederlistePage() {
   const t = useT();
   const sprache = useSprache();
   const [vereine, setVereine] = useState<Club[] | null>(null);
+  const [vereineFehler, setVereineFehler] = useState(false);
+  // Wofür der Abruf der Liste gescheitert ist: Nach einem Wechsel gilt der Fehler nicht mehr.
+  const [fehlerFuer, setFehlerFuer] = useState<string | null>(null);
   const [gewaehlt, setGewaehlt] = useState("");
   const [liste, setListe] = useState<VereinsMitglied[] | null>(null);
   const [suche, setSuche] = useState("");
@@ -46,7 +50,7 @@ export default function MitgliederlistePage() {
       .get<Club[]>("/api/clubs/mine")
       .then((alle) => setVereine(alle.filter((c) => c.canManageMembers || c.canViewOverview)))
       .catch((err) => {
-        setVereine([]);
+        setVereineFehler(true);
         toast.error(err instanceof ApiError ? err.message : t("Vereine konnten nicht geladen werden."));
       });
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -63,7 +67,7 @@ export default function MitgliederlistePage() {
     try {
       setListe(await api.get<VereinsMitglied[]>(`/api/clubs/${vereinId}/member-list?year=${jahr}`));
     } catch (err) {
-      setListe((alt) => alt ?? []);
+      setFehlerFuer(`${vereinId}-${jahr}`);
       toast.error(err instanceof ApiError ? err.message : t("Die Mitgliederliste konnte nicht geladen werden."));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -78,6 +82,15 @@ export default function MitgliederlistePage() {
 
   const treffer = useMemo(() => filtereMitgliederliste(liste ?? [], suche, filter, nurOffen), [liste, suche, filter, nurOffen]);
   const offeneBeitraege = useMemo(() => anzahlBeitragOffen(liste ?? [], filter), [liste, filter]);
+
+  if (vereine === null && vereineFehler) {
+    return (
+      <div className="flex flex-col gap-4">
+        <h1 className="text-2xl font-semibold tracking-tight">{t("Mitgliederliste")}</h1>
+        <Ladefehler text={t("Vereine konnten nicht geladen werden.")} />
+      </div>
+    );
+  }
 
   if (vereine === null) {
     return (
@@ -189,7 +202,7 @@ export default function MitgliederlistePage() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {[laufendesJahr, laufendesJahr - 1, laufendesJahr - 2].map((j) => (
+              {[laufendesJahr + 1, laufendesJahr, laufendesJahr - 1, laufendesJahr - 2].map((j) => (
                 <SelectItem key={j} value={String(j)}>
                   {j}
                 </SelectItem>
@@ -204,7 +217,9 @@ export default function MitgliederlistePage() {
         )}
       </div>
 
-      {liste === null ? (
+      {liste === null && fehlerFuer === `${vereinId}-${jahr}` ? (
+        <Ladefehler text={t("Die Mitgliederliste konnte nicht geladen werden.")} onNochmal={() => void laden()} />
+      ) : liste === null ? (
         <div aria-busy="true">
           <span className="sr-only">{t("Lädt…")}</span>
           <div className="h-36 rounded-xl bg-card motion-safe:animate-pulse" />
@@ -281,7 +296,7 @@ function BeitragAnzeige({ m, canWrite, laeuft, onSetzen }: { m: VereinsMitglied;
       size="sm"
       disabled={laeuft}
       aria-pressed={bezahlt}
-      aria-label={bezahlt ? t("Beitrag von {name} als offen markieren", { name: m.displayName }) : t("Beitrag von {name} als bezahlt markieren", { name: m.displayName })}
+      aria-label={`${text} · ${bezahlt ? t("Beitrag von {name} als offen markieren", { name: m.displayName }) : t("Beitrag von {name} als bezahlt markieren", { name: m.displayName })}`}
       onClick={() => onSetzen(!bezahlt)}
       className={`mr-2 shrink-0 coarse:min-h-11 ${bezahlt ? "text-erfolg-text" : "text-warnung-text"}`}
     >

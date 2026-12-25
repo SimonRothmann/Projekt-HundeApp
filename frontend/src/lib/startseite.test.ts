@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  ergebnisFragen,
   feedbackKarte,
   MAX_WEITERE_TERMINE,
   terminUebersicht,
@@ -134,6 +135,16 @@ function ziel(id: string, sportId: string, targetDate: string, items: TrainingPl
     planManagedByTrainer: false,
   };
 }
+
+describe("ergebnisFragen", () => {
+  it("fragt ab dem Tag nach der Prüfung zwei Wochen lang, danach bleibt die Zeile", () => {
+    const daten = ["2026-09-23", "2026-09-24", "2026-10-07"];
+    const { abgelaufen } = zielAufteilung([{ dog: hund("Bello"), activeGoals: daten.map((d) => ziel(d, "s", d)) }], new Set(), JETZT);
+    const { frisch, alt } = ergebnisFragen(abgelaufen, JETZT);
+    expect(frisch.map((z) => z.goal.id)).toEqual(["2026-09-24", "2026-10-07"]);
+    expect(alt.map((z) => z.goal.id)).toEqual(["2026-09-23"]);
+  });
+});
 
 describe("zielAufteilung", () => {
   const keinBh = new Set<string>();

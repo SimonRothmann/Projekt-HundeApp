@@ -18,6 +18,7 @@ import {
   removeQueuedRequestsOf,
   syncQueuedRequests,
 } from "@/lib/offline-queue";
+import { abgeschlossen } from "@/lib/idb";
 import { api, ApiError, USER_KEY } from "@/lib/api";
 
 // Nur das api-Objekt mocken, damit kein fetch stattfindet - die echte
@@ -36,6 +37,27 @@ vi.mock("@/lib/api", async (importOriginal) => ({
 describe("read-cache", () => {
   it("liefert null für unbekannte Keys", async () => {
     expect(await getCachedData("nie-gesetzt")).toBeNull();
+  });
+
+  it("liefert null, wenn die Verbindung zur Datenbank schon geschlossen ist (Safari nach langem Hintergrund)", async () => {
+    await setCachedData("k", "wert");
+    const kaputt = vi.spyOn(IDBDatabase.prototype, "transaction").mockImplementationOnce(() => {
+      throw new DOMException("closing", "InvalidStateError");
+    });
+    await expect(getCachedData("k")).resolves.toBeNull();
+    kaputt.mockRestore();
+  });
+
+  it("wartet nicht ewig, wenn eine Transaktion abgebrochen wird (voller Gerätespeicher)", async () => {
+    const db = await new Promise<IDBDatabase>((resolve) => {
+      const anfrage = indexedDB.open("abbruch-test", 1);
+      anfrage.onupgradeneeded = () => anfrage.result.createObjectStore("s");
+      anfrage.onsuccess = () => resolve(anfrage.result);
+    });
+    const tx = db.transaction("s", "readwrite");
+    const fertig = abgeschlossen(tx);
+    tx.abort();
+    await expect(fertig).rejects.toBeNull();
   });
 
   it("Roundtrip: gespeicherte Daten kommen identisch zurück", async () => {
@@ -419,6 +441,13 @@ describe("offline-queue: nur mit der eigenen Anmeldung", () => {
   it("merkt sich, wer den Eintrag erfasst hat", async () => {
     angemeldet("anna");
     await enqueueRequest({ path: "/api/trainings", method: "POST", body: {}, label: "Training" });
+
+    expect((await listQueuedRequests())[0].userId).toBe("anna");
+  });
+
+  it("behält die mitgegebene Person, wenn die Anmeldung gerade abgelaufen ist", async () => {
+    angemeldet(null);
+    await enqueueRequest({ path: "/api/gps-tracks", method: "POST", body: {}, label: "Fährte", userId: "anna" });
 
     expect((await listQueuedRequests())[0].userId).toBe("anna");
   });

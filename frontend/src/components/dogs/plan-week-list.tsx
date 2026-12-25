@@ -169,9 +169,10 @@ export function PlanWeekList({
   onChanged: () => Promise<void>;
 }) {
   const t = useT();
-  // Wochen-Akkordeon: leer heißt "Standard" - offen ist dann nur die laufende
-  // Woche (erste noch nicht vollständig erledigte, Nicht-Pause-Woche).
-  const [openWeeks, setOpenWeeks] = useState<Set<number>>(new Set());
+  // Wochen-Akkordeon: null heißt "Standard" - offen ist dann nur die laufende
+  // Woche (erste noch nicht vollständig erledigte, Nicht-Pause-Woche). Ein leeres Set als
+  // Standard ließe die laufende Woche nie zuklappen.
+  const [openWeeks, setOpenWeeks] = useState<Set<number> | null>(null);
   // Der Plan stand mit allen Wochen über dem Tagebuch - bei zwölf Wochen mal
   // Anzahl der Ziele scrollt man lange, ehe man zum Erfassen kommt. Gebraucht
   // wird beim Öffnen genau eine Woche: die laufende.
@@ -180,7 +181,7 @@ export function PlanWeekList({
   const aktiv = bearbeiten && goal.status === 0;
   const uebungen = useUebungKatalog(goal.sportId, aktiv);
 
-  const effectiveOpenWeeks = openWeeks.size === 0 && currentWeek != null ? new Set([currentWeek]) : openWeeks;
+  const effectiveOpenWeeks = openWeeks ?? new Set(currentWeek != null ? [currentWeek] : []);
   const gezeigteWochen = sichtbareWochen(weeks, currentWeek, alleWochenZeigen);
   // Ob das Verkürzen überhaupt etwas verbirgt. Bei einem Zwei-Wochen-Plan oder
   // einem abgeschlossenen Ziel tut es das nicht - dann wäre der Knopf ein
@@ -188,8 +189,8 @@ export function PlanWeekList({
   const kannVerkuerzen = sichtbareWochen(weeks, currentWeek, false).length < weeks.length;
 
   function toggleWeek(week: number) {
-    setOpenWeeks((prev) => {
-      const next = new Set(prev.size === 0 && currentWeek != null ? [currentWeek] : prev);
+    setOpenWeeks(() => {
+      const next = new Set(effectiveOpenWeeks);
       if (next.has(week)) next.delete(week);
       else next.add(week);
       return next;

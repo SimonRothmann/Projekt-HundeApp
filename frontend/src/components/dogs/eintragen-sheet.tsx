@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, ChevronDown, CirclePause, History, Plus, StickyNote, X } from "lucide-react";
 import { toast } from "sonner";
 import { api, ApiError, istVoruebergehendUnerreichbar } from "@/lib/api";
 import { kurzeHaptik } from "@/lib/haptik";
+import { meldeGespeichert } from "@/lib/installations-moment";
 import { enqueueRequest } from "@/lib/offline-queue";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,6 +31,7 @@ import {
   istGueltigesDatum,
   katalogZeile,
   KEIN_ORT,
+  langeNichtChips,
   letzteEinheit,
   loeseZeilenAuf,
   uhrzeitText,
@@ -46,6 +48,7 @@ import {
   type Tag,
   type Werte,
 } from "@/lib/eintragen";
+import type { EintragEntwurf } from "@/lib/probepruefung";
 import { istPlanZielFehler, ohnePlanVerknuepfung } from "@/lib/trainingsplan";
 import { REITER_PARAMETER } from "@/lib/hundeseite";
 import { heuteIso, plusTage } from "@/lib/kalendertag";
@@ -64,10 +67,12 @@ import {
   useUebungsKatalog,
   type EintragenVorab,
 } from "@/lib/use-eintragen-daten";
+import { speicherErgebnis } from "@/lib/speicher-ergebnis";
 import { useTastatur } from "@/lib/use-tastatur";
 import type { DogCondition, Dog, Exercise, GroupTrainingSession, MerkzettelEintrag, TrainingPlanItem, TrainingSession } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useGeradeAn } from "@/lib/use-gerade-an";
+import { useEingabeSchutz } from "@/components/ui/eingabe-schutz";
 
 /**
  * EIN Fenster zum Eintragen jedes Trainings - von der Startseite, von der
@@ -93,6 +98,7 @@ export function EintragenSheet({
   sportIdsJeHund,
   vorgabePlan,
   startDatum = null,
+  vorgabeEntwurf = null,
   darfMerken = true,
   onSaved,
 }: {
@@ -110,8 +116,11 @@ export function EintragenSheet({
   sportIdsJeHund?: Record<string, string[]>;
   /** Eine Planübung, die schon gewählt sein soll (Antippen einer Planzeile). */
   vorgabePlan?: TrainingPlanItem | null;
+  /** Eine Katalog-Übung, die schon gewählt sein soll ("Weiter mit" auf der Startseite). */
   /** Der Tag (JJJJ-MM-TT), auf dem das Fenster aufgeht - z. B. "Übung hinzufügen" an einem Tag des Tagebuchs; sonst heute. */
   startDatum?: string | null;
+  /** Schon ausgefüllte Übungen, Notiz und Dauer (Probeprüfung, Laufschema, geführtes Training). */
+  vorgabeEntwurf?: EintragEntwurf | null;
   /**
    * Ob der Merkzettel des Hundes zugänglich ist (nur Besitzer:innen; betreuende Trainer:innen tragen ein,
    * merken aber nicht). Die Startseiten kennen nur eigene Hunde und lassen es bei ja.
@@ -121,25 +130,14 @@ export function EintragenSheet({
   onSaved: (offline: boolean) => Promise<void>;
 }) {
   const t = useT();
-  // Ob im Fenster schon etwas steht, das beim Schließen verloren ginge. Ein
-  // Ref statt Zustand: Der Inhalt meldet es, ohne dass die Hülle neu rendert.
-  const entwurfRef = useRef(false);
-  const meldeEntwurf = useCallback((vorhanden: boolean) => {
-    entwurfRef.current = vorhanden;
-  }, []);
+  // Ein Tipp daneben oder Escape verwirft nichts Eingetragenes; Schließen geht dann über das X.
+  const schutz = useEingabeSchutz(open, onOpenChange);
   const tastatur = useTastatur(open);
 
   return (
     <Sheet
       open={open}
-      onOpenChange={(offen, details) => {
-        // Ein Tipp daneben oder Escape verwirft nichts, was schon eingetragen
-        // ist: Mit dem Daumen am Rand ist der Tipp daneben schnell passiert, und
-        // die Übungen dieser Einheit stehen nicht noch einmal irgendwo. Schließen
-        // geht dann über das X.
-        if (!offen && entwurfRef.current && (details.reason === "outside-press" || details.reason === "escape-key")) return;
-        onOpenChange(offen);
-      }}
+      onOpenChange={schutz.onOpenChange}
     >
       <SheetContent
         side="bottom"
@@ -157,8 +155,9 @@ export function EintragenSheet({
           sportIdsJeHund={sportIdsJeHund}
           vorgabePlan={vorgabePlan ?? null}
           startDatum={startDatum}
+          vorgabeEntwurf={vorgabeEntwurf}
           darfMerken={darfMerken}
-          onEntwurf={meldeEntwurf}
+          onEntwurf={schutz.meldeEntwurf}
           onClose={() => onOpenChange(false)}
           onSaved={onSaved}
         />
@@ -184,6 +183,7 @@ function EintragenInhalt({
   sportIdsJeHund,
   vorgabePlan,
   startDatum,
+  vorgabeEntwurf,
   darfMerken,
   onEntwurf,
   onClose,
@@ -196,6 +196,7 @@ function EintragenInhalt({
   sportIdsJeHund: Record<string, string[]> | undefined;
   vorgabePlan: TrainingPlanItem | null;
   startDatum: string | null;
+  vorgabeEntwurf: EintragEntwurf | null;
   darfMerken: boolean;
   /** Meldet der Hülle, ob schon etwas eingetragen ist (dann verwirft ein Tipp daneben das Fenster nicht). */
   onEntwurf: (vorhanden: boolean) => void;
@@ -213,11 +214,14 @@ function EintragenInhalt({
     startDatum === null || startDatum === heuteIso() ? "heute" : startDatum === plusTage(heuteIso(), -1) ? "gestern" : "anderer",
   );
   const [anderesDatum, setAnderesDatum] = useState(() => startDatum ?? plusTage(heuteIso(), -2));
-  const [zeilen, setZeilen] = useState<EintragZeile[]>(() => (vorgabePlan ? [zeileAusPlanItem(vorgabePlan)] : []));
+  const [zeilen, setZeilen] = useState<EintragZeile[]>(() =>
+    vorgabeEntwurf ? vorgabeEntwurf.zeilen : vorgabePlan ? [zeileAusPlanItem(vorgabePlan)] : [],
+  );
   const [bewertung, setBewertung] = useState<Bewertung>(VORGABE_BEWERTUNG);
   const [offeneDetails, setOffeneDetails] = useState<ReadonlySet<string>>(new Set());
   const [ansicht, setAnsicht] = useState<Ansicht>("haupt");
-  const [mehrOffen, setMehrOffen] = useState(false);
+  // Mit einer mitgebrachten Notiz gleich offen: Sie soll man sehen, bevor man speichert.
+  const [mehrOffen, setMehrOffen] = useState(!!vorgabeEntwurf?.notiz);
   // Wenig Höhe (kleines Telefon, große Schrift): Der feste Fuß nähme fast die Hälfte
   // ein. Dann rollen Uhrzeit, Ort, Dauer und "Mehr" mit dem Inhalt, nur "Speichern"
   // bleibt fest. Einmal beim Öffnen gemessen: Die Tastatur verkleinert die Höhe
@@ -226,7 +230,7 @@ function EintragenInhalt({
     () => typeof window !== "undefined" && window.innerHeight / parseFloat(getComputedStyle(document.documentElement).fontSize) < 32,
   );
   const [verfassung, setVerfassung] = useState<DogCondition | null>(null);
-  const [notiz, setNotiz] = useState("");
+  const [notiz, setNotiz] = useState(vorgabeEntwurf?.notiz ?? "");
   const [speichert, setSpeichert] = useState(false);
   // Die Rückfrage "Entwurf verwerfen?" nach einem Tipp auf das X.
   const [verwerfenFrage, setVerwerfenFrage] = useState(false);
@@ -242,7 +246,7 @@ function EintragenInhalt({
   // angefasst hat: Sie ergeben sich aus den Daten des Hundes (letzte Einheit,
   // Gruppentermin), die erst Sekunden nach dem Öffnen da sein können. Eine
   // Eingabe (…Wahl) überstimmt sie dann - und nur eine Eingabe.
-  const [dauerWahl, setDauerWahl] = useState<number | null>(null);
+  const [dauerWahl, setDauerWahl] = useState<number | null>(vorgabeEntwurf?.dauer ?? null);
   const [uhrzeitWahl, setUhrzeitWahl] = useState<string | null>(null);
   const [ortWahl, setOrtWahl] = useState<LocationValue | null>(null);
 
@@ -271,6 +275,8 @@ function EintragenInhalt({
     [zeilen, bewertung, daten.goals, datum],
   );
   const anzahl = aufgeloest.filter((a) => istGueltig(a.zeile)).length;
+  // Ausgefüllt geöffnet (geführtes Training, Laufschema, Probeprüfung): Vorschläge schöben die Bewertungen aus dem Bild.
+  const schonGewaehlt = !!vorgabeEntwurf && aufgeloest.length > 0;
 
   // "Mehr" liegt im Fuß, was es aufklappt im Inhalt darüber: ins Bild holen,
   // sonst tippt man und sieht nichts geschehen.
@@ -280,9 +286,11 @@ function EintragenInhalt({
   }, [mehrOffen]);
 
   const hatEntwurf = zeilen.length > 0 || notiz !== "" || verfassung !== null;
+  // Die Merken-Ansicht liegt im selben Fenster: Ihr Text zählt genauso als Entwurf.
+  const [merkenEntwurf, setMerkenEntwurf] = useState(false);
   useEffect(() => {
-    onEntwurf(hatEntwurf);
-  }, [onEntwurf, hatEntwurf]);
+    onEntwurf(hatEntwurf || merkenEntwurf);
+  }, [onEntwurf, hatEntwurf, merkenEntwurf]);
 
   useEffect(() => {
     if (!daten.vorschlaegeLaden) return;
@@ -296,6 +304,17 @@ function EintragenInhalt({
   const zuletzt = useMemo(
     () => zuletztChips(daten.sessions, new Set(wochen.map((c) => inhaltsSchluessel(c.item.exerciseId, c.name)))),
     [daten.sessions, wochen],
+  );
+  const langeNicht = useMemo(
+    () =>
+      langeNichtChips(
+        daten.verlauf,
+        new Set([
+          ...wochen.map((c) => inhaltsSchluessel(c.item.exerciseId, c.name)),
+          ...zuletzt.map((c) => inhaltsSchluessel(c.exerciseId, c.name)),
+        ]),
+      ),
+    [daten.verlauf, wochen, zuletzt],
   );
   const uebungen = useMemo(() => {
     const karte = new Map<string, Exercise>();
@@ -427,7 +446,26 @@ function EintragenInhalt({
         gespeichert = await api.post<TrainingSession>("/api/trainings", ohne);
       }
       kurzeHaptik();
+      meldeGespeichert();
+      const ergebnis = speicherErgebnis(daten.sessions, gespeichert, heuteIso());
+      const name = { hund: hunde.find((h) => h.id === hundId)?.name ?? "" };
       toast.success(t("Training gespeichert."), {
+        description:
+          ergebnis === null
+            ? undefined
+            : ergebnis.art === "erstes"
+              ? t("Das erste Training mit {hund} steht im Tagebuch.", name)
+              : ergebnis.art === "stufe"
+                ? t("{uebung} lief zweimal hintereinander gut. Bereit für die nächste Stufe: „Training starten“ sagt dir, wie.", {
+                    uebung: katalogName({ name: ergebnis.uebung.exerciseName, nameEn: ergebnis.uebung.exerciseNameEn }, sprache),
+                  })
+              : ergebnis.art === "besser"
+                ? t("{uebung} lief besser als beim letzten Mal.", {
+                    uebung: katalogName({ name: ergebnis.uebung.exerciseName, nameEn: ergebnis.uebung.exerciseNameEn }, sprache),
+                  })
+              : ergebnis.trainings === 1
+                ? t("Diese Woche mit {hund}: 1 Training, {minuten} Minuten.", { ...name, minuten: ergebnis.minuten })
+                : t("Diese Woche mit {hund}: {n} Trainings, {minuten} Minuten.", { ...name, n: ergebnis.trainings, minuten: ergebnis.minuten }),
         action: {
           label: t("Ansehen"),
           onClick: () => router.push(`/dogs/${hundId}?${REITER_PARAMETER}=tagebuch&eintrag=${gespeichert.id}`),
@@ -545,7 +583,11 @@ function EintragenInhalt({
         hunde={hund ? [hund] : []}
         vorab={vorab}
         eintrag={null}
-        onClose={() => setAnsicht("haupt")}
+        onEntwurf={setMerkenEntwurf}
+        onClose={() => {
+          setMerkenEntwurf(false);
+          setAnsicht("haupt");
+        }}
         onSaved={(offline) => {
           if (!offline) merkzettel.reload();
         }}
@@ -719,9 +761,9 @@ function EintragenInhalt({
         )}
 
         {/* Feste Höhe, solange Ziele und letzte Einheiten laden: nichts darunter rutscht, wenn die Chips kommen. */}
-        {laedt && <div role="status" className="h-24 shrink-0 animate-pulse rounded-lg bg-muted" aria-label={t("Lädt…")} />}
+        {laedt && !schonGewaehlt && <div role="status" className="h-24 shrink-0 animate-pulse rounded-lg bg-muted" aria-label={t("Lädt…")} />}
 
-        {wochen.length > 0 && (
+        {!schonGewaehlt && wochen.length > 0 && (
           <section className="flex flex-col gap-2" aria-labelledby="eintragen-woche">
             <Abschnittsname id="eintragen-woche">{t("Diese Woche")}</Abschnittsname>
             <div className="flex flex-wrap gap-2">
@@ -730,7 +772,7 @@ function EintragenInhalt({
                 return (
                   <Chip key={item.id} gewaehlt={gewaehlt.has(schluessel)} onClick={() => schalte(schluessel, () => zeileAusPlanItem(item))}>
                     <span className="min-w-0">{katalogName({ name, nameEn }, sprache)}</span>
-                    <span className="shrink-0 tabular-nums text-muted-foreground">
+                    <span className={cn("shrink-0 tabular-nums", !gewaehlt.has(schluessel) && "text-muted-foreground")}>
                       {erledigt}/{ziel}
                     </span>
                   </Chip>
@@ -740,7 +782,7 @@ function EintragenInhalt({
           </section>
         )}
 
-        {(letzte || zuletzt.length > 0) && (
+        {!schonGewaehlt && (letzte || zuletzt.length > 0) && (
           <section className="flex flex-col gap-2" aria-labelledby="eintragen-zuletzt">
             <Abschnittsname id="eintragen-zuletzt">{t("Zuletzt geübt")}</Abschnittsname>
             <div className="flex flex-wrap gap-2">
@@ -769,7 +811,7 @@ function EintragenInhalt({
           </section>
         )}
 
-        {einstieg.map(({ sportId, pruefung, exerciseIds }) => {
+        {!schonGewaehlt && einstieg?.map(({ sportId, pruefung, exerciseIds }) => {
           const liste = exerciseIds
             .map((id) => uebungen.get(id))
             .filter((u): u is Exercise => !!u && u.sportId === sportId)
@@ -797,6 +839,30 @@ function EintragenInhalt({
           {t("Andere Übung")}
         </Chip>
 
+        {/* Unter "Andere Übung": Der Verlauf kommt nach den anderen Vorschlägen und soll sie weder aufhalten noch verschieben. */}
+        {!schonGewaehlt && !laedt && langeNicht.length > 0 && (
+          <section className="flex flex-col gap-2" aria-labelledby="eintragen-lange-nicht">
+            <Abschnittsname id="eintragen-lange-nicht">{t("Lange nicht geübt")}</Abschnittsname>
+            <div className="flex flex-wrap gap-2">
+              {langeNicht.map(({ exerciseId, name, nameEn, wochen: her }) => {
+                const schluessel = inhaltsSchluessel(exerciseId, name);
+                return (
+                  <Chip
+                    key={schluessel}
+                    gewaehlt={gewaehlt.has(schluessel)}
+                    onClick={() => schalte(schluessel, () => (exerciseId ? katalogZeile({ id: exerciseId, name, nameEn }) : freitextZeile(name)))}
+                  >
+                    <span className="min-w-0">{katalogName({ name, nameEn }, sprache)}</span>
+                    <span className={cn("shrink-0 text-xs", !gewaehlt.has(schluessel) && "text-muted-foreground")}>
+                      {t("vor {anzahl} Wochen", { anzahl: her })}
+                    </span>
+                  </Chip>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
         <EintragenZeilen
           zeilen={aufgeloest}
           bewertung={bewertung}
@@ -816,6 +882,7 @@ function EintragenInhalt({
           uebungen={uebungen}
           ohneVorschlaege={ohneVorschlaege}
           vorschlaegeLaden={laedt}
+          schonBewertet={!!vorgabeEntwurf}
           verfassung={<ConditionPicker value={verfassung} onChange={setVerfassung} disabled={speichert} />}
         />
 

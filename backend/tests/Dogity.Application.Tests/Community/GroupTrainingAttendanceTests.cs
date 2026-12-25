@@ -363,7 +363,8 @@ public class GroupTrainingAttendanceTests
     public async Task Uebernahme_OhneInhaltKeineUebungen_LangeDauerUndNamenWerdenBegrenzt()
     {
         var s = await AufbauenAsync();
-        var termin = await TerminAsync(s, VorStunden(2), dauer: 5000);
+        var beginn = VorStunden(2); // für beide Termine: Zwischen "vor 2" und "vor 3 Stunden" kann Mitternacht liegen
+        var termin = await TerminAsync(s, beginn, dauer: 5000);
         s.Db.GroupTrainingSessionItems.RemoveRange(s.Db.GroupTrainingSessionItems);
         s.Db.GroupTrainingSessionItems.Add(new GroupTrainingSessionItem { GroupTrainingSessionId = termin.Id, FreeText = new string('x', 400) });
         await s.Db.SaveChangesAsync();
@@ -377,7 +378,7 @@ public class GroupTrainingAttendanceTests
         Assert.Equal(Textlaengen.EigeneUebung, training.Exercises.Single().FreeTextLabel!.Length);
         Assert.False(training.Exercises.Single().Success);
 
-        var leer = await TerminAsync(s, VorStunden(3));
+        var leer = await TerminAsync(s, beginn);
         s.Db.GroupTrainingSessionItems.RemoveRange(s.Db.GroupTrainingSessionItems.Where(i => i.GroupTrainingSessionId == leer.Id));
         await s.Db.SaveChangesAsync();
         await s.Dienst.SetAsync(s.Trainerin, leer.Id, [s.Anna]);

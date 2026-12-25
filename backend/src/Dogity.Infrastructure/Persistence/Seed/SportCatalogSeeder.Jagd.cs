@@ -65,17 +65,17 @@ public static partial class SportCatalogSeeder
             new("Führigkeit", ExerciseDifficulty.Beginner, "Gehorsam",
                 "Das Bestreben des Hundes, Verbindung zum Führer zu halten: Blickkontakt bei Suche und Vorstehen, Anschluss nach dem Verfolgen von Wild."),
             new("Schussfestigkeit", ExerciseDifficulty.Beginner, "Gehorsam",
-                "Reaktion auf Schrotschüsse während der Suche im Feld (und auf dem Wasser): schussfest, leicht beeindruckt oder schussscheu. Schussscheue Hunde bestehen nicht."),
+                "Reaktion auf Schrotschüsse während der Suche im Feld (und auf dem Wasser): schussfest, leicht schussempfindlich, schussempfindlich, stark schussempfindlich oder schussscheu. Stark schussempfindliche und schussscheue Hunde bestehen nicht."),
 
             // ---- Gehorsam ----
             new("Allgemeines Verhalten - Gehorsam", ExerciseDifficulty.Beginner, "Gehorsam",
                 "Lenkbarkeit und Folgsamkeit über die gesamte Prüfung - auch das Verhalten der Hunde, die gerade nicht arbeiten."),
             new("Verhalten auf dem Stand", ExerciseDifficulty.Beginner, "Gehorsam",
-                "Ruhiges Verhalten am Stand, während geschossen wird und andere Hunde arbeiten."),
+                "Führer und Hund stehen als Schützen an einer Dickung, durch die Treiber mit Lärm gehen und in der geschossen wird; der Führer schießt selbst mindestens zweimal. Der Hund bleibt ruhig, winselt nicht und verlässt den Führer nicht. Angeleint gibt es höchstens „gut“."),
             new("Leinenführigkeit", ExerciseDifficulty.Beginner, "Gehorsam",
                 "Der Hund geht an der Leine ruhig und ohne zu ziehen neben dem Führer."),
             new("Folgen frei bei Fuß", ExerciseDifficulty.Intermediate, "Gehorsam",
-                "Der Hund folgt ohne Leine dicht bei Fuß, auch bei Wendungen und im Gelände."),
+                "Der Hund folgt ohne Leine und ohne laute Kommandos dicht hinter oder neben dem Fuß: mindestens 100 m auf einem Waldweg, in wechselndem Tempo und mit mehreren Halten."),
             new("Ablegen", ExerciseDifficulty.Intermediate, "Gehorsam",
                 "Der Hund bleibt abgelegt, während sich der Führer entfernt und geschossen wird."),
             new("Benehmen vor eräugtem Federwild", ExerciseDifficulty.Intermediate, "Gehorsam",
@@ -83,7 +83,7 @@ public static partial class SportCatalogSeeder
             new("Benehmen vor eräugtem Haarnutzwild", ExerciseDifficulty.Advanced, "Gehorsam",
                 "Der Hund verfolgt sichtig wahrgenommenes Haarnutzwild nicht und bleibt unter der Einwirkung des Führers."),
             new("Schussruhe", ExerciseDifficulty.Intermediate, "Gehorsam",
-                "Der Hund bleibt beim Schuss und beim Fallen des Wildes ruhig und wartet auf das Kommando."),
+                "Der Hund prellt nicht nach, wenn auf Wild geschossen wird, das er selbst abstreichen oder flüchten sieht."),
 
             // ---- Wald (VGP; Haarwildschleppe auch auf der HZP) ----
             new("Bringen von Fuchs über Hindernis", ExerciseDifficulty.Advanced, "Wald",
@@ -155,7 +155,7 @@ public static partial class SportCatalogSeeder
             "Bewertung: Je Fach vergibt der Richter Arbeitspunkte von 0 bis 12 (hervorragend 12; sehr gut 11, 10, 9; gut 8, 7, 6; genügend 5, 4, 3; nicht genügend 2, 1, 0). " +
             "Sie werden mit der Fachwertziffer des Fachs multipliziert (Wertungspunkte). \"Hervorragend\" (12) gibt es nur in Spurarbeit, Nasengebrauch und Stöbern mit Ente; sonst ist 11 das Höchste, bei den Abrichtefächern der HZP 10. " +
             "Die Höchstpunkte im Katalog sind Fachwertziffer mal diese Obergrenze.\n" +
-            "Bestehen: in jedem Fach mindestens genügend (3 Arbeitspunkte); Blinken oder schussscheu führen zum Nichtbestehen. Eine Gesamtpunktzahl zum Bestehen nennt die Ordnung nicht - die Richtersitzung stuft ein. " +
+            "Bestehen: in jedem Fach mindestens genügend (3 Arbeitspunkte); Blinken, starke Schussempfindlichkeit oder Schussscheue führen zum Nichtbestehen. Eine Gesamtpunktzahl zum Bestehen nennt die Ordnung nicht - die Richtersitzung stuft ein. " +
             "Festgestellt werden zudem Laut (spurlaut, sichtlaut, fraglich, stumm, waidlaut), Wesen und Verhalten, körperliche Mängel und die Identität.\n" +
             "Zulassung: Hunde, die im Vorjahr gewölft sind (bis drei Monate ältere ebenfalls); zur HZP auch Hunde des laufenden Jahres. Ein Führer darf höchstens zwei Hunde führen, der Jagdschein ist vorzulegen.\n" +
             "Fassung: VZPO, Ordnung für Verbandszuchtprüfungen, gültig vom 01.01.2018 bis 31.12.2027. Der JGHV hat 2026 eine Änderung vorgelegt; hier gilt die veröffentlichte Fassung 2018.";
@@ -168,7 +168,7 @@ public static partial class SportCatalogSeeder
             new("Vorstehen", true, 11, "Fachwertziffer 1. Durchstehen wird nicht verlangt."),
             new("Führigkeit", true, 11, "Fachwertziffer 1."),
             new("Allgemeines Verhalten - Gehorsam", true, 0, "Ohne Fachwertziffer: nur ein Prädikat (sehr gut bis nicht genügend), keine Punkte. Ein dauerhaft nicht genügender Gehorsam schließt vom Weiterprüfen aus."),
-            new("Schussfestigkeit", true, 0, "Ohne Fachwertziffer: nur festgestellt (mindestens zwei Schrotschüsse im Abstand von 20 Sekunden in der Nähe des suchenden Hundes). Schussscheue Hunde bestehen nicht."),
+            new("Schussfestigkeit", true, 0, "Ohne Fachwertziffer: nur festgestellt (mindestens zwei Schrotschüsse im Abstand von 20 Sekunden in der Nähe des suchenden Hundes). Stark schussempfindliche und schussscheue Hunde bestehen nicht."),
         ],
             Description: "JGHV-Verbandsjugendprüfung (VJP) - Zuchtprüfung für Junghunde: Es werden die natürlichen Anlagen beurteilt (Spurwille, Nasengebrauch, Suche, Vorstehen, Führigkeit), nicht die Ausbildung.\n" +
                 "Fachwertziffern: Spurarbeit 2, Nasengebrauch 2, Suche 1, Vorstehen 1, Führigkeit 1; Gehorsam und Schussfestigkeit ohne Ziffer.\n" +
@@ -271,7 +271,7 @@ public static partial class SportCatalogSeeder
         await SeedRegulationAsync(db, jagd, new RegulationSeed("JGHV VSwP 20 h", "2026", new DateOnly(2026, 12, 1),
             Schweiss("Die Fährte hat neben dem Anschuss und zwei Wundbetten vier Verweiserpunkte aus geronnenem Schweiß (je höchstens 2 ml); der Hund soll sie und Pirschzeichen verweisen."),
             Description: "JGHV-Verbandsschweißprüfung (VSwP), Fährte mit 20 Stunden Stehzeit - Prüfung der Nachsuche auf Schalenwild nach der Praxis. Die Fährte wird im Tropf- oder Tupfverfahren mit Schweiß einer Schalenwildart gelegt, insgesamt höchstens ein Viertelliter. Zum Verweisen liegen außer den zwei Wundbetten vier Verweiserpunkte (geronnener Schweiß, je höchstens 2 ml) auf der Fährte.\n" +
-                "Stehzeit mindestens 20 Stunden; 20- und 40-Stunden-Fährten werden am selben Tag gelegt.\n" +
+                "Stehzeit mindestens 20 Stunden; 20- und 40-Stunden-Fährten werden am selben Tag geprüft.\n" +
                 schweissBewertung,
             SourceUrl: QuelleJghvVswpo));
 

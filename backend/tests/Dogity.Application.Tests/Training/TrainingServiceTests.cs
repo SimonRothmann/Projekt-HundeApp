@@ -195,6 +195,7 @@ public class TrainingServiceTests
         Assert.Equal(first.Value!.Id, second.Value!.Id);
         Assert.Equal(2, second.Value!.Exercises.Count);
         Assert.Equal(20, second.Value!.DurationMinutes); // 10 + 10 summiert
+        Assert.Equal([4, 5], second.Value!.Exercises.Select(e => e.Rating)); // in der Reihenfolge des Eintragens
 
         var all = await service.GetByDogAsync(setup.UserId, setup.DogId);
         Assert.Single(all.Value!);

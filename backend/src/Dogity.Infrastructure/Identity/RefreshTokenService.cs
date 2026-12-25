@@ -146,17 +146,18 @@ public class RefreshTokenService(
         var rotation = await RotateAsync(rawToken, ct);
         if (!rotation.Succeeded) return rotation;
 
-        // Nutzer inzwischen vom Admin gesperrt oder gelöscht: kein neuer
-        // Access-Token, alle Sitzungen enden. Die kurze Sperre nach falschen
+        // Nutzer inzwischen vom Admin gesperrt oder gelöscht oder Gastzugang
+        // abgelaufen (wie KontoStatus): kein neuer Access-Token, alle Sitzungen enden. Die kurze Sperre nach falschen
         // Passwörtern zählt hier NICHT - die kann jede:r mit der E-Mail-Adresse
         // auslösen, und der Refresh-Token belegt eine frühere erfolgreiche
         // Anmeldung (siehe Sperren).
         var konto = await db.Users
             .Where(u => u.Id == rotation.UserId)
-            .Select(u => new { u.LockoutEnd })
+            .Select(u => new { u.LockoutEnd, u.GuestUntil })
             .FirstOrDefaultAsync(ct);
         if (konto is not null
-            && Sperren.Bestimme(konto.LockoutEnd, DateTimeOffset.UtcNow) != Sperrart.Dauerhaft)
+            && Sperren.Bestimme(konto.LockoutEnd, DateTimeOffset.UtcNow) != Sperrart.Dauerhaft
+            && !(konto.GuestUntil <= DateTimeOffset.UtcNow))
             return rotation;
 
         logger.LogWarning("Sitzung: Konto gesperrt/gelöscht (Konto {KontoId})", rotation.UserId);

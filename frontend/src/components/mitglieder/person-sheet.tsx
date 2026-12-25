@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useRueckfrage } from "@/components/ui/rueckfrage";
 import { Sheet, BottomSheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { useEingabeSchutz } from "@/components/ui/eingabe-schutz";
 
 /**
  * Eine Person der Vereinsliste: ansehen (Vorstand), ändern (Mitgliederverwaltung, Verwaltung) oder - ohne `person` -
@@ -39,9 +40,10 @@ export function PersonSheet({
   onGeaendert: () => Promise<void>;
 }) {
   const t = useT();
+  const schutz = useEingabeSchutz(open, onOpenChange);
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <BottomSheetContent>
+    <Sheet open={open} onOpenChange={schutz.onOpenChange}>
+      <BottomSheetContent onChange={schutz.onEingabe}>
         <SheetHeader>
           <SheetTitle>{person ? person.displayName : t("Person ohne Konto hinzufügen")}</SheetTitle>
           <SheetDescription>
@@ -179,7 +181,8 @@ function Inhalt({
   }
 
   if (zuordnen) {
-    const konten = alle.filter((m) => m.hasAccount && m.recordId === null);
+    // Auch ein Datensatz ohne jede Angabe lässt sich ersetzen (der Server prüft dasselbe).
+    const konten = alle.filter((m) => m.hasAccount && !m.memberNumber && !m.joinedOn && !m.leftOn && !m.note && !m.familyHeadId && m.familySize === 0);
     return (
       <div className="flex min-w-0 flex-col gap-3 p-4 pt-0">
         <p className="text-sm">{t("Welches Konto gehört zu {name}? Es muss noch ohne Angaben sein.", { name: person?.displayName ?? "" })}</p>

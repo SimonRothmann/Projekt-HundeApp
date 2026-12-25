@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
-import { PAUSE_GRUND, type Dog, type DogPause, type PauseGrund } from "@/lib/types";
+import { PAUSE_GRUND, type Dog, type DogPause, type Goal, type PauseGrund } from "@/lib/types";
 import { AktionenMenue } from "@/components/ui/aktionen-menue";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,8 @@ import {
   waehlbareGruende,
   type PausenEingabe,
 } from "@/lib/pausen";
+import { schaetzeLaeufigkeit } from "@/lib/laeufigkeit";
+import { NaechsteLaeufigkeit } from "@/components/dogs/naechste-laeufigkeit";
 import { datumKurz } from "@/lib/pruefung";
 import { heuteIso } from "@/lib/kalendertag";
 import { TEXTLAENGE } from "@/lib/textlaengen";
@@ -38,13 +40,19 @@ import { cn } from "@/lib/utils";
  */
 export function PausenSection({
   dog,
+  goals,
   onChanged,
   sofortNeu = false,
+  mitSchaetzung = true,
 }: {
   dog: Dog;
+  /** Die Ziele der Hundeseite: für den Hinweis, wenn ein Prüfungstermin in die Läufigkeit fällt. */
+  goals: Goal[];
   onChanged: () => Promise<void>;
   /** Das Formular für eine neue Pause steht gleich offen (wer "Trainingspause eintragen" getippt hat, will genau das). */
   sofortNeu?: boolean;
+  /** false, wo die Schätzung schon daneben steht (Reiter Gesundheit). */
+  mitSchaetzung?: boolean;
 }) {
   const t = useT();
   const rueckfrage = useRueckfrage();
@@ -98,6 +106,7 @@ export function PausenSection({
   }
 
   const heute = heuteIso();
+  const schaetzung = mitSchaetzung && pausen && schaetzeLaeufigkeit(pausen, dog.gender, heute);
 
   return (
     <div className="flex min-w-0 flex-col gap-3">
@@ -120,6 +129,8 @@ export function PausenSection({
           onAbbrechen={() => setFormular(null)}
         />
       )}
+
+      {schaetzung && <NaechsteLaeufigkeit schaetzung={schaetzung} goals={goals} heute={heute} />}
 
       <div className="flex min-w-0 flex-col gap-2">
         <p className="text-sm font-medium">{t("Verlauf")}</p>

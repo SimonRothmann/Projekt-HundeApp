@@ -232,4 +232,13 @@ public class DogsController(IDogService dogService, IDogPauseService pauseServic
     [HttpPut("{id:guid}/trainingsrhythmus")]
     public async Task<ActionResult<NextTrainingDto>> SetTrainingsrhythmus(Guid id, SaveTrainingRhythmRequest request, CancellationToken ct) =>
         FromResult(await merkzettelService.SetRhythmAsync(CurrentUserId, id, request, ct));
+
+    [HttpGet("{id:guid}/trainingsrhythmus")]
+    public async Task<ActionResult<TrainingRhythmDto>> GetTrainingsrhythmus(Guid id, CancellationToken ct) =>
+        FromResult(await merkzettelService.GetRhythmAsync(CurrentUserId, id, ct));
+
+    /// <summary>"Keine festen Tage".</summary>
+    [HttpDelete("{id:guid}/trainingsrhythmus")]
+    public async Task<IActionResult> DeleteTrainingsrhythmus(Guid id, CancellationToken ct) =>
+        FromResult(await merkzettelService.DeleteRhythmAsync(CurrentUserId, id, ct));
 }

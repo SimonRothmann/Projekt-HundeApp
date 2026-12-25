@@ -12,6 +12,8 @@ import { SPERRE_NACH_MS } from "@/lib/aufnahme-sperre";
 import { kurzeHaptik } from "@/lib/haptik";
 
 import { useT } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
+
 /**
  * Vollbildhülle für jede laufende GPS-Aufzeichnung - Fährte legen wie
  * Ablauf suchen.
@@ -36,9 +38,11 @@ export function AufzeichnungVollbild({
   statusZusatz,
   aktionen,
   abschlussLabel,
-  abschlussFrage,
+  abschlussFrage = abschlussLabel,
+  abschlussGesperrt = false,
   onAbschluss,
   onAbbrechen,
+  ohneSperre = false,
   children,
 }: {
   titel: string;
@@ -50,10 +54,14 @@ export function AufzeichnungVollbild({
   aktionen?: React.ReactNode;
   abschlussLabel: string;
   /** Rückfrage beim Beenden per Tastatur - mit Finger oder Maus wird gehalten. */
-  abschlussFrage: string;
+  abschlussFrage?: string;
+  /** Nur mit `ohneSperre`: Der Abschluss geht noch nicht. */
+  abschlussGesperrt?: boolean;
   onAbschluss: () => void;
   /** Abbrechen verwirft die Aufzeichnung - nur nach Rückfrage. */
   onAbbrechen?: () => void;
+  /** Vor dem Start und beim Laufschema: Es geht nichts verloren, also weder Sperre noch Halten zum Beenden. */
+  ohneSperre?: boolean;
   /** Die Karte. */
   children: React.ReactNode;
 }) {
@@ -83,7 +91,7 @@ export function AufzeichnungVollbild({
   }
 
   useEffect(() => {
-    if (gesperrt) return;
+    if (gesperrt || ohneSperre) return;
     let zeitgeber = window.setTimeout(sperren, SPERRE_NACH_MS);
     const zuruecksetzen = () => {
       window.clearTimeout(zeitgeber);
@@ -101,7 +109,7 @@ export function AufzeichnungVollbild({
       document.removeEventListener("keydown", zuruecksetzen, true);
       document.removeEventListener("visibilitychange", sichtbarkeit);
     };
-  }, [gesperrt, sperren]);
+  }, [gesperrt, sperren, ohneSperre]);
 
   // Hintergrund nicht mitscrollen lassen, solange das Vollbild offen ist -
   // sonst wandert die Seite darunter weg und steht nach dem Schließen an
@@ -137,7 +145,7 @@ export function AufzeichnungVollbild({
   // der Abschluss-Knopf war verdeckt. Am Body hängend gibt es keinen
   // umschließenden Kontext mehr.
   return createPortal(
-    <div className="fixed inset-0 z-50 flex flex-col bg-background">
+    <div role="dialog" aria-label={titel} className="fixed inset-0 z-50 flex flex-col bg-background">
       <div role="status" aria-live="polite" className="sr-only">
         {ansage}
       </div>
@@ -145,24 +153,26 @@ export function AufzeichnungVollbild({
           nimmt sie auch aus der Tastaturbedienung; sichtbar bleibt alles. */}
       <div className="relative flex min-h-0 flex-1 flex-col">
       <div inert={gesperrt} className="flex min-h-0 flex-1 flex-col">
-      <header className="flex items-center justify-between gap-2 border-b border-border/60 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3">
+      <div className="flex items-center justify-between gap-2 border-b border-border/60 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3">
         <div className="flex min-w-0 flex-col">
           <span className="truncate text-sm font-semibold">{titel}</span>
           {status && <span className="truncate text-xs text-muted-foreground">{status}</span>}
           {statusZusatz && <span className="text-xs text-muted-foreground">{statusZusatz}</span>}
         </div>
         <div className="flex shrink-0 items-center gap-1">
-          <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={sperren}>
-            <Lock className="size-3.5" />
-            {t("Sperren")}
-          </Button>
+          {!ohneSperre && (
+            <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={sperren}>
+              <Lock className="size-3.5" />
+              {t("Sperren")}
+            </Button>
+          )}
           {onAbbrechen && (
-            <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={onAbbrechen}>
+            <Button variant="ghost" size="sm" className={cn("text-muted-foreground", ohneSperre && "coarse:min-h-11")} onClick={onAbbrechen}>
               {t("Abbrechen")}
             </Button>
           )}
         </div>
-      </header>
+      </div>
 
       {/* min-h-0: Ohne das wächst das Flex-Kind mit dem Karteninhalt statt
           den verbleibenden Platz zu füllen - die Bedienleiste rutschte dann
@@ -186,9 +196,15 @@ export function AufzeichnungVollbild({
           className="flex flex-col gap-3 border-t border-border/60 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]"
         >
           {aktionen}
-          <HalteKnopf onAusgeloest={onAbschluss} bestaetigungsfrage={abschlussFrage} bestaetigungsLabel={abschlussLabel}>
-            {abschlussLabel}
-          </HalteKnopf>
+          {ohneSperre ? (
+            <Button type="button" className="h-14 w-full text-base" onClick={onAbschluss} disabled={abschlussGesperrt}>
+              {abschlussLabel}
+            </Button>
+          ) : (
+            <HalteKnopf onAusgeloest={onAbschluss} bestaetigungsfrage={abschlussFrage} bestaetigungsLabel={abschlussLabel}>
+              {abschlussLabel}
+            </HalteKnopf>
+          )}
         </div>
         {gesperrt && (
           <div className="absolute inset-0 z-10 flex items-center border-t border-border/60 bg-background px-4 pb-[max(0rem,env(safe-area-inset-bottom))]">

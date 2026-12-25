@@ -31,7 +31,11 @@ public static class DependencyInjection
 
         services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(options =>
             {
-                options.Password.RequiredLength = 8;
+                // Länge statt Zeichenklassen (NIST 800-63B); leicht zu Erratendes lehnt HaeufigePasswoerter ab.
+                options.Password.RequiredLength = 10;
+                options.Password.RequireDigit = false;
+                options.Password.RequireUppercase = false;
+                options.Password.RequireLowercase = false;
                 options.Password.RequireNonAlphanumeric = false;
                 options.User.RequireUniqueEmail = true;
 
@@ -46,6 +50,7 @@ public static class DependencyInjection
             })
             .AddEntityFrameworkStores<ApplicationDbContext>()
             .AddErrorDescriber<DeutscherIdentityErrorDescriber>()
+            .AddPasswordValidator<HaeufigePasswoerter>()
             .AddDefaultTokenProviders();
 
         services.Configure<JwtSettings>(configuration.GetSection(JwtSettings.SectionName));

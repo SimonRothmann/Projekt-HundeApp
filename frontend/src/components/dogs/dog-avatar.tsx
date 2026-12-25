@@ -19,6 +19,16 @@ async function gecachtesBild(key: string): Promise<GecachtesBild | null> {
   return typeof eintrag === "string" ? { dataUrl: eintrag, etag: null } : eintrag;
 }
 
+/** Die Data-URI des Profilbilds, aus dem Cache oder vom Server; null ohne Bild oder ohne Netz. */
+export async function ladeHundebild(dogId: string): Promise<string | null> {
+  const cached = await gecachtesBild(`dog-image-${dogId}`);
+  if (cached) return cached.dataUrl;
+  return api.get<{ dataUrl: string } | null>(`/api/dogs/${dogId}/image`).then(
+    (antwort) => antwort?.dataUrl ?? null,
+    () => null,
+  );
+}
+
 /**
  * Profilbild eines Hundes - oder das Platzhalter-Symbol, solange keines
  * hinterlegt ist.

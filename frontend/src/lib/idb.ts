@@ -50,3 +50,18 @@ export function sharedDb(
       };
     }));
 }
+
+/**
+ * Wartet, bis eine schreibende Transaktion wirklich fertig ist.
+ *
+ * Auch `abort` zählt als Fehler: Ist der Gerätespeicher voll, scheitert erst
+ * der Abschluss - dann kommt kein `error`, und wer nur darauf hört, wartet für
+ * immer (der Speichern-Knopf blieb gesperrt, ohne jede Meldung).
+ */
+export function abgeschlossen(tx: IDBTransaction): Promise<void> {
+  return new Promise((resolve, reject) => {
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  });
+}

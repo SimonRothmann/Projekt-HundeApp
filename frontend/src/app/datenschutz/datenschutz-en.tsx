@@ -47,7 +47,7 @@ export function DatenschutzEn() {
           <br />
           <a
             href={`mailto:${BETREIBER.email}`}
-            className="text-primary-text underline-offset-4 hover:underline [overflow-wrap:anywhere]"
+            className="text-primary-text underline underline-offset-4 [overflow-wrap:anywhere]"
           >
             {BETREIBER.email}
           </a>
@@ -163,7 +163,7 @@ export function DatenschutzEn() {
             "Your browser asks you for permission beforehand; you can withdraw it at any time.",
             "The points stay on Dogity’s server. They go to no map service and to no third party.",
             "The track is visible only to you, co-owners of the dog and trainers to whom the dog is assigned.",
-            "If you delete the track or your account, the points disappear with it.",
+            "If you delete the track or your account, the points disappear with it. Exception: if you delete your account, tracks of a shared dog remain with the other person (see section 12).",
             "If you share a track as an image, it is created on your device – without a map, without coordinates and without times – and Dogity transmits nothing in the process; where you pass the image on is up to you.",
             "If you take a run from a GPX file (for example from your dog's GPS collar), the app reads the file only on your device. Only the trimmed run goes to Dogity; other tracks, waypoints and details in the file stay with you. If it replaces a line recorded by the phone, the old line is deleted.",
             "If you save a track as a GPX file, it is created on your device – with coordinates and times; where you pass it on is up to you.",
@@ -181,6 +181,11 @@ export function DatenschutzEn() {
           When entering a training location, you can use your current position. This is a single point, not a recording
           – and voluntary; you can also type the place in by hand.
         </p>
+        <p>
+          When you walk the heeling pattern on the map, your browser uses your location to show where you are in the
+          pattern. It is not stored and is not transmitted to Dogity. As usual, the map loads the section shown (see
+          “Map”). This also works without an account; your browser asks you first.
+        </p>
       </Abschnitt>
 
       <Abschnitt titel="4. On what legal basis">
@@ -194,7 +199,7 @@ export function DatenschutzEn() {
             "Work sessions of the club: Art. 6(1)(f) GDPR – the club’s legitimate interest is to record and recognise the help of its members; there is no obligation to take part. You can object under Art. 21 GDPR (section 13), then the administration removes you. The same applies to helpers without an account.",
             "Emails (welcome, password reset, invitations, join requests and important announcements of your club): Art. 6(1)(b) GDPR – they belong to the account and club functions. Whether you receive the emails about invitations, requests and announcements, you choose at registration (preselected); you can unsubscribe at any time via the link in the email, without signing in, or under Profile → Features.",
             "Push notifications: Art. 6(1)(a) GDPR and Section 25(1) TDDDG (the German Telecommunications Digital Services Data Protection Act) – they only begin once you have switched them on yourself on a device and the browser or operating system has asked you for permission. You can switch them off in the app at any time or withdraw the permission in the device.",
-            "Reminders (session the day before, track not yet walked, health of the dog, note pad for training, open feedback, one-time nudge towards the first training session): Art. 6(1)(b) GDPR – they belong to the functions you use; you can switch off the first five individually under Profile → Features. If they arrive as push, your consent to push from above applies in addition.",
+            "Reminders (session the day before, track not yet walked, health of the dog, note pad for training, open feedback, training days, weekly review, one-time nudge towards the first training session): Art. 6(1)(b) GDPR – they belong to the functions you use; you can switch off all except the nudge individually under Profile → Features. The follow-up when no training has been entered for a while: Art. 6(1)(f) GDPR – my interest in you keeping up your diary; you can object at any time, most easily with the “Training days” switch. If they arrive as push, your consent to push from above applies in addition.",
             "Protection against abuse, troubleshooting and operational security: Art. 6(1)(f) GDPR. My legitimate interest is that the service stays available and accounts are not taken over.",
             "You expressly allow your browser to read your location and can withdraw this permission at any time.",
           ]}
@@ -211,12 +216,16 @@ export function DatenschutzEn() {
             "two technically necessary cookies for signing in, holding your sign-in keys – scripts in the browser cannot read them, and they are sent only to Dogity; one is valid for about an hour, the other until you log out, at most 60 days; without them you would be logged out on every page change. In addition, the app keeps in local storage until when the session is valid",
             "your name, your email address and your role, so that the app does not first have to load them at startup",
             "the map type you last chose, the guide level you last chose per dog when laying a track, the font size, whether colour-safe display is on, which notice about news you have already seen, which club you last opened and whether you have hidden the checklist “Set up the club”",
+            "whether you chose the light or dark display, which notices you have dismissed (install the app, push, maintenance), for which dog you skipped the question about your usual training days, which dog you last looked at and whether you set markers via watch or headphones",
+            "which feedback from your trainer you have already seen (only internal IDs, no text), whether you are a trainer, manage members or belong to a club, and which functions Dogity currently offers – so that the app starts with the right tabs straight away",
+            "two technical notes for a short time: that a logout without a connection still has to be completed at the server, and, in the memory of the browser tab, the time at which the app last reloaded itself after an update",
             "if you have switched on push notifications: your device’s address at the push service, so that switching push off can remove it there again",
             "if you choose the language without an account (German or English): this choice, so that it is kept for your next visit – a pure convenience setting that is not sent to the server",
             "most recently loaded dogs, training sessions, goals, statistics and dog pictures as a cache, so that the app starts quickly and shows something even without a connection – it is deleted on logout and when another person logs in; for this, the app remembers the internal ID of the person who last logged in",
             "entries not yet sent, while you are offline – they go to the server as soon as there is a connection again, and only with your own login; if you log out beforehand, they stay on the device until your next login",
             "the abbreviation of an examination regulation, if you registered via its public page – only until you have created your first goal; it preselects the exam there, nothing more",
             "an ongoing GPS recording including locations, so that it survives a reload or crash of the app – it is deleted as soon as it has been saved or discarded",
+            "a guided training session in progress (the chosen exercises and how they went), so that it survives a reload of the app – it is deleted as soon as you save or discard it or log out; after six hours it is no longer used",
             "a theory practice exam in progress (the questions drawn and your answers so far) in the memory of the browser tab, so that it survives a reload – it is deleted as soon as you hand in or cancel, and disappears at the latest when you close the tab",
           ]}
         />
@@ -224,8 +233,9 @@ export function DatenschutzEn() {
           All of this serves exclusively to operate the app you called up yourself, and is therefore permitted without
           consent under Section 25(2) TDDDG. None of it leaves your device towards third parties, and none of it serves
           to measure your behaviour. That is why there is nothing to accept or decline here – a banner would ask about
-          something that does not happen. Logging out removes login, cache and ongoing recordings; entries not yet sent, map
-          type, guide level, font size, colour-safe display, news notice, last opened club, hidden checklist and language choice remain. Clearing the browser data removes everything.
+          something that does not happen. Logging out removes login, cache, ongoing recordings, seen feedback and your role in the club; entries not yet sent, map
+          type, guide level, font size, colour-safe display, news notice, last opened club, hidden checklist, language choice,
+          light or dark display, dismissed notices, skipped question, last viewed dog, markers via watch or headphones, the functions offered and the internal ID of the person who last logged in remain. Clearing the browser data removes everything.
         </p>
         <p>
           It is different with the upstream protection service Cloudflare (see section 6): To distinguish automated
@@ -303,7 +313,7 @@ export function DatenschutzEn() {
         <p>
           If you search for a training place, Dogity’s server queries the service{" "}
           <span className="text-foreground">Photon</span> (komoot GmbH, Berlin). For the weather when laying and
-          searching a track and – for blood tracks and trails – for rain and temperature in the time in between, it
+          searching a track and – for tracks, blood tracks and trails – for rain and temperature in the time in between, it
           queries <span className="text-foreground">Open-Meteo</span>. In both cases only the request itself goes out –
           search term or coordinates and time or period respectively. Your IP address and your name are
           not transmitted; the services only see Dogity’s server.
@@ -333,15 +343,23 @@ export function DatenschutzEn() {
         </p>
         <p className="font-medium text-foreground">Reminders (from the server)</p>
         <p>
-          Dogity sends six kinds of reminders on its own, as a message in the bell and – where you have switched on
+          Dogity sends eight kinds of reminders and messages on its own, as a message in the bell and – where you have switched on
           push – as a push message: the day before, for a group session (if you are a member of the group and have not
           declined), for a club event (if you have not declined) and for a work session you have accepted, for a laid track that has not been walked yet (about three hours after laying, as long as walking
           it is still possible and your dog is not on a training break), for your dog’s health (14 days before a
           deadline you entered, such as a vaccination, and on the day itself, and for a vet appointment on the day
           before from 6 pm – to you and the co-owners), for what you noted on the note pad for the next training session (on the day of the training, two hours before – to you and the co-owners; Dogity recognises when your dog trains from your group sessions, your entry or your diary), and – for trainers only – a summary of how many
-          training sessions are waiting for feedback. In addition, once, a nudge towards the first training session: three
-          days after your first dog, from 6 pm, if no training has been entered for any of your dogs by then. You switch
-          off the first five individually under Profile → Features; for the summary, trainers also choose the weekdays and
+          training sessions are waiting for feedback. On the days you set as your dog’s training days, you and the co-owners
+          get a message with up to two exercises from your plan (two hours before the time you entered, otherwise at 9 am, at
+          most one a day and only up to 20 days after the last training session or after you set the days). On Sundays from
+          6 pm you get a weekly review with the number and duration of your training sessions, if you trained that week.
+          In addition, once, a nudge towards the first training session: three
+          days after your first dog, from 6 pm, if no training has been entered for any of your dogs by then. And two
+          follow-ups, also from 6 pm: once if no second training day has been entered four days after your first one, and once
+          per break if no training has been entered for a dog for three weeks. For this the server looks at the days with an
+          entered training session, at entered training breaks and at whether training days are set. You switch off everything
+          except the nudge towards the first training session individually under Profile → Features; the two follow-ups belong
+          to the “Training days” switch. For the summary, trainers also choose the weekdays and
           the time. The one-time nudge has no switch of its own; as a push message it can be switched off via the push
           setting. Reminders only come between 8 am and 10 pm in your local time and never by email. So that a reminder does not arrive twice, the server remembers which ones it
           has already sent you: kind, session or track or day, and time, without the text. These notes are deleted
@@ -440,7 +458,7 @@ export function DatenschutzEn() {
           You can demand access, rectification or deletion from the club with which you signed up, or by message to{" "}
           <a
             href={`mailto:${BETREIBER.email}`}
-            className="text-primary-text underline-offset-4 hover:underline [overflow-wrap:anywhere]"
+            className="text-primary-text underline underline-offset-4 [overflow-wrap:anywhere]"
           >
             {BETREIBER.email}
           </a>
@@ -584,8 +602,9 @@ export function DatenschutzEn() {
         <p>
           If you delete your account, your access, your dogs including training breaks, health entries and note pad for training, training sessions, tracks, goals, settings, your learning
           progress including the results of practice exams, your acceptances of group sessions, club events and work sessions, your attendances, your information in the member list of your club, the devices for push notifications, the notes on reminders sent and your club and group
-          memberships are removed; in the entry lists of your club’s exams only the result remains, without you and your dog. Dogs that you share with someone remain with the other person – only your link to
-          them disappears. Where you, as a trainer, have created content for a club, this content remains with the
+          memberships are removed; in the entry lists of your club’s exams only the result remains, without you and your dog. Dogs that you share with someone remain with the other person, including the training sessions and tracks you entered for them;
+          your name is no longer attached to them. If you share the dog with several people, they go to the person who
+          has been a co-owner the longest. If you do not want to pass something on, delete it beforehand. Where you, as a trainer, have created content for a club, this content remains with the
           club, but the indication of your authorship is removed. Sign-ups to groups that you managed as a trainer
           belong to the club and remain; only the note that you set “paid” or ticked someone off is removed.
         </p>
@@ -612,7 +631,7 @@ export function DatenschutzEn() {
           For everything else, a message to{" "}
           <a
             href={`mailto:${BETREIBER.email}`}
-            className="text-primary-text underline-offset-4 hover:underline [overflow-wrap:anywhere]"
+            className="text-primary-text underline underline-offset-4 [overflow-wrap:anywhere]"
           >
             {BETREIBER.email}
           </a>{" "}
@@ -663,7 +682,7 @@ export function DatenschutzEn() {
       <Abschnitt titel="17. Changes">
         <p>
           If a function is added that processes data differently, this text changes with it. The page{" "}
-          <a href="/neuerungen" className="text-primary-text underline-offset-4 hover:underline">
+          <a href="/neuerungen" className="text-primary-text underline underline-offset-4">
             Changes (Neuerungen)
           </a>{" "}
           informs about significant changes.

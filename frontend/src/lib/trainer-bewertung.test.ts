@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { istDurchBewertungErledigt, kannSelbsteinschaetzungUebernehmen } from "./trainer-bewertung";
+import { istDurchBewertungErledigt, kannSelbsteinschaetzungUebernehmen, offenesFeedback } from "./trainer-bewertung";
 
 const uebung = (rating: number, trainerRating: number | null) => ({
   exerciseId: "u",
@@ -47,5 +47,15 @@ describe("istDurchBewertungErledigt", () => {
 
   it("ist falsch ohne Übungen und ohne Feedback (Fährte-only)", () => {
     expect(istDurchBewertungErledigt({ trainerFeedback: null, exercises: [] })).toBe(false);
+  });
+});
+
+describe("offenesFeedback", () => {
+  it("nimmt neuen Text mit, leeren und unveränderten nicht", () => {
+    expect(offenesFeedback(" Gut! ", null)).toBe("Gut!");
+    expect(offenesFeedback("Neu", "Alt")).toBe("Neu");
+    expect(offenesFeedback("Alt ", "Alt")).toBeNull();
+    expect(offenesFeedback("  ", null)).toBeNull();
+    expect(offenesFeedback(undefined, "Alt")).toBeNull();
   });
 });

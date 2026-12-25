@@ -77,7 +77,7 @@ function PushKarte() {
         {zustand === "ios-ohne-home-bildschirm" && (
           <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">
             {t(
-              "Auf dem iPhone kommen Push-Nachrichten nur, wenn du Dogity zum Home-Bildschirm hinzufügst (Teilen → Zum Home-Bildschirm).",
+              "Auf dem iPhone kommen Push-Nachrichten nur, wenn du Dogity zum Home-Bildschirm hinzufügst: Tippe im Menü neben der Adresse auf „Teilen“, dann auf „Mehr anzeigen“ und „Zum Home-Bildschirm“.",
             )}
           </p>
         )}

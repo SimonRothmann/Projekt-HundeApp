@@ -3,6 +3,7 @@ import { estimateLengthMeters, markerPunkte } from "@/lib/geo";
 import { enqueueRequest } from "@/lib/offline-queue";
 import { type TrailAngabenVorLegen } from "@/lib/mantrailing";
 import { ART_MANTRAILING, ART_SCHWEISS } from "@/lib/spurart";
+import type { FaehrtenVorlage } from "@/lib/faehrten-form";
 import type { SchweissAngabenVorLegen } from "@/lib/schweiss";
 import { heuteIso } from "@/lib/kalendertag";
 import { untergrundAlsText } from "@/lib/untergrund";
@@ -42,6 +43,12 @@ type Gemeinsam = {
   seite: string;
   /** Beginn der Aufzeichnung in ms seit 1970 - bleibt beim Fortsetzen erhalten. */
   begonnen: number;
+  /**
+   * Die Person hat die Aufzeichnung beendet, nur das Speichern steht noch aus. Dann gibt es kein "Weiter
+   * aufzeichnen": Hat der Server sie unter ihrer Kennung schon (nur die Antwort kam nicht an), nähme er
+   * weitere Punkte nicht mehr an, und sie wären verloren.
+   */
+  beendet?: true;
 };
 
 export type FaehrtenSicherung = Gemeinsam & {
@@ -58,6 +65,8 @@ export type FaehrtenSicherung = Gemeinsam & {
   bodenzustand?: string[];
   /** Die im Leitfaden gewählte Prüfungsstufe (nur Fährte, Kennung aus lib/faehrte-leitfaden.ts); fehlt, wenn keine gewählt ist. */
   pruefungsstufe?: string;
+  /** Die auf der Karte platzierte Fährtenform, an der entlang gelegt wird (nur auf dem Gerät, geht nicht an den Server). */
+  vorlage?: FaehrtenVorlage;
   points: GpsPoint[];
   /**
    * Nur beim Mantrailing: die vor dem Legen gewählten Angaben zum Trail. Ihr Vorhandensein heißt
@@ -384,7 +393,15 @@ export async function sicherungSpeichern(
     if (err instanceof ApiError && !istVoruebergehendUnerreichbar(err)) return { ausgang: "fehler", meldung: err.message };
     const kopie = wartendAblegen(sicherung);
     try {
-      await enqueueRequest({ path, method: "POST", body, label: warteschlangenLabel, ...(kopie ? { sicherung: kopie } : {}) });
+      await enqueueRequest({
+        path,
+        method: "POST",
+        body,
+        label: warteschlangenLabel,
+        // Von der Sicherung, nicht von der Anmeldung: Die kann beim Beenden gerade abgelaufen sein.
+        ...(sicherung.userId ? { userId: sicherung.userId } : {}),
+        ...(kopie ? { sicherung: kopie } : {}),
+      });
     } catch {
       if (kopie) speicher()?.removeItem(kopie);
       return { ausgang: "fehler", meldung: null };

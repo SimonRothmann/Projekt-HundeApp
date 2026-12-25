@@ -26,13 +26,20 @@ describe("spurEbenen", () => {
 
   it("zeichnet in der vorgesehenen Reihenfolge", () => {
     expect(ids).toStrictEqual([
-      // Anschussfläche (SF2) ganz unten, unter der Legung.
+      // Das Schema zum Nachlaufen liegt unter allem, was wirklich gelegt oder gelaufen ist.
+      "schema-fassung",
+      "schema-linie",
+      "schema-punkt",
+      "schema-zeichen",
+      // Anschussfläche (SF2) unter der Legung.
       "pruefflaeche-fuellung",
       "pruefflaeche",
       "legung-fassung",
       "legung",
       "ablauf-bewertet",
       "ablauf-unbewertet",
+      "ablauf-tempo-fassung",
+      "ablauf-tempo",
       "ablauf-live",
       "ablauf-luecke",
       "ablauf-luecke-live",
@@ -45,6 +52,8 @@ describe("spurEbenen", () => {
       "start",
       "ende",
       "position",
+      "standort",
+      "abspiel-punkt",
     ]);
   });
 

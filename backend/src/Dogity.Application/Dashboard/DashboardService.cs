@@ -34,6 +34,7 @@ public class DashboardService(
     IGpsTrackService tracks,
     IGroupService groups,
     IClubService clubs,
+    IMerkzettelService merkzettel,
     TimeProvider timeProvider) : IDashboardService
 {
     public async Task<Result<DashboardDto>> GetAsync(Guid userId, CancellationToken ct = default)
@@ -72,6 +73,12 @@ public class DashboardService(
         if (!spuren.Succeeded) return Fehler(spuren);
         var spurenJeHund = spuren.Value!.ToLookup(spur => spur.DogId);
 
+        var letzte = await trainings.GetLetzteAsync(userId, hundeIds, ct);
+        if (!letzte.Succeeded) return Fehler(letzte);
+
+        var trainingstage = await merkzettel.GetTrainingstageAsync(userId, hundeIds, ct);
+        if (!trainingstage.Succeeded) return Fehler(trainingstage);
+
         var eintraege = aktiveHunde
             .Select(hund => new DashboardDogDto(
                 hund,
@@ -82,7 +89,10 @@ public class DashboardService(
                         spur.Id, spur.TrainingSessionId, spur.LengthMeters, spur.AgeMinutes, spur.Surface,
                         spur.Kind, spur.DoubleBlind, spur.NegativeTrail, spur.ScentArticle, spur.Points,
                         spur.Verfahren, spur.Wildart, spur.SchweissMl, spur.StehzeitStunden))
-                    .ToList()))
+                    .ToList(),
+                letzte.Value!.GetValueOrDefault(hund.Id),
+                trainingstage.Value!.ContainsKey(hund.Id),
+                trainingstage.Value!.GetValueOrDefault(hund.Id)))
             .ToList();
 
         var offenesFeedback = await trainings.GetOpenFeedbackAsync(userId, eintraege.Select(e => e.Dog.Id).ToList(), ct);

@@ -43,9 +43,9 @@ export default function ForgotPasswordPage() {
       <div className="flex w-full max-w-sm flex-col gap-3">
         <AuthKopfzeile />
         <Card className="w-full">
-          <CardHeader className="items-center text-center">
+          <CardHeader className="justify-items-center text-center">
             <PawPrint className="size-8 text-primary-text" />
-            <CardTitle className="text-xl">{t("Passwort vergessen")}</CardTitle>
+            <CardTitle className="text-xl"><h1>{t("Passwort vergessen")}</h1></CardTitle>
             {!sent && (
               <CardDescription>
                 {perMail

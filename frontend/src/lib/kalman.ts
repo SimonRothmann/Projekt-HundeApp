@@ -2,11 +2,13 @@
 // Eigenes Modul (statt Teil von use-gps-recorder), damit die reine
 // Filter-Mathematik ohne React-Hook-Kontext unit-testbar ist.
 
-// Erwartete Bewegung zwischen zwei Samples in Metern. Bei
-// Gehgeschwindigkeit (~1 m/s) und ~1 Hz GPS-Rate ≈ 0.5-1 m. Wird als
-// Prozessrauschen Q genutzt: höher = mehr Vertrauen in neue Messung
-// (reagiert schneller auf Richtungswechsel), niedriger = mehr Glättung.
-const KALMAN_PROCESS_NOISE_M = 0.5;
+// Erwartete Bewegung je Sekunde in Metern, als Prozessrauschen Q genutzt:
+// höher = mehr Vertrauen in die neue Messung, niedriger = mehr Glättung.
+// Bewusst über dem Gehtempo (~1 m/s): Das Modell kennt keine Geschwindigkeit
+// und hinkt beim Gehen sonst hinterher. Mit 0,5 m je Messung lag die Linie bei
+// ±5 m Genauigkeit rund 10 m zurück und schnitt Winkel ab (nachgerechnet,
+// siehe kalman.test.ts); mit 2 m/s sind es etwa 2 m.
+const KALMAN_BEWEGUNG_M_PRO_S = 2;
 
 // Kalman-Zustand pro Koordinate. P ist die Schätzunsicherheit in Grad² -
 // startet mit der ersten Messunsicherheit und konvergiert schnell gegen den
@@ -35,14 +37,18 @@ export function kalmanInit(lat: number, lon: number, accuracyM: number): KalmanS
 // umgerechnet, damit die Prozess- und Messrauschparameter in Metern angegeben
 // werden können statt in Grad (intuitiver und von der Breitengrad-abhängigen
 // Grad-Meter-Relation entkoppelt).
-export function kalmanStep(state: KalmanState, lat: number, lon: number, accuracyM: number): KalmanState {
+//
+// `sekunden` ist der Abstand zur vorigen Messung: Nach einer Lücke (App im
+// Hintergrund) wächst Q so weit, dass die neue Messung fast allein zählt.
+export function kalmanStep(state: KalmanState, lat: number, lon: number, accuracyM: number, sekunden = 1): KalmanState {
   const cosLat = Math.cos((state.lat * Math.PI) / 180);
   const mPerDegLat = 111111;
   const mPerDegLon = 111111 * (cosLat === 0 ? 1 : cosLat);
 
   // Prozessrauschen Q: erwartete Positionsänderung zwischen Samples (in Grad²)
-  const Q_lat = (KALMAN_PROCESS_NOISE_M / mPerDegLat) ** 2;
-  const Q_lon = (KALMAN_PROCESS_NOISE_M / mPerDegLon) ** 2;
+  const bewegungM = KALMAN_BEWEGUNG_M_PRO_S * sekunden;
+  const Q_lat = (bewegungM / mPerDegLat) ** 2;
+  const Q_lon = (bewegungM / mPerDegLon) ** 2;
 
   // Messrauschen R: von der GPS-API gemeldeter Fehlerkreisradius → 1-σ-Varianz.
   // Die Geolocation-Spec definiert accuracy als 95%-Konfidenzkreis-Radius,

@@ -579,3 +579,17 @@
     opacity: 1;
   }
 }
+
+/* Kurzmeldungen (sonner) stehen am Handy über der unteren Leiste, nicht auf ihr - sonst sind die Reiter
+   nach jedem Speichern einige Sekunden verdeckt. Gleicher Abstand wie der Installieren-Hinweis. */
+@media (max-width: 767px) {
+  body:has([data-bottom-nav]) [data-sonner-toaster][data-y-position="bottom"] {
+    bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Kurz nach einem Wechsel zwischen Hell und Dunkel, siehe theme-provider.tsx. */
+html[data-farbwechsel] :is(header, [data-bottom-nav]) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}

@@ -65,7 +65,7 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
         // Übrigen). Die Übung steht als Name da, nicht als Kennung.
         var merkzettel = await db.TrainingNotes
             .Where(n => hundeIds.Contains(n.DogId) && (n.UserId == userId || n.UserId == null))
-            .Select(n => new { n.DogId, n.Text, Uebung = n.Exercise!.Name, n.Goal, n.TargetDate, n.TargetTime, n.DoneAt, n.CreatedAt })
+            .Select(n => new { n.DogId, n.Text, n.ExerciseId, n.Goal, n.TargetDate, n.TargetTime, n.DoneAt, n.CreatedAt })
             .AsNoTracking()
             .ToListAsync(ct);
         var rhythmen = await db.DogTrainingRhythms.Where(r => hundeIds.Contains(r.DogId)).AsNoTracking().ToListAsync(ct);
@@ -135,27 +135,38 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
         var zielIds = ziele.Select(z => z.Id).ToList();
         var plaene = await db.TrainingPlans.Where(p => zielIds.Contains(p.GoalId)).AsNoTracking().ToListAsync(ct);
         var zielPunkte = await db.GoalExerciseScores.Where(s => zielIds.Contains(s.GoalId))
-            .Select(s => new { s.GoalId, Name = db.RegulationExercises.Where(re => re.Id == s.RegulationExerciseId).Select(re => re.Exercise!.Name).FirstOrDefault(), s.Points })
+            .Select(s => new { s.GoalId, s.RegulationExerciseId, s.Points })
             .AsNoTracking().ToListAsync(ct);
         var meldungIds = pruefungsmeldungen.Select(m => m.Id).ToList();
         var meldungPunkte = await db.ClubExamEntryExerciseScores.Where(s => meldungIds.Contains(s.ClubExamEntryId))
-            .Select(s => new { s.ClubExamEntryId, Name = db.RegulationExercises.Where(re => re.Id == s.RegulationExerciseId).Select(re => re.Exercise!.Name).FirstOrDefault(), s.Points })
+            .Select(s => new { s.ClubExamEntryId, s.RegulationExerciseId, s.Points })
             .AsNoTracking().ToListAsync(ct);
+        var zielSportIds = ziele.Select(z => z.SportId).Distinct().ToList();
+        var zielSportarten = await db.Sports.IgnoreQueryFilters().Where(s => zielSportIds.Contains(s.Id))
+            .ToDictionaryAsync(s => s.Id, s => s.Name, ct);
+        var zielOrdnungIds = ziele.Where(z => z.RegulationId != null).Select(z => z.RegulationId!.Value).Distinct().ToList();
+        var ordnungen = await db.Regulations.IgnoreQueryFilters().Where(r => zielOrdnungIds.Contains(r.Id))
+            .ToDictionaryAsync(r => r.Id, r => r.Name, ct);
         var planIds = plaene.Select(p => p.Id).ToList();
         var planUebungen = await db.TrainingPlanItems
             .Where(i => planIds.Contains(i.TrainingPlanId))
             .AsNoTracking()
             .ToListAsync(ct);
 
-        // Übungsnamen für beides in einem Zug - sonst stünden im Export nur
+        // Einzelpunkte zeigen auf die Zeile der Prüfungsordnung; auch eine inzwischen gelöschte behält ihren Namen.
+        var ordnungsZeilenIds = zielPunkte.Select(p => p.RegulationExerciseId)
+            .Concat(meldungPunkte.Select(p => p.RegulationExerciseId)).Distinct().ToList();
+        var ordnungsZeilen = await db.RegulationExercises.IgnoreQueryFilters()
+            .Where(re => ordnungsZeilenIds.Contains(re.Id))
+            .ToDictionaryAsync(re => re.Id, re => re.ExerciseId, ct);
+
+        // Übungsnamen für alles in einem Zug - sonst stünden im Export nur
         // Kennnummern, und "verständliche Form" wäre verfehlt.
         var uebungIds = trainingsuebungen.Where(x => x.ExerciseId is not null).Select(x => x.ExerciseId!.Value)
             .Concat(planUebungen.Where(i => i.ExerciseId is not null).Select(i => i.ExerciseId!.Value))
-            .Distinct()
-            .ToList();
-        var uebungsnamen = await db.Exercises
-            .Where(x => uebungIds.Contains(x.Id))
-            .ToDictionaryAsync(x => x.Id, x => x.Name, ct);
+            .Concat(merkzettel.Where(n => n.ExerciseId is not null).Select(n => n.ExerciseId!.Value))
+            .Concat(ordnungsZeilen.Values);
+        var uebungsnamen = await db.UebungenMitGeloeschtenAsync(uebungIds, ct);
 
         var faehrten = await db.GpsTracks
             .Where(t => einheitIds.Contains(t.TrainingSessionId))
@@ -176,6 +187,26 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
         var gruppenmitglied = await db.GroupMembers.Where(m => m.UserId == userId).AsNoTracking().ToListAsync(ct);
         var gruppenIds = gruppenmitglied.Select(m => m.GroupId).Distinct().ToList();
         var gruppennamen = await db.Groups.Where(g => gruppenIds.Contains(g.Id)).ToDictionaryAsync(g => g.Id, g => g.Name, ct);
+
+        var vereinsantraege = await db.ClubRegistrations
+            .Where(r => r.RequestedByUserId == userId)
+            .OrderByDescending(r => r.CreatedAt)
+            .AsNoTracking()
+            .ToListAsync(ct);
+        // Auch offene Einladungen (der globale Filter blendet sie aus): Die Zeile ist über mich gespeichert.
+        var gruppentrainer = await db.GroupTrainers.IgnoreQueryFilters()
+            .Where(t => t.UserId == userId && t.DeletedAt == null && t.Group!.DeletedAt == null)
+            .Select(t => new { Gruppe = t.Group!.Name, t.Status, t.CreatedAt })
+            .AsNoTracking()
+            .ToListAsync(ct);
+        var geleiteteGruppen = await db.Groups.Where(g => g.TrainerId == userId)
+            .Select(g => new { g.Name, g.CreatedAt })
+            .AsNoTracking()
+            .ToListAsync(ct);
+        var betreuungen = await db.TrainerAssignments
+            .Where(a => a.TrainerId == userId || a.MemberId == userId)
+            .AsNoTracking()
+            .ToListAsync(ct);
 
         var lernstand = await db.QuizMasteries.Where(m => m.UserId == userId).AsNoTracking().ToListAsync(ct);
         var frageIds = lernstand.Select(m => m.QuestionId).Distinct().ToList();
@@ -221,7 +252,9 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
             .FirstOrDefaultAsync(ct);
 
         string UebungsName(Guid? id, string? freitext) =>
-            id is not null && uebungsnamen.TryGetValue(id.Value, out var name) ? name : freitext ?? "(gelöschte Übung)";
+            id is not null && uebungsnamen.TryGetValue(id.Value, out var uebung) ? uebung.Name : freitext ?? "(gelöschte Übung)";
+        string PunkteName(Guid zeile) =>
+            UebungsName(ordnungsZeilen.TryGetValue(zeile, out var id) ? id : null, null);
 
         var export = new AccountExportDto(
             ExportHinweis,
@@ -248,7 +281,9 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
                     einstellung.ReminderTrainingNotes,
                     einstellung.ColorSafe,
                     einstellung.TimeZone,
-                    Leiste.Lesen(einstellung.BottomNavItems)),
+                    Leiste.Lesen(einstellung.BottomNavItems),
+                    einstellung.ReminderTrainingDays,
+                    einstellung.ReminderWeeklyReview),
             hunde.Select(hund =>
             {
                 var rolle = besitz.First(b => b.DogId == hund.Id);
@@ -292,7 +327,16 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
                 einheit.OwnerReaction?.ToString(),
                 einheit.OwnerReply,
                 einheit.OwnerReplyAt,
-                einheit.TrainerReviewedAt))
+                einheit.TrainerReviewedAt,
+                einheit.Condition switch
+                {
+                    DogCondition.Motivated => "motiviert",
+                    DogCondition.Settled => "ausgeglichen",
+                    DogCondition.Distracted => "abgelenkt",
+                    DogCondition.Tired => "müde",
+                    DogCondition.Stressed => "gestresst",
+                    _ => null
+                }))
                 .OrderByDescending(t => t.Datum)
                 .ToList(),
             faehrten.Select(faehrte => new FaehrteExportDto(
@@ -373,7 +417,9 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
                     ziel.ExamDate,
                     ziel.ExamScore,
                     ziel.ExamNote,
-                    zielPunkte.Where(p => p.GoalId == ziel.Id).Select(p => new UebungPunkteExportDto(p.Name ?? "", p.Points)).ToList());
+                    zielPunkte.Where(p => p.GoalId == ziel.Id).Select(p => new UebungPunkteExportDto(PunkteName(p.RegulationExerciseId), p.Points)).ToList(),
+                    zielSportarten.GetValueOrDefault(ziel.SportId),
+                    ziel.RegulationId is { } ordnungId ? ordnungen.GetValueOrDefault(ordnungId) : null);
             }).ToList(),
             vereinIds.Select(vereinId =>
             {
@@ -453,6 +499,10 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
                         ReminderType.HealthVetDayBefore => "Tierarzttermin morgen",
                         ReminderType.TrainingNote => "Merkzettel vor dem Training",
                         ReminderType.FirstTraining => "Erstes Training",
+                        ReminderType.TrainingDay => "Trainingstag",
+                        ReminderType.SecondTraining => "Zweites Training",
+                        ReminderType.TrainingBreak => "Trainingspause",
+                        ReminderType.WeeklyReview => "Wochenrückblick",
                         ReminderType.VereinspaketFrist30 or ReminderType.VereinspaketFrist7 or ReminderType.VereinspaketAbgelaufen => "Vereinspaket",
                         _ => "Offene Rückmeldungen"
                     },
@@ -498,7 +548,7 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
                     },
                     m.Score,
                     m.ResultNote,
-                    meldungPunkte.Where(p => p.ClubExamEntryId == m.Id).Select(p => new UebungPunkteExportDto(p.Name ?? "", p.Points)).ToList()))
+                    meldungPunkte.Where(p => p.ClubExamEntryId == m.Id).Select(p => new UebungPunkteExportDto(PunkteName(p.RegulationExerciseId), p.Points)).ToList()))
                 .ToList(),
             arbeitseinsaetze
                 .OrderByDescending(a => a.Date)
@@ -509,7 +559,7 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
                 .Select(n => new MerkzettelExportDto(
                     n.DogId,
                     n.Text,
-                    n.Uebung,
+                    n.ExerciseId is { } uebungId ? uebungsnamen.GetValueOrDefault(uebungId)?.Name : null,
                     n.Goal switch { TrainingNoteGoal.NextWeek => "Nächste Woche", TrainingNoteGoal.Date => "Datum", _ => "Nächstes Training" },
                     n.TargetDate,
                     n.DoneAt,
@@ -550,6 +600,29 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
                         : d.HatAngehoerige ? "Hauptmitglied" : null,
                     d.Note,
                     d.Beitraege.OrderBy(j => j).ToList()))
+                .ToList(),
+            vereinsantraege
+                .Select(a => new VereinsantragExportDto(
+                    a.Name,
+                    a.Description,
+                    a.Status switch
+                    {
+                        ClubRegistrationStatus.Approved => "genehmigt",
+                        ClubRegistrationStatus.Rejected => "abgelehnt",
+                        _ => "offen"
+                    },
+                    a.CreatedAt,
+                    a.DecidedAt,
+                    a.DecisionNote))
+                .ToList(),
+            geleiteteGruppen
+                .Select(g => new GruppentrainerExportDto(g.Name, "Hauptverantwortlich", g.CreatedAt))
+                .Concat(gruppentrainer.Select(t => new GruppentrainerExportDto(
+                    t.Gruppe, t.Status == GroupTrainerStatus.Active ? "Trainer:in" : "eingeladen", t.CreatedAt)))
+                .ToList(),
+            betreuungen
+                .OrderByDescending(a => a.StartDate)
+                .Select(a => new BetreuungExportDto(a.TrainerId == userId ? "Trainer:in" : "Mitglied", a.DogId, a.StartDate))
                 .ToList());
 
         return Result<AccountExportDto>.Success(export);
@@ -603,12 +676,30 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
         var einheiten = await db.TrainingSessions.IgnoreQueryFilters()
             .Where(s => s.UserId == userId || alleinMeineHunde.Contains(s.DogId))
             .ToListAsync(ct);
+
+        // Meine Einheiten am geteilten Hund gehören zu seinem Tagebuch (auch die Einträge der anderen vom selben
+        // Tag stehen darin): Sie gehen an die andere Person, bei mehreren an die, die am längsten dabei ist
+        // (Entscheidung des Betreibers 2026-12-22). Gelöschtes wird nicht übergeben, sondern geht unten mit weg.
+        var nachfolge = (await db.DogOwners
+                .Where(o => nochAndereBesitzer.Contains(o.DogId) && o.UserId != userId && o.Dog!.DeletedAt == null)
+                .OrderBy(o => o.CreatedAt).ThenBy(o => o.Id)
+                .Select(o => new { o.DogId, o.UserId })
+                .ToListAsync(ct))
+            .GroupBy(o => o.DogId)
+            .ToDictionary(g => g.Key, g => g.First().UserId);
+        var uebergeben = einheiten.Where(s => s.DeletedAt == null && nachfolge.ContainsKey(s.DogId)).ToList();
+        foreach (var s in uebergeben) s.UserId = nachfolge[s.DogId];
+        var uebergebenIds = uebergeben.Select(s => s.Id).ToList();
+        einheiten = einheiten.Except(uebergeben).ToList();
+
         var einheitIds = einheiten.Select(s => s.Id).ToList();
         var trainingsuebungen = await db.TrainingExercises.IgnoreQueryFilters()
-            .Where(x => einheitIds.Contains(x.TrainingSessionId)).ToListAsync(ct);
+            .Where(x => einheitIds.Contains(x.TrainingSessionId)
+                || (x.DeletedAt != null && uebergebenIds.Contains(x.TrainingSessionId))).ToListAsync(ct);
 
         var faehrten = await db.GpsTracks.IgnoreQueryFilters()
-            .Where(t => einheitIds.Contains(t.TrainingSessionId)).ToListAsync(ct);
+            .Where(t => einheitIds.Contains(t.TrainingSessionId)
+                || (t.DeletedAt != null && uebergebenIds.Contains(t.TrainingSessionId))).ToListAsync(ct);
         var faehrtenIds = faehrten.Select(t => t.Id).ToList();
         var faehrtenpunkte = await db.GpsPoints.IgnoreQueryFilters()
             .Where(p => faehrtenIds.Contains(p.TrackId)).ToListAsync(ct);
@@ -675,7 +766,7 @@ public class AccountDataService(IApplicationDbContext db, IUserLookupService use
         var gruppenmitglied = await db.GroupMembers.IgnoreQueryFilters().Where(m => m.UserId == userId).ToListAsync(ct);
         var gruppentrainer = await db.GroupTrainers.IgnoreQueryFilters().Where(t => t.UserId == userId).ToListAsync(ct);
         var zuweisungen = await db.TrainerAssignments.IgnoreQueryFilters()
-            .Where(a => a.TrainerId == userId || a.MemberId == userId || meineHundeIds.Contains(a.DogId))
+            .Where(a => a.TrainerId == userId || a.MemberId == userId || alleinMeineHunde.Contains(a.DogId))
             .ToListAsync(ct);
         var termintrainer = await db.GroupTrainingSessionTrainers.IgnoreQueryFilters()
             .Where(t => t.UserId == userId).ToListAsync(ct);

@@ -1,5 +1,5 @@
 import { api, ApiError, USER_KEY } from "@/lib/api";
-import { sharedDb } from "@/lib/idb";
+import { abgeschlossen, sharedDb } from "@/lib/idb";
 import { istPlanZielFehler, ohnePlanVerknuepfung } from "@/lib/trainingsplan";
 
 /**
@@ -117,17 +117,14 @@ const openDb = sharedDb(DB_NAME, DB_VERSION, (db) => {
 
 export async function enqueueRequest(item: Omit<QueuedRequest, "id" | "createdAt">): Promise<void> {
   const db = await openDb();
-  await new Promise<void>((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, "readwrite");
-    tx.objectStore(STORE_NAME).add({
-      ...item,
-      id: nextQueueId(),
-      createdAt: new Date().toISOString(),
-      userId: aktuellePerson() ?? undefined,
-    } satisfies QueuedRequest);
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
-  });
+  const tx = db.transaction(STORE_NAME, "readwrite");
+  tx.objectStore(STORE_NAME).add({
+    ...item,
+    id: nextQueueId(),
+    createdAt: new Date().toISOString(),
+    userId: item.userId ?? aktuellePerson() ?? undefined,
+  } satisfies QueuedRequest);
+  await abgeschlossen(tx);
   melden();
 }
 
@@ -204,12 +201,9 @@ export async function removeQueuedRequestsOf(userId: string): Promise<void> {
 
 async function removeQueuedRequest(item: QueuedRequest): Promise<void> {
   const db = await openDb();
-  await new Promise<void>((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, "readwrite");
-    tx.objectStore(STORE_NAME).delete(item.id);
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
-  });
+  const tx = db.transaction(STORE_NAME, "readwrite");
+  tx.objectStore(STORE_NAME).delete(item.id);
+  await abgeschlossen(tx);
   // Erst jetzt, wo der Eintrag aus der Warteschlange ist (Server hat ihn bestätigt oder die Person hat
   // ihn verworfen), darf auch die Kopie der Aufzeichnung weg.
   if (item.sicherung) {
@@ -225,16 +219,13 @@ async function removeQueuedRequest(item: QueuedRequest): Promise<void> {
 /** Ändert Felder eines Eintrags, der noch in der Warteschlange liegt (ein inzwischen entfernter bleibt weg). */
 async function aktualisieren(id: string, aenderung: Partial<QueuedRequest>): Promise<void> {
   const db = await openDb();
-  await new Promise<void>((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, "readwrite");
-    const store = tx.objectStore(STORE_NAME);
-    const lesen = store.get(id);
-    lesen.onsuccess = () => {
-      if (lesen.result) store.put({ ...(lesen.result as QueuedRequest), ...aenderung });
-    };
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
-  });
+  const tx = db.transaction(STORE_NAME, "readwrite");
+  const store = tx.objectStore(STORE_NAME);
+  const lesen = store.get(id);
+  lesen.onsuccess = () => {
+    if (lesen.result) store.put({ ...(lesen.result as QueuedRequest), ...aenderung });
+  };
+  await abgeschlossen(tx);
   melden();
 }
 

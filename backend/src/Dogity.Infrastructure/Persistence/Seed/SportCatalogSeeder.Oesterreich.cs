@@ -92,7 +92,7 @@ public static partial class SportCatalogSeeder
             "Bestanden mit mindestens 60 % der Punkte, „Ausgezeichnet“ ab 90 %. Bekanntgegeben wird nur das Prädikat, nicht die Punktzahl (S. 11).\n" +
             "Verkehrsteil (S. 17-19): keine Einzelpunkte, der Gesamteindruck entscheidet. Verlangt ist neutrales Verhalten; bei Aggression oder unbeherrschbarer Angst ist die ganze Prüfung nicht bestanden. Sieben Begegnungen sind verpflichtend (Personengruppe, Radfahrer, Autos, Jogger oder Inline-Skater, andere Hunde, Kinderwagen, Gehhilfen); dazu kommen alternative Überprüfungen nach Ort, die der Prüfer anpassen kann.\n" +
             "Mindestalter des Hundes: 12 Monate. Vorzulegen: Haftpflichtnachweis, Impfpass mit Chipnummer, Registrierungsnachweis (S. 7, 10).\n" +
-            "Unterschied zur FCI-BH/VT: dort 60 Punkte, bestanden ab 42, Mindestalter 15 Monate.",
+            "Unterschied zur FCI-BH/VT: dort 60 Punkte, bestanden ab 42; in Deutschland (VDH) Mindestalter 15 Monate.",
         Land: Oesterreich,
         SourceUrl: QuelleOepo));
     }
@@ -136,7 +136,7 @@ public static partial class SportCatalogSeeder
                 liste.Add(new("Doppelsprung (Spread)", true, 0, "In der ÖKV-Ordnung „Doppelhürde“: Abwurf 5 Fehlerpunkte. Gesamttiefe höchstens L 50, I 45, M 40, S 30 cm; im Parcours nur einmal (S. 6, 22)."));
             liste.Add(new("Mauer", true, 0, "Abwurf eines Elements 5 Fehlerpunkte; Sprunghöhe inklusive Ziegel wie bei der Hürde; im Parcours nur einmal (S. 6, 22)."));
             liste.Add(new("Reifen", true, 0, "Unterlaufen: Verweigerung (5); öffnet der Hund den Reifen beim Durchspringen: Fehler (5). Mitte L 80, I 70, M/S 55 cm über dem Boden; im Parcours nur einmal (S. 25, 29 f.)."));
-            liste.Add(new("Weitsprung", true, 0, "Überspringen in der Breite oder seitliches Ein- oder Ausspringen: Verweigerung (5); Umwerfen eines Elements: Fehler (5); Berühren der Begrenzungsstangen ist kein Fehler. Länge L 120-150 (4 Elemente), I 90-110, M 70-90, S 40-50 cm (S. 25 f., 30)."));
+            liste.Add(new("Weitsprung", true, 0, "Überspringen in der Breite oder seitliches Ein- oder Ausspringen: Verweigerung (5); Umwerfen eines Elements: Fehler (5); Berühren der Begrenzungsstangen ist kein Fehler. Länge L 120-150 (4 Elemente), I 90-110, M 70-90, S 40-50 cm; im Parcours nur einmal (S. 6, 25 f., 30)."));
             if (mitKontaktzonen)
             {
                 liste.Add(new("Laufsteg", true, 0, "Kontaktzone beim Abgang nicht berührt: 5 Fehlerpunkte; Absprung, ohne mit allen Pfoten den absteigenden Teil berührt zu haben: Verweigerung (5); Aufgang nicht mit allen vier Pfoten: Disqualifikation. Höhe 120-130 cm (S. 23, 29)."));
@@ -217,7 +217,7 @@ public static partial class SportCatalogSeeder
         [
             new("Hoop", true, 0, "Vorbeilaufen oder Auslassen: 5 Fehlerpunkte (höchstens zwei in Folge). Lichte Weite 90 ± 5 cm, Höhe mindestens 100 cm (S. 22, 29)."),
             new("Tonne", true, 0, "Entgegen der Laufrichtung oder außerhalb der Reihenfolge absolviert: je 5 Fehlerpunkte; ebenso das Verlassen des Korridors, wenn Verleitungsgeräte in zweiter Reihe stehen. Durchmesser 45-70 cm, Höhe 65-100 cm (S. 23, 29)."),
-            new("Gate", true, 0, "Entgegen der Laufrichtung oder außerhalb der Reihenfolge: je 5 Fehlerpunkte. Breite 100-130 cm, Höhe 90-110 cm (S. 24, 29)."),
+            new("Gate", true, 0, "Entgegen der Laufrichtung oder außerhalb der Reihenfolge: je 5 Fehlerpunkte; ebenso das Verlassen des Korridors, wenn Verleitungsgeräte in zweiter Reihe stehen. Breite 100-130 cm, Höhe 90-110 cm (S. 24, 29)."),
             new("Tunnel", true, 0, "Wenden im Tunnel und Verlassen auf der falschen Seite: 5 Fehlerpunkte. Nur bodenlos, Durchmesser 80 ± 5 cm, Länge 100 ± 5 cm (S. 25, 29)."),
             new("Start vor dem Starthoop", true, 0, "Freiwillige Startkorrektur und Fehlstart: je 5 Fehlerpunkte, jeweils höchstens zweimal; das dritte Verlassen des Führbereichs oder der dritte Fehlstart, ein nicht korrigierter Fehlstart und ein Start vor der Richterfreigabe: ohne Bewertung (S. 28-30)."),
             new("Distanz zum Führbereich", true, 0, distanz),

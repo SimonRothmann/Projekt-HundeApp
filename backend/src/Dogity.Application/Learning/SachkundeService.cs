@@ -127,7 +127,9 @@ public class SachkundeService(IApplicationDbContext db, TimeProvider clock) : IS
         return Result<QuizSessionDto>.Success(new QuizSessionDto(
             catalogCode,
             normalisiert,
-            auswahl.Take(anzahl).Select(q => ZuDto(q, stand.GetValueOrDefault(q.Id))).ToList(),
+            // "Alle" ist der ganze Katalog der Reihe nach: Mit einer Grenze begänne "Weiter üben" immer wieder
+            // bei denselben Fragen.
+            auswahl.Take(normalisiert == "all" ? auswahl.Count : anzahl).Select(q => ZuDto(q, stand.GetValueOrDefault(q.Id))).ToList(),
             fortschritt,
             rundeDurch));
     }

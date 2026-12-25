@@ -117,7 +117,7 @@ export function SessionContextEditor({
         {conditionLabel(session.condition) && (
           <span className="flex items-center gap-1">
             <Smile className="size-3" />
-            {conditionLabel(session.condition)}
+            {t(conditionLabel(session.condition)!)}
           </span>
         )}
         {/* Ohne Rahmen, aber mit Symbol und in der Akzentfarbe: Grau und ohne

@@ -47,6 +47,9 @@ public class GroupTrainingSerieTests
         var bea = Guid.NewGuid();
         db.GroupMembers.Add(new GroupMember { GroupId = gruppe.Id, UserId = anna, Status = GroupMemberStatus.Active });
         db.GroupMembers.Add(new GroupMember { GroupId = gruppe.Id, UserId = bea, Status = GroupMemberStatus.Active });
+        // Vereinsmitglieder: Nur sie bekommen den Link in den Vereinskalender.
+        foreach (var id in new[] { anna, bea })
+            db.ClubMemberships.Add(new ClubMembership { ClubId = verein.Id, UserId = id, Status = ClubMembershipStatus.Approved });
         await db.SaveChangesAsync();
         return new Szene
         {

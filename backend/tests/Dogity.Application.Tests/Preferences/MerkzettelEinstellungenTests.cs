@@ -48,4 +48,21 @@ public class MerkzettelEinstellungenTests
         Assert.False(gelesen.ReminderSessions);
         Assert.False(gelesen.ReminderTrainingNotes);
     }
+
+    [Fact]
+    public async Task TrainingstageUndRueckblick_StandardAn_AbschaltenBleibtAuchOhneDasFeld()
+    {
+        var service = Service();
+        var nutzer = Guid.NewGuid();
+        var vorgabe = (await service.GetAsync(nutzer)).Value!;
+        Assert.True(vorgabe.ReminderTrainingDays && vorgabe.ReminderWeeklyReview);
+
+        await service.UpdateRemindersAsync(nutzer, new UpdateRemindersRequest(true, true, true, 64, 18, TrainingDays: false, WeeklyReview: false));
+        await service.UpdateRemindersAsync(nutzer, new UpdateRemindersRequest(true, true, true, 64, 18));
+
+        var gelesen = (await service.GetAsync(nutzer)).Value!;
+        Assert.False(gelesen.ReminderTrainingDays);
+        Assert.False(gelesen.ReminderWeeklyReview);
+        Assert.True(gelesen.ReminderTrainingNotes);
+    }
 }

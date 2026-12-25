@@ -9,6 +9,11 @@ public interface ITrainingService
     /// (beide Grenzen inklusiv). Ohne from/to: komplette Historie.
     /// </summary>
     Task<Result<IReadOnlyList<TrainingSessionDto>>> GetByDogAsync(Guid userId, Guid dogId, DateOnly? from = null, DateOnly? to = null, CancellationToken ct = default);
+    /// <summary>
+    /// Je Übung des Hundes: an wie vielen Tagen und zuletzt wann geübt, über die ganze Historie ("Lange nicht
+    /// geübt"). Gelöschte Katalog-Übungen fehlen. Gleiche Zugriffsprüfung wie <see cref="GetByDogAsync"/>.
+    /// </summary>
+    Task<Result<IReadOnlyList<UebungsVerlaufDto>>> GetUebungsVerlaufAsync(Guid userId, Guid dogId, CancellationToken ct = default);
     Task<Result<TrainingSessionDto>> GetByIdAsync(Guid userId, Guid sessionId, CancellationToken ct = default);
     Task<Result<TrainingSessionDto>> CreateAsync(Guid userId, CreateTrainingSessionRequest request, CancellationToken ct = default);
     /// <summary>
@@ -48,6 +53,9 @@ public interface ITrainingService
     /// übergebenen Ids sind nur eine Vorauswahl, keine Berechtigung).
     /// </summary>
     Task<Result<IReadOnlyList<OpenFeedbackDto>>> GetOpenFeedbackAsync(Guid userId, IReadOnlyCollection<Guid> dogIds, CancellationToken ct = default);
+
+    /// <summary>Je Hund das jüngste Training (Datum, dann Anlegezeit); Hunde ohne Training oder ohne Zugriff fehlen.</summary>
+    Task<Result<IReadOnlyDictionary<Guid, LetztesTrainingDto>>> GetLetzteAsync(Guid userId, IReadOnlyCollection<Guid> dogIds, CancellationToken ct = default);
 
     /// <summary>Zuletzt benutzte Trainingsorte als Schnellauswahl.</summary>
     Task<Result<IReadOnlyList<RecentLocationDto>>> GetRecentLocationsAsync(Guid userId, CancellationToken ct = default);

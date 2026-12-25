@@ -181,7 +181,7 @@ export function ClubOeffentlicheSeite({ clubId, clubName }: { clubId: string; cl
             </Liste>
 
             <div className="flex flex-col gap-3">
-              <h3 className="text-sm font-semibold">{t("In die Vereins-Webseite einbetten")}</h3>
+              <h2 className="text-sm font-semibold">{t("In die Vereins-Webseite einbetten")}</h2>
               <fieldset className="flex flex-col">
                 <legend className="sr-only">{t("Bereiche")}</legend>
                 {BEREICHE.map((b) => (
@@ -246,7 +246,7 @@ export function ClubOeffentlicheSeite({ clubId, clubName }: { clubId: string; cl
 function Liste({ titel, leer, children }: { titel: string; leer: string; children: React.ReactNode[] }) {
   return (
     <div className="flex flex-col gap-2">
-      <h3 className="text-sm font-semibold">{titel}</h3>
+      <h2 className="text-sm font-semibold">{titel}</h2>
       {children.length === 0 ? (
         <p className="text-sm text-muted-foreground">{leer}</p>
       ) : (

@@ -18,6 +18,8 @@ const GPS_MAX_POSITION_AGE_MS = 1000;
 // Für markPoint() bleiben wir bei 0 - Nutzer erwartet dort eine wirklich
 // aktuelle Position, und der Aufruf ist einmalig statt kontinuierlich.
 const MARK_POINT_MAX_POSITION_AGE_MS = 0;
+// Ohne Frist blieben die Marker-Knöpfe gesperrt, solange keine Position kommt.
+const MARK_POINT_TIMEOUT_MS = 10_000;
 
 // Nach so vielen ms ohne akzeptierten Punkt beginnt die Lockerung des
 // Genauigkeitsfilters (sofern relaxedMaxAccuracyMeters > maxAccuracyMeters, siehe lib/gps-profil.ts).
@@ -77,8 +79,8 @@ export function useGpsRecorder<T>(
   const lastAcceptedAtRef = useRef<number>(0);
   // Letzter aufgezeichneter (geglätteter) Punkt für den Mindestabstand-Filter.
   const lastRecordedRef = useRef<{ latitude: number; longitude: number } | null>(null);
-  // Kalman-Filterzustand; null bis zur ersten akzeptierten Messung.
-  const kalmanRef = useRef<KalmanState | null>(null);
+  // Kalman-Filterzustand samt Zeitpunkt der Messung; null bis zur ersten akzeptierten Messung.
+  const kalmanRef = useRef<(KalmanState & { zeitMs: number }) | null>(null);
   // Screen Wake Lock: verhindert, dass das Display während der Aufzeichnung
   // automatisch ausgeht - auf iOS pausiert Safari sonst die Geolocation
   // sobald der Bildschirm sperrt, und die Aufzeichnung bricht ab. Gegen
@@ -159,9 +161,13 @@ export function useGpsRecorder<T>(
     let smoothedLon = longitude;
 
     if (kalman) {
-      kalmanRef.current = kalmanRef.current === null
-        ? kalmanInit(latitude, longitude, accuracy)
-        : kalmanStep(kalmanRef.current, latitude, longitude, accuracy);
+      const vorher = kalmanRef.current;
+      kalmanRef.current = {
+        ...(vorher === null
+          ? kalmanInit(latitude, longitude, accuracy)
+          : kalmanStep(vorher, latitude, longitude, accuracy, Math.max(0, (position.timestamp - vorher.zeitMs) / 1000))),
+        zeitMs: position.timestamp,
+      };
       smoothedLat = kalmanRef.current.lat;
       smoothedLon = kalmanRef.current.lon;
     }
@@ -245,7 +251,7 @@ export function useGpsRecorder<T>(
         toast.error(uebersetzeAktuell("GPS-Fehler: {fehler}", { fehler: error.message }));
         onError?.();
       },
-      { enableHighAccuracy: true, maximumAge: MARK_POINT_MAX_POSITION_AGE_MS },
+      { enableHighAccuracy: true, maximumAge: MARK_POINT_MAX_POSITION_AGE_MS, timeout: MARK_POINT_TIMEOUT_MS },
     );
   }
 

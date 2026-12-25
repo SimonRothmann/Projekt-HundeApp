@@ -178,11 +178,11 @@ export function GoalManageSheet({
                   <div className="flex flex-wrap items-end gap-3 rounded-md border border-surface-border bg-surface p-3">
                     <div className="flex flex-col gap-1">
                       <Label className="text-xs">{t("Übungen/Woche")}</Label>
-                      <Input type="number" min={1} max={12} className="w-20" value={wochenUebungen} onChange={(e) => setWochenUebungen(Number(e.target.value))} />
+                      <Input aria-label={t("Übungen/Woche")} type="number" min={1} max={12} className="w-20" value={wochenUebungen} onChange={(e) => setWochenUebungen(Number(e.target.value))} />
                     </div>
                     <div className="flex flex-col gap-1">
                       <Label className="text-xs">{t("Trainingstage")}</Label>
-                      <Input type="number" min={1} max={7} className="w-20" value={tage} onChange={(e) => setTage(Number(e.target.value))} />
+                      <Input aria-label={t("Trainingstage")} type="number" min={1} max={7} className="w-20" value={tage} onChange={(e) => setTage(Number(e.target.value))} />
                     </div>
                     <div className="flex gap-2">
                       <Button type="button" size="sm" disabled={speichert} onClick={einstellungenSpeichern}>
@@ -213,7 +213,7 @@ export function GoalManageSheet({
                 onChanged={nachAenderung}
                 onFolgeziel={onFolgeziel}
                 ausloeser={(oeffnenErgebnis) => (
-                  <button type="button" className={ZEILE} onClick={oeffnenErgebnis}>
+                  <button type="button" className={ZEILE} onClick={() => oeffnenErgebnis(true)}>
                     <CheckCircle2 className="size-4 shrink-0" aria-hidden />
                     {t("Ergebnis eintragen")}
                   </button>

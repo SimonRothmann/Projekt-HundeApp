@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SchalterZeile } from "@/components/ui/switch";
 import { BlockLabel } from "@/components/ui/block-label";
-import { TrackMap, TrackLegend } from "@/components/tracking/track-map";
+import { FaehrtenKarte } from "@/components/tracking/faehrten-karte";
 import { WalkRunRecorder } from "@/components/tracking/walk-run-recorder";
 import { ablaufBeginn, kannNochAblaufen } from "@/lib/faehrte";
 import { automatischePunkte } from "@/lib/geo";
@@ -122,6 +122,9 @@ export function GpsTrackSection({
   // Karte des jeweiligen Tracks zeigt diese Punkte zusätzlich zur Legung -
   // so entsteht die neue Linie in der SELBEN Karte, statt in einer zweiten.
   const [liveWalkPoints, setLiveWalkPoints] = useState<Record<string, GpsWalkPoint[]>>({});
+  // Die Fährte, deren Ablauf gerade läuft: Ihr Recorder bleibt stehen, auch wenn die Ablauffrist unterwegs
+  // endet - sonst bräche die Aufzeichnung mitten in der Suche ab. Der Server misst die Frist am Beginn.
+  const [ablaufLaeuft, setAblaufLaeuft] = useState<string | null>(null);
 
   // EINE stabile Funktion für alle Tracks (trackId als Parameter statt
   // curried) - eine curried Variante `handleLivePoints(track.id)` erzeugte pro
@@ -263,13 +266,7 @@ export function GpsTrackSection({
               {/* Die Karte zuerst: Sie ist, wofür man den Block aufschlägt. Der
                   Recorder meldet seine Live-Punkte über handleLivePoints an sie -
                   die Reihenfolge im Block spielt dafür keine Rolle. */}
-              <TrackMap
-                points={track.points}
-                walkRuns={track.walkRuns}
-                liveWalkRunPoints={liveWalkPoints[track.id]}
-                art={track}
-              />
-              <TrackLegend walkRuns={track.walkRuns} art={track} points={track.points} />
+              <FaehrtenKarte track={track} liveWalkRunPoints={liveWalkPoints[track.id]} />
               <div className="flex flex-wrap gap-3 text-sm text-muted-foreground">
                 {times && (
                   // Auch die Endzeit zeigen, nicht nur den Beginn: Fürs
@@ -316,7 +313,7 @@ export function GpsTrackSection({
                     der Fährte selbst nicht: Wer die Aufzeichnung abschaltet,
                     soll seine bereits gelaufenen Fährten weiter ansehen,
                     auswerten und löschen können. */}
-                {moduleEnabled(MODULE.faehrte) && track.walkRuns.length === 0 && kannNochAblaufen(track) && (
+                {moduleEnabled(MODULE.faehrte) && track.walkRuns.length === 0 && (kannNochAblaufen(track) || ablaufLaeuft === track.id) && (
                   <WalkRunRecorder
                     trackId={track.id}
                     onSaved={async () => {
@@ -324,6 +321,7 @@ export function GpsTrackSection({
                       await onChanged?.();
                     }}
                     onLivePointsChange={handleLivePoints}
+                    onAufzeichnung={(laeuft) => setAblaufLaeuft((id) => (laeuft ? track.id : id === track.id ? null : id))}
                     laidTrackPoints={track.points}
                     track={track}
                   />
@@ -591,7 +589,7 @@ function TrackWeather({ track, onLoaded }: { track: GpsTrack; onLoaded: () => Pr
   }
 
   const wetter = weatherLabel(track.laidWeatherCode);
-  const stehzeit = stehzeitWetterText(t, sprache, istMantrailing(track), track.standRegenMm, track.standTempMinC, track.standTempMaxC);
+  const stehzeit = stehzeitWetterText(t, sprache, istMantrailing(track), track.standRegenMm, track.standTempMinC, track.standTempMaxC, !track.kind);
 
   // Lose Prüfung (== null): ältere Backend-Stände/Cache kennen die Felder nicht.
   if (track.laidTemperatureC == null) {

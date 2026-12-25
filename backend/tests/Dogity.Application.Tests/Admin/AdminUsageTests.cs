@@ -276,11 +276,60 @@ public class AdminUsageTests
         Assert.Equal(
             Enumerable.Range(5, 6).Select(m => new DateOnly(2026, m, 1)),
             k.Select(c => c.Month));
-        Assert.Equal(new AdminCohortDto(new DateOnly(2026, 5, 1), 1, 0, 0, 1, 0), k[0]);
+        Assert.Equal(new AdminCohortDto(new DateOnly(2026, 5, 1), 1, 0, 0, 1, 0, 1, 1, 0), k[0]);
         Assert.All(k.Skip(1).Take(3), c => Assert.Equal(0, c.Accounts + c.NeverCreated + c.OneDayOnly + c.CameBack + c.RegularLast30Days));
-        Assert.Equal(new AdminCohortDto(new DateOnly(2026, 9, 1), 2, 0, 0, 2, 1), k[4]);
-        Assert.Equal(new AdminCohortDto(new DateOnly(2026, 10, 1), 2, 1, 1, 0, 0), k[5]);
+        Assert.Equal(new AdminCohortDto(new DateOnly(2026, 9, 1), 2, 0, 0, 2, 1, 2, 2, 0), k[4]);
+        Assert.Equal(new AdminCohortDto(new DateOnly(2026, 10, 1), 2, 1, 1, 0, 0, 0, 0, 1), k[5]);
         Assert.All(k, c => Assert.Equal(c.Accounts, c.NeverCreated + c.OneDayOnly + c.CameBack));
+    }
+
+    [Theory]
+    // Alter des ersten Trainings in Tagen, Abstände weiterer Einträge in Tagen danach -> entschieden, wieder, offen
+    [InlineData(40, new[] { 14 }, 1, 1, 0)]
+    [InlineData(40, new[] { 15 }, 1, 0, 0)]
+    [InlineData(40, new[] { 0, 0 }, 1, 0, 0)]   // dreimal am selben Tag
+    [InlineData(3, new[] { 1 }, 1, 1, 0)]       // zweiter Tag schon erreicht
+    [InlineData(14, new int[0], 0, 0, 1)]       // Tag 14 läuft noch
+    [InlineData(15, new int[0], 1, 0, 0)]
+    public async Task Kohorten_ZweitesTrainingIn14Tagen(int ersterVorTagen, int[] danach, int entschieden, int wieder, int offen)
+    {
+        var u = new Umgebung();
+        var konto = u.KontoAngelegt(VorTagen(45));
+        u.Training(konto, VorTagen(ersterVorTagen));
+        foreach (var tage in danach) u.Training(konto, VorTagen(ersterVorTagen - tage).AddMinutes(5));
+        await u.Db.SaveChangesAsync();
+
+        var k = (await u.Holen()).Cohorts;
+
+        Assert.Equal(
+            (entschieden, wieder, offen),
+            (k.Sum(c => c.SecondTrainingDecided), k.Sum(c => c.SecondTrainingWithin14Days), k.Sum(c => c.SecondTrainingOpen)));
+    }
+
+    [Fact]
+    public async Task Kohorten_ZweitesTraining_DeutscheTagesgrenze_OhneGaesteUndAdmins()
+    {
+        var u = new Umgebung();
+        var nachts = u.KontoAngelegt(VorTagen(45));
+        var gast = u.KontoAngelegt(VorTagen(45));
+        var admin = u.KontoAngelegt(VorTagen(45));
+        u.Lookup.Gaeste.Add(gast);
+        u.Lookup.Rollen["ADMIN"] = [admin];
+        // 22:30 und 23:30 UTC sind in Berlin (Winterzeit ab 25.10.) zwei Tage: 26.10. 23:30 und 27.10. 00:30.
+        u.Training(nachts, new DateTimeOffset(2026, 10, 26, 22, 30, 0, TimeSpan.Zero));
+        u.Training(nachts, new DateTimeOffset(2026, 10, 26, 23, 30, 0, TimeSpan.Zero));
+        foreach (var konto in new[] { gast, admin })
+        {
+            u.Training(konto, VorTagen(30));
+            u.Training(konto, VorTagen(29));
+        }
+        await u.Db.SaveChangesAsync();
+
+        var k = (await u.Holen()).Cohorts;
+
+        Assert.Equal(1, k.Sum(c => c.SecondTrainingDecided));
+        Assert.Equal(1, k.Sum(c => c.SecondTrainingWithin14Days));
+        Assert.Equal(0, k.Sum(c => c.SecondTrainingOpen));
     }
 
     [Fact]

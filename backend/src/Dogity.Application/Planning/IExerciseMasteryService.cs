@@ -13,7 +13,7 @@ public interface IExerciseMasteryService
     /// Hund anhand eines geloggten Trainings. Speichert NICHT selbst - der
     /// Aufruf erfolgt im selben <c>SaveChanges</c> wie das Training.
     /// </summary>
-    Task ApplyLogAsync(Guid dogId, Guid exerciseId, int rating, bool success, DateOnly date, CancellationToken ct = default);
+    Task<bool> ApplyLogAsync(Guid dogId, Guid exerciseId, int rating, bool success, DateOnly date, CancellationToken ct = default);
 
     /// <summary>
     /// Rechnet den Zustand EINER Übung eines Hundes komplett aus der Historie

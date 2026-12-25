@@ -21,7 +21,8 @@ export function SachkundeAppWeiterleitung() {
   const ziel = sachkundeWeiterleitung(pathname ?? "", user !== null, isLoading);
 
   useEffect(() => {
-    if (ziel) router.replace(ziel);
+    // Ohne Netz bleiben: Diese Seite ist da, die in der App vielleicht noch nie geladen worden.
+    if (ziel && navigator.onLine) router.replace(ziel);
   }, [ziel, router]);
 
   return null;

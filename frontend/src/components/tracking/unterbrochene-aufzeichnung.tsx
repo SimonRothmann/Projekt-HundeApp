@@ -57,6 +57,7 @@ export function UnterbrocheneAufzeichnungKarte({
   const ort = ortsformat(useSprache());
   const marker = markerAnzahl(sicherung);
   const faehrte = sicherung.art === "faehrte";
+  const fortsetzen = sicherung.beendet ? undefined : onFortsetzen;
 
   return (
     <div
@@ -76,24 +77,26 @@ export function UnterbrocheneAufzeichnungKarte({
         {faehrte && ` · ${t("{anzahl} Marker", { anzahl: marker })}`}
       </p>
       <p className="text-sm">
-        {t("Die Aufzeichnung wurde nicht beendet, ist aber auf diesem Gerät gesichert.")}
+        {sicherung.beendet
+          ? t("Die Aufzeichnung ist beendet, aber noch nicht gespeichert. Auf diesem Gerät ist sie gesichert.")
+          : t("Die Aufzeichnung wurde nicht beendet, ist aber auf diesem Gerät gesichert.")}
       </p>
       {/* Ohne Weiterknopf (Ablauf auf der Seite des Hundes) wüsste niemand, wo
           der Recorder steckt: in der aufgeklappten Tageskarte der Fährte. */}
-      {!onFortsetzen && !faehrte && (
+      {!fortsetzen && !faehrte && !sicherung.beendet && (
         <p className="text-sm text-muted-foreground">
           {t("Zum Weitermachen den Tag der Fährte im Tagebuch aufklappen.")}
         </p>
       )}
       <div className="flex flex-wrap gap-2">
-        {onFortsetzen && (
-          <Button size="sm" disabled={beschaeftigt} onClick={onFortsetzen} className="coarse:min-h-11">
+        {fortsetzen && (
+          <Button size="sm" disabled={beschaeftigt} onClick={fortsetzen} className="coarse:min-h-11">
             {t("Weiter aufzeichnen")}
           </Button>
         )}
         <Button
           size="sm"
-          variant={onFortsetzen ? "outline" : "default"}
+          variant={fortsetzen ? "outline" : "default"}
           disabled={beschaeftigt}
           onClick={onSpeichern}
           className="coarse:min-h-11"
@@ -183,16 +186,18 @@ export function UnterbrocheneAufzeichnungen() {
           // Seite, führt der Knopf dorthin; auf dieser Seite ist er gerade
           // nicht zu sehen (etwa eine zugeklappte Einheit im Tagebuch) -
           // dann bleiben Speichern und Verwerfen (die Karte sagt, wo der
-          // Recorder zu finden ist). Ausnahme die Fährte auf der
-          // Hundeseite: ihr Recorder steckt im Fenster "Fährte legen", und das
-          // Fragment öffnet es (die Seite hört auf Änderungen des Fragments).
+          // Recorder zu finden ist). Ausnahme die Fährte: Ihr Recorder steckt
+          // im Fenster "Fährte legen" auf der Seite des Hundes, und das
+          // Fragment öffnet es dort (die Seite hört auf Änderungen des
+          // Fragments) - auch wenn sie auf der Startseite begonnen wurde.
           onFortsetzen={
-            s.seite !== pfad
-              ? () => router.push(s.art === "faehrte" ? `${s.seite}#faehrte-aufnehmen` : s.seite)
-              : s.art === "faehrte"
-                ? () => {
-                    window.location.hash = "faehrte-aufnehmen";
-                  }
+            s.art === "faehrte"
+              ? () => {
+                  if (pfad === `/dogs/${s.dogId}`) window.location.hash = "faehrte-aufnehmen";
+                  else router.push(`/dogs/${s.dogId}#faehrte-aufnehmen`);
+                }
+              : s.seite !== pfad
+                ? () => router.push(s.seite)
                 : undefined
           }
           onSpeichern={() => speichern(s)}

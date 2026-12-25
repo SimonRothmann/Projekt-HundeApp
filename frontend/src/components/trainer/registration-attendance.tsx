@@ -14,6 +14,7 @@ import { useGeradeAn } from "@/lib/use-gerade-an";
 import { Chip } from "@/components/ui/chip";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Ladefehler } from "@/components/ui/ladefehler";
 
 /**
  * Anwesenheit je Termin: oben der Tag, darunter alle Angemeldeten als große
@@ -45,6 +46,9 @@ export function RegistrationAttendance({
   const [datum, setDatum] = useState(heute);
   // null = wird geladen. Die IDs der Anmeldungen, die am gewählten Tag da waren.
   const [anwesend, setAnwesend] = useState<Set<string> | null>(null);
+  // Der Tag, dessen Haken nicht geladen werden konnten: Eine leere Liste hieße "niemand war da".
+  const [fehlerTag, setFehlerTag] = useState<string | null>(null);
+  const [versuch, setVersuch] = useState(0);
   const [beschaeftigt, setBeschaeftigt] = useState<Set<string>>(new Set());
   // Der Tag, für den gerade gilt, was angezeigt wird: Eine späte Antwort für
   // einen früher gewählten Tag darf die Anzeige nicht überschreiben.
@@ -78,14 +82,14 @@ export function RegistrationAttendance({
       .catch((err) => {
         if (abgebrochen) return;
         toast.error(err instanceof ApiError ? err.message : t("Anwesenheit konnte nicht geladen werden."));
-        setAnwesend(new Set());
+        setFehlerTag(datum);
       });
     return () => {
       abgebrochen = true;
     };
     // t bewusst nicht in der Liste: nur für die Fehlermeldung.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [groupId, datum]);
+  }, [groupId, datum, versuch]);
 
   // Alphabetisch nach Rufname: So findet man den Hund beim Aufrufen schnell.
   const zeilen = useMemo(
@@ -164,9 +168,9 @@ export function RegistrationAttendance({
         </div>
 
         <div className="flex items-baseline justify-between gap-2 border-t pt-3">
-          <h3 className="min-w-0 text-sm font-semibold [overflow-wrap:anywhere]">
+          <h2 className="min-w-0 text-sm font-semibold [overflow-wrap:anywhere]">
             {datum === heute ? t("Heute") : datumMitWochentag(datum, sprache)}
-          </h3>
+          </h2>
           <p className="shrink-0 text-sm font-medium" aria-live="polite">
             {anwesend ? t("{x} von {n} da", { x: da, n: zeilen.length }) : ""}
           </p>
@@ -178,6 +182,14 @@ export function RegistrationAttendance({
 
         {zeilen.length === 0 ? (
           <p className="py-2 text-center text-sm text-muted-foreground">{t("Noch keine Anmeldungen.")}</p>
+        ) : anwesend === null && fehlerTag === datum ? (
+          <Ladefehler
+            text={t("Anwesenheit konnte nicht geladen werden.")}
+            onNochmal={() => {
+              setFehlerTag(null);
+              setVersuch((n) => n + 1);
+            }}
+          />
         ) : anwesend === null ? (
           <div aria-busy="true">
             <span className="sr-only">{t("Lädt…")}</span>

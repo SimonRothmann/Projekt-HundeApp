@@ -111,6 +111,8 @@ public class GoalService(IApplicationDbContext db, TimeProvider timeProvider, IN
                 item.TrainingPlanId = plan.Id;
                 plan.Items.Add(item);
             }
+            // Sonst baute schon der nächste Lauf Woche 2 um und meldete das.
+            goal.LastPlanGeneratedAt = timeProvider.GetUtcNow();
         }
         goal.TrainingPlan = plan;
 
@@ -573,9 +575,9 @@ public class GoalService(IApplicationDbContext db, TimeProvider timeProvider, IN
             return Result<GoalDto>.NotFound("Plan-Ziel nicht gefunden.");
 
         item.DeletedAt = DateTimeOffset.UtcNow;
-        // Auch das Streichen ist eine Planentscheidung - sonst stellte der
-        // Generator die gestrichene Übung nächste Woche wieder hinein.
-        await MarkPlanEditorAsync(userId, goal, ct);
+        // Auch das Streichen ist eine Planentscheidung: Die Herkunft bleibt an der gelöschten Zeile stehen,
+        // damit der Generator die Übung in dieser Woche nicht wieder hineinstellt.
+        item.Source = await MarkPlanEditorAsync(userId, goal, ct);
         await db.SaveChangesAsync(ct);
 
         return await GetByIdAsync(userId, goalId, ct);
@@ -608,11 +610,16 @@ public class GoalService(IApplicationDbContext db, TimeProvider timeProvider, IN
 
         var heute = await db.HeuteAsync(userId, timeProvider, ct);
         var pausen = await db.PauseZeitraeumeAsync([goal.DogId], ct);
-        var reife = await PruefungsreifeLader.LadeAsync(db, [goal], heute, pausen, userId, ct, await db.ZoneAsync(userId, ct));
+        var reife = await PruefungsreifeLader.LadeAsync(db, [goal], heute, pausen, userId, ct);
 
-        return reife.TryGetValue(goal.Id, out var dto)
-            ? Result<PruefungsreifeDto>.Success(dto)
-            : Result<PruefungsreifeDto>.NotFound("Für dieses Ziel gibt es keine Prüfungsreife.");
+        if (!reife.TryGetValue(goal.Id, out var dto))
+            return Result<PruefungsreifeDto>.NotFound("Für dieses Ziel gibt es keine Prüfungsreife.");
+
+        var orte = await db.TrainingSessions
+            .Where(s => s.DogId == goal.DogId && s.Date >= heute.AddDays(-Pruefungsreife.OrtTage) && s.LocationName != null)
+            .Select(s => s.LocationName!)
+            .ToListAsync(ct);
+        return Result<PruefungsreifeDto>.Success(dto with { EinzigerOrt = Pruefungsreife.EinzigerOrt(orte) });
     }
 
     public async Task<Result<IReadOnlyList<WeightableExerciseDto>>> GetWeightableExercisesAsync(Guid userId, Guid goalId, CancellationToken ct = default)
@@ -685,7 +692,7 @@ public class GoalService(IApplicationDbContext db, TimeProvider timeProvider, IN
         var today = Ortszeit.Tag(timeProvider.GetUtcNow(), zone);
         var created = Ortszeit.Tag(goal.CreatedAt, zone);
         var maxWeek = plan.Items.Max(i => i.WeekNumber);
-        var currentWeek = Math.Clamp(Trainingspausen.Planwoche(created, today, pausen), 1, Math.Max(1, maxWeek));
+        var currentWeek = Trainingspausen.LaufendeWoche(created, today, pausen, maxWeek);
 
         return plan.Items
             .Where(i => i.WeekNumber == currentWeek && !i.IsRestWeek && i.ExerciseId is not null)
@@ -730,6 +737,8 @@ public class GoalService(IApplicationDbContext db, TimeProvider timeProvider, IN
             .Where(g => g.Status == GoalStatus.Active && !g.IsCustom && g.TrainingPlan != null)
             // Pläne, die eine Trainer:in in der Hand hat, bleiben unangetastet.
             .Where(g => g.PlanManagedByTrainerId == null)
+            // Für gelöschte und archivierte Hunde wird nichts mehr geplant.
+            .Where(g => db.Dogs.Any(d => d.Id == g.DogId && d.ArchivedAt == null))
             .Where(g => g.LastPlanGeneratedAt == null || g.LastPlanGeneratedAt < cutoff)
             .ToListAsync(ct);
 
@@ -809,7 +818,8 @@ public class GoalService(IApplicationDbContext db, TimeProvider timeProvider, IN
         var itemIdsWithLogs = autoItemIds.Count == 0
             ? new HashSet<Guid>()
             : (await db.TrainingExercises
-                .Where(e => e.TrainingPlanItemId != null && autoItemIds.Contains(e.TrainingPlanItemId!.Value))
+                .Where(e => e.TrainingPlanItemId != null && autoItemIds.Contains(e.TrainingPlanItemId!.Value)
+                    && e.TrainingSession!.DeletedAt == null)
                 .Select(e => e.TrainingPlanItemId!.Value)
                 .Distinct()
                 .ToListAsync(ct)).ToHashSet();
@@ -825,6 +835,12 @@ public class GoalService(IApplicationDbContext db, TimeProvider timeProvider, IN
             item.DeletedAt = DateTimeOffset.UtcNow;
 
         var preservedExerciseIds = preserved.Where(i => i.ExerciseId is not null).Select(i => i.ExerciseId!.Value).ToHashSet();
+        // Von Hand aus dieser Woche gestrichen (was der Generator selbst ersetzt, bleibt Source Auto).
+        preservedExerciseIds.UnionWith(await db.TrainingPlanItems.IgnoreQueryFilters()
+            .Where(i => i.TrainingPlanId == goal.TrainingPlan!.Id && i.WeekNumber == weekNumber
+                && i.DeletedAt != null && i.Source != PlanItemSource.Auto && i.ExerciseId != null)
+            .Select(i => i.ExerciseId!.Value)
+            .ToListAsync(ct));
         var candidates = await BuildAdaptiveCandidatesAsync(goal, preservedExerciseIds, zone, ct);
 
         var today = Ortszeit.Tag(timeProvider.GetUtcNow(), zone);
@@ -868,13 +884,15 @@ public class GoalService(IApplicationDbContext db, TimeProvider timeProvider, IN
     private async Task<List<AdaptiveCandidate>> BuildAdaptiveCandidatesAsync(Goal goal, HashSet<Guid> excludeExerciseIds, TimeZoneInfo zone, CancellationToken ct)
     {
         var pool = await ResolvePlanCandidatesAsync(goal.SportId, goal.RegulationId, ct);
+        var poolIds = pool.Select(c => c.ExerciseId).ToList();
+        var masteries = await db.ExerciseMasteries
+            .Where(m => m.DogId == goal.DogId && poolIds.Contains(m.ExerciseId))
+            .ToDictionaryAsync(m => m.ExerciseId, ct);
+
+        // Pflichtübungen - dazu die Wahlübungen, die die Person mit "mehr üben" gewichtet hat.
         var mandatory = pool.Where(c => c.IsMandatory).ToList();
         if (mandatory.Count == 0) mandatory = pool;
-
-        var exerciseIds = mandatory.Select(c => c.ExerciseId).ToList();
-        var masteries = await db.ExerciseMasteries
-            .Where(m => m.DogId == goal.DogId && exerciseIds.Contains(m.ExerciseId))
-            .ToDictionaryAsync(m => m.ExerciseId, ct);
+        else mandatory.AddRange(pool.Where(c => !c.IsMandatory && masteries.GetValueOrDefault(c.ExerciseId)?.ManualPriority > 0));
 
         // Wiedervorlage und Pause: Die Fälligkeit rückt um die Pausentage seither
         // nach hinten. Sonst wäre nach drei Wochen Verletzung jede Übung "drei
@@ -1017,7 +1035,7 @@ public class GoalService(IApplicationDbContext db, TimeProvider timeProvider, IN
         var zone = await db.ZoneAsync(betrachter, ct);
         var heute = Ortszeit.Tag(timeProvider.GetUtcNow(), zone);
         // Für alle Ziele zusammen geladen (kein N+1); die Theorie bekommt nur, wer den Hund besitzt.
-        var reife = await PruefungsreifeLader.LadeAsync(db, goals, heute, pausen, betrachter, ct, zone);
+        var reife = await PruefungsreifeLader.LadeAsync(db, goals, heute, pausen, betrachter, ct);
         return goals.Select(g => ToDto(g, sportNames, regulationNames, logsByPlanItem, maxPoints, nextStages, exerciseNames,
             pausen.GetValueOrDefault(g.DogId) ?? [], heute, zone, reife.GetValueOrDefault(g.Id))).ToList();
     }

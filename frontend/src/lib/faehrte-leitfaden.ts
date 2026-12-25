@@ -44,8 +44,8 @@ export const FAEHRTE_LEITFAEDEN: readonly FaehrteLeitfaden[] = [
   { id: "igp2", name: "IGP 2", seedKeys: ["IGP 2 - Fährte", "FCI-IGP 2", "FCI-FPr 2"], schritte: 400, schritteArt: "mind", schenkel: 3, winkel: 2, gegenstaende: 3, eigene: false, liegezeitMinuten: 30, ausarbeitungMinuten: 15 },
   // "IGP 3 - Fährte", "FCI-IGP 3", "FCI-FPr 3": Fremdfährte, min. 600 Schritte, 5 Schenkel, 4 Winkel, min. 60 Min.; 3 fremde Gegenstände.
   { id: "igp3", name: "IGP 3", seedKeys: ["IGP 3 - Fährte", "FCI-IGP 3", "FCI-FPr 3"], schritte: 600, schritteArt: "mind", schenkel: 5, winkel: 4, gegenstaende: 3, eigene: false, liegezeitMinuten: 60, ausarbeitungMinuten: 20 },
-  // "FCI-IFH 1": Eigenfährte, min. 800 Schritte, 5 Schenkel, 4 Winkel, min. 90 Min.; 3 eigene Gegenstände.
-  { id: "ifh1", name: "IFH 1", seedKeys: ["FCI-IFH 1"], schritte: 800, schritteArt: "mind", schenkel: 5, winkel: 4, gegenstaende: 3, eigene: true, liegezeitMinuten: 90, ausarbeitungMinuten: 30 },
+  // "FCI-IFH 1": Eigenfährte, min. 800 Schritte, 5 Schenkel, 4 Winkel, min. 60 Min. (bis Januar 2026: 90); 3 eigene Gegenstände.
+  { id: "ifh1", name: "IFH 1", seedKeys: ["FCI-IFH 1"], schritte: 800, schritteArt: "mind", schenkel: 5, winkel: 4, gegenstaende: 3, eigene: true, liegezeitMinuten: 60, ausarbeitungMinuten: 30 },
   // "FCI-IFH 2": Fremdfährte, min. 1200 Schritte, 7 Schenkel, 6 Winkel, min. 120 Min.; 4 fremde Gegenstände (3 x 5 + 1 x 6 Punkte).
   { id: "ifh2", name: "IFH 2", seedKeys: ["FCI-IFH 2"], schritte: 1200, schritteArt: "mind", schenkel: 7, winkel: 6, gegenstaende: 4, eigene: false, liegezeitMinuten: 120, verleitungen: 2, ausarbeitungMinuten: 30 },
   // "FCI-IFH 3": Fremdfährte, min. 1800 Schritte, 8 Schenkel, 7 Winkel, min. 180 Min.; 7 fremde Gegenstände.

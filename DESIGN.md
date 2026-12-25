@@ -350,7 +350,9 @@ nicht nachbauen.
     durchscheinenden Leiste, die Leiste flackert.
 - **Zugänglichkeit:** WCAG AA ist Pflicht. Sichtbarer Tastaturfokus auf
   allem Bedienbaren (zentral in `globals.css`), Bedienung per Tastatur,
-  Beschriftungen für Screenreader, `aria-busy` beim Laden.
+  Beschriftungen für Screenreader, `aria-busy` beim Laden. Die CI prüft die
+  wichtigsten Ansichten mit axe (`frontend/scripts/bedienhilfen.mjs`) - eine
+  neue Ansicht gehört dort in die Liste.
 
 ## Do's and Don'ts
 

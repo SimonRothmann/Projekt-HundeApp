@@ -39,6 +39,8 @@ const VORGABE: UserPreferences = {
   reminderTrainerSummary: true,
   reminderHealth: true,
   reminderTrainingNotes: true,
+  reminderTrainingDays: true,
+  reminderWeeklyReview: true,
   trainerSummaryDays: VORGABE_TAGE,
   trainerSummaryHour: VORGABE_STUNDE,
   stepLengthCm: null,

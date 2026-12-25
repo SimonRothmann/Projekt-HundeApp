@@ -472,8 +472,56 @@ public class AccountDataServiceTests
         Assert.Single(db.Dogs.IgnoreQueryFilters().Where(d => d.Id == hundId));
         Assert.Empty(db.DogOwners.IgnoreQueryFilters().Where(o => o.UserId == ich));
         Assert.Single(db.DogOwners.IgnoreQueryFilters().Where(o => o.UserId == mitbesitzer));
-        // Meine eigenen Einheiten sind trotzdem meine Daten und gehen mit.
-        Assert.Empty(db.TrainingSessions.IgnoreQueryFilters().Where(s => s.UserId == ich));
+        // Meine Einheiten gehören zu seinem Tagebuch: Sie gehen samt Übungen und Fährte an die andere Person.
+        Assert.Equal(mitbesitzer, Assert.Single(db.TrainingSessions.IgnoreQueryFilters()).UserId);
+        Assert.Single(db.TrainingExercises.IgnoreQueryFilters());
+        Assert.Single(db.GpsTracks.IgnoreQueryFilters());
+        Assert.Single(db.GpsPoints.IgnoreQueryFilters());
+    }
+
+    [Fact]
+    public async Task Purge_TrainingsAmGeteiltenHund_GehenAnDiePersonDieAmLaengstenDabeiIst()
+    {
+        var (dienst, db, _) = Aufsetzen();
+        var ich = Guid.NewGuid();
+        var laenger = Guid.NewGuid();
+        var hundId = HundMitAllem(db, ich, "Bello");
+        // Eine eingeladene und eine frühere Mitbesitzer:in zählen nicht, auch wenn sie älter sind.
+        db.DogOwners.AddRange(
+            new DogOwner { DogId = hundId, UserId = Guid.NewGuid(), CreatedAt = DateTimeOffset.UtcNow.AddDays(1) },
+            new DogOwner { DogId = hundId, UserId = laenger, CreatedAt = DateTimeOffset.UtcNow.AddDays(-1) },
+            new DogOwner { DogId = hundId, UserId = Guid.NewGuid(), CreatedAt = DateTimeOffset.UtcNow.AddDays(-5), Status = DogOwnerStatus.Invited },
+            new DogOwner { DogId = hundId, UserId = Guid.NewGuid(), CreatedAt = DateTimeOffset.UtcNow.AddDays(-9), DeletedAt = DateTimeOffset.UtcNow });
+        await db.SaveChangesAsync();
+
+        await dienst.PurgeAsync(ich);
+
+        Assert.Equal(laenger, Assert.Single(db.TrainingSessions.IgnoreQueryFilters()).UserId);
+    }
+
+    [Fact]
+    public async Task Purge_GeloeschtesAmGeteiltenHund_WirdNichtUebergeben()
+    {
+        var (dienst, db, _) = Aufsetzen();
+        var ich = Guid.NewGuid();
+        var andere = Guid.NewGuid();
+        var hundId = HundMitAllem(db, ich, "Bello");
+        var geloeschterHund = HundMitAllem(db, ich, "Rex");
+        db.DogOwners.AddRange(
+            new DogOwner { DogId = hundId, UserId = andere },
+            new DogOwner { DogId = geloeschterHund, UserId = andere });
+        db.Dogs.Local.Single(d => d.Id == geloeschterHund).DeletedAt = DateTimeOffset.UtcNow;
+        var einheit = db.TrainingSessions.Local.Single(s => s.DogId == hundId);
+        db.TrainingExercises.Add(new TrainingExercise { TrainingSessionId = einheit.Id, FreeTextLabel = "Weg", Rating = 1, DeletedAt = DateTimeOffset.UtcNow });
+        db.GpsTracks.Add(new GpsTrack { TrainingSessionId = einheit.Id, DeletedAt = DateTimeOffset.UtcNow });
+        db.TrainingSessions.Add(new TrainingSession { UserId = ich, DogId = hundId, Date = new DateOnly(2026, 9, 2), DeletedAt = DateTimeOffset.UtcNow });
+        await db.SaveChangesAsync();
+
+        await dienst.PurgeAsync(ich);
+
+        Assert.Equal(einheit.Id, Assert.Single(db.TrainingSessions.IgnoreQueryFilters()).Id);
+        Assert.Equal("Fußarbeit", Assert.Single(db.TrainingExercises.IgnoreQueryFilters()).FreeTextLabel);
+        Assert.Single(db.GpsTracks.IgnoreQueryFilters());
     }
 
     [Fact]

@@ -25,6 +25,10 @@ strukturierte Daten.
 `/` rendert jetzt serverseitig eine vollwertige Seite (Funktionen, Zielgruppen,
 FAQ) — **3570 Zeichen** statt 0, mit einer `h1`, vier `h2` und elf `h3`.
 
+Seit 2.1 (2026-12-23) steht oben, wofür Dogity da ist („Dein Prüfungstag steht.
+Dogity bringt euch hin.“), darunter der Weg in drei Schritten
+(`startseite-weg.tsx`). Die Suchbegriffe bleiben Teil der `h1`.
+
 Die Weiterleitung für angemeldete Besucher bleibt, wandert aber in ein eigenes
 Client-Component (`AuthedRedirect`). Suchmaschinen führen kein JavaScript-Redirect
 aus und sehen deshalb den Inhalt; angemeldete Nutzer landen weiterhin im
@@ -53,6 +57,9 @@ Begleithundeprüfung 1/2/3" sind im Backend drei getrennte Sportarten, die Seite
 zeigte deshalb vierzehn Überschriften mit oft nur einem Eintrag. Wer IBGH sucht,
 will die drei Stufen beieinander sehen.
 
+Seit 2.1 gibt es daneben eine feste Seite `/pruefungsordnungen/neu-2027` (Rally Obedience und Hoopers, alt und neu
+nebeneinander). Danach wird zum Jahreswechsel gesucht, und der Vergleich fehlt anderswo. Die Adresse bleibt.
+
 **Reihenfolge beim Ausrollen:** Die Seiten und ihre Adressen entstehen aus den
 Daten, die beim Bauen des Frontends von der API kommen. Ändern sich Namen von
 Prüfungsordnungen, muss erst das Backend deployt werden und dann das Frontend -
@@ -79,6 +86,8 @@ verbindlich ist. Vor breiterer Bewerbung sollten die Texte durchgesehen werden.
   aus einer gepflegten Liste
 - `app/opengraph-image.tsx` — 1200×630-Vorschaubild fürs Teilen in
   Gruppenchats, gezeichnet statt als Bilddatei
+  - Achtung: Eine Seite mit eigenem `openGraph` erbt es nicht. Sie nennt `SITE.bild` oder legt ein eigenes Bild
+    daneben (`lib/seo.test.ts` prüft das).
 - JSON-LD: `SoftwareApplication` + `FAQPage` + `WebSite` auf der Startseite,
   `CollectionPage` auf der Übersicht, `Article` je Prüfungsordnung
 

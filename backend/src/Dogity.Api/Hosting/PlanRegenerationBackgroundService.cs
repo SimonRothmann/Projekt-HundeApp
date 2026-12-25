@@ -5,9 +5,10 @@ namespace Dogity.Api.Hosting;
 
 /// <summary>
 /// Hintergrund-Scheduler für die adaptive Trainingsplan-Regenerierung (P4b,
-/// siehe docs/SMART_TRAINING_PLAN.md). Läuft beim Start und danach jede Nacht um
-/// 03:00 Uhr deutscher Zeit (nicht "24 Stunden nach dem Start": Nach einem
-/// Abend-Deploy fiele der Lauf sonst jeden Abend in die Hauptnutzungszeit) und lässt
+/// siehe docs/SMART_TRAINING_PLAN.md). Läuft beim Start und danach jeden Tag um
+/// 08:00 Uhr deutscher Zeit (nicht "24 Stunden nach dem Start": Nach einem
+/// Abend-Deploy fiele der Lauf sonst jeden Abend in die Hauptnutzungszeit; nicht
+/// nachts, weil er Benachrichtigungen samt Push auslöst - Ruhezeit 22-8 Uhr) und lässt
 /// <see cref="IGoalService.RegenerateDuePlansAsync"/> die kommende Woche
 /// fälliger Ziele adaptiv neu erzeugen (die eigentliche Wochen-Kadenz steuert
 /// LastPlanGeneratedAt, nicht der Takt). In-Process - für einen einzelnen
@@ -18,11 +19,11 @@ public class PlanRegenerationBackgroundService(
     ILogger<PlanRegenerationBackgroundService> logger,
     TimeProvider timeProvider) : BackgroundService
 {
-    private static readonly TimeOnly Laufzeit = new(3, 0);
+    private static readonly TimeOnly Laufzeit = new(8, 0);
 
     /// <summary>
-    /// Der nächste Lauf: das nächste 03:00 Uhr Vereinszeit nach <paramref name="jetzt"/>
-    /// (genau um 03:00 schon der folgende Tag). 03:00 gibt es bei jeder Zeitumstellung
+    /// Der nächste Lauf: das nächste 08:00 Uhr Vereinszeit nach <paramref name="jetzt"/>
+    /// (genau um 08:00 schon der folgende Tag). 08:00 gibt es bei jeder Zeitumstellung
     /// genau einmal, die Umrechnung ist daher eindeutig.
     /// </summary>
     public static DateTimeOffset NaechsterLauf(DateTimeOffset jetzt)

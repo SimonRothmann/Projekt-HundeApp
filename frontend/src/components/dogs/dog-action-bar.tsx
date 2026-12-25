@@ -1,13 +1,15 @@
 "use client";
 
 import type { SpurArtName } from "@/lib/spurart";
-import { NotebookPen, Route, StickyNote, type LucideIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { NotebookPen, Play, Route, StickyNote, type LucideIcon } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { useT } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 
 /**
  * Die Wege, für die man die Hundeseite am häufigsten öffnet: Training erfassen
- * (primär, volle Breite), darunter ohne Rahmen Fährte legen und - für
+ * (primär) und das geführte Training starten nebeneinander, darunter ohne Rahmen Fährte legen und - für
  * Besitzer:innen - Merken (Merkzettel fürs nächste Training), alle 44 px hoch.
  * "Fährte legen" nur, wenn das Fährte-Modul an ist und der Hund Fährte läuft.
  */
@@ -15,6 +17,7 @@ export function DogActionBar({
   zeigtFaehrte,
   spurArt = "faehrte",
   zeigtMerken,
+  startenHref,
   onTraining,
   onFaehrte,
   onMerken,
@@ -24,6 +27,8 @@ export function DogActionBar({
   spurArt?: SpurArtName;
   /** Ob "Merken" dabei ist (Besitzer:innen; der Merkzettel gehört der Familie, nicht den Trainer:innen). */
   zeigtMerken: boolean;
+  /** Das geführte Training dieses Hundes; null, wo es das nicht gibt (Trainer:innen, archivierte Hunde). */
+  startenHref: string | null;
   onTraining: () => void;
   onFaehrte: () => void;
   onMerken: () => void;
@@ -32,10 +37,18 @@ export function DogActionBar({
 
   return (
     <div className="flex flex-col gap-1">
-      <Button className="h-11 min-w-0 text-sm" onClick={onTraining}>
-        <NotebookPen className="size-4" />
-        <span className="truncate">{t("Training eintragen")}</span>
-      </Button>
+      <div className={cn("grid gap-2", startenHref && "grid-cols-2")}>
+        <Button className="h-11 min-w-0 px-2 text-sm" onClick={onTraining}>
+          <NotebookPen className="size-4" />
+          <span className="truncate">{t("Training eintragen")}</span>
+        </Button>
+        {startenHref && (
+          <Link href={startenHref} className={cn(buttonVariants({ variant: "outline" }), "h-11 min-w-0 px-2 text-sm")}>
+            <Play className="size-4" />
+            <span className="truncate">{t("Training starten")}</span>
+          </Link>
+        )}
+      </div>
       {(zeigtFaehrte || zeigtMerken) && (
         <div className="flex flex-wrap justify-center gap-x-2">
           {zeigtFaehrte && (

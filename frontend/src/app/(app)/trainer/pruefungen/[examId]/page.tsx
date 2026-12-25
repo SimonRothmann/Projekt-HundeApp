@@ -22,6 +22,7 @@ import { PruefungSheet } from "@/components/pruefungen/pruefung-sheet";
 import { ReifeFenster } from "@/components/pruefungen/reife-fenster";
 import { TeamEintragenSheet } from "@/components/pruefungen/team-eintragen-sheet";
 import { TeamZeile } from "@/components/pruefungen/team-zeile";
+import { Ladefehler } from "@/components/ui/ladefehler";
 
 /**
  * Ein Prüfungstag: Kopf mit Datum, Ort und Richter:in, die Meldeliste je Ordnung mit Prüfungsreife und
@@ -37,6 +38,7 @@ export default function PruefungDetailPage() {
   const [vereinId, setVereinId] = useState<string | null>(null);
   const [pruefung, setPruefung] = useState<VereinsPruefung | null>(null);
   const [nichtGefunden, setNichtGefunden] = useState(false);
+  const [ladeFehler, setLadeFehler] = useState(false);
   const [bearbeiten, setBearbeiten] = useState(false);
   const [eintragen, setEintragen] = useState(false);
   const [reifeTeam, setReifeTeam] = useState<PruefungTeam | null>(null);
@@ -56,7 +58,10 @@ export default function PruefungDetailPage() {
       setPruefung(await api.get<VereinsPruefung>(`/api/clubs/${vereinId}/exams/${examId}`));
     } catch (err) {
       if (err instanceof ApiError && err.status === 404) setNichtGefunden(true);
-      else toast.error(err instanceof ApiError ? err.message : t("Prüfung konnte nicht geladen werden."));
+      else {
+        setLadeFehler(true);
+        toast.error(err instanceof ApiError ? err.message : t("Prüfung konnte nicht geladen werden."));
+      }
     }
     // t bewusst nicht in der Liste: nur für die Fehlermeldung, ein Sprachwechsel soll nicht neu laden.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -89,6 +94,7 @@ export default function PruefungDetailPage() {
       </Card>
     );
   }
+  if (!pruefung && ladeFehler) return <Ladefehler text={t("Prüfung konnte nicht geladen werden.")} onNochmal={() => void laden()} />;
   if (!pruefung || !vereinId) {
     return (
       <div className="flex flex-col gap-4" aria-busy="true">

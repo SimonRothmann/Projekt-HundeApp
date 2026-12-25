@@ -23,3 +23,12 @@ export function istDurchBewertungErledigt(session: Pick<TrainerSessionToRate, "e
   if (session.trainerFeedback) return true;
   return session.exercises.length > 0 && session.exercises.every((e) => e.trainerRating !== null);
 }
+
+/**
+ * Der noch nicht gespeicherte Feedback-Text, den "Passt so" und "Nur abhaken" mitnehmen müssen - null, wenn
+ * nichts Neues dasteht. Unverändertes wird nicht erneut gesendet: Speichern verwirft die Reaktion darauf.
+ */
+export function offenesFeedback(entwurf: string | undefined, gespeichert: string | null): string | null {
+  const text = entwurf?.trim() ?? "";
+  return text && text !== (gespeichert?.trim() ?? "") ? text : null;
+}

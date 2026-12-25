@@ -36,6 +36,7 @@ import { adresseMit, aktiveHunde, geltenderReiter, REITER_PARAMETER, ungeseheneR
 import { tageAnzahl } from "@/lib/tagebuch";
 import { aktuellePause } from "@/lib/pausen";
 import { angeboteneSportarten } from "@/lib/eintragen";
+import type { EintragEntwurf } from "@/lib/probepruefung";
 import { usePreferences } from "@/lib/preferences-context";
 import { useDogAnker } from "@/lib/use-dog-anker";
 import { useDogPage } from "@/lib/use-dog-page";
@@ -81,6 +82,8 @@ function DogPage({ id }: { id: string }) {
   const [eintragenPlan, setEintragenPlan] = useState<TrainingPlanItem | null>(null);
   // Der Tag, auf dem das Fenster aufgeht ("Übung hinzufügen" an einem Tag im Tagebuch); null = heute.
   const [eintragenDatum, setEintragenDatum] = useState<string | null>(null);
+  // Das Ergebnis einer Probeprüfung, mit dem das Fenster aufgeht (null = leer).
+  const [eintragenEntwurf, setEintragenEntwurf] = useState<EintragEntwurf | null>(null);
   const [editing, setEditing] = useState(false);
   const [menuOffen, setMenuOffen] = useState(false);
   const [faehrteOffen, setFaehrteOffen] = useState(false);
@@ -170,9 +173,10 @@ function DogPage({ id }: { id: string }) {
     setFaehrtenStand((n) => n + 1);
   }
 
-  function oeffneEintragen(plan: TrainingPlanItem | null, datum: string | null = null) {
+  function oeffneEintragen(plan: TrainingPlanItem | null, datum: string | null = null, entwurf: EintragEntwurf | null = null) {
     setEintragenPlan(plan);
     setEintragenDatum(datum);
+    setEintragenEntwurf(entwurf);
     setEintragenOffen(true);
   }
 
@@ -235,6 +239,7 @@ function DogPage({ id }: { id: string }) {
         zeigtFaehrte={zeigtFaehrte}
         spurArt={hauptSpurArt(arten)}
         zeigtMerken={isOwner}
+        startenHref={isOwner && !dog.archivedAt ? `/dogs/${id}/training` : null}
         onTraining={() => oeffneEintragen(null)}
         onFaehrte={() => setFaehrteOffen(true)}
         onMerken={() => oeffneMerken(null)}
@@ -274,8 +279,8 @@ function DogPage({ id }: { id: string }) {
           )}
           {/* Nur die Familie: Der Server antwortet betreuenden Trainer:innen mit 404. */}
           {isOwner && <GemeldetHinweis dogId={id} />}
-          <GoalsSection dogId={id} dogName={dog.name} sports={angebotene} goals={goals} onEintragen={oeffneEintragen} onChanged={loadAll} zielAnstoss={zielAnstoss} sichtbar={reiter === "plan"} />
-          <LeistungenCard goals={goals} onChanged={loadAll} />
+          <GoalsSection dogId={id} dogName={dog.name} geschlecht={dog.gender} sports={angebotene} goals={goals} onEintragen={oeffneEintragen} onProbe={(entwurf) => oeffneEintragen(null, null, entwurf)} onChanged={loadAll} zielAnstoss={zielAnstoss} sichtbar={reiter === "plan"} />
+          <LeistungenCard goals={goals} hundName={dog.name} onChanged={loadAll} />
         </div>
       </div>
       <div role="tabpanel" id={reiterPanelId("tagebuch")} aria-labelledby={reiterTabId("tagebuch")} hidden={reiter !== "tagebuch"}>
@@ -299,7 +304,7 @@ function DogPage({ id }: { id: string }) {
 
       {zeigtGesundheit && (
         <div role="tabpanel" id={reiterPanelId("gesundheit")} aria-labelledby={reiterTabId("gesundheit")} hidden={reiter !== "gesundheit"}>
-          <GesundheitTab dog={dog} aktiv={reiter === "gesundheit"} onChanged={loadAll} />
+          <GesundheitTab dog={dog} goals={goals ?? []} aktiv={reiter === "gesundheit"} onChanged={loadAll} />
         </div>
       )}
 
@@ -313,6 +318,7 @@ function DogPage({ id }: { id: string }) {
         vorab={{ dogId: id, sports: angebotene, goals, sessions }}
         vorgabePlan={eintragenPlan}
         startDatum={eintragenDatum}
+        vorgabeEntwurf={eintragenEntwurf}
         darfMerken={isOwner}
         onSaved={handleTrainingSaved}
       />
@@ -334,6 +340,7 @@ function DogPage({ id }: { id: string }) {
 
       <DogActionsSheet
         dog={dog}
+        goals={goals ?? []}
         isOwner={isOwner}
         owners={owners}
         currentUserId={user?.userId}

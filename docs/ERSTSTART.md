@@ -47,9 +47,13 @@ noch kein Training, nicht ausgeblendet - **unabhängig davon, ob schon eine Grup
 besteht** (der Server-Entscheid `isComplete` gilt hier bewusst nicht: Wer nur in
 der Gruppe ist, hat sein Training noch nicht eingetragen).
 
-Die Karte (`ErstesTrainingKarte`) hat eine Hauptaktion: das Eintragen-Fenster
-des ältesten Hundes, in dem die Übungen der Einstiegsprüfung schon
-vorgeschlagen sind (`lib/einstieg.ts`). Darunter, nur ohne Ziel und mit bekannter
+Die Karte (`ErstesTrainingKarte`) hat eine Hauptaktion: das
+[geführte Training](GEFUEHRTES_TRAINING.md) des ältesten Hundes. Wer noch nichts
+trainiert hat, hat auch nichts einzutragen, deshalb steht "Schon trainiert?
+Eintragen" nur darunter; es öffnet das Eintragen-Fenster, in dem die Übungen der
+Einstiegsprüfung schon vorgeschlagen sind (`lib/einstieg.ts`). Gleich nach dem
+Anlegen des ersten Hundes führt die Startseite direkt ins geführte Training.
+Darunter, nur ohne Ziel und mit bekannter
 Profil-Sportart, der Vorschlag "{Einstiegsprüfung} als Ziel in 12 Wochen?"
 (`zielvorschlag`): ein Tipp legt Ziel und Plan an (Zieldatum heute + 84 Tage,
 später änderbar), danach steht der Hinweis "Ziel gesetzt" mit dem Weg zum Plan.
@@ -60,7 +64,7 @@ dann folgt (falls zutreffend) die Gabelung.
 
 Wer drei Tage nach dem ersten Hund noch kein Training hat, bekommt **einmal**
 eine Erinnerung (Glocke und Push, keine Mail): "Zeit fürs erste Training mit
-{Hund}? ..." mit Link auf die Startseite. Sie folgt dem Muster der übrigen
+{Hund}? ..." mit Link ins geführte Training. Sie folgt dem Muster der übrigen
 Erinnerungen (`ErinnerungService`, `Erinnerungsregeln.ErstesTrainingErinnerungen`,
 `sent_reminders`):
 
@@ -73,6 +77,46 @@ Erinnerungen (`ErinnerungService`, `Erinnerungsregeln.ErstesTrainingErinnerungen
   Hunde, Einträge von Mitbesitzer:innen zählen mit;
 - nicht an Tagen, an denen der Hund pausiert; nie für Gastkonten;
 - kein eigener Schalter; Push lässt sich wie bisher insgesamt abschalten.
+
+## Nach dem ersten Training: Erinnerungen
+
+Damit nach dem ersten Eintrag ein Anlass zum Zurückkommen bleibt (Glocke und
+Push, nie Mail; kein Vorwurf, keine Serien):
+
+| Erinnerung | Wann | Schalter |
+|---|---|---|
+| Trainingstag | laut selbst angegebenem Rhythmus, zwei Stunden vorher bzw. um 9 Uhr, je Person höchstens eine am Tag; nicht nach Merkzettel oder Gruppentermin und nur bis 20 Tage nach dem letzten Training oder dem Speichern der Tage | Trainingstage |
+| Zweites Training | einmal je Konto, 4 bis 30 Tage nach dem einzigen Trainingstag, ab 18 Uhr; nicht mit gespeichertem Rhythmus und nicht am Abend des Wochenrückblicks | Trainingstage |
+| Pause | einmal je Pause, 21 bis 45 Tage nach dem letzten Training (mindestens zwei Trainingstage), ab 18 Uhr; nicht, wer mit einem anderen Hund aktiv ist oder noch Trainingstag-Erinnerungen bekommt | Trainingstage |
+| Wochenrückblick | Sonntag ab 18 Uhr, nur mit Training in der Woche | Wochenrückblick |
+
+Gastkonten bekommen die Meldungen am Abend nicht; pausierte und archivierte
+Hunde zählen nicht. Die Regeln stehen in `Erinnerungsregeln`.
+
+## Installieren erst nach dem ersten Eintrag
+
+Der Hinweis "Als App installieren" erscheint nicht mehr beim Ansehen der Seite, sondern fünf Sekunden nach dem
+ersten gespeicherten Training oder der ersten gespeicherten Fährte eines Besuchs (`lib/installations-moment.ts`).
+Weggeklickt bleibt er weg, Gäste sehen ihn nicht.
+
+## Nach dem ersten Training auf der Startseite
+
+Damit die Startseite nach dem ersten Training nicht leer steht, gibt es zwei Karten (Regeln in
+`lib/trainingstage.ts`, beide für den Hund mit dem jüngsten Training):
+
+- **"Wann trainiert ihr wieder?"** fragt die Trainingstage ab: höchstens 14 Tage nach dem Training, ohne
+  gespeicherte Tage, ohne Pause, ohne Gruppentermine und nur mit eingeschalteter Erinnerung "Trainingstage". "Erinnere mich" schaltet dabei Push ein, wenn möglich.
+  Geht das nicht, bietet die Karte "In den Kalender" an: zwölf Wochen lang die gewählten Tage als Serie im
+  Gerätekalender, mit Erinnerung und Link zu "Training starten" (`trainingstageIcs` in `lib/kalender.ts`);
+  "Nicht jetzt" wird je Hund im Gerät gemerkt. Solange sie steht, fehlt der Push-Hinweis. In der Gabelung steht
+  sie anstelle des Leitfadens. Ändern und Entfernen: "Verwalten" auf der Hundeseite
+  (`GET`/`PUT`/`DELETE /api/dogs/{id}/trainingsrhythmus`).
+  Gewählt, steht der Tag in der Zeile "Training starten" (`naechsterTrainingstag`): am Tag selbst "Heute ist Trainingstag mit ..."
+  für genau diesen Hund, sonst der nächste Tag.
+- **"Weitermachen"** (höchstens 30 Tage, nur ohne aktives Ziel): letztes Training und der Zielvorschlag.
+  Womit es weitergeht, sagt "Training starten" direkt darüber. Der Hund fehlt dann in den Zeilen "Prüfungsziel setzen".
+
+Dazu der Schnellzugriff am App-Symbol: "Training eintragen" und "Fährte legen" (`/dashboard?eintragen=…`).
 
 ## Trainer:innen gehören dazu
 

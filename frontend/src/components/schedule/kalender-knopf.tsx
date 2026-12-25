@@ -29,9 +29,9 @@ export function KalenderKnopf({
   const t = useT();
   if (!kannInKalender(termin)) return null;
 
-  async function uebergeben() {
+  function uebergeben() {
     try {
-      const ergebnis = await inKalenderUebergeben({
+      const ergebnis = inKalenderUebergeben({
         id: termin.id,
         startsAt: termin.startsAt,
         durationMinutes: termin.durationMinutes,

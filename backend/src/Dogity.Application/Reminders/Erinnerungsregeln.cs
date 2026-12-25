@@ -74,6 +74,27 @@ public sealed record MerkzettelKandidat(
 /// <summary>Eine Person mit ihrem ersten Hund (früheste aktive Besitzzeile), der noch kein Training hat.</summary>
 public sealed record ErstesTrainingKandidat(Guid UserId, Guid HundId, string Hund, DateTimeOffset ErsterHundAm, bool HundPausiert);
 
+/// <summary>
+/// Eine Besitzer:in und ein Hund mit selbst angegebenem Rhythmus. <paramref name="Trainings"/>: Tage mit Eintrag aus den letzten
+/// Wochen; <paramref name="Pausiert"/>: heute (in der Zone der Person); <paramref name="Uebungen"/>: offene Übungen der laufenden
+/// Planwoche in Planreihenfolge; <paramref name="RhythmusSeit"/>: wann die Trainingstage zuletzt gespeichert wurden.
+/// </summary>
+public sealed record TrainingstagKandidat(
+    Guid UserId, Guid HundId, string Hund, bool Erlaubt, bool Pausiert, GespeicherterRhythmus Rhythmus, DateOnly RhythmusSeit,
+    IReadOnlyList<DateOnly> Trainings, IReadOnlyList<DateTimeOffset> Gruppentermine, IReadOnlyList<string> Uebungen);
+
+/// <summary>
+/// Ein eigener, nicht archivierter Hund für die Meldungen am Abend: an wie vielen Tagen er trainiert wurde, wann zuletzt,
+/// die Trainings der letzten Tage (Datum, Minuten) für den Wochenrückblick und seit wann seine Trainingstage gespeichert sind.
+/// </summary>
+public sealed record HundStand(
+    Guid HundId, string Hund, bool Pausiert, int Trainingstage, DateOnly? Letztes,
+    IReadOnlyList<(DateOnly Datum, int Minuten)> Zuletzt, DateOnly? RhythmusSeit);
+
+/// <summary>Eine Person mit ihren Hunden für die Meldungen am Abend.</summary>
+public sealed record AbendKandidat(
+    Guid UserId, bool TrainingstageErlaubt, bool RueckblickErlaubt, bool HatRhythmus, IReadOnlyList<HundStand> Hunde);
+
 /// <summary>Ein Verein mit Paketstand, soweit die Erinnerung an die Admins ihn braucht.</summary>
 public sealed record PaketKandidat(Guid ClubId, string Name, DateOnly? TestBis, DateOnly? BezahltBis);
 
@@ -144,6 +165,32 @@ public static class Erinnerungsregeln
 
     /// <summary>... und nur bis zu so vielen: Wer länger ohne Training ist, wird nicht mehr angestoßen. Muss unter der Aufbewahrung von SentReminder (60 Tage) bleiben, sonst käme er nach dem Aufräumen erneut.</summary>
     public const int ErstesTrainingBisTagen = 30;
+
+    /// <summary>Ab dieser Stunde (Ortszeit) kommen Nachfrage (zweites Training, Pause) und Wochenrückblick.</summary>
+    public const int RueckblickAbStunde = 18;
+
+    /// <summary>
+    /// So lange nach dem letzten Training (oder dem Speichern der Trainingstage) tippt der Trainingstag an. Danach übernimmt die
+    /// Nachfrage zur Pause, sie wartet so lange - so kommen nie beide am selben Tag.
+    /// </summary>
+    public const int TrainingstagRueckblickTage = PauseVonTagen - 1;
+
+    /// <summary>Nachfrage zum zweiten Training: so alt ist das einzige Training. Muss unter der Aufbewahrung von SentReminder (60 Tage) bleiben.</summary>
+    public const int ZweitesTrainingVonTagen = 4;
+    public const int ZweitesTrainingBisTagen = 30;
+
+    /// <summary>
+    /// Nachfrage zur Pause: so alt ist das letzte Training. Die Spanne muss kürzer sein als die Aufbewahrung von SentReminder
+    /// (60 Tage), sonst käme sie nach dem Aufräumen erneut.
+    /// </summary>
+    public const int PauseVonTagen = 21;
+    public const int PauseBisTagen = 45;
+
+    /// <summary>Wer mit einem anderen Hund in den letzten so vielen Tagen trainiert hat, ist aktiv und wird nicht gefragt.</summary>
+    public const int PauseAktivTage = 14;
+
+    private const int UebungsNameZeichen = 100;
+    private const int HundeNamenZeichen = 300;
 
     public static bool ImVersandfenster(DateTimeOffset jetzt, TimeZoneInfo? zone = null)
     {
@@ -502,11 +549,156 @@ public static class Erinnerungsregeln
 
             ergebnis.Add(new FaelligeErinnerung(
                 schluessel,
-                Meldung.Von("Zeit fürs erste Training mit {hund}? Eintragen dauert nur ein paar Sekunden – die Übungen sind schon vorgeschlagen.", ("hund", k.Hund)),
-                "/dashboard"));
+                Meldung.Von("Zeit fürs erste Training mit {hund}? Zehn Minuten reichen, die Übungen sind schon ausgesucht.", ("hund", k.Hund)),
+                $"/dogs/{k.HundId}/training?from=/dashboard"));
         }
         return ergebnis;
     }
+
+    /// <summary>
+    /// Trainingstag laut selbst angegebenem Rhythmus: je Person höchstens eine Meldung am Tag, zum frühesten Zeitpunkt ihrer
+    /// Hunde (<see cref="Trainingsrhythmus.ErinnerungsZeitpunkt"/>), nicht mehr nach Beginn. Ein Hund zählt nicht mit, wenn er
+    /// pausiert, heute schon ein Training oder die Merkzettel-Erinnerung an diese Person hat (<paramref name="gesendet"/>),
+    /// seit <see cref="TrainingstagRueckblickTage"/> Tagen weder trainiert noch seine Trainingstage gespeichert wurden oder die Person
+    /// heute einen Gruppentermin hat.
+    /// </summary>
+    public static IReadOnlyList<FaelligeErinnerung> TrainingstagErinnerungen(
+        DateTimeOffset jetzt, IEnumerable<TrainingstagKandidat> kandidaten, IReadOnlySet<ErinnerungsSchluessel> gesendet,
+        Func<Guid, TimeZoneInfo>? zoneVon = null)
+    {
+        var ergebnis = new List<FaelligeErinnerung>();
+        foreach (var person in kandidaten.GroupBy(k => k.UserId))
+        {
+            var zone = ZoneDer(zoneVon, person.Key);
+            if (!ImVersandfenster(jetzt, zone)) continue;
+
+            var lokal = Ortszeit.Lokal(jetzt, zone);
+            var heute = DateOnly.FromDateTime(lokal);
+            var schluessel = new ErinnerungsSchluessel(ReminderType.TrainingDay, person.Key, Guid.Empty, heute);
+            if (gesendet.Contains(schluessel)) continue;
+
+            var dran = new List<(TrainingstagKandidat Kandidat, DateTime Zeitpunkt)>();
+            foreach (var k in person)
+            {
+                if (!k.Erlaubt || k.Pausiert || (k.Rhythmus.Tage & TagesBit(heute.DayOfWeek)) == 0) continue;
+                if (k.Gruppentermine.Any(t => Ortszeit.Tag(t, zone) == heute)) continue;
+                if (gesendet.Contains(new ErinnerungsSchluessel(ReminderType.TrainingNote, person.Key, k.HundId, heute))) continue;
+                if (k.Trainings.Contains(heute)
+                    || !k.Trainings.Append(k.RhythmusSeit).Any(t => t <= heute && t >= heute.AddDays(-TrainingstagRueckblickTage))) continue;
+
+                TimeOnly? uhrzeit = k.Rhythmus.Stunde is >= 0 and <= 23 ? new TimeOnly(k.Rhythmus.Stunde.Value, 0) : null;
+                var termin = new TrainingsTermin(heute, uhrzeit, TrainingsQuelle.Rhythmus);
+                if (termin.Beginn is { } beginn && lokal > beginn) continue;
+                dran.Add((k, Trainingsrhythmus.ErinnerungsZeitpunkt(termin)));
+            }
+            if (dran.Count == 0 || lokal < dran.Min(d => d.Zeitpunkt)) continue;
+
+            var hunde = dran.Select(d => d.Kandidat).OrderBy(k => k.Hund, StringComparer.CurrentCulture).ToList();
+            var erster = hunde[0];
+            var uebungen = erster.Uebungen.Distinct().Take(2).Select(u => Kuerzen(u, UebungsNameZeichen)).ToList();
+            var meldung = (hunde.Count, uebungen.Count) switch
+            {
+                (> 1, _) => Meldung.Von("Heute ist Trainingstag mit {hunde}. Viel Spaß!", ("hunde", Namen(hunde.Select(k => k.Hund)))),
+                (_, 2) => Meldung.Von("Heute ist Trainingstag mit {hund}: {uebung1} und {uebung2}.",
+                    ("hund", erster.Hund), ("uebung1", uebungen[0]), ("uebung2", uebungen[1])),
+                (_, 1) => Meldung.Von("Heute ist Trainingstag mit {hund}: {uebung1}.", ("hund", erster.Hund), ("uebung1", uebungen[0])),
+                _ => Meldung.Von("Heute ist Trainingstag mit {hund}. Viel Spaß!", ("hund", erster.Hund)),
+            };
+            var link = hunde.Count == 1 ? $"/dogs/{erster.HundId}/training?from=/dashboard" : "/dashboard";
+            ergebnis.Add(new FaelligeErinnerung(schluessel, meldung, link));
+        }
+        return ergebnis;
+    }
+
+    /// <summary>
+    /// Die Meldungen am Abend (ab <see cref="RueckblickAbStunde"/> Uhr Ortszeit): die Nachfrage zum zweiten Training (einmal je
+    /// Konto), nach einer Pause (einmal je Pause, je Person nur für den zuletzt trainierten Hund) und am Sonntag der Wochenrückblick.
+    /// </summary>
+    public static IReadOnlyList<FaelligeErinnerung> AbendErinnerungen(
+        DateTimeOffset jetzt, IEnumerable<AbendKandidat> kandidaten, IReadOnlySet<ErinnerungsSchluessel> gesendet,
+        Func<Guid, TimeZoneInfo>? zoneVon = null)
+    {
+        var ergebnis = new List<FaelligeErinnerung>();
+        foreach (var k in kandidaten)
+        {
+            var zone = ZoneDer(zoneVon, k.UserId);
+            var lokal = Ortszeit.Lokal(jetzt, zone);
+            if (lokal.Hour < RueckblickAbStunde || !ImVersandfenster(jetzt, zone)) continue;
+            var heute = DateOnly.FromDateTime(lokal);
+            int Alter(DateOnly tag) => heute.DayNumber - tag.DayNumber;
+
+            void Dazu(ReminderType typ, Guid bezug, DateOnly tag, Meldung meldung, string link)
+            {
+                var schluessel = new ErinnerungsSchluessel(typ, k.UserId, bezug, tag);
+                if (!gesendet.Contains(schluessel)) ergebnis.Add(new FaelligeErinnerung(schluessel, meldung, link));
+            }
+
+            if (k.RueckblickErlaubt && heute.DayOfWeek == DayOfWeek.Sunday)
+            {
+                var montag = heute.AddDays(-6);
+                var woche = k.Hunde
+                    .Select(h => (h.Hund, Trainings: h.Zuletzt.Where(t => t.Datum >= montag && t.Datum <= heute).ToList()))
+                    .Where(h => h.Trainings.Count > 0)
+                    .OrderBy(h => h.Hund, StringComparer.CurrentCulture)
+                    .ToList();
+                if (woche.Count > 0)
+                {
+                    Dazu(ReminderType.WeeklyReview, Guid.Empty, heute,
+                        Rueckblick(woche.Select(h => h.Hund).ToList(), woche.Sum(h => h.Trainings.Count), woche.Sum(h => h.Trainings.Sum(t => t.Minuten))),
+                        "/stats");
+                    // Eine Meldung am Abend genügt: Die Nachfrage zum zweiten Training kommt dann am Montag.
+                    continue;
+                }
+            }
+
+            if (!k.TrainingstageErlaubt) continue;
+            var trainiert = k.Hunde.Where(h => h.Letztes is not null).ToList();
+
+            // Genau ein Trainingstag über alle Hunde: jeder trainierte Hund nur an einem, und alle am selben.
+            if (!k.HatRhythmus && trainiert.All(h => h.Trainingstage == 1)
+                && trainiert.Select(h => h.Letztes).Distinct().Count() == 1
+                && Alter(trainiert[0].Letztes!.Value) is >= ZweitesTrainingVonTagen and <= ZweitesTrainingBisTagen
+                && trainiert.FirstOrDefault(h => !h.Pausiert) is { } zweiter)
+            {
+                Dazu(ReminderType.SecondTraining, Guid.Empty, SentReminder.KeinTag,
+                    Meldung.Von("Lust auf eine zweite Runde mit {hund}? Mit „Wie beim letzten Mal“ ist das Training in Sekunden eingetragen.",
+                        ("hund", zweiter.Hund)), "/dashboard");
+            }
+
+            var ruht = trainiert
+                .Where(h => !h.Pausiert && h.Trainingstage >= 2 && Alter(h.Letztes!.Value) is >= PauseVonTagen and <= PauseBisTagen)
+                .OrderByDescending(h => h.Letztes)
+                .FirstOrDefault();
+            // Solange noch Trainingstage gemeldet werden (Bedingung wie in TrainingstagErinnerungen), wartet die Nachfrage.
+            var meldetTrainingstage = k.Hunde.Any(h => !h.Pausiert && h.RhythmusSeit is { } rhythmusSeit
+                && (Alter(rhythmusSeit) <= TrainingstagRueckblickTage || h.Letztes is { } letztes && Alter(letztes) <= TrainingstagRueckblickTage));
+            if (ruht is not null && !meldetTrainingstage && !trainiert.Any(h => h.HundId != ruht.HundId && Alter(h.Letztes!.Value) <= PauseAktivTage))
+            {
+                Dazu(ReminderType.TrainingBreak, ruht.HundId, ruht.Letztes!.Value,
+                    Meldung.Von("Wie läuft es mit {hund}? Wenn ihr wieder trainiert, freut sich euer Tagebuch.", ("hund", ruht.Hund)),
+                    "/dashboard");
+            }
+        }
+        return ergebnis;
+    }
+
+    // Ganze Sätze je Fall: Einzahl/Mehrzahl und mit/ohne Dauer sind eigene Vorlagen.
+    private static Meldung Rueckblick(IReadOnlyList<string> hunde, int n, int minuten)
+    {
+        if (hunde.Count > 1)
+            return minuten > 0
+                ? Meldung.Von("Eure Woche mit {hunde}: {n} Trainings, zusammen {minuten} Minuten. Stark!", ("hunde", Namen(hunde)), ("n", n), ("minuten", minuten))
+                : Meldung.Von("Eure Woche mit {hunde}: {n} Trainings. Stark!", ("hunde", Namen(hunde)), ("n", n));
+        if (n == 1)
+            return minuten > 0
+                ? Meldung.Von("Eure Woche mit {hund}: 1 Training, {minuten} Minuten. Schön!", ("hund", hunde[0]), ("minuten", minuten))
+                : Meldung.Von("Eure Woche mit {hund}: 1 Training. Schön!", ("hund", hunde[0]));
+        return minuten > 0
+            ? Meldung.Von("Eure Woche mit {hund}: {n} Trainings, zusammen {minuten} Minuten. Stark!", ("hund", hunde[0]), ("n", n), ("minuten", minuten))
+            : Meldung.Von("Eure Woche mit {hund}: {n} Trainings. Stark!", ("hund", hunde[0]), ("n", n));
+    }
+
+    private static string Namen(IEnumerable<string> hunde) => Kuerzen(string.Join(", ", hunde), HundeNamenZeichen);
 
     /// <summary>Die Merkzettel-Erinnerung zum Ausprobieren: derselbe Satz wie am Trainingstag, ohne Uhrzeit, aus allen offenen Einträgen.</summary>
     public static Meldung MerkzettelProbe(string hund, IReadOnlyList<string> texte) =>

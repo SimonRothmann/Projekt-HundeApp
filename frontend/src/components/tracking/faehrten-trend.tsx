@@ -11,12 +11,15 @@ import { ortsformat, zahlText } from "@/lib/ortsformat";
 import { cn } from "@/lib/utils";
 import { tagAlsDatum } from "@/lib/kalendertag";
 
+/** Ab dieser Veränderung der Bewertung (Sterne) gilt eine Übung als besser oder schlechter statt "stabil". */
+export const BESSER_AB = 0.25;
+
 // Bewertungstrend als Pfeil: steigend (grün) / fallend (rot) / stabil.
 // null (zu wenige Durchgänge) und eine Veränderung unter 0,25 zeigen beide "→ stabil".
 export function TrendBadge({ trend }: { trend: number | null }) {
   const t = useT();
   const sprache = useSprache();
-  if (trend === null || Math.abs(trend) < 0.25) return <span className="text-muted-foreground">{t("→ stabil")}</span>;
+  if (trend === null || Math.abs(trend) < BESSER_AB) return <span className="text-muted-foreground">{t("→ stabil")}</span>;
   if (trend > 0)
     return (
       <span className="flex items-center gap-0.5 text-erfolg-text">
@@ -162,7 +165,7 @@ function Bedingungen({ bedingungen }: { bedingungen: DogTrackConditions | null |
               {f.groups.map((g) => (
                 <li key={g.key} className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 py-1 [overflow-wrap:anywhere]">
                   <span className="font-medium text-foreground">{gruppenName(f.feature, g.key, t)}</span>
-                  <span>{t("{n} Abläufe", { n: g.runs })}</span>
+                  <span>{g.runs === 1 ? t("1 Ablauf") : t("{n} Abläufe", { n: g.runs })}</span>
                   <span>{t("Ø {meter} m", { meter: zahl(g.avgDeviationMeters) })}</span>
                   {g.foundPercent != null && <span>{t("Fundquote {prozent} %", { prozent: g.foundPercent })}</span>}
                   {g.cleanCornerPercent != null && <span>{t("Winkel sauber {prozent} %", { prozent: g.cleanCornerPercent })}</span>}
@@ -256,7 +259,7 @@ export function FaehrtenTrend({
       {/* flex-wrap: Der Trend steht jetzt in Worten und passt bei 375 px nicht immer daneben. */}
       <div className="mb-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs">
         <span className="min-w-0 font-medium text-muted-foreground">
-          {t("Fährte · {n} Abläufe", { n: runs.length })}
+          {runs.length === 1 ? t("Fährte · 1 Ablauf") : t("Fährte · {n} Abläufe", { n: runs.length })}
         </span>
         {stats.deviationTrend !== null && <AbweichungsTrend aenderung={stats.deviationTrend} />}
       </div>

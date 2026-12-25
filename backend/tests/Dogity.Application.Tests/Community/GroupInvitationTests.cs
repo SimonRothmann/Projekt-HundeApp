@@ -208,6 +208,28 @@ public class GroupInvitationTests
     }
 
     [Fact]
+    public async Task Detail_EinfachesMitglied_SiehtWederAndereMitgliederNochAdressen()
+    {
+        var u = Aufbauen();
+        var (trainer, groupId) = await GruppeAsync(u);
+        var (dabei, _) = await MitgliedMitHundAsync(u, "dabei@example.com");
+        var (andere, _) = await MitgliedMitHundAsync(u);
+        await u.Service.AddMemberAsync(trainer, groupId, new AddMemberRequest("dabei@example.com"));
+        await u.Service.RespondToInvitationAsync(dabei, groupId, accept: true);
+        await u.Service.AddMemberAsync(trainer, groupId, new AddMemberRequest(OpferMail));
+        await u.Service.RespondToInvitationAsync(andere, groupId, accept: true);
+
+        var alsMitglied = (await u.Service.GetDetailAsync(dabei, groupId)).Value!;
+        var alsTrainer = (await u.Service.GetDetailAsync(trainer, groupId)).Value!;
+
+        Assert.Equal(dabei, Assert.Single(alsMitglied.Members).UserId);
+        Assert.All(alsMitglied.Trainers, t => Assert.DoesNotContain("@", t.Email));
+        Assert.Equal(2, alsMitglied.Group.MemberCount);
+        Assert.Equal(2, alsTrainer.Members.Count);
+        Assert.All(alsTrainer.Members, m => Assert.Contains("@", m.Email));
+    }
+
+    [Fact]
     public async Task MeineMitgliedschaften_ZeigtEinladungenZuerst()
     {
         var u = Aufbauen();

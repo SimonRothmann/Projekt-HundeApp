@@ -10,6 +10,11 @@ Version: siehe `frontend/src/lib/versionshinweise.ts` (die Neuerungen-Seite der 
 Dogity ist eine moderne, mobile-first Plattform für Hundesportler,
 Trainer, Vereine und Prüfungsorganisationen im deutschsprachigen Raum.
 
+Der Kern: Dogity begleitet das Training selbst und bringt Mensch und Hund bis
+zum Prüfungstag. Aus dem Termin wird ein Wochenplan nach der Prüfungsordnung,
+[„Training starten“](docs/GEFUEHRTES_TRAINING.md) sagt, was heute dran ist, und
+führt durch, das [Laufschema](docs/LAUFSCHEMA.md) liegt zum Ablaufen auf der Karte.
+
 Die Plattform verbindet:
 
 - Trainingstagebuch

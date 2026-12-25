@@ -36,10 +36,8 @@ public static class PruefungsreifeLader
         DateOnly heute,
         IReadOnlyDictionary<Guid, List<PausenZeitraum>> pausenJeHund,
         Guid? betrachter,
-        CancellationToken ct = default,
-        TimeZoneInfo? zone = null)
+        CancellationToken ct = default)
     {
-        zone ??= Vereinszeit.Zone;
         var ergebnis = new Dictionary<Guid, PruefungsreifeDto>();
         var relevant = ziele.Where(Pruefungsreife.Gilt).ToList();
         if (relevant.Count == 0) return ergebnis;
@@ -96,7 +94,7 @@ public static class PruefungsreifeLader
                         m?.SessionCount ?? 0,
                         m?.Box ?? 1,
                         m?.RecentAvgRating ?? 0,
-                        m?.LastTrainedAt is { } zuletzt ? Ortszeit.Tag(zuletzt, zone) : null,
+                        m?.LastTrainedAt is { } zuletzt ? DateOnly.FromDateTime(zuletzt.UtcDateTime) : null,
                         letzte.GetValueOrDefault((ziel.DogId, u.ExerciseId)));
                 })
                 .ToList();

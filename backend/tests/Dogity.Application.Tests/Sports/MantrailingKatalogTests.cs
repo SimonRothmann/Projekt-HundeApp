@@ -48,7 +48,7 @@ public class MantrailingKatalogTests
     {
         var db = InMemoryDbContext.Create();
         var dienste = new ServiceCollection().AddSingleton(db).BuildServiceProvider();
-        await SportCatalogSeeder.SeedAsync(dienste);
+        await Vorlage.Katalog.KopierenNachAsync(db);
         return (db, dienste);
     }
 
@@ -137,7 +137,7 @@ public class MantrailingKatalogTests
     [InlineData("DVG MT-I", new[] { "ca. 300 m", "mindestens 2 Stunden", "mindestens 1 Richtungswechsel", "15 Minuten", "15 Monate", "BH-VT" })]
     [InlineData("DVG MT-II", new[] { "ca. 600 m", "mindestens 4 Stunden", "mindestens 2 Richtungswechsel", "30 Minuten", "Kreuzungen" })]
     [InlineData("DVG MT-III", new[] { "ca. 1000 m", "mindestens 15 Stunden", "mindestens 4 Richtungswechsel", "45 Minuten", "befahrener Straßenbereich" })]
-    [InlineData("SV-MT 1", new[] { "ca. 300 m", "mindestens 2 Richtungswechsel", "mindestens 1 Stunde", "25 Minuten", "15 Monate", "FCI BH/VT" })]
+    [InlineData("SV-MT 1", new[] { "300 bis 500 m", "mindestens 2 Richtungswechsel", "mindestens 1 Stunde", "25 Minuten", "15 Monate", "FCI BH/VT" })]
     [InlineData("SV-MT 2", new[] { "ca. 600 m", "mindestens 4 Richtungswechsel", "mindestens 3 Stunden", "35 Minuten", "18 Monate", "FCI RH MT V" })]
     [InlineData("SV-MT 3", new[] { "ca. 1000 m", "mindestens 6 Richtungswechsel", "ca. 24 Stunden", "45 Minuten", "24 Monate", "FCI RH MT A" })]
     public async Task Stufenfakten_StehenInDerBeschreibung(string ordnung, string[] fakten)

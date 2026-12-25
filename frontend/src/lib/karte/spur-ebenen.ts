@@ -30,11 +30,15 @@ export const SPUR_QUELLEN = [
   "winkel",
   "ablauf-bewertet",
   "ablauf-unbewertet",
+  "ablauf-tempo",
   "ablauf-live",
   "ablauf-luecke",
   "ablauf-luecke-live",
   "halte",
   "position",
+  "abspiel-punkt",
+  "schema-linie",
+  "schema-punkte",
 ] as const;
 export type SpurQuelle = (typeof SPUR_QUELLEN)[number];
 
@@ -45,6 +49,7 @@ export type SpurQuelle = (typeof SPUR_QUELLEN)[number];
 export const TIPPBARE_EBENEN = [
   "ablauf-bewertet",
   "ablauf-unbewertet",
+  "ablauf-tempo",
   "ablauf-live",
   "ablauf-luecke",
   "ablauf-luecke-live",
@@ -71,6 +76,7 @@ const MARKER_BILD_FAKTOR = 2;
 /** Name eines Markerbilds in der Karte: Präfix + Form. */
 export const MARKER_BILD_PRAEFIX = "marker-";
 
+const SCHEMA_BREITE = 5;
 const ABLAUF_BREITE = 4;
 /** Winkelnummer als Plakette rechts oberhalb des Knicks, damit ein Marker genau am Winkel sichtbar bleibt. */
 const WINKEL_VERSATZ: [number, number] = [10, -10];
@@ -79,6 +85,41 @@ const FARBE: ExpressionSpecification = ["get", "farbe"];
 
 export function spurEbenen(): LayerSpecification[] {
   return [
+    // Das Schema liegt ganz unten: Was wirklich gelegt oder gelaufen ist, steht darüber.
+    {
+      id: "schema-fassung",
+      type: "line",
+      source: "schema-linie",
+      layout: { "line-join": "round", "line-cap": "round" },
+      paint: { "line-color": "#ffffff", "line-width": SCHEMA_BREITE + 4, "line-opacity": 0.85 },
+    },
+    {
+      id: "schema-linie",
+      type: "line",
+      source: "schema-linie",
+      layout: { "line-join": "round" },
+      paint: { "line-color": FARBE, "line-width": SCHEMA_BREITE, "line-dasharray": strichmuster(9, 5, SCHEMA_BREITE) },
+    },
+    {
+      id: "schema-punkt",
+      type: "circle",
+      source: "schema-punkte",
+      filter: ["!", ["has", "standort"]],
+      paint: { "circle-radius": 11, "circle-color": FARBE, "circle-stroke-color": "#ffffff", "circle-stroke-width": 2 },
+    },
+    {
+      id: "schema-zeichen",
+      type: "symbol",
+      source: "schema-punkte",
+      layout: {
+        "text-field": ["get", "zeichen"],
+        "text-font": ["noto_sans_bold"],
+        "text-size": 13,
+        "text-allow-overlap": true,
+        "text-ignore-placement": true,
+      },
+      paint: { "text-color": "#ffffff" },
+    },
     // Deutlich breiter als der Ablauf (4), der darüber gezeichnet wird: Die
     // Legung erscheint als farbiger Korridor, der Ablauf als Linie darin.
     // 6 px waren zu wenig - dort, wo der Hund sauber sucht, verschwand die
@@ -129,6 +170,21 @@ export function spurEbenen(): LayerSpecification[] {
         "line-width": ABLAUF_BREITE,
         "line-dasharray": strichmuster(6, 6, ABLAUF_BREITE),
       },
+    },
+    // Nach Tempo gefärbt (lib/karte/tempo.ts). Mit dunkler Fassung: Das helle "gleichmäßig" verschwände sonst auf der Straßenkarte.
+    {
+      id: "ablauf-tempo-fassung",
+      type: "line",
+      source: "ablauf-tempo",
+      layout: { "line-join": "round", "line-cap": "round" },
+      paint: { "line-color": TRACK_CASING_COLOR, "line-width": ABLAUF_BREITE + 3 },
+    },
+    {
+      id: "ablauf-tempo",
+      type: "line",
+      source: "ablauf-tempo",
+      layout: { "line-join": "round", "line-cap": "round" },
+      paint: { "line-color": FARBE, "line-width": ABLAUF_BREITE },
     },
     // Der laufende Versuch dichter gestrichelt als die gespeicherten, damit
     // die frische Linie sich klar abhebt.
@@ -253,6 +309,25 @@ export function spurEbenen(): LayerSpecification[] {
         "circle-radius": 6,
         "circle-color": FARBE,
         "circle-stroke-color": FARBE,
+        "circle-stroke-width": 3,
+      },
+    },
+    {
+      id: "standort",
+      type: "circle",
+      source: "schema-punkte",
+      filter: ["has", "standort"],
+      paint: { "circle-radius": 9, "circle-color": FARBE, "circle-stroke-color": "#ffffff", "circle-stroke-width": 4 },
+    },
+    // Der Punkt beim Abspielen eines Ablaufs.
+    {
+      id: "abspiel-punkt",
+      type: "circle",
+      source: "abspiel-punkt",
+      paint: {
+        "circle-radius": 8,
+        "circle-color": TRACK_CASING_COLOR,
+        "circle-stroke-color": "#ffffff",
         "circle-stroke-width": 3,
       },
     },

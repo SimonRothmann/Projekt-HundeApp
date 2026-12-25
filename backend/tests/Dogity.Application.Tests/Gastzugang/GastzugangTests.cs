@@ -54,7 +54,10 @@ public class GastzugangTests
         services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<ApplicationDbContext>());
         services.AddIdentityCore<ApplicationUser>(o =>
             {
-                o.Password.RequiredLength = 8;
+                o.Password.RequiredLength = 10;
+                o.Password.RequireDigit = false;
+                o.Password.RequireUppercase = false;
+                o.Password.RequireLowercase = false;
                 o.Password.RequireNonAlphanumeric = false;
                 o.User.RequireUniqueEmail = true;
             })
@@ -79,7 +82,7 @@ public class GastzugangTests
 
         using var scope = provider.CreateScope();
         await RoleSeeder.SeedAsync(scope.ServiceProvider);
-        await SportCatalogSeeder.SeedAsync(scope.ServiceProvider);
+        await Vorlage.Katalog.KopierenNachAsync(scope.ServiceProvider.GetRequiredService<ApplicationDbContext>());
         await CountrySeeder.SeedAsync(scope.ServiceProvider);
         return (provider, uhr);
     }
@@ -90,7 +93,7 @@ public class GastzugangTests
         var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         var nutzer = new ApplicationUser { UserName = email, Email = email, FirstName = "Echt", LastName = "Person" };
-        Assert.True((await users.CreateAsync(nutzer, "Passwort123")).Succeeded);
+        Assert.True((await users.CreateAsync(nutzer, "Hund sucht Faehrte")).Succeeded);
         await users.AddToRolesAsync(nutzer, [Roles.User, Roles.Trainer]);
 
         var hund = new Dog { Name = "Bello", Gender = DogGender.Male };
@@ -125,6 +128,7 @@ public class GastzugangTests
 
         var hund = await db.Dogs.SingleAsync(d => d.Name == "Ayla");
         Assert.True(await db.DogOwners.AnyAsync(o => o.DogId == hund.Id && o.UserId == gast.Id));
+        Assert.True(await db.DogTrainingRhythms.AnyAsync(r => r.DogId == hund.Id));
         var einheiten = await db.TrainingSessions.Where(s => s.UserId == gast.Id).ToListAsync();
         Assert.True(einheiten.Count >= 8);
         Assert.True(await db.TrainingExercises.AnyAsync());
@@ -199,9 +203,9 @@ public class GastzugangTests
         Assert.Equal(new AdminGastzugangDto(2, 0, 2, 0), (await admin.GetStatsAsync()).Value!.Gastzugang);
 
         // Ohne Banner: zählt nicht. Aus dem Banner: zählt einmal. Scheitert die Registrierung (E-Mail vergeben): zählt nicht.
-        Assert.IsType<OkObjectResult>((await controller.Register(new RegisterRequest("a@beispiel.de", "Passwort123", "A", "B"))).Result);
-        Assert.IsType<OkObjectResult>((await controller.Register(new RegisterRequest("b@beispiel.de", "Passwort123", "A", "B", FromGuest: true))).Result);
-        Assert.IsType<ConflictObjectResult>((await controller.Register(new RegisterRequest("b@beispiel.de", "Passwort123", "A", "B", FromGuest: true))).Result);
+        Assert.IsType<OkObjectResult>((await controller.Register(new RegisterRequest("a@beispiel.de", "Hund sucht Faehrte", "A", "B"))).Result);
+        Assert.IsType<OkObjectResult>((await controller.Register(new RegisterRequest("b@beispiel.de", "Hund sucht Faehrte", "A", "B", FromGuest: true))).Result);
+        Assert.IsType<ConflictObjectResult>((await controller.Register(new RegisterRequest("b@beispiel.de", "Hund sucht Faehrte", "A", "B", FromGuest: true))).Result);
         Assert.IsType<BadRequestObjectResult>((await controller.Register(new RegisterRequest("c@beispiel.de", "kurz", "A", "B", FromGuest: true))).Result);
         Assert.Equal(new AdminGastzugangDto(2, 1, 2, 1), (await admin.GetStatsAsync()).Value!.Gastzugang);
 
@@ -418,6 +422,7 @@ public class GastzugangTests
         Assert.Equal([echt.Id], await users.Users.Select(u => u.Id).ToListAsync());
         Assert.Equal(1, await db.Dogs.IgnoreQueryFilters().CountAsync());
         Assert.Equal(1, await db.DogOwners.IgnoreQueryFilters().CountAsync());
+        Assert.Equal(0, await db.DogTrainingRhythms.IgnoreQueryFilters().CountAsync());
         Assert.Equal(1, await db.TrainingSessions.IgnoreQueryFilters().CountAsync());
         Assert.Equal(0, await db.TrainingExercises.IgnoreQueryFilters().CountAsync());
         Assert.Equal(0, await db.Goals.IgnoreQueryFilters().CountAsync());

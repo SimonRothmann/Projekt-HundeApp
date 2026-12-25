@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Building2, ChevronRight, GraduationCap } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { api } from "@/lib/api";
@@ -22,21 +23,25 @@ import { Button } from "@/components/ui/button";
 import { OnboardingGuide } from "@/components/onboarding/onboarding-guide";
 import { ErsterHundKarte } from "@/components/onboarding/erster-hund-karte";
 import { ErstesTrainingKarte } from "@/components/onboarding/erstes-training-karte";
-import { erststartZustand } from "@/lib/erststart";
+import { erststartZustand, zeigeVereinsweg } from "@/lib/erststart";
 import { usePreferences } from "@/lib/preferences-context";
 import { MODULE } from "@/lib/types";
 import { hauptSpurArt, laeuftFaehrte, nichtAbgelaufeneFaehrten, spurArten, type SpurArten } from "@/lib/faehrte";
 import { merkeGelesenImErststart } from "@/lib/neuerungen-gelesen";
-import { pausenOhneKarte, zeigeSachkundeZeile, zielAufteilung } from "@/lib/startseite";
+import { ergebnisFragen, pausenOhneKarte, zeigeSachkundeZeile, zielAufteilung } from "@/lib/startseite";
 import { fuerStartseite } from "@/lib/trainer-offen";
 import { ErfassenKarte } from "@/components/dashboard/erfassen-karte";
 import { PushHinweisKarte } from "@/components/dashboard/push-hinweis-karte";
+import { TrainingstageKarte } from "@/components/dashboard/trainingstage-karte";
+import { WeitermachenKarte } from "@/components/dashboard/weitermachen-karte";
+import { schnellzugriff, startenHund, trainingstageHund, trainingstageSchluessel, weitermachenHund, hundStaende, type HundStand } from "@/lib/trainingstage";
+import { warWeggeklickt } from "@/lib/weggeklickt";
 import { EinladungenKarte } from "@/components/dashboard/einladungen-karte";
 import { FeedbackKarte } from "@/components/dashboard/feedback-karte";
 import { TerminKarte } from "@/components/dashboard/termin-karte";
 import { GruppentrainingEintragenKarte } from "@/components/dashboard/gruppentraining-eintragen-karte";
 import { ZuErledigenZeile } from "@/components/dashboard/zu-erledigen-zeile";
-import { AbgelaufeneZiele, OhneZielZeilen, PausenZeilen, ZielKarten } from "@/components/dashboard/ziel-karten";
+import { AbgelaufeneZiele, ErgebnisFrageKarten, OhneZielZeilen, PausenZeilen, ZielKarten } from "@/components/dashboard/ziel-karten";
 import { HeuteGelegtSection, type FaehrteMitHund } from "@/components/dashboard/heute-gelegt-section";
 import { GesundheitsHinweise } from "@/components/dashboard/gesundheit-hinweise";
 import { MerkzettelHeuteKarte } from "@/components/dashboard/merkzettel-heute-karte";
@@ -77,6 +82,8 @@ type Startdaten = {
   // Aufgeteilt nach Zielen: Karten (laufend), Ergebnis fehlt (abgelaufen), ohne Ziel.
   ziele: ReturnType<typeof zielAufteilung>;
   faehrten: FaehrteMitHund[];
+  /** Letztes Training und Trainingstage je Hund. */
+  staende: HundStand[];
   onboarding: OnboardingStatus | null;
   termine: GroupTrainingSession[];
   feedback: OffenesFeedback[];
@@ -164,6 +171,7 @@ function berechneStartdaten({ dashboard, sports, onboarding, termine }: Rohdaten
     faehrten: eintraege.flatMap((e) =>
       nichtAbgelaufeneFaehrten(e.tracksToday, jetzt).map((f) => ({ ...f, hund: e.dog })),
     ),
+    staende: hundStaende(eintraege),
     onboarding,
     termine,
     feedback: dashboard.openFeedback,
@@ -190,7 +198,8 @@ async function ladeGespeicherteStartdaten(nutzerId: string): Promise<Startdaten 
 
 export default function DashboardPage() {
   const { user, isTrainer, managesMembers } = useAuth();
-  const { moduleEnabled } = usePreferences();
+  const { moduleEnabled, preferences } = usePreferences();
+  const router = useRouter();
   const t = useT();
   const nutzerId = user?.userId ?? null;
 
@@ -229,9 +238,8 @@ export default function DashboardPage() {
   }
 
   // Der Hund der Karte "Wie heißt dein Hund?" ist angelegt: Startseite neu
-  // laden (damit sie als normale Startseite mit Hund dasteht) und gleich das
-  // Eintragen-Fenster für ihn öffnen - ohne Seitenwechsel. Schließt der
-  // Nutzer es ohne Speichern, bleibt genau diese Startseite stehen.
+  // laden (damit sie beim Zurückkommen als normale Startseite mit Hund dasteht)
+  // und gleich zeigen, was die App damit macht: die ersten Übungen für ihn.
   async function ersterHundAngelegt(hund: HundDaten) {
     const frisch = await ladeStartdaten(nutzerId).catch(() => null);
     // Kam der Hund im Neuladen nicht an (kurz ohne Netz), tragen wir ihn von
@@ -253,7 +261,7 @@ export default function DashboardPage() {
         });
       }
     }
-    oeffneEintragen(hund.id);
+    router.push(`/dogs/${hund.id}/training?from=/dashboard`);
   }
 
   function erststartWegklicken() {
@@ -348,12 +356,53 @@ export default function DashboardPage() {
     };
   }, [zeileAn]);
 
+  // Schnellzugriff am App-Symbol (app/manifest.ts): den Parameter einmal auswerten, sobald Daten da sind, und
+  // aus der Adresse nehmen, damit Neuladen nicht wieder öffnet. Aus window.location statt useSearchParams:
+  // Die Seite bräuchte dafür sonst eine eigene Suspense-Grenze.
+  const schnellzugriffGeprueft = useRef(false);
+  useEffect(() => {
+    if (!daten || schnellzugriffGeprueft.current) return;
+    schnellzugriffGeprueft.current = true;
+    const parameter = new URLSearchParams(window.location.search).get("eintragen");
+    if (parameter === null) return;
+    const ziel = schnellzugriff(parameter, daten.staende, faehrteAn ? daten.faehrtenHundeIds : []);
+    // Einmalige Reaktion auf die Adresse, die sich erst mit den Daten auswerten lässt.
+    /* eslint-disable react-hooks/set-state-in-effect */
+    if (ziel?.art === "training") oeffneEintragen(ziel.dogId);
+    else if (ziel?.art === "faehrte") oeffneFaehrte(ziel.dogId);
+    /* eslint-enable react-hooks/set-state-in-effect */
+    router.replace("/dashboard", { scroll: false });
+  }, [daten, faehrteAn, router]);
+
+  // Die Karten nach dem Training (docs/ERSTSTART.md). Beantwortetes verschwindet sofort, auch bevor neu geladen ist.
+  const [tageErledigt, setTageErledigt] = useState<ReadonlySet<string>>(new Set());
+  const tageHund = daten && preferences.reminderTrainingDays
+    ? trainingstageHund(daten.staende, daten.termine.length, (id) => tageErledigt.has(id) || warWeggeklickt(trainingstageSchluessel(id)), heuteIso())
+    : null;
+  const weiter = daten ? weitermachenHund(daten.staende, daten.ziele.ohneZiel, heuteIso()) : null;
+  // Schlüssel mit Vorsatz: Beide Karten sind Geschwister und gelten meist demselben Hund.
+  const trainingstage = tageHund && (
+    <TrainingstageKarte key={`tage-${tageHund.id}`} hund={tageHund} onErledigt={(id) => setTageErledigt((vorher) => new Set(vorher).add(id))} onGespeichert={neuLaden} />
+  );
+  const weitermachen = (mitZielvorschlag: boolean) =>
+    daten && weiter && (
+      <WeitermachenKarte
+        key={`weiter-${weiter.hund.id}`}
+        hund={weiter.hund}
+        training={weiter.training}
+        mitHundName={daten.hunde.length > 1}
+        mitZielvorschlag={mitZielvorschlag}
+        onChanged={neuLaden}
+      />
+    );
+
   // Vereinszugehörigkeit kommt aus dem Erststart-Status statt aus einer
   // eigenen Abfrage auf /api/clubs/my-memberships. Die kannte nur
   // Mitgliedschaften - und Vereinstrainer:innen haben keine, sie stehen in
   // einer eigenen Tabelle. Sie bekamen deshalb die Aufforderung, einem Verein
   // beizutreten, den sie leiten.
-  const hasNoClub = daten?.onboarding != null && !daten.onboarding.hasClubMembership;
+  // Wer schon angefragt hat, wartet auf die Antwort und braucht die Aufforderung nicht.
+  const hasNoClub = daten?.onboarding != null && zeigeVereinsweg(daten.onboarding);
 
   const erststartKarte = daten === null ? null : erststartZustand(daten.onboarding);
   const erststart = erststartKarte !== null;
@@ -386,12 +435,20 @@ export default function DashboardPage() {
   const einladungen =
     daten !== null ? <EinladungenKarte gruppen={daten.einladungen} vereine={daten.vereinsEinladungen} onChanged={neuLaden} /> : null;
 
+  // Prüfungstag vorbei, Ergebnis fehlt: kurz danach als Frage weit oben, später als schmale Zeile.
+  const ergebnis = ergebnisFragen(daten?.ziele.abgelaufen ?? []);
+
+  // Vor dem ersten Training bietet dessen Karte Starten und Eintragen schon an. Dann steht hier nur, was dort fehlt:
+  // die Fährte und weitere Hunde.
+  const vorErstemTraining = erststartKarte === "erstesTraining";
+  const faehrtenHundeIds = daten !== null && faehrteAn ? daten.faehrtenHundeIds : [];
   const erfassen =
-    daten !== null && daten.hunde.length > 0 ? (
+    daten !== null && daten.hunde.length > (vorErstemTraining && faehrtenHundeIds.length === 0 ? 1 : 0) ? (
       <ErfassenKarte
         hunde={daten.hunde}
-        faehrtenHundeIds={faehrteAn ? daten.faehrtenHundeIds : []}
+        faehrtenHundeIds={faehrtenHundeIds}
         spurArtJeHund={Object.fromEntries(Object.entries(daten.spurArtenJeHund).map(([id, a]) => [id, hauptSpurArt(a)]))}
+        starten={vorErstemTraining ? null : startenHund(daten.staende, heuteIso())}
         onEintragen={oeffneEintragen} onFaehrte={oeffneFaehrte} />
     ) : null;
 
@@ -427,7 +484,7 @@ export default function DashboardPage() {
           }}
         />
       )}
-      {erststart ? (
+      {erststart && erststartKarte !== "gabelung" ? (
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
             {t("Willkommen bei Dogity, {name}", { name: user?.firstName ?? "" })}
@@ -463,6 +520,8 @@ export default function DashboardPage() {
         <div className={cn("flex flex-col gap-4", ladeteZuerst && "motion-safe:animate-einblenden")}>
           {einladungen}
 
+          <ErgebnisFrageKarten eintraege={ergebnis.frisch} onChanged={neuLaden} />
+
           {/* Der Erststart behält seine Reihenfolge: Ziele, Karte, Termine, Erfassen. */}
           <ZielKarten eintraege={daten.ziele.karten} sachkundeAn={sachkundeAn} onEintragen={oeffneEintragen} onChanged={neuLaden} />
 
@@ -479,19 +538,24 @@ export default function DashboardPage() {
               />
             )
           ) : (
-            daten.onboarding && <OnboardingGuide status={daten.onboarding} onDismissed={erststartWegklicken} />
+            // Gabelung: erst die Trainingstage, danach der Leitfaden. Solange er steht, bietet er das Ziel an.
+            <>
+              {trainingstage || (daten.onboarding && <OnboardingGuide status={daten.onboarding} onDismissed={erststartWegklicken} />)}
+              {erfassen}
+              {weitermachen(trainingstage !== null)}
+            </>
           )}
 
           <TerminKarte sessions={daten.termine} />
 
           {heuteGelegt}
-          {erfassen}
+          {erststartKarte !== "gabelung" && erfassen}
 
           {/* Der Anstoß zum ersten Training (nach drei Tagen) kommt nur als Push an, wer nicht wiederkommt. */}
           {erststartKarte === "erstesTraining" && <PushHinweisKarte />}
 
           <FeedbackKarte eintraege={daten.feedback} onChanged={neuLaden} />
-          <AbgelaufeneZiele eintraege={daten.ziele.abgelaufen} onChanged={neuLaden} />
+          <AbgelaufeneZiele eintraege={ergebnis.alt} onChanged={neuLaden} />
           <ZuErledigenZeile zahlen={fuerStartseite(trainerZahlen, trainerZeileAn)} />
         </div>
       ) : (
@@ -503,6 +567,8 @@ export default function DashboardPage() {
           {/* Überfällige Impfungen und Entwurmungen sind dringend: gleich hinter der
               wartenden Fährte, nicht erst nach den Zielkarten. */}
           {gesundheitAn && <GesundheitsHinweise hunde={daten.hunde} />}
+
+          <ErgebnisFrageKarten eintraege={ergebnis.frisch} onChanged={neuLaden} />
 
           {/* Nur mit einem Termin in den nächsten 7 Tagen - viele Vereine regeln
               Termine anders, dann bleibt hier alles leer. */}
@@ -521,12 +587,15 @@ export default function DashboardPage() {
           {/* Unter "Eintragen", damit der Hauptweg oben bleibt - aber vor den
               Zielen, damit ihn alle sehen, ohne zu scrollen. Nicht im Erststart:
               Dort geht es erst einmal um den ersten Hund. */}
-          <PushHinweisKarte />
+          {/* Wer gerade nach den Trainingstagen gefragt wurde, wird nicht gleich noch einmal gefragt. */}
+          {trainingstage || (tageErledigt.size === 0 && <PushHinweisKarte />)}
+
+          {weitermachen(true)}
 
           <ZielKarten eintraege={daten.ziele.karten} sachkundeAn={sachkundeAn} onEintragen={oeffneEintragen} onChanged={neuLaden} />
           <PausenZeilen eintraege={pausenOhneKarte(daten.hunde, daten.ziele.karten)} />
-          <AbgelaufeneZiele eintraege={daten.ziele.abgelaufen} onChanged={neuLaden} />
-          <OhneZielZeilen hunde={daten.ziele.ohneZiel} />
+          <AbgelaufeneZiele eintraege={ergebnis.alt} onChanged={neuLaden} />
+          <OhneZielZeilen hunde={daten.ziele.ohneZiel.filter((hund) => hund.id !== weiter?.hund.id)} />
 
           <ZuErledigenZeile zahlen={fuerStartseite(trainerZahlen, trainerZeileAn)} />
 

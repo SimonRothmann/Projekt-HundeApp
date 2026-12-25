@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ClipboardCheck, Route } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing/marketing-chrome";
+import { laufschemaZu } from "@/lib/laufschema";
+import { pruefungstagZu } from "@/lib/pruefungstag";
 import { findCatalogEntry, getCatalog, getRegulationDetail } from "@/lib/public-catalog";
-import { absoluteUrl } from "@/lib/seo";
+import { absoluteUrl, SITE } from "@/lib/seo";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -40,6 +43,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       title,
       description,
       url: absoluteUrl(`/pruefungsordnungen/${slug}`),
+      images: SITE.bild,
     },
   };
 }
@@ -58,6 +62,9 @@ export default async function RegulationPage({ params }: Params) {
     const treffer = katalog.find((eintrag) => (eintrag.regulation.seedKey ?? eintrag.regulation.name) === name);
     return treffer ? [treffer] : [];
   });
+
+  const laufschema = laufschemaZu(entry.regulation.seedKey ?? entry.regulation.name);
+  const pruefungstag = pruefungstagZu(entry.regulation.seedKey ?? entry.regulation.name);
 
   const detail = await getRegulationDetail(entry.regulation.id);
   const exercises = detail?.exercises ?? [];
@@ -83,7 +90,7 @@ export default async function RegulationPage({ params }: Params) {
       <MarketingHeader />
 
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10">
-        <nav className="text-xs text-muted-foreground">
+        <nav aria-label="Pfad" className="text-xs text-muted-foreground">
           <Link href="/pruefungsordnungen" className="hover:text-foreground">
             Prüfungsordnungen
           </Link>
@@ -109,6 +116,14 @@ export default async function RegulationPage({ params }: Params) {
           </div>
         )}
 
+        {entry.regulation.currentVersionValidFrom === "2027-01-01" && (
+          <p className="mt-6 text-sm">
+            <Link href="/pruefungsordnungen/neu-2027" className="text-primary-text hover:underline">
+              Was sich 2027 gegenüber den bisherigen Regeln ändert
+            </Link>
+          </p>
+        )}
+
         {naechsteStufen.length > 0 && (
           <p className="mt-6 text-sm">
             <span className="font-medium">Nächste Stufe: </span>
@@ -121,6 +136,26 @@ export default async function RegulationPage({ params }: Params) {
               </span>
             ))}
           </p>
+        )}
+
+        {laufschema && pruefungstag && (
+          <section className="mt-8 flex flex-col gap-3 rounded-lg border border-surface-border bg-surface p-4">
+            <h2 className="font-semibold">Auf dem Platz üben, ohne Konto</h2>
+            <p className="text-sm text-muted-foreground">
+              Zieh den Laufweg der Unterordnung auf der Karte auf euren Platz und lauf ihn ab. Und lies nach, was am Prüfungstag
+              passiert und was ein Fehler kostet.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Link href={`/laufschema/${laufschema.slug}`} className={cn(buttonVariants({ variant: "outline" }), "h-11 px-4")}>
+                <Route className="size-4" aria-hidden />
+                Laufschema ablaufen
+              </Link>
+              <Link href={`/pruefungstag/${pruefungstag.art}`} className={cn(buttonVariants({ variant: "outline" }), "h-11 px-4")}>
+                <ClipboardCheck className="size-4" aria-hidden />
+                Der Prüfungstag
+              </Link>
+            </div>
+          </section>
         )}
 
         {exercises.length > 0 && (

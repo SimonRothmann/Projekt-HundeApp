@@ -128,4 +128,9 @@ public record AdminActiveDaysDto(int None, int OneDay, int TwoToThreeDays, int F
 /// <param name="OneDayOnly">Davon: an genau einem Kalendertag etwas angelegt.</param>
 /// <param name="CameBack">Davon: an mindestens 2 verschiedenen Kalendertagen etwas angelegt.</param>
 /// <param name="RegularLast30Days">Davon in den letzten 30 Tagen an mindestens 2 verschiedenen Tagen aktiv.</param>
-public record AdminCohortDto(DateOnly Month, int Accounts, int NeverCreated, int OneDayOnly, int CameBack, int RegularLast30Days);
+/// <param name="SecondTrainingDecided">Konten mit Training, bei denen die Frist entschieden ist: zweiter Trainingstag erreicht oder die 14 Tage sind vorbei. Trainingstag = Tag, an dem ein Training angelegt wurde.</param>
+/// <param name="SecondTrainingWithin14Days">Davon: an Tag 1 bis 14 nach dem ersten ein weiterer Trainingstag.</param>
+/// <param name="SecondTrainingOpen">Konten mit Training, deren Frist noch läuft.</param>
+public record AdminCohortDto(
+    DateOnly Month, int Accounts, int NeverCreated, int OneDayOnly, int CameBack, int RegularLast30Days,
+    int SecondTrainingDecided, int SecondTrainingWithin14Days, int SecondTrainingOpen);

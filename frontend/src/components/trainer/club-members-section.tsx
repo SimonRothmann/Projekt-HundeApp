@@ -13,12 +13,14 @@ import { toast } from "sonner";
 import { useRueckfrage } from "@/components/ui/rueckfrage";
 import { useSprache, useT } from "@/lib/i18n";
 import { ortsformat } from "@/lib/ortsformat";
+import { Ladefehler } from "@/components/ui/ladefehler";
 
 export function ClubMembersSection({ club, onBefoerdert }: { club: Club; onBefoerdert?: () => void }) {
   const t = useT();
   const rueckfrage = useRueckfrage();
   const ort = ortsformat(useSprache());
   const [members, setMembers] = useState<ClubMemberRequest[] | null>(null);
+  const [ladeFehler, setLadeFehler] = useState(false);
   const [promotingUserId, setPromotingUserId] = useState<string | null>(null);
   const [entferneUserId, setEntferneUserId] = useState<string | null>(null);
   const [neueMail, setNeueMail] = useState("");
@@ -33,7 +35,9 @@ export function ClubMembersSection({ club, onBefoerdert }: { club: Club; onBefoe
     try {
       const data = await api.get<ClubMemberRequest[]>(`/api/clubs/${club.id}/members`);
       setMembers(data);
+      setLadeFehler(false);
     } catch (err) {
+      setLadeFehler(true);
       toast.error(err instanceof ApiError ? err.message : t("Mitglieder konnten nicht geladen werden."));
     }
   }
@@ -217,7 +221,9 @@ export function ClubMembersSection({ club, onBefoerdert }: { club: Club; onBefoe
           </div>
         )}
 
-        {members === null ? (
+        {members === null && ladeFehler ? (
+          <Ladefehler text={t("Mitglieder konnten nicht geladen werden.")} onNochmal={() => void loadMembers()} />
+        ) : members === null ? (
           <div aria-busy="true">
             <span className="sr-only">{t("Lädt…")}</span>
             <div className="h-24 rounded-xl bg-muted motion-safe:animate-pulse" />

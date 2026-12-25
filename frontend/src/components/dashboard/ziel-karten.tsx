@@ -3,13 +3,16 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, ChevronRight, CirclePause, GraduationCap, Plus, Target } from "lucide-react";
+import { Check, ChevronRight, CirclePause, ClipboardCheck, GraduationCap, Plus, Route, Target } from "lucide-react";
 import type { Dog, DogPause, TrainingPlanItem } from "@/lib/types";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ZielAbschliessen } from "@/components/dogs/ziel-abschliessen";
 import { PruefungsreifeKarte } from "@/components/dogs/pruefungsreife-karte";
 import { ZieldatumHinweis } from "@/components/dogs/zieldatum-hinweis";
-import { pruefungsName } from "@/lib/pruefung";
+import { laufschemaZu } from "@/lib/laufschema";
+import { datumKurz, pruefungsName } from "@/lib/pruefung";
+import { PRUEFUNGSTAG_AB_TAGEN, pruefungstagZu } from "@/lib/pruefungstag";
 import { pausenZeile } from "@/lib/pausen";
 import type { AbgelaufenesZiel, ZielKartenEintrag } from "@/lib/startseite";
 import { useSprache, useT } from "@/lib/i18n";
@@ -79,6 +82,8 @@ function ZielKarte({
   const sprache = useSprache();
   const [alleZeigen, setAlleZeigen] = useState(false);
   const { hund, goal, tage, fortschritt: wochenstand, bh, weitereZiele, pause } = eintrag;
+  const laufschema = laufschemaZu(goal.regulationName);
+  const pruefungstag = tage <= PRUEFUNGSTAG_AB_TAGEN ? pruefungstagZu(goal.regulationName) : undefined;
   // In einer Pause steht der Plan still: statt des Wochenstands die Pause, und
   // keine offenen Wochenübungen, die gerade niemand erledigen soll. Eintragen
   // geht trotzdem (Erfassen-Karte, "Ganzer Plan").
@@ -166,6 +171,20 @@ function ZielKarte({
               <ChevronRight className="size-4" aria-hidden />
             </Link>
           )}
+          {laufschema && (
+            <Link href={`/lernen/laufschema/${laufschema.slug}?from=/dashboard`} className={LINK}>
+              <Route className="size-4" aria-hidden />
+              {t("Laufschema ablaufen")}
+              <ChevronRight className="size-4" aria-hidden />
+            </Link>
+          )}
+          {pruefungstag && (
+            <Link href={`/lernen/pruefungstag/${pruefungstag.art}?from=/dashboard`} className={LINK}>
+              <ClipboardCheck className="size-4" aria-hidden />
+              {t("Prüfungstag")}
+              <ChevronRight className="size-4" aria-hidden />
+            </Link>
+          )}
           {bh && sachkundeAn && (
             <Link href="/lernen" className={LINK}>
               <GraduationCap className="size-4" aria-hidden />
@@ -218,6 +237,59 @@ export function PausenZeilen({ eintraege }: { eintraege: { hund: Dog; pause: Dog
 }
 
 /**
+ * "Wie lief die Prüfung?" - die Frage nach dem Ergebnis, sobald der Prüfungstag
+ * vorbei ist. Steht in den ersten zwei Wochen weit oben (siehe `ergebnisFragen`),
+ * danach bleibt die Zeile "Ergebnis fehlt" weiter unten.
+ *
+ * Beide Knöpfe öffnen den Dialog mit der Antwort schon gewählt. Bewusst ohne
+ * "Später": Die Frage verschwindet von selbst.
+ */
+export function ErgebnisFrageKarten({
+  eintraege,
+  onChanged,
+}: {
+  eintraege: AbgelaufenesZiel[];
+  onChanged: () => Promise<void>;
+}) {
+  const t = useT();
+  const sprache = useSprache();
+  const router = useRouter();
+
+  return eintraege.map(({ hund, goal }) => (
+    <Card key={goal.id} size="sm">
+      <CardContent className="flex flex-col gap-3">
+        <div className="flex items-start gap-2">
+          <Target className="mt-0.5 size-4 shrink-0 text-primary-text" aria-hidden />
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <h2 className="text-sm font-medium">{t("Wie lief die Prüfung?")}</h2>
+            <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">
+              {t("{pruefung} mit {hund}", { pruefung: pruefungsName(goal, sprache), hund: hund.name })} ·{" "}
+              {datumKurz(goal.targetDate, sprache)}
+            </p>
+          </div>
+        </div>
+        <ZielAbschliessen
+          goal={goal}
+          hundName={hund.name}
+          onChanged={onChanged}
+          onFolgeziel={() => router.push(`/dogs/${hund.id}#trainingsplan`)}
+          ausloeser={(oeffnen) => (
+            <div className="grid grid-cols-2 gap-2">
+              <Button type="button" className="h-11" aria-haspopup="dialog" onClick={() => oeffnen(true)}>
+                {t("Bestanden")}
+              </Button>
+              <Button type="button" variant="outline" className="h-11" aria-haspopup="dialog" onClick={() => oeffnen(false)}>
+                {t("Nicht bestanden")}
+              </Button>
+            </div>
+          )}
+        />
+      </CardContent>
+    </Card>
+  ));
+}
+
+/**
  * Ziele, deren Prüfungstag vorbei ist und die auf ihr Ergebnis warten: eine
  * Zeile je Ziel. Ein Tipp öffnet den Dialog "Wie lief die Prüfung?" gleich hier
  * auf der Startseite; nach dem Speichern lädt sie neu.
@@ -247,7 +319,7 @@ export function AbgelaufeneZiele({
           onChanged={onChanged}
           onFolgeziel={() => router.push(`/dogs/${hund.id}#trainingsplan`)}
           ausloeser={(oeffnen) => (
-            <button type="button" onClick={oeffnen} className={ZEILE}>
+            <button type="button" onClick={() => oeffnen(true)} className={ZEILE}>
               <Target className="size-4 shrink-0 text-primary-text" aria-hidden />
               <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                 <span className="font-medium">

@@ -51,7 +51,7 @@ function DatenschutzDe() {
           <br />
           <a
             href={`mailto:${BETREIBER.email}`}
-            className="text-primary-text underline-offset-4 hover:underline [overflow-wrap:anywhere]"
+            className="text-primary-text underline underline-offset-4 [overflow-wrap:anywhere]"
           >
             {BETREIBER.email}
           </a>
@@ -168,7 +168,7 @@ function DatenschutzDe() {
             "Dein Browser fragt dich vorher um Erlaubnis; du kannst sie jederzeit widerrufen.",
             "Die Punkte bleiben auf dem Server von Dogity. Sie gehen an keinen Kartendienst und an keinen Dritten.",
             "Die Fährte sehen nur du, Mitbesitzer:innen des Hundes und Trainer:innen, denen der Hund zugeordnet ist.",
-            "Löschst du die Fährte oder dein Konto, verschwinden die Punkte mit.",
+            "Löschst du die Fährte oder dein Konto, verschwinden die Punkte mit. Ausnahme: Löschst du dein Konto, bleiben Fährten an einem gemeinsamen Hund bei der anderen Person (siehe Abschnitt 12).",
             "Teilst du eine Fährte als Bild, entsteht es auf deinem Gerät – ohne Karte, ohne Koordinaten und ohne Uhrzeiten – und Dogity überträgt dabei nichts; wohin du das Bild weitergibst, entscheidest du.",
             "Übernimmst du einen Ablauf aus einer GPX-Datei (etwa vom GPS-Halsband deines Hundes), liest die App die Datei nur auf deinem Gerät. An Dogity geht nur der zugeschnittene Ablauf; andere Spuren, Wegpunkte und Angaben aus der Datei bleiben bei dir. Ersetzt er eine Linie vom Handy, wird die alte Linie gelöscht.",
             "Speicherst du eine Spur als GPX-Datei, entsteht sie auf deinem Gerät – mit Koordinaten und Uhrzeiten; wohin du sie weitergibst, entscheidest du.",
@@ -186,6 +186,11 @@ function DatenschutzDe() {
           Beim Eintragen eines Trainingsorts kannst du den aktuellen Standort übernehmen. Das ist ein einzelner Punkt,
           keine Aufzeichnung – und freiwillig, du kannst den Ort auch von Hand eintippen.
         </p>
+        <p>
+          Läufst du das Laufschema auf der Karte ab, nutzt dein Browser deinen Standort, um zu zeigen, wo du im
+          Schema bist. Er wird nicht gespeichert und nicht an Dogity übertragen. Die Karte lädt dabei wie sonst den
+          gezeigten Ausschnitt (siehe „Karte“). Das geht auch ohne Konto; dein Browser fragt dich vorher.
+        </p>
       </Abschnitt>
 
       <Abschnitt titel="4. Auf welcher Rechtsgrundlage">
@@ -199,7 +204,7 @@ function DatenschutzDe() {
             "Arbeitseinsätze des Vereins: Art. 6 Abs. 1 lit. f DSGVO – berechtigtes Interesse des Vereins ist, die Mithilfe seiner Mitglieder festzuhalten und anzuerkennen; eine Pflicht dazu gibt es nicht. Du kannst nach Art. 21 DSGVO widersprechen (Abschnitt 13), dann trägt die Verwaltung dich aus. Dasselbe gilt auch für Helfer:innen ohne Konto.",
             "E-Mails (Willkommen, Passwort zurücksetzen, Einladungen, Beitrittsanfragen und wichtige Mitteilungen deines Vereins): Art. 6 Abs. 1 lit. b DSGVO – sie gehören zu Konto und Vereinsfunktionen. Ob du die Mails zu Einladungen, Anfragen und Mitteilungen bekommst, wählst du schon bei der Registrierung (vorausgewählt); abbestellen kannst du sie jederzeit über den Link in der Mail, ohne Anmeldung, oder unter Profil → Funktionen.",
             "Push-Benachrichtigungen: Art. 6 Abs. 1 lit. a DSGVO und § 25 Abs. 1 TDDDG – sie beginnen erst, wenn du sie auf einem Gerät selbst einschaltest und der Browser oder das Betriebssystem dich um Erlaubnis gefragt hat. Du kannst sie jederzeit in der App ausschalten oder die Erlaubnis im Gerät zurücknehmen.",
-            "Erinnerungen (Termin am Vortag, Fährte noch nicht abgelaufen, Gesundheit des Hundes, Merkzettel fürs Training, offene Rückmeldungen, einmaliger Anstoß zum ersten Training): Art. 6 Abs. 1 lit. b DSGVO – sie gehören zu den Funktionen, die du nutzt; die ersten fünf kannst du einzeln unter Profil → Funktionen abschalten. Kommen sie als Push, gilt zusätzlich die Einwilligung zu Push von oben.",
+            "Erinnerungen (Termin am Vortag, Fährte noch nicht abgelaufen, Gesundheit des Hundes, Merkzettel fürs Training, offene Rückmeldungen, Trainingstage, Wochenrückblick, einmaliger Anstoß zum ersten Training): Art. 6 Abs. 1 lit. b DSGVO – sie gehören zu den Funktionen, die du nutzt; alle außer dem Anstoß kannst du einzeln unter Profil → Funktionen abschalten. Die Nachfrage, wenn länger kein Training eingetragen ist: Art. 6 Abs. 1 lit. f DSGVO – mein Interesse, dass du dein Tagebuch weiterführst; du kannst ihr jederzeit widersprechen, am einfachsten mit dem Schalter „Trainingstage“. Kommen sie als Push, gilt zusätzlich die Einwilligung zu Push von oben.",
             "Schutz vor Missbrauch, Fehlersuche und Sicherheit des Betriebs: Art. 6 Abs. 1 lit. f DSGVO. Mein berechtigtes Interesse ist, dass der Dienst erreichbar bleibt und Konten nicht übernommen werden.",
             "Das Auslesen deines Standorts erlaubst du im Browser ausdrücklich und kannst die Erlaubnis jederzeit zurücknehmen.",
           ]}
@@ -216,12 +221,16 @@ function DatenschutzDe() {
             "zur Anmeldung zwei technisch notwendige Cookies mit deinen Anmelde-Schlüsseln – Skripte im Browser können sie nicht lesen, sie gehen nur an Dogity; das eine gilt etwa eine Stunde, das andere bis zum Abmelden, höchstens 60 Tage; ohne sie wärst du bei jedem Seitenwechsel abgemeldet. Dazu merkt sich die App im lokalen Speicher, bis wann die Sitzung gilt",
             "dein Name, deine E-Mail-Adresse und deine Rolle, damit die App sie beim Start nicht erst nachladen muss",
             "die zuletzt gewählte Kartenart, beim Fährtelegen die zuletzt gewählte Leitfaden-Stufe je Hund, die Schriftgröße, ob die farbsichere Darstellung an ist, welchen Neuerungs-Hinweis du schon gesehen hast, welchen Verein du zuletzt geöffnet hast und ob du die Checkliste „Verein einrichten“ ausgeblendet hast",
+            "ob du die helle oder dunkle Darstellung gewählt hast, welche Hinweise du weggeklickt hast (App installieren, Push, Wartung), bei welchem Hund du die Frage nach den üblichen Trainingstagen übersprungen hast, welchen Hund du zuletzt angesehen hast und ob du Marker über Uhr oder Kopfhörer setzt",
+            "welche Rückmeldungen deiner Trainer:in du schon gesehen hast (nur interne Kennungen, kein Text), ob du Trainer:in bist, Mitglieder verwaltest oder einem Verein angehörst, und welche Funktionen Dogity gerade anbietet – damit die App gleich mit den richtigen Reitern startet",
+            "zwei technische Merker für kurze Zeit: dass ein Abmelden ohne Verbindung beim Server noch nachzuholen ist, und im Speicher des Browser-Tabs der Zeitpunkt, zu dem sich die App nach einem Update zuletzt selbst neu geladen hat",
             "wenn du ohne Konto die Sprache wählst (Deutsch oder English): diese Wahl, damit sie beim nächsten Besuch erhalten bleibt – eine reine Komforteinstellung, die nicht an den Server gesendet wird",
             "wenn du Push-Benachrichtigungen eingeschaltet hast: die Adresse deines Geräts beim Push-Dienst, damit das Abmelden sie wieder lösen kann",
             "zuletzt geladene Hunde, Trainings, Ziele, Statistik und Hundebilder als Zwischenspeicher, damit die App schnell startet und auch ohne Verbindung etwas zeigt – beim Abmelden und beim Anmelden einer anderen Person wird er gelöscht; dafür merkt sich die App die interne Kennung der zuletzt angemeldeten Person",
             "noch nicht abgeschickte Einträge, solange du offline bist – sie gehen an den Server, sobald wieder Verbindung besteht, und zwar nur mit deiner eigenen Anmeldung; meldest du dich vorher ab, bleiben sie bis zu deiner nächsten Anmeldung auf dem Gerät",
             "das Kürzel einer Prüfungsordnung, wenn du dich über deren öffentliche Seite registriert hast – nur bis du dein erstes Ziel angelegt hast; es wählt dort die Prüfung vor, mehr nicht",
             "eine laufende GPS-Aufzeichnung samt Standorten, damit sie ein Neuladen oder Absturz der App übersteht – sie wird gelöscht, sobald sie gespeichert oder verworfen ist",
+            "ein laufendes geführtes Training (die gewählten Übungen und wie sie liefen), damit es ein Neuladen der App übersteht – es wird gelöscht, sobald du es gespeichert oder verworfen hast oder dich abmeldest; nach sechs Stunden wird es nicht mehr verwendet",
             "eine laufende Sachkunde-Übungsprüfung (die gezogenen Fragen und deine bisherigen Antworten) im Speicher des Browser-Tabs, damit sie ein Neuladen übersteht – sie wird gelöscht, sobald du abgegeben oder abgebrochen hast, und verschwindet spätestens mit dem Schließen des Tabs",
           ]}
         />
@@ -229,8 +238,9 @@ function DatenschutzDe() {
           Das alles dient ausschließlich dem Betrieb der App, die du selbst aufgerufen hast, und ist damit nach § 25
           Abs. 2 TDDDG ohne Einwilligung zulässig. Nichts davon verlässt dein Gerät in Richtung Dritter, nichts davon
           dient der Messung deines Verhaltens. Deshalb gibt es hier auch nichts zuzustimmen oder abzulehnen – ein
-          Banner wäre eine Frage ohne Gegenstand. Abmelden entfernt Anmeldung, Zwischenspeicher und laufende
-          Aufzeichnungen; noch nicht abgeschickte Einträge, Kartenart, Leitfaden-Stufe, Schriftgröße, farbsichere Darstellung, Neuerungs-Hinweis, zuletzt geöffneter Verein, ausgeblendete Checkliste und Sprachwahl bleiben.
+          Banner wäre eine Frage ohne Gegenstand. Abmelden entfernt Anmeldung, Zwischenspeicher, laufende
+          Aufzeichnungen, gesehene Rückmeldungen und deine Rolle im Verein; noch nicht abgeschickte Einträge, Kartenart, Leitfaden-Stufe, Schriftgröße, farbsichere Darstellung, Neuerungs-Hinweis, zuletzt geöffneter Verein, ausgeblendete Checkliste, Sprachwahl,
+          helle oder dunkle Darstellung, weggeklickte Hinweise, übersprungene Frage, zuletzt angesehener Hund, Marker über Uhr oder Kopfhörer, die angebotenen Funktionen und die interne Kennung der zuletzt angemeldeten Person bleiben.
           Das Löschen der Browserdaten entfernt alles.
         </p>
         <p>
@@ -313,7 +323,7 @@ function DatenschutzDe() {
         <p>
           Suchst du einen Trainingsort, fragt der Server von Dogity den Dienst{" "}
           <span className="text-foreground">Photon</span> (komoot GmbH, Berlin). Für das Wetter beim Fährtenlegen
-          und -suchen und – bei Schweißfährte und Trail – für Regen und Temperatur in der Zeit dazwischen fragt er{" "}
+          und -suchen und – bei Fährte, Schweißfährte und Trail – für Regen und Temperatur in der Zeit dazwischen fragt er{" "}
           <span className="text-foreground">Open-Meteo</span>. In beiden Fällen geht nur die Anfrage selbst hinaus –
           Suchbegriff beziehungsweise Koordinaten und Zeitpunkt bzw. Zeitraum. Deine IP-Adresse und dein Name
           werden nicht übermittelt; die Dienste sehen nur den Server von Dogity.
@@ -344,7 +354,7 @@ function DatenschutzDe() {
         </p>
         <p className="font-medium text-foreground">Erinnerungen (vom Server)</p>
         <p>
-          Dogity schickt sechs Arten von Erinnerungen von sich aus, als Meldung in der Glocke und – wo du Push
+          Dogity schickt acht Arten von Erinnerungen und Meldungen von sich aus, als Meldung in der Glocke und – wo du Push
           eingeschaltet hast – als Push: am Vortag an einen Gruppentermin (wenn du Mitglied der Gruppe bist und nicht
           abgesagt hast), an einen Vereinstermin (wenn du nicht abgesagt hast) und an einen Arbeitseinsatz, zu dem du
           zugesagt hast, an eine gelegte Fährte, die noch nicht abgelaufen wurde (etwa drei Stunden nach dem Legen,
@@ -353,9 +363,17 @@ function DatenschutzDe() {
           Tierarzttermin am Vortag ab 18 Uhr – an dich und die Mitbesitzer:innen), an das, was du auf dem Merkzettel fürs
           nächste Training notiert hast (am Trainingstag, zwei Stunden vorher – an dich und die Mitbesitzer:innen; wann dein Hund trainiert, erkennt Dogity an deinen Gruppenterminen, deiner Angabe oder deinem
           Tagebuch), und – nur bei
-          Trainer:innen – eine Zusammenfassung, wie viele Trainings auf eine Rückmeldung warten. Außerdem einmalig einen
+          Trainer:innen – eine Zusammenfassung, wie viele Trainings auf eine Rückmeldung warten. An den Tagen, die du
+          selbst als Trainingstage deines Hundes angibst, bekommen du und die Mitbesitzer:innen eine Meldung mit bis zu zwei
+          Übungen aus eurem Plan (zwei Stunden vor der angegebenen Uhrzeit, sonst um 9 Uhr, höchstens eine am Tag und nur bis
+          20 Tage nach dem letzten Training oder dem Angeben der Tage). Sonntags ab 18 Uhr kommt ein Wochenrückblick mit Zahl
+          und Dauer eurer Trainings, wenn ihr in der Woche trainiert habt. Außerdem einmalig einen
           Anstoß zum ersten Training: drei Tage nach deinem ersten Hund ab 18 Uhr, wenn bis dahin für keinen deiner Hunde
-          ein Training eingetragen ist. Die ersten fünf schaltest du einzeln unter Profil → Funktionen ab; bei der
+          ein Training eingetragen ist. Und zwei Nachfragen, ebenfalls ab 18 Uhr: einmal, wenn vier Tage nach deinem ersten
+          Trainingstag kein zweiter eingetragen ist, und einmal je Pause, wenn für einen Hund drei Wochen lang kein Training
+          eingetragen wurde. Dafür schaut der Server auf die Tage mit eingetragenem Training, auf eingetragene Trainingspausen
+          und darauf, ob Trainingstage angegeben sind. Alles außer dem Anstoß zum ersten Training schaltest du einzeln unter
+          Profil → Funktionen ab; die beiden Nachfragen gehören zum Schalter „Trainingstage“. Bei der
           Zusammenfassung wählen Trainer:innen außerdem Wochentage und Uhrzeit. Der einmalige Anstoß hat keinen eigenen
           Schalter; als Push lässt er sich über die Push-Einstellung abschalten. Erinnerungen kommen nur zwischen 8 und
           22 Uhr deiner Ortszeit und nie per E-Mail. Damit eine
@@ -459,7 +477,7 @@ function DatenschutzDe() {
           per Nachricht an{" "}
           <a
             href={`mailto:${BETREIBER.email}`}
-            className="text-primary-text underline-offset-4 hover:underline [overflow-wrap:anywhere]"
+            className="text-primary-text underline underline-offset-4 [overflow-wrap:anywhere]"
           >
             {BETREIBER.email}
           </a>
@@ -603,7 +621,9 @@ function DatenschutzDe() {
         <p>
           Löschst du dein Konto, werden dein Zugang, deine Hunde samt Trainingspausen, Gesundheitseinträgen und Merkzettel fürs Training, Trainings, Fährten, Ziele, Einstellungen, dein
           Lernfortschritt samt Ergebnissen der Übungsprüfungen, deine Zusagen zu Gruppenterminen, Vereinsterminen und Arbeitseinsätzen, deine Anwesenheiten, deine Angaben in der Mitgliederliste deines Vereins, die Geräte für Push-Benachrichtigungen, die Merkzettel zu versendeten Erinnerungen und deine Vereins- und Gruppenzugehörigkeiten entfernt; in den Meldelisten der Prüfungen deines Vereins bleibt nur das Ergebnis ohne dich und deinen Hund. Hunde, die du dir mit jemandem
-          teilst, bleiben bei der anderen Person – nur deine Verknüpfung damit verschwindet. Wo du als Trainer:in
+          teilst, bleiben bei der anderen Person, samt den Trainings und Fährten, die du mit ihnen eingetragen hast;
+          dein Name steht nicht mehr daran. Teilst du den Hund mit mehreren, gehen sie an die Person, die am längsten
+          dabei ist. Möchtest du etwas davon nicht weitergeben, lösche es vorher. Wo du als Trainer:in
           Inhalte für einen Verein angelegt hast, bleiben diese Inhalte dem Verein erhalten, die Angabe deiner
           Urheberschaft wird aber entfernt. Anmeldungen zu Gruppen, die du als Trainer:in verwaltet hast, gehören dem
           Verein und bleiben bestehen; nur der Hinweis, dass du „bezahlt“ gesetzt oder jemanden abgehakt hast, wird
@@ -632,7 +652,7 @@ function DatenschutzDe() {
           Für alles Übrige genügt eine Nachricht an{" "}
           <a
             href={`mailto:${BETREIBER.email}`}
-            className="text-primary-text underline-offset-4 hover:underline [overflow-wrap:anywhere]"
+            className="text-primary-text underline underline-offset-4 [overflow-wrap:anywhere]"
           >
             {BETREIBER.email}
           </a>
@@ -682,7 +702,7 @@ function DatenschutzDe() {
         <p>
           Kommt eine Funktion dazu, die Daten anders verarbeitet, ändert sich dieser Text mit. Über nennenswerte
           Änderungen informiert die Seite{" "}
-          <a href="/neuerungen" className="text-primary-text underline-offset-4 hover:underline">
+          <a href="/neuerungen" className="text-primary-text underline underline-offset-4">
             Neuerungen
           </a>
           .

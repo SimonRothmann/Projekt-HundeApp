@@ -58,6 +58,8 @@ public class TrainingService(IApplicationDbContext db, INotificationService noti
             .AsNoTracking()
             .ToListAsync(ct);
 
+        await GeloeschteUebungenNachladenAsync(sessions, ct);
+
         // EIN Lookup für alle geladenen Sessions statt eines GPS-Requests pro
         // Trainings-Karte im Frontend (HTTP-N+1). Er liefert nebenbei Länge und
         // Untergrund der ersten Fährte des Tages für die Tageszeile des Tagebuchs.
@@ -76,6 +78,35 @@ public class TrainingService(IApplicationDbContext db, INotificationService noti
             sessions.Select(s => tracksBySession.TryGetValue(s.Id, out var track)
                 ? ToDto(s, hasGpsTrack: true, track.Erste.LengthMeters, track.Erste.Surface, darfBearbeiten: TrainingsRechte.DarfBearbeiten(s.UserId, userId, istBesitzer), vonMir: s.UserId == userId, trackCount: track.Anzahl)
                 : ToDto(s, hasGpsTrack: false, darfBearbeiten: TrainingsRechte.DarfBearbeiten(s.UserId, userId, istBesitzer), vonMir: s.UserId == userId)).ToList());
+    }
+
+    public async Task<Result<IReadOnlyList<UebungsVerlaufDto>>> GetUebungsVerlaufAsync(Guid userId, Guid dogId, CancellationToken ct = default)
+    {
+        if (!await db.HasDogAccessAsync(userId, dogId, ct))
+            return Result<IReadOnlyList<UebungsVerlaufDto>>.NotFound("Hund nicht gefunden.");
+
+        var geuebt = await db.TrainingSessions
+            .Where(s => s.DogId == dogId)
+            .SelectMany(s => s.Exercises, (s, e) => new { e.ExerciseId, e.FreeTextLabel, e.Exercise!.Name, e.Exercise.NameEn, s.Date })
+            .AsNoTracking()
+            .ToListAsync(ct);
+
+        // Im Speicher gruppiert: Freitext zählt ohne Groß-/Kleinschreibung als dieselbe Übung.
+        return Result<IReadOnlyList<UebungsVerlaufDto>>.Success(geuebt
+            // Katalog-Übung ohne Namen = gelöscht (Query-Filter), sie lässt sich nicht mehr eintragen.
+            .Where(z => z.ExerciseId is null || z.Name is not null)
+            .GroupBy(z => z.ExerciseId?.ToString() ?? z.FreeTextLabel?.Trim().ToLowerInvariant())
+            .Select(g =>
+            {
+                var juengste = g.MaxBy(z => z.Date)!;
+                return new UebungsVerlaufDto(
+                    juengste.ExerciseId,
+                    juengste.Name ?? juengste.FreeTextLabel ?? string.Empty,
+                    juengste.NameEn,
+                    g.Select(z => z.Date).Distinct().Count(),
+                    juengste.Date);
+            })
+            .ToList());
     }
 
     public async Task<Result<TrainingSessionDto>> GetByIdAsync(Guid userId, Guid sessionId, CancellationToken ct = default)
@@ -127,6 +158,9 @@ public class TrainingService(IApplicationDbContext db, INotificationService noti
         var planItemError = await ValidatePlanItemsAsync(request, ct);
         if (planItemError is not null)
             return Result<TrainingSessionDto>.Failure(planItemError);
+
+        // Übungen, deren Stand nach dem Speichern neu berechnet werden muss (Datum vor dem letzten Training).
+        var nachgetragen = new HashSet<Guid>();
 
         // Tages-Zusammenfassung: Existiert für diesen Hund an diesem Datum
         // bereits eine Trainingseinheit, werden die Übungen ANGEHÄNGT statt
@@ -180,8 +214,9 @@ public class TrainingService(IApplicationDbContext db, INotificationService noti
 
                     // Wiedervorlage-Zustand der Katalog-Übung mitziehen (P2) - wird
                     // vom gemeinsamen SaveChanges unten mitgespeichert.
-                    if (exercise.ExerciseId is { } exId)
-                        await mastery.ApplyLogAsync(request.DogId, exId, exercise.Rating, exercise.Success, request.Date, ct);
+                    if (exercise.ExerciseId is { } exId
+                        && !await mastery.ApplyLogAsync(request.DogId, exId, exercise.Rating, exercise.Success, request.Date, ct))
+                        nachgetragen.Add(exId);
                 }
 
                 // Verfassung nur eintragen, wenn der Tag noch keine hat. Ein
@@ -235,6 +270,8 @@ public class TrainingService(IApplicationDbContext db, INotificationService noti
                     return schnellere;
                 }
 
+                await NeuBerechnenAsync(request.DogId, nachgetragen, ct);
+
                 if (wetterNeu)
                     weather.EnqueueSession(daySession);
 
@@ -278,8 +315,9 @@ public class TrainingService(IApplicationDbContext db, INotificationService noti
             kennungDerErsten = null;
 
             // Wiedervorlage-Zustand der Katalog-Übung mitziehen (P2).
-            if (exercise.ExerciseId is { } exId)
-                await mastery.ApplyLogAsync(request.DogId, exId, exercise.Rating, exercise.Success, request.Date, ct);
+            if (exercise.ExerciseId is { } exId
+                && !await mastery.ApplyLogAsync(request.DogId, exId, exercise.Rating, exercise.Success, request.Date, ct))
+                nachgetragen.Add(exId);
         }
 
         db.TrainingSessions.Add(session);
@@ -294,6 +332,7 @@ public class TrainingService(IApplicationDbContext db, INotificationService noti
             if (await BereitsVerarbeitetAsync(userId, request.DogId, request.ClientRequestId.Value, ct) is not { } schnellere) throw;
             return schnellere;
         }
+        await NeuBerechnenAsync(request.DogId, nachgetragen, ct);
 
         // Wetter automatisch nachziehen, sofern Ort UND Uhrzeit vorliegen - im
         // Hintergrund, damit das Speichern nicht auf den Wetterdienst wartet.
@@ -302,6 +341,13 @@ public class TrainingService(IApplicationDbContext db, INotificationService noti
         var created = await GetOwnedSessionAsync(userId, session.Id, ct, track: false);
         // Frisch angelegtes Training kann noch keine Fährte haben.
         return Result<TrainingSessionDto>.Success(ToDto(created!, hasGpsTrack: false));
+    }
+
+    private async Task NeuBerechnenAsync(Guid dogId, IReadOnlyCollection<Guid> exerciseIds, CancellationToken ct)
+    {
+        foreach (var exerciseId in exerciseIds)
+            await mastery.RecomputeAsync(dogId, exerciseId, ct);
+        if (exerciseIds.Count > 0) await db.SaveChangesAsync(ct);
     }
 
     private static bool IstDoppelteKennung(DbUpdateException e) =>
@@ -350,6 +396,37 @@ public class TrainingService(IApplicationDbContext db, INotificationService noti
 
     /// <summary>So viele offene Feedbacks liefert die Startseite höchstens (die Karte zeigt eines, der Rest wird gezählt).</summary>
     private const int MaxOpenFeedback = 20;
+
+    public async Task<Result<IReadOnlyDictionary<Guid, LetztesTrainingDto>>> GetLetzteAsync(Guid userId, IReadOnlyCollection<Guid> dogIds, CancellationToken ct = default)
+    {
+        // Eine Abfrage für alle Hunde: die Einheiten, zu denen es keine jüngere desselben Hundes gibt.
+        var letzte = await db.TrainingSessions
+            .Where(s => dogIds.Contains(s.DogId) && db.ZugaenglicheHundeIds(userId).Contains(s.DogId)
+                        && !db.TrainingSessions.Any(n => n.DogId == s.DogId
+                            && (n.Date > s.Date || (n.Date == s.Date && n.CreatedAt > s.CreatedAt))))
+            .Select(s => new
+            {
+                s.Id,
+                s.DogId,
+                s.Date,
+                Uebungen = s.Exercises
+                    .OrderBy(e => e.CreatedAt)
+                    .Select(e => new { e.ExerciseId, Name = e.Exercise != null ? e.Exercise.Name : e.FreeTextLabel, NameEn = e.Exercise != null ? e.Exercise.NameEn : null })
+                    .ToList(),
+            })
+            .ToListAsync(ct);
+
+        return Result<IReadOnlyDictionary<Guid, LetztesTrainingDto>>.Success(letzte
+            .GroupBy(s => s.DogId)
+            .ToDictionary(g => g.Key, g => g.Select(s => new LetztesTrainingDto(
+                s.Id,
+                s.Date,
+                s.Uebungen
+                    .Where(u => !string.IsNullOrWhiteSpace(u.Name))
+                    .DistinctBy(u => u.Name)
+                    .Select(u => new LetzteUebungDto(u.ExerciseId, u.Name!, u.NameEn))
+                    .ToList())).First()));
+    }
 
     public async Task<Result<IReadOnlyList<OpenFeedbackDto>>> GetOpenFeedbackAsync(Guid userId, IReadOnlyCollection<Guid> dogIds, CancellationToken ct = default)
     {
@@ -915,6 +992,7 @@ public class TrainingService(IApplicationDbContext db, INotificationService noti
             .ThenInclude(e => e.Exercise)
             .AsNoTracking()
             .ToListAsync(ct);
+        await GeloeschteUebungenNachladenAsync(sessions, ct);
 
         var dogNames = await db.Dogs
             .Where(d => assignedDogIds.Contains(d.Id))
@@ -973,9 +1051,23 @@ public class TrainingService(IApplicationDbContext db, INotificationService noti
             .Include(s => s.Exercises)
             .ThenInclude(e => e.Exercise);
 
-        if (!track) query = query.AsNoTracking();
+        if (track) return await query.FirstOrDefaultAsync(ct);
 
-        return await query.FirstOrDefaultAsync(ct);
+        var session = await query.AsNoTracking().FirstOrDefaultAsync(ct);
+        if (session is not null) await GeloeschteUebungenNachladenAsync([session], ct);
+        return session;
+    }
+
+    // Gelöschte Katalog-Übungen blendet der globale Filter auch über die Navigation aus; für die Anzeige
+    // hängen sie wieder dran. Nur für Abfragen ohne Change-Tracking.
+    private async Task GeloeschteUebungenNachladenAsync(IEnumerable<TrainingSession> sessions, CancellationToken ct)
+    {
+        var fehlende = sessions.SelectMany(s => s.Exercises).Where(e => e.ExerciseId is not null && e.Exercise is null).ToList();
+        if (fehlende.Count == 0) return;
+
+        var uebungen = await db.UebungenMitGeloeschtenAsync(fehlende.Select(e => e.ExerciseId!.Value), ct);
+        foreach (var e in fehlende)
+            e.Exercise = uebungen.GetValueOrDefault(e.ExerciseId!.Value);
     }
 
     // Für Ändern und Löschen: Trainer:innen nur selbst eingetragene Trainings
@@ -1081,7 +1173,8 @@ public class TrainingService(IApplicationDbContext db, INotificationService noti
         s.Date,
         s.DurationMinutes,
         s.Notes,
-        s.Exercises.Select(e => new TrainingExerciseDto(
+        // In der Reihenfolge des Eintragens: Zweimal am selben Tag geübt, zählt das letzte Mal (letzteStaende im Frontend).
+        s.Exercises.OrderBy(e => e.CreatedAt).Select(e => new TrainingExerciseDto(
             e.Id,
             e.ExerciseId,
             e.Exercise?.Name ?? e.FreeTextLabel ?? string.Empty,

@@ -105,7 +105,9 @@ function isImmutableKartenDatei(url) {
   return (
     url.pathname.startsWith("/karte/maplibre-") ||
     url.pathname.startsWith("/karte/schriften/") ||
-    url.pathname.startsWith("/karte/symbole/")
+    url.pathname.startsWith("/karte/symbole/") ||
+    // Die gesprochenen Ansagen tragen ihre Fassung im Dateinamen (/ansagen/de-1.mp3) und müssen auf dem Platz ohne Netz gehen.
+    url.pathname.startsWith("/ansagen/")
   );
 }
 
@@ -140,6 +142,11 @@ self.addEventListener("fetch", (event) => {
     // und aktualisiert den Cache - waitUntil muss dafür JETZT, synchron im
     // Handler, gesetzt werden (nach dem Auflösen von respondWith würde es werfen).
     const netz = fetch(request);
+    // Auch die Seite ohne Parameter hilft: Der Schnellzugriff am App-Symbol öffnet
+    // /dashboard?eintragen=faehrte, gespeichert ist meist nur /dashboard - und die
+    // Parameter liest die Seite selbst aus der Adresse. Bewusst nicht
+    // ignoreSearch: Das träfe auch die RSC-Antworten (?_rsc=) im selben Cache.
+    const gespeicherteSeite = () => caches.match(request).then((cached) => cached || caches.match(url.pathname));
     event.waitUntil(
       netz
         .then((response) => {
@@ -166,8 +173,7 @@ self.addEventListener("fetch", (event) => {
         // Nach dem Zeitlimit die gespeicherte Seite zeigen; gibt es keine,
         // weiter aufs Netz warten (kein 503 wegen des Zeitlimits).
         timer = setTimeout(() => {
-          caches
-            .match(request)
+          gespeicherteSeite()
             .then((gespeichert) => {
               if (gespeichert) antworte(gespeichert);
             })
@@ -175,8 +181,7 @@ self.addEventListener("fetch", (event) => {
         }, NAVIGATION_ZEITLIMIT_MS);
 
         netz.then(antworte, () =>
-          caches
-            .match(request)
+          gespeicherteSeite()
             .then((cached) => cached || caches.match("/offline"))
             // Weder Seite noch /offline gecacht (z.B. allererster Aufruf ohne
             // Internet) - respondWith() darf nie mit undefined aufgelöst

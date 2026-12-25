@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import { useRueckfrage } from "@/components/ui/rueckfrage";
 import { useT } from "@/lib/i18n";
 import { uebersetzbar } from "@/lib/i18n/sprachen";
+import { Ladefehler } from "@/components/ui/ladefehler";
 const CATS: GroupTrainingCategory[] = [0, 1, 2];
 const categoryLabel: Record<GroupTrainingCategory, string> = { 0: uebersetzbar("Welpen"), 1: uebersetzbar("Junghunde"), 2: uebersetzbar("Basis") };
 const categoryVariant: Record<GroupTrainingCategory, "default" | "secondary" | "outline"> = { 0: "default", 1: "secondary", 2: "outline" };
@@ -53,6 +54,8 @@ export default function GroupTrainingPage() {
   const t = useT();
   const rueckfrage = useRueckfrage();
   const [clubs, setClubs] = useState<Club[] | null>(null);
+  const [clubsFehler, setClubsFehler] = useState(false);
+  const [bibliothekFehler, setBibliothekFehler] = useState(false);
   const [clubId, setClubId] = useState("");
   const [library, setLibrary] = useState<GroupTrainingLibrary | null>(null);
 
@@ -85,7 +88,9 @@ export default function GroupTrainingPage() {
     try {
       const data = await api.get<GroupTrainingLibrary>(`/api/group-training/clubs/${id}/library`);
       setLibrary(data);
+      setBibliothekFehler(false);
     } catch (err) {
+      setBibliothekFehler(true);
       toast.error(err instanceof ApiError ? err.message : t("Bibliothek konnte nicht geladen werden."));
     }
   // t bewusst nicht in der Liste - siehe die Effekte oben: Der
@@ -101,7 +106,7 @@ export default function GroupTrainingPage() {
         setClubs(data);
         if (data.length > 0) setClubId((prev) => prev || data[0].id);
       })
-      .catch(() => setClubs([]));
+      .catch(() => setClubsFehler(true));
   }, []);
 
   useEffect(() => {
@@ -277,7 +282,9 @@ export default function GroupTrainingPage() {
         </p>
       </div>
 
-      {clubs === null ? (
+      {clubs === null && clubsFehler ? (
+        <Ladefehler text={t("Vereine konnten nicht geladen werden.")} />
+      ) : clubs === null ? (
         <div className="flex flex-col gap-4" aria-busy="true">
           <span className="sr-only">{t("Lädt…")}</span>
           <div className="h-36 rounded-xl bg-card motion-safe:animate-pulse" />
@@ -294,7 +301,7 @@ export default function GroupTrainingPage() {
             <div className="flex flex-col gap-2">
               <Label>{t("Verein")}</Label>
               <Select value={clubId} onValueChange={(v) => setClubId(v ?? "")}>
-                <SelectTrigger className="w-full sm:w-72">
+                <SelectTrigger aria-label={t("Verein")} className="w-full sm:w-72">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -308,7 +315,9 @@ export default function GroupTrainingPage() {
             </div>
           )}
 
-          {library === null ? (
+          {library === null && bibliothekFehler ? (
+            <Ladefehler text={t("Bibliothek konnte nicht geladen werden.")} onNochmal={() => void loadLibrary(clubId)} />
+          ) : library === null ? (
             <div className="flex flex-col gap-4" aria-busy="true">
               <span className="sr-only">{t("Lädt…")}</span>
               <div className="h-36 rounded-xl bg-card motion-safe:animate-pulse" />
@@ -356,7 +365,7 @@ export default function GroupTrainingPage() {
                       >
                         {t(categoryLabel[cat])}
                         {count > 0 && (
-                          <span className={cn("rounded-full px-1.5 text-xs tabular-nums", active ? "bg-primary/10 text-primary-text" : "bg-foreground/10 text-muted-foreground")}>
+                          <span className={cn("rounded-full px-1.5 text-xs tabular-nums", active ? "bg-primary/10 text-primary-text" : "bg-foreground/10 text-foreground")}>
                             {count}
                           </span>
                         )}
@@ -390,7 +399,7 @@ export default function GroupTrainingPage() {
                         <div className="flex flex-col gap-1">
                           <Label className="text-xs">{t("Kategorie")}</Label>
                           <Select value={String(exForm.category)} onValueChange={(v) => setExForm({ ...exForm, category: Number(v ?? "0") as GroupTrainingCategory })}>
-                            <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+                            <SelectTrigger aria-label={t("Kategorie")} className="w-40"><SelectValue /></SelectTrigger>
                             <SelectContent>
                               {CATS.map((c) => (
                                 <SelectItem key={c} value={String(c)}>{t(categoryLabel[c])}</SelectItem>
@@ -400,20 +409,20 @@ export default function GroupTrainingPage() {
                         </div>
                         <div className="flex flex-col gap-1">
                           <Label className="text-xs">{t("Dauer (Min)")}</Label>
-                          <Input type="number" min={1} max={180} className="w-24" value={exForm.durationMinutes} onChange={(e) => setExForm({ ...exForm, durationMinutes: e.target.value })} />
+                          <Input aria-label={t("Dauer (Min)")} type="number" min={1} max={180} className="w-24" value={exForm.durationMinutes} onChange={(e) => setExForm({ ...exForm, durationMinutes: e.target.value })} />
                         </div>
                       </div>
                       <div className="flex flex-col gap-1">
                         <Label className="text-xs">{t("Titel")}</Label>
-                        <Input value={exForm.title} onChange={(e) => setExForm({ ...exForm, title: e.target.value })} maxLength={200} />
+                        <Input aria-label={t("Titel")} value={exForm.title} onChange={(e) => setExForm({ ...exForm, title: e.target.value })} maxLength={200} />
                       </div>
                       <div className="flex flex-col gap-1">
                         <Label className="text-xs">{t("Fokus (z.B. Leinenführigkeit)")}</Label>
-                        <Input value={exForm.focus} onChange={(e) => setExForm({ ...exForm, focus: e.target.value })} maxLength={80} />
+                        <Input aria-label={t("Fokus (z.B. Leinenführigkeit)")} value={exForm.focus} onChange={(e) => setExForm({ ...exForm, focus: e.target.value })} maxLength={80} />
                       </div>
                       <div className="flex flex-col gap-1">
                         <Label className="text-xs">{t("Ablauf / Beschreibung")}</Label>
-                        <textarea className={textareaClass} rows={2} value={exForm.description} onChange={(e) => setExForm({ ...exForm, description: e.target.value })} maxLength={2000} />
+                        <textarea aria-label={t("Ablauf / Beschreibung")} className={textareaClass} rows={2} value={exForm.description} onChange={(e) => setExForm({ ...exForm, description: e.target.value })} maxLength={2000} />
                       </div>
                       <div className="flex flex-col gap-1.5">
                         <Label className="text-xs">{t("Bereitet auf Prüfung vor (optional)")}</Label>
@@ -481,7 +490,7 @@ export default function GroupTrainingPage() {
                         <div className="flex flex-col gap-1">
                           <Label className="text-xs">{t("Kategorie")}</Label>
                           <Select value={String(unitForm.category)} onValueChange={(v) => setUnitForm({ ...unitForm, category: Number(v ?? "0") as GroupTrainingCategory })}>
-                            <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+                            <SelectTrigger aria-label={t("Kategorie")} className="w-40"><SelectValue /></SelectTrigger>
                             <SelectContent>
                               {CATS.map((c) => (
                                 <SelectItem key={c} value={String(c)}>{t(categoryLabel[c])}</SelectItem>
@@ -491,12 +500,12 @@ export default function GroupTrainingPage() {
                         </div>
                         <div className="flex flex-1 flex-col gap-1">
                           <Label className="text-xs">{t("Titel")}</Label>
-                          <Input value={unitForm.title} onChange={(e) => setUnitForm({ ...unitForm, title: e.target.value })} maxLength={200} />
+                          <Input aria-label={t("Titel")} value={unitForm.title} onChange={(e) => setUnitForm({ ...unitForm, title: e.target.value })} maxLength={200} />
                         </div>
                       </div>
                       <div className="flex flex-col gap-1">
                         <Label className="text-xs">{t("Beschreibung (optional)")}</Label>
-                        <textarea className={textareaClass} rows={2} value={unitForm.description} onChange={(e) => setUnitForm({ ...unitForm, description: e.target.value })} maxLength={2000} />
+                        <textarea aria-label={t("Beschreibung (optional)")} className={textareaClass} rows={2} value={unitForm.description} onChange={(e) => setUnitForm({ ...unitForm, description: e.target.value })} maxLength={2000} />
                       </div>
 
                       <div className="flex flex-col gap-1.5">
@@ -545,7 +554,7 @@ export default function GroupTrainingPage() {
                               setAddExerciseId("");
                             }}
                           >
-                            <SelectTrigger className="flex-1">
+                            <SelectTrigger aria-label={t("Baustein hinzufügen…")} className="flex-1">
                               <SelectValue placeholder={t("Baustein hinzufügen…")} />
                             </SelectTrigger>
                             <SelectContent className="max-h-[60vh] touch-pan-y overscroll-contain">

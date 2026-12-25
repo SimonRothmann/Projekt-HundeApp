@@ -38,7 +38,26 @@ public record AccountExportDto(
     IReadOnlyList<GruppenanwesenheitExportDto>? Gruppenanwesenheit = null,
     IReadOnlyList<KursanmeldungExportDto>? Kursanmeldungen = null,
     IReadOnlyList<ArbeitszusageExportDto>? Arbeitszusagen = null,
-    IReadOnlyList<MitgliedsdatenExportDto>? Mitgliedsdaten = null);
+    IReadOnlyList<MitgliedsdatenExportDto>? Mitgliedsdaten = null,
+    IReadOnlyList<VereinsantragExportDto>? Vereinsantraege = null,
+    IReadOnlyList<GruppentrainerExportDto>? Gruppentrainer = null,
+    IReadOnlyList<BetreuungExportDto>? Betreuungen = null);
+
+/// <summary>Mein Antrag, einen Verein anzulegen.</summary>
+public record VereinsantragExportDto(
+    string Name,
+    string? Beschreibung,
+    string Status,
+    DateTimeOffset BeantragtAm,
+    DateTimeOffset? EntschiedenAm,
+    string? Begruendung);
+
+/// <summary>Eine Gruppe, die ich als Trainer:in führe.</summary>
+/// <param name="Rolle">"Hauptverantwortlich", "Trainer:in" oder "eingeladen".</param>
+public record GruppentrainerExportDto(string Gruppe, string Rolle, DateTimeOffset Seit);
+
+/// <summary>Eine Betreuung, in der ich Trainer:in oder betreutes Mitglied bin - ohne Namen der anderen Person, wie bei der Trainer-Rückmeldung.</summary>
+public record BetreuungExportDto(string MeineRolle, Guid HundId, DateOnly Seit);
 
 public record KontoExportDto(
     Guid Id,
@@ -67,15 +86,17 @@ public record EinstellungenExportDto(
     // Zeitzone des Geräts (IANA-Kennung); null = Vereinszeit (Europe/Berlin).
     string? Zeitzone = null,
     // Gewählte Einträge der unteren Leiste am Telefon; null = Vorgabe.
-    IReadOnlyList<string>? UntereLeiste = null);
+    IReadOnlyList<string>? UntereLeiste = null,
+    bool ErinnerungTrainingstage = true,
+    bool ErinnerungWochenrueckblick = true);
 
 /// <summary>
 /// Eine versendete Erinnerung - der Merkzettel gegen Doppelversand. Der Text steht
 /// unter Benachrichtigungen; hier nur, wofür und wann.
 /// </summary>
 /// <param name="Art">"Termin am Vortag", "Fährte nicht abgelaufen", "Offene Rückmeldungen", "Gesundheit: Frist in 14 Tagen", "Gesundheit: Frist heute", "Tierarzttermin morgen" oder "Merkzettel vor dem Training".</param>
-/// <param name="Bezug">Id des Termins bzw. der Fährte bzw. des Hundes (Merkzettel); bei den offenen Rückmeldungen leer.</param>
-/// <param name="Tag">Bei den offenen Rückmeldungen und dem Merkzettel: der Tag, für den sie versendet wurde.</param>
+/// <param name="Bezug">Id des Termins bzw. der Fährte bzw. des Hundes (Merkzettel, Trainingspause); bei den offenen Rückmeldungen, Trainingstag, zweitem Training und Wochenrückblick leer.</param>
+/// <param name="Tag">Bei den offenen Rückmeldungen, dem Merkzettel, Trainingstag und Wochenrückblick: der Tag, für den sie versendet wurde; bei der Trainingspause der Tag des letzten Trainings.</param>
 public record ErinnerungExportDto(string Art, Guid? Bezug, DateOnly? Tag, DateTimeOffset VersendetAm);
 
 /// <summary>
@@ -211,7 +232,8 @@ public record TrainingExportDto(
     string? RueckfrageZurRueckmeldung = null,
     DateTimeOffset? RueckfrageAm = null,
     // Wann die Trainer:in das Training als erledigt abgehakt hat.
-    DateTimeOffset? VonTrainerAbgehaktAm = null);
+    DateTimeOffset? VonTrainerAbgehaktAm = null,
+    string? VerfassungDesHundes = null);
 
 public record TrainingsuebungExportDto(
     string Uebung,
@@ -296,7 +318,9 @@ public record ZielExportDto(
     DateOnly? Pruefungstag = null,
     int? Punkte = null,
     string? Pruefungsnotiz = null,
-    IReadOnlyList<UebungPunkteExportDto>? Einzelpunkte = null);
+    IReadOnlyList<UebungPunkteExportDto>? Einzelpunkte = null,
+    string? Sportart = null,
+    string? Pruefungsordnung = null);
 
 public record PlanUebungExportDto(
     int Woche,

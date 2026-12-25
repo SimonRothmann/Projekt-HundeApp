@@ -30,7 +30,9 @@ public class KursEinladungService(
         // Der Link wäre von außen erreichbar - in einem Gast-Verein gibt es keinen.
         if (await db.Clubs.AnyAsync(c => c.Id == gruppe.ClubId && c.GuestUntil != null, ct))
             return Result<KursEinladungDto>.Failure(Gastkonto.NichtImDemoModus);
-        if (zeile.LinkedUserId is not null)
+        // Nur solange das verknüpfte Konto in der jetzigen Gruppe ist - nach dem Übernehmen in eine andere braucht es einen neuen Link.
+        if (zeile.LinkedUserId is { } konto
+            && await db.GroupMembers.AnyAsync(m => m.GroupId == zeile.GroupId && m.UserId == konto && m.Status == GroupMemberStatus.Active, ct))
             return Result<KursEinladungDto>.Failure("Diese Anmeldung gehört schon zu einem Konto.");
 
         // Ein neuer Code ersetzt den alten.
@@ -57,6 +59,10 @@ public class KursEinladungService(
 
         // Gast und echter Verein (oder umgekehrt): wie "gibt es nicht".
         if ((verein?.GuestUntil is not null) != await userLookup.IsGuestAsync(userId, ct))
+            return Result<AcceptKursEinladungResultDto>.NotFound(CodeUngueltig);
+
+        // Eine verknüpfte Anmeldung bleibt bei ihrem Konto.
+        if (zeile.LinkedUserId is { } verknuepft && verknuepft != userId)
             return Result<AcceptKursEinladungResultDto>.NotFound(CodeUngueltig);
 
         var jetzt = DateTimeOffset.UtcNow;
@@ -116,7 +122,7 @@ public class KursEinladungService(
         if (!ClubInviteCode.IstGueltigeForm(code)) return null;
         var jetzt = DateTimeOffset.UtcNow;
         var zeile = await db.GroupRegistrations.FirstOrDefaultAsync(
-            r => r.InviteCode == code && r.LinkedUserId == null && r.InviteExpiresAt > jetzt, ct);
+            r => r.InviteCode == code && r.InviteExpiresAt > jetzt, ct);
         if (zeile is null) return null;
         var gruppe = await db.Groups.FirstOrDefaultAsync(g => g.Id == zeile.GroupId, ct);
         if (gruppe is null) return null;

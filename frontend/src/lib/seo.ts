@@ -24,8 +24,10 @@ export const SITE = {
    * (Hundesport, Trainingstagebuch, Fährte, IGP), statt nur den Markennamen.
    */
   description:
-    "Kostenlose Trainingstagebuch-App für den Hundesport: Training dokumentieren, Fährten per GPS aufzeichnen und auswerten, Prüfungsordnungen für BH, IBGH und IGP.",
+    "Kostenlose Trainingstagebuch-App für den Hundesport: geführtes Training, Laufschema auf der Karte, Fährten per GPS und Trainingsplan für BH, IBGH und IGP.",
   locale: "de_DE",
+  /** Seiten mit eigenem `openGraph` erben das Vorschaubild nicht: Sie nennen dieses hier oder legen ein eigenes daneben. */
+  bild: "/opengraph-image",
 } as const;
 
 /**

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Dogity.Application.Abstractions;
 using Dogity.Application.Common;
 using Dogity.Application.Dogs;
@@ -154,6 +155,7 @@ public class ClubExamService(
         if (request.Date != tag.Date && await db.ClubExamEntries.AnyAsync(e => e.ExamId == tag.Id && e.Result != ClubExamResult.Open, ct))
             return Result<ClubExamDto>.Failure("Das Datum lässt sich nicht mehr ändern, sobald Ergebnisse eingetragen sind.");
 
+        var (altDatum, altBeginn) = (tag.Date, tag.StartTime);
         Uebernimm(tag, request);
         tag.UpdatedAt = timeProvider.GetUtcNow();
 
@@ -164,6 +166,10 @@ public class ClubExamService(
         foreach (var ordnungId in gewollt.Where(id => bisher.All(r => r.RegulationId != id)))
             db.ClubExamRegulations.Add(new ClubExamRegulation { ExamId = tag.Id, RegulationId = ordnungId });
         await db.SaveChangesAsync(ct);
+
+        var heute = Vereinszeit.Tag(timeProvider.GetUtcNow());
+        if (tag.Status != ClubExamStatus.Cancelled && (tag.Date, tag.StartTime) != (altDatum, altBeginn) && (altDatum >= heute || tag.Date >= heute))
+            await MeldeVerschiebungAsync(tag, userId, ct);
 
         return Result<ClubExamDto>.Success(await BaueAsync(tag, ct));
     }
@@ -571,6 +577,24 @@ public class ClubExamService(
             meldung = Meldung.Von("Neuer Prüfungstag im Verein {verein} am {datum}.", ("verein", verein), ("datum", tag.Date));
         foreach (var id in await db.VereinsPersonenIds(tag.ClubId).Where(id => id != userId).Distinct().ToListAsync(ct))
             await notifications.CreateAsync(id, meldung, $"/verein/kalender?verein={tag.ClubId}", ct);
+    }
+
+    /// <summary>Neues Datum oder neue Uhrzeit: eine Nachricht je Person mit gemeldetem Hund, nie an die handelnde.</summary>
+    private async Task MeldeVerschiebungAsync(ClubExam tag, Guid userId, CancellationToken ct)
+    {
+        var verein = await db.Clubs.Where(c => c.Id == tag.ClubId).Select(c => c.Name).FirstAsync(ct);
+        var hunde = await db.ClubExamEntries.Where(e => e.ExamId == tag.Id && e.DogId != null).Select(e => e.DogId!.Value).Distinct().ToListAsync(ct);
+        var gemeldet = new Dictionary<Guid, Guid>(); // Person -> einer ihrer gemeldeten Hunde (Ziel des Links)
+        foreach (var hundId in hunde)
+            foreach (var id in await db.BesitzerIds(hundId).ToListAsync(ct))
+                gemeldet.TryAdd(id, hundId);
+        gemeldet.Remove(userId);
+        // Ein Prüfungstag hat keinen Titel; die Uhrzeit nennt ein eigener Satz, sonst sähe man ihre Änderung nicht.
+        var meldung = tag.StartTime is { } zeit
+            ? Meldung.Von("Verschoben: Die Prüfung bei {verein} ist jetzt am {datum} um {zeit}.", ("verein", verein), ("datum", tag.Date), ("zeit", zeit.ToString("HH:mm", CultureInfo.InvariantCulture)))
+            : Meldung.Von("Verschoben: Die Prüfung bei {verein} ist jetzt am {datum}.", ("verein", verein), ("datum", tag.Date));
+        foreach (var (id, hundId) in gemeldet)
+            await notifications.CreateAsync(id, meldung, $"/dogs/{hundId}", ct);
     }
 
     /// <summary>Absage des Tages (oder sein Löschen): eine Nachricht je Mitglied-Team ohne Ergebnis.</summary>

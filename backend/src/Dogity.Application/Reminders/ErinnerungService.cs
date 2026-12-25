@@ -4,11 +4,13 @@ using Dogity.Application.Common;
 using Dogity.Application.Community;
 using Dogity.Application.Dogs;
 using Dogity.Application.Notifications;
+using Dogity.Application.Planning;
 using Dogity.Application.Preferences;
 using Dogity.Application.Training;
 using Dogity.Domain.Community;
 using Dogity.Domain.Dogs;
 using Dogity.Domain.Notifications;
+using Dogity.Domain.Planning;
 using Dogity.Domain.Tracking;
 using Dogity.Domain.Training;
 using Microsoft.EntityFrameworkCore;
@@ -29,7 +31,7 @@ namespace Dogity.Application.Reminders;
 /// bei einer Erinnerung besser als eine doppelte.
 ///
 /// Abgefragt wird nur, was gerade in Frage kommt (Termine des Folgetags, Fährten der letzten
-/// Stunden, Fristen der nächsten 14 Tage, Trainer:innen mit heute fälligem Rhythmus, offene Merkzettel, Konten mit erstem Hund vor 3 bis 30 Tagen) - außerhalb des Versandfensters (08-22 Uhr)
+/// Stunden, Fristen der nächsten 14 Tage, Trainer:innen mit heute fälligem Rhythmus, offene Merkzettel, Konten mit erstem Hund vor 3 bis 30 Tagen, Hunde mit Rhythmus am heutigen Wochentag, abends Besitzer:innen mit Training in den letzten 45 Tagen) - außerhalb des Versandfensters (08-22 Uhr)
 /// wird gar nichts geladen.
 /// </summary>
 public class ErinnerungService(
@@ -68,6 +70,9 @@ public class ErinnerungService(
         gesendet += await Abschnitt("Gesundheit", () => GesundheitAsync(jetzt, ct));
         gesendet += await Abschnitt("Merkzettel", () => MerkzettelAsync(jetzt, ct));
         gesendet += await Abschnitt("Erstes Training", () => ErstesTrainingAsync(jetzt, ct));
+        // Nach dem Merkzettel: Wer den schon bekommen hat, wird nicht noch einmal an den Trainingstag erinnert.
+        gesendet += await Abschnitt("Trainingstag", () => TrainingstagAsync(jetzt, ct));
+        gesendet += await Abschnitt("Rückblick am Abend", () => AbendAsync(jetzt, ct));
         return gesendet;
     }
 
@@ -667,6 +672,185 @@ public class ErinnerungService(
         return await VersendeAsync(Erinnerungsregeln.ErstesTrainingErinnerungen(jetzt, kandidaten, gesendet, zoneVon), ct);
     }
 
+    // ---- g) Trainingstag laut Rhythmus ----
+
+    private async Task<int> TrainingstagAsync(DateTimeOffset jetzt, CancellationToken ct)
+    {
+        var (frueh, spaet) = Ortszeit.TagSpanne(jetzt);
+        var maske = 0;
+        for (var tag = frueh; tag <= spaet; tag = tag.AddDays(1)) maske |= Erinnerungsregeln.TagesBit(tag.DayOfWeek);
+
+        var hunde = await db.DogTrainingRhythms
+            .Where(r => r.Dog!.ArchivedAt == null && (r.Days & maske) != 0)
+            .Select(r => new { r.DogId, r.Dog!.Name, Seit = r.UpdatedAt ?? r.CreatedAt })
+            .AsNoTracking()
+            .ToDictionaryAsync(r => r.DogId, ct);
+        if (hunde.Count == 0) return 0;
+
+        var hundeIds = hunde.Keys.ToList();
+        var gaeste = await userLookup.ListGuestUserIdsAsync(ct);
+        var besitzer = await db.DogOwners
+            .Where(o => hundeIds.Contains(o.DogId) && !gaeste.Contains(o.UserId))
+            .Select(o => new { o.DogId, o.UserId })
+            .AsNoTracking()
+            .ToListAsync(ct);
+        var nutzerIds = besitzer.Select(b => b.UserId).Distinct().ToList();
+        var erlaubt = await ErlaubtAsync(nutzerIds, ReminderType.TrainingDay, ct);
+        var zoneVon = await db.ZonenAsync(nutzerIds, ct);
+        // Das Tagebuch reicht acht Wochen zurück und deckt damit die 20 Tage der Regel.
+        var daten = await TrainingsDaten.LadenAsync(db, hundeIds, nutzerIds, frueh, ct, spaet);
+        var pausiert = await PausiertJeTagAsync(jetzt, hundeIds, nutzerIds, zoneVon, ct);
+        var uebungen = await OffeneUebungenAsync(hundeIds, spaet, ct);
+
+        var kandidaten = besitzer
+            .Where(b => daten.Rhythmus(b.DogId) is not null)
+            .Select(b =>
+            {
+                var heute = Ortszeit.Tag(jetzt, zoneVon(b.UserId));
+                return new TrainingstagKandidat(
+                    b.UserId, b.DogId, hunde[b.DogId].Name, erlaubt.Contains(b.UserId), pausiert[heute].Contains(b.DogId),
+                    daten.Rhythmus(b.DogId)!.Value, Ortszeit.Tag(hunde[b.DogId].Seit, zoneVon(b.UserId)), daten.Tagebuch(b.DogId).Select(t => t.Datum).ToList(),
+                    daten.Gruppentermine(b.UserId), uebungen(b.DogId, heute));
+            })
+            .ToList();
+
+        var tage = nutzerIds.Select(id => Ortszeit.Tag(jetzt, zoneVon(id))).Distinct().ToList();
+        var gesendet = (await db.SentReminders
+                .Where(r => (r.Type == ReminderType.TrainingDay || r.Type == ReminderType.TrainingNote)
+                    && tage.Contains(r.DayKey) && nutzerIds.Contains(r.UserId))
+                .Select(r => new ErinnerungsSchluessel(r.Type, r.UserId, r.ReferenceId, r.DayKey))
+                .ToListAsync(ct))
+            .ToHashSet();
+        return await VersendeAsync(Erinnerungsregeln.TrainingstagErinnerungen(jetzt, kandidaten, gesendet, zoneVon), ct);
+    }
+
+    /// <summary>
+    /// Je Hund und Tag die offenen Übungen der laufenden Planwoche seiner aktiven Ziele in Planreihenfolge - Woche und "erfüllt" wie im GoalService. Namen sind die deutschen Katalognamen.
+    /// </summary>
+    private async Task<Func<Guid, DateOnly, IReadOnlyList<string>>> OffeneUebungenAsync(
+        IReadOnlyCollection<Guid> hundeIds, DateOnly spaet, CancellationToken ct)
+    {
+        var ziele = await db.Goals
+            .Where(g => hundeIds.Contains(g.DogId) && g.Status == GoalStatus.Active && g.TrainingPlan!.Items.Any())
+            .Include(g => g.TrainingPlan)
+            .ThenInclude(p => p!.Items)
+            .ThenInclude(i => i.Exercise)
+            .AsNoTracking()
+            .ToListAsync(ct);
+        if (ziele.Count == 0) return (_, _) => [];
+
+        var itemIds = ziele.SelectMany(z => z.TrainingPlan!.Items.Select(i => i.Id)).ToList();
+        var erledigt = (await db.TrainingExercises
+                .Where(e => e.TrainingPlanItemId != null && itemIds.Contains(e.TrainingPlanItemId!.Value) && e.Success)
+                .GroupBy(e => e.TrainingPlanItemId!.Value)
+                .Select(g => new { ItemId = g.Key, Anzahl = g.Count() })
+                .ToListAsync(ct))
+            .ToDictionary(e => e.ItemId, e => e.Anzahl);
+        var pausen = await db.PauseZeitraeumeAsync(hundeIds, ct);
+        // Planbeginn in Vereinszeit: Die wenigen Stunden Unterschied zur Zone der Person ändern die Woche nur an ihrem Rand.
+        return (hundId, heute) => ziele
+            .Where(z => z.DogId == hundId && z.TargetDate >= heute)
+            .OrderBy(z => z.TargetDate)
+            .SelectMany(z =>
+            {
+                var woche = Trainingspausen.LaufendeWoche(
+                    Vereinszeit.Tag(z.CreatedAt), heute, pausen.GetValueOrDefault(hundId) ?? [], z.TrainingPlan!.Items.Max(i => i.WeekNumber));
+                return z.TrainingPlan.Items
+                    .Where(i => i.WeekNumber == woche && !i.IsRestWeek && erledigt.GetValueOrDefault(i.Id) < i.RepetitionsTarget)
+                    .OrderBy(i => i.DayIndex)
+                    .ThenBy(i => i.CreatedAt)
+                    .Select(i => i.Exercise?.Name ?? i.FreeTextLabel)
+                    .OfType<string>();
+            })
+            .ToList();
+    }
+
+    /// <summary>"Pausiert heute" gilt am Tag der Person - je vorkommendem Tag eine Abfrage.</summary>
+    private async Task<Dictionary<DateOnly, HashSet<Guid>>> PausiertJeTagAsync(
+        DateTimeOffset jetzt, IReadOnlyCollection<Guid> hundeIds, IReadOnlyCollection<Guid> nutzerIds,
+        Func<Guid, TimeZoneInfo> zoneVon, CancellationToken ct)
+    {
+        var pausiert = new Dictionary<DateOnly, HashSet<Guid>>();
+        foreach (var tag in nutzerIds.Select(id => Ortszeit.Tag(jetzt, zoneVon(id))).Distinct())
+            pausiert[tag] = (await db.ActivePausesAsync(hundeIds, tag, ct)).Keys.ToHashSet();
+        return pausiert;
+    }
+
+    // ---- h) Abends: zweites Training, Pause, Wochenrückblick ----
+
+    private async Task<int> AbendAsync(DateTimeOffset jetzt, CancellationToken ct)
+    {
+        // Nur wenn es irgendwo Abend ist - sonst gibt es den ganzen Tag nichts zu laden.
+        var zonen = (await db.UserPreferences.Where(p => p.TimeZone != null).Select(p => p.TimeZone!).Distinct().AsNoTracking().ToListAsync(ct))
+            .Select(Ortszeit.Zone)
+            .Append(Vereinszeit.Zone);
+        if (!zonen.Any(z => Erinnerungsregeln.ImVersandfenster(jetzt, z)
+                && Ortszeit.Lokal(jetzt, z).Hour >= Erinnerungsregeln.RueckblickAbStunde)) return 0;
+
+        // In Frage kommt, wessen Hund in der längsten Spanne der Regeln (Pause, 45 Tage) trainiert wurde.
+        var (frueh, spaet) = Ortszeit.TagSpanne(jetzt);
+        var seit = frueh.AddDays(-Erinnerungsregeln.PauseBisTagen);
+        var nutzerIds = await db.DogOwners
+            .Where(o => o.Dog!.ArchivedAt == null && db.TrainingSessions.Any(s => s.DogId == o.DogId && s.Date >= seit && s.Date <= spaet))
+            .Select(o => o.UserId)
+            .Distinct()
+            .ToListAsync(ct);
+        var gaeste = (await userLookup.ListGuestUserIdsAsync(ct)).ToHashSet();
+        nutzerIds = nutzerIds.Where(id => !gaeste.Contains(id)).ToList();
+        if (nutzerIds.Count == 0) return 0;
+
+        // Alle eigenen Hunde dieser Personen, auch die ohne Training in der Spanne.
+        var besitz = await db.DogOwners
+            .Where(o => nutzerIds.Contains(o.UserId) && o.Dog!.ArchivedAt == null)
+            .OrderBy(o => o.CreatedAt)
+            .Select(o => new { o.UserId, o.DogId, Name = o.Dog!.Name })
+            .AsNoTracking()
+            .ToListAsync(ct);
+        var hundeIds = besitz.Select(b => b.DogId).Distinct().ToList();
+
+        var stand = await db.TrainingSessions
+            .Where(s => hundeIds.Contains(s.DogId) && s.Date <= spaet)
+            .GroupBy(s => s.DogId)
+            .Select(g => new { DogId = g.Key, Tage = g.Select(s => s.Date).Distinct().Count(), Letztes = g.Max(s => s.Date) })
+            .ToDictionaryAsync(s => s.DogId, ct);
+        var wocheSeit = frueh.AddDays(-6);
+        var zuletzt = (await db.TrainingSessions
+                .Where(s => hundeIds.Contains(s.DogId) && s.Date >= wocheSeit && s.Date <= spaet)
+                .Select(s => new { s.DogId, s.Date, s.DurationMinutes })
+                .AsNoTracking()
+                .ToListAsync(ct))
+            .ToLookup(s => s.DogId, s => (s.Date, s.DurationMinutes));
+        var rhythmusSeit = await db.DogTrainingRhythms
+            .Where(r => hundeIds.Contains(r.DogId))
+            .Select(r => new { r.DogId, Seit = r.UpdatedAt ?? r.CreatedAt })
+            .ToDictionaryAsync(r => r.DogId, r => r.Seit, ct);
+
+        var zoneVon = await db.ZonenAsync(nutzerIds, ct);
+        var pausiert = await PausiertJeTagAsync(jetzt, hundeIds, nutzerIds, zoneVon, ct);
+        var trainingstage = await ErlaubtAsync(nutzerIds, ReminderType.TrainingBreak, ct);
+        var rueckblick = await ErlaubtAsync(nutzerIds, ReminderType.WeeklyReview, ct);
+
+        var kandidaten = besitz.GroupBy(b => b.UserId).Select(person =>
+        {
+            var heute = Ortszeit.Tag(jetzt, zoneVon(person.Key));
+            var hunde = person.Select(h => new HundStand(
+                h.DogId, h.Name, pausiert[heute].Contains(h.DogId),
+                stand.TryGetValue(h.DogId, out var s) ? s.Tage : 0, s?.Letztes, zuletzt[h.DogId].ToList(),
+                rhythmusSeit.TryGetValue(h.DogId, out var seitWann) ? Ortszeit.Tag(seitWann, zoneVon(person.Key)) : null)).ToList();
+            return new AbendKandidat(
+                person.Key, trainingstage.Contains(person.Key), rueckblick.Contains(person.Key),
+                person.Any(h => rhythmusSeit.ContainsKey(h.DogId)), hunde);
+        }).ToList();
+
+        var gesendet = (await db.SentReminders
+                .Where(r => (r.Type == ReminderType.SecondTraining || r.Type == ReminderType.TrainingBreak || r.Type == ReminderType.WeeklyReview)
+                    && nutzerIds.Contains(r.UserId))
+                .Select(r => new ErinnerungsSchluessel(r.Type, r.UserId, r.ReferenceId, r.DayKey))
+                .ToListAsync(ct))
+            .ToHashSet();
+        return await VersendeAsync(Erinnerungsregeln.AbendErinnerungen(jetzt, kandidaten, gesendet, zoneVon), ct);
+    }
+
     // ---- gemeinsam ----
 
     /// <summary>
@@ -677,7 +861,7 @@ public class ErinnerungService(
     {
         var zeilen = await db.UserPreferences
             .Where(p => nutzerIds.Contains(p.UserId))
-            .Select(p => new { p.UserId, p.ReminderSessions, p.ReminderTracks, p.ReminderHealth, p.ReminderTrainingNotes })
+            .Select(p => new { p.UserId, p.ReminderSessions, p.ReminderTracks, p.ReminderHealth, p.ReminderTrainingNotes, p.ReminderTrainingDays, p.ReminderWeeklyReview })
             .AsNoTracking()
             .ToListAsync(ct);
         var ausgeschaltet = zeilen
@@ -686,6 +870,8 @@ public class ErinnerungService(
                 ReminderType.SessionDayBefore => z.ReminderSessions,
                 ReminderType.TrackNotWalked => z.ReminderTracks,
                 ReminderType.TrainingNote => z.ReminderTrainingNotes,
+                ReminderType.TrainingDay or ReminderType.SecondTraining or ReminderType.TrainingBreak => z.ReminderTrainingDays,
+                ReminderType.WeeklyReview => z.ReminderWeeklyReview,
                 _ => z.ReminderHealth
             }))
             .Select(z => z.UserId)

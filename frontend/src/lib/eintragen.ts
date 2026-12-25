@@ -249,6 +249,33 @@ export function zuletztChips(
   return chips;
 }
 
+/** Was GET /api/trainings/exercise-history je Übung liefert. */
+export type UebungsVerlauf = ZuletztChip & {
+  /** An wie vielen verschiedenen Tagen geübt. */
+  tage: number;
+  /** Der letzte dieser Tage, JJJJ-MM-TT. */
+  zuletzt: string;
+};
+
+export type LangeNichtChip = ZuletztChip & { wochen: number };
+
+/**
+ * "Lange nicht geübt": was der Hund an mindestens drei Tagen geübt hat und zuletzt vor 21 bis 180 Tagen - längste
+ * Pause zuerst, höchstens drei. `ausser` wie bei {@link zuletztChips}.
+ */
+export function langeNichtChips(
+  verlauf: readonly UebungsVerlauf[] | null | undefined,
+  ausser: ReadonlySet<string> = new Set(),
+  jetzt: number = Date.now(),
+): LangeNichtChip[] {
+  return (verlauf ?? [])
+    .map((u) => ({ ...u, pause: -tageBisPruefung(u.zuletzt, jetzt) }))
+    .filter((u) => u.tage >= 3 && u.pause >= 21 && u.pause <= 180 && !ausser.has(inhaltsSchluessel(u.exerciseId, u.name)))
+    .sort((a, b) => b.pause - a.pause)
+    .slice(0, 3)
+    .map(({ exerciseId, name, nameEn, pause }) => ({ exerciseId, name, nameEn, wochen: Math.floor(pause / 7) }));
+}
+
 // ---- Übungssuche ----
 
 export type KatalogGruppe = { sport: Sport; uebungen: Exercise[] };

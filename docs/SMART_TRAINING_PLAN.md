@@ -145,6 +145,11 @@ lässt, hat sie nicht mehr sicher. Pausentage werden abgezogen (wie bei der Plan
 verliert seine sicheren Übungen nicht. Der Schnitt wird auf eine Stelle **abgerundet** angezeigt (3,96 steht nie als
 4,0 neben „wackelig“).
 
+**Rot erst, wenn es eng wird (seit 2.1):** Mehr als sechs Wochen vor der Prüfung zeigt die Oberfläche statt Rot den
+Fortschritt ("Prüfungsreife: 2 von 8 Übungen sitzen, 3 in Arbeit", `istNochZeit`). So lange vorher fehlt bei jedem
+Team noch viel, und ein neues Ziel begann bisher mit einer Warnung. Die Berechnung und die Meldeliste des Vereins
+bleiben unverändert.
+
 **Gewicht:** Höchstpunkte der Übung; Ordnungen ganz ohne Punkte (Agility, Hoopers, Rally Obedience) zählen jede Übung
 gleich; eine Übung ohne Punkte in einer Ordnung mit Punkten (BH Teil B, Freifolge) bekommt das Gewicht der kleinsten
 bewerteten, damit sie nicht unsichtbar wird. **Wahlübungen** (`IsMandatory = false`) zählen mit halbem Gewicht: Im
@@ -177,4 +182,8 @@ Aufrufs werden gesammelt geladen (Ordnungsfassungen, Übungen, Mastery aller Hun
 betreuende Trainer:innen; Fremde 404). Oberfläche: Chip „Prüfungsreife: gelb · 2 offen, 3 wackelig“ auf der Zielkarte
 der Startseite und im Plan der Hundeseite (dort sehen sie auch Trainer:innen); Tipp öffnet das Fenster
 (`PruefungsreifeKarte`).
+
+**Immer am selben Ort:** Steht bei allen Trainings mit Ort der letzten acht Wochen derselbe (mindestens fünf,
+`Pruefungsreife.EinzigerOrt`), sagt das Fenster es und rät zu einem Training auf fremdem Platz. "Zu Hause klappt es, dort
+nicht" ist eines der häufigsten Themen in den Foren. Die Ampel ändert das nicht, und Trainings ohne Ort zählen nicht mit.
 

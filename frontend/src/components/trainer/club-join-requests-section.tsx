@@ -135,7 +135,7 @@ export function ClubJoinRequestsSection({
         </CardTitle>
         {clubs.length > 1 && (
           <Select value={selectedClubId} onValueChange={(value) => setSelectedClubId(value ?? "")}>
-            <SelectTrigger className="w-48 max-w-full">
+            <SelectTrigger aria-label={t("Verein")} className="w-48 max-w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

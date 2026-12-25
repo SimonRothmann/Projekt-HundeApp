@@ -239,9 +239,17 @@ public class ClubWorkService(IApplicationDbContext db, IUserLookupService userLo
         if (request.Date > Heute() && await db.ClubWorkParticipations.AnyAsync(p => p.ClubWorkEventId == einsatz.Id, ct))
             return Result<ClubWorkEventDto>.Failure("Bei dem Einsatz sind schon Helfer:innen abgehakt - das Datum kann nicht in die Zukunft liegen.");
 
+        var altDatum = einsatz.Date;
         Uebernimm(einsatz, request);
         einsatz.UpdatedAt = timeProvider.GetUtcNow();
         await db.SaveChangesAsync(ct);
+
+        if (vorschau.Vereinsleben && einsatz.Date != altDatum && (altDatum >= Heute() || einsatz.Date >= Heute()))
+        {
+            var meldung = Meldung.Von("Verschoben: {titel} ist jetzt am {datum}.", ("titel", einsatz.Title), ("datum", einsatz.Date));
+            foreach (var id in await db.ClubWorkSignups.Where(s => s.ClubWorkEventId == einsatz.Id && s.IsComing && s.UserId != userId).Select(s => s.UserId).ToListAsync(ct))
+                await notifications.CreateAsync(id, meldung, $"/verein/kalender?verein={clubId}", ct);
+        }
 
         return Result<ClubWorkEventDto>.Success(await BaueAsync(einsatz, ct));
     }

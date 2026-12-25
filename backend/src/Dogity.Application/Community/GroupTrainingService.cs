@@ -170,6 +170,12 @@ public class GroupTrainingService(IApplicationDbContext db) : IGroupTrainingServ
         var referencing = await db.GroupTrainingUnitItems.Where(i => i.GroupTrainingExerciseId == exerciseId).ToListAsync(ct);
         foreach (var item in referencing)
             item.DeletedAt = now;
+        // Termine (auch vergangene) behalten den Titel als Freitext. Der Titel (200) passt in FreeText (500).
+        foreach (var item in await db.GroupTrainingSessionItems.Where(i => i.GroupTrainingExerciseId == exerciseId).ToListAsync(ct))
+        {
+            item.FreeText = exercise.Title;
+            item.GroupTrainingExerciseId = null;
+        }
         exercise.DeletedAt = now;
         await db.SaveChangesAsync(ct);
         return Result.Success();

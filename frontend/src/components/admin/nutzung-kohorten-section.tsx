@@ -19,7 +19,7 @@ export function NutzungKohortenSection({ cohorts }: { cohorts: AdminCohort[] }) 
           {t("Neue Konten je Monat")}
         </CardTitle>
         <p className="text-sm text-muted-foreground">
-          {t("Konten nach Anmeldemonat: Kommen sie nach dem ersten Tag wieder? Regelmäßig heißt: in den letzten 30 Tagen an mindestens 2 Tagen etwas angelegt.")}
+          {t("Konten nach Anmeldemonat: Kommen sie nach dem ersten Tag wieder? Regelmäßig heißt: in den letzten 30 Tagen an mindestens 2 Tagen etwas angelegt. Zweites Training: an einem weiteren Tag eines eingetragen, höchstens 14 Tage nach dem ersten.")}
         </p>
       </CardHeader>
       <CardContent>
@@ -43,6 +43,18 @@ export function NutzungKohortenSection({ cohorts }: { cohorts: AdminCohort[] }) 
                   <Wert label={t("kam wieder")} wert={kohorte.cameBack} />
                   <Wert label={t("davon jetzt regelmäßig")} wert={kohorte.regularLast30Days} />
                 </dl>
+              )}
+              {kohorte.secondTrainingDecided + kohorte.secondTrainingOpen > 0 && (
+                <p className="mt-2 flex flex-wrap justify-between gap-x-3 text-xs text-muted-foreground tabular-nums">
+                  <span>
+                    {t("Zweites Training in 14 Tagen: {wert}", {
+                      wert: kohorte.secondTrainingDecided === 0
+                        ? "–"
+                        : t("{n} von {gesamt}", { n: kohorte.secondTrainingWithin14Days, gesamt: kohorte.secondTrainingDecided }),
+                    })}
+                  </span>
+                  {kohorte.secondTrainingOpen > 0 && <span>{t("noch offen: {n}", { n: kohorte.secondTrainingOpen })}</span>}
+                </p>
               )}
             </li>
           ))}

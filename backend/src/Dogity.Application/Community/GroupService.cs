@@ -33,6 +33,7 @@ public class GroupService(IApplicationDbContext db, IUserLookupService userLooku
                 g.TrainerId,
                 g.ClubId,
                 g.MaxAgeWeeks,
+                ClubName = db.Clubs.Where(c => c.Id == g.ClubId).Select(c => c.Name).FirstOrDefault(),
                 MemberCount = g.Members.Count(m => m.Status == GroupMemberStatus.Active)
             })
             .AsNoTracking()
@@ -40,7 +41,7 @@ public class GroupService(IApplicationDbContext db, IUserLookupService userLooku
 
         var trainerLookup = await userLookup.FindByIdsAsync(rows.Select(r => r.TrainerId).Distinct().ToList(), ct);
         var groups = rows
-            .Select(r => new GroupDto(r.Id, r.Name, r.Description, r.TrainerId, r.ClubId, r.MemberCount, TrainerDisplayName(trainerLookup, r.TrainerId), MaxAgeWeeks: r.MaxAgeWeeks))
+            .Select(r => new GroupDto(r.Id, r.Name, r.Description, r.TrainerId, r.ClubId, r.MemberCount, TrainerDisplayName(trainerLookup, r.TrainerId), MaxAgeWeeks: r.MaxAgeWeeks, ClubName: r.ClubName))
             .ToList();
 
         return Result<IReadOnlyList<GroupDto>>.Success(groups);
@@ -49,9 +50,9 @@ public class GroupService(IApplicationDbContext db, IUserLookupService userLooku
     private static string? TrainerDisplayName(IReadOnlyDictionary<Guid, UserLookupResult> lookup, Guid trainerId) =>
         lookup.TryGetValue(trainerId, out var info) ? $"{info.FirstName} {info.LastName}".Trim() : null;
 
-    private static GroupTrainerDto ToTrainerDto(IReadOnlyDictionary<Guid, UserLookupResult> lookup, Guid userId, bool isLead) =>
+    private static GroupTrainerDto ToTrainerDto(IReadOnlyDictionary<Guid, UserLookupResult> lookup, Guid userId, bool isLead, bool mitEmail) =>
         lookup.TryGetValue(userId, out var info)
-            ? new GroupTrainerDto(userId, info.Email, info.FirstName, info.LastName, isLead)
+            ? new GroupTrainerDto(userId, mitEmail ? info.Email : "", info.FirstName, info.LastName, isLead)
             : new GroupTrainerDto(userId, "(unbekannt)", "", "", isLead);
 
     /// <summary>
@@ -73,7 +74,8 @@ public class GroupService(IApplicationDbContext db, IUserLookupService userLooku
         if (group is null)
             return Result<GroupDetailDto>.NotFound("Gruppe nicht gefunden.");
 
-        // Offene Einladungen sieht nur, wer die Gruppe verwaltet.
+        // Offene Einladungen, die anderen Mitglieder und E-Mail-Adressen sieht nur, wer die Gruppe verwaltet
+        // (docs/BERECHTIGUNGEN.md, "Wer sieht was").
         var verwaltet = await GetManageableGroupAsync(userId, groupId, ct) is not null;
         List<GroupMember> invited = !verwaltet
             ? []
@@ -101,7 +103,7 @@ public class GroupService(IApplicationDbContext db, IUserLookupService userLooku
             memberLookup.TryGetValue(m.UserId, out var info)
                 ? new GroupMemberDto(m.UserId, info.Email, info.FirstName, info.LastName, m.Role, m.JoinedAt)
                 : new GroupMemberDto(m.UserId, "(unbekannt)", "", "", m.Role, m.JoinedAt);
-        var members = group.Members.Select(ToMemberDto).ToList();
+        var members = group.Members.Where(m => verwaltet || m.UserId == userId).Select(ToMemberDto).ToList();
 
         // Vor der Zusage nur die eingegebene Adresse - der Name gehört der
         // eingeladenen Person, bis sie annimmt. Vorher ließ sich über eine
@@ -111,17 +113,17 @@ public class GroupService(IApplicationDbContext db, IUserLookupService userLooku
 
         // Hauptverantwortliche:r zuerst, danach die weiteren Trainer:innen
         // alphabetisch - die Liste steht so in der Oberfläche.
-        var trainers = new List<GroupTrainerDto> { ToTrainerDto(memberLookup, group.TrainerId, isLead: true) };
+        var trainers = new List<GroupTrainerDto> { ToTrainerDto(memberLookup, group.TrainerId, isLead: true, mitEmail: verwaltet) };
         trainers.AddRange(coTrainerIds
             .Where(id => id != group.TrainerId)
-            .Select(id => ToTrainerDto(memberLookup, id, isLead: false))
+            .Select(id => ToTrainerDto(memberLookup, id, isLead: false, mitEmail: verwaltet))
             .OrderBy(t => t.FirstName)
             .ThenBy(t => t.LastName));
         trainers.AddRange(invitedTrainers.Select(t =>
             new GroupTrainerDto(t.UserId, EingeladeneAdresse(t.UserId, t.InvitedEmail), "", "", IsLead: false, IsInvited: true)));
 
         var dto = new GroupDetailDto(
-            new GroupDto(group.Id, group.Name, group.Description, group.TrainerId, group.ClubId, members.Count, TrainerDisplayName(memberLookup, group.TrainerId), MaxAgeWeeks: group.MaxAgeWeeks),
+            new GroupDto(group.Id, group.Name, group.Description, group.TrainerId, group.ClubId, group.Members.Count, TrainerDisplayName(memberLookup, group.TrainerId), MaxAgeWeeks: group.MaxAgeWeeks),
             members,
             trainers,
             invited.Select(m => new GroupMemberDto(m.UserId, EingeladeneAdresse(m.UserId, m.InvitedEmail), "", "", m.Role, m.JoinedAt)).ToList());
@@ -265,6 +267,7 @@ public class GroupService(IApplicationDbContext db, IUserLookupService userLooku
         var previousTrainerId = group.TrainerId;
         group.TrainerId = request.TrainerId;
         await db.SaveChangesAsync(ct);
+        await BeendeBetreuungenInGruppeAsync(groupId, previousTrainerId, ct);
         // Beide Seiten abgleichen: die/der bisherige Hauptverantwortliche kann
         // dadurch das Trainer-Kennzeichen verlieren, die/der neue es bekommen.
         await trainerRoles.SyncAsync([previousTrainerId, request.TrainerId], ct);
@@ -378,8 +381,26 @@ public class GroupService(IApplicationDbContext db, IUserLookupService userLooku
 
         entry.DeletedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(ct);
+        await BeendeBetreuungenInGruppeAsync(groupId, trainerUserId, ct);
         await trainerRoles.SyncAsync(trainerUserId, ct);
         return Result.Success();
+    }
+
+    /// <summary>
+    /// Die Betreuungen, die diese Person bei Mitgliedern der Gruppe hält, enden mit ihrer Aufgabe dort - außer sie
+    /// bestehen über eine Gruppe weiter. Läuft NACH dem Speichern, damit die Abfrage den neuen Stand liest.
+    /// </summary>
+    private async Task BeendeBetreuungenInGruppeAsync(Guid groupId, Guid trainerId, CancellationToken ct)
+    {
+        var mitglieder = db.GroupMembers
+            .Where(m => m.GroupId == groupId && m.Status == GroupMemberStatus.Active)
+            .Select(m => m.UserId);
+        var betreuungen = await db.TrainerAssignments
+            .Where(a => a.TrainerId == trainerId && mitglieder.Contains(a.MemberId))
+            .OhneGemeinsameGruppe(db)
+            .ToListAsync(ct);
+        foreach (var b in betreuungen) b.DeletedAt = DateTimeOffset.UtcNow;
+        await db.SaveChangesAsync(ct);
     }
 
     public async Task<Result> AddMemberAsync(Guid trainerId, Guid groupId, AddMemberRequest request, CancellationToken ct = default)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { erzeugeIcs, faltIcsZeile, icsDateiname, icsZeitpunkt, kannInKalender, maskiereIcsText, type KalenderTermin } from "./kalender";
+import { erzeugeIcs, faltIcsZeile, icsDateiname, icsZeitpunkt, kannInKalender, maskiereIcsText, oeffnetKalenderSelbst, trainingstageIcs, type KalenderTermin } from "./kalender";
 
 const JETZT = new Date("2026-10-01T08:00:00Z");
 const termin: KalenderTermin = {
@@ -137,6 +137,42 @@ describe("erzeugeIcs", () => {
   it("gibt einem Termin ohne Dauer mindestens eine Minute", () => {
     const zeilen = entfaltet(erzeugeIcs({ ...termin, durationMinutes: 0 }, JETZT));
     expect(zeilen).toContain("DTEND:20261005T163100Z");
+  });
+});
+
+describe("oeffnetKalenderSelbst", () => {
+  const iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)";
+
+  it("nur Safari und die App vom Home-Bildschirm auf iPhone und iPad", () => {
+    expect(oeffnetKalenderSelbst(`${iphone} Version/18.5 Mobile/15E148 Safari/604.1`, "iPhone", 5)).toBe(true);
+    expect(oeffnetKalenderSelbst(`${iphone} Mobile/15E148`, "iPhone", 5)).toBe(true);
+    expect(oeffnetKalenderSelbst(`${iphone} CriOS/140.0 Mobile/15E148 Safari/604.1`, "iPhone", 5)).toBe(false);
+    expect(oeffnetKalenderSelbst("Mozilla/5.0 (Linux; Android 15) Chrome/140.0 Mobile Safari/537.36", "Linux armv8l", 5)).toBe(false);
+  });
+});
+
+describe("trainingstageIcs", () => {
+  // JETZT ist Donnerstag, der 1.10.2026.
+  const serie = { hundId: "h1", titel: "Training mit Bello", beschreibung: "Los geht's: https://dogity.net/dogs/h1/training" };
+
+  it("beginnt am nächsten gewählten Tag und wiederholt sich zwölf Wochen lang, zur Ortszeit", () => {
+    const zeilen = entfaltet(trainingstageIcs({ ...serie, tage: 1 + 8, stunde: 18 }, JETZT));
+    expect(zeilen).toContain("DTSTART:20261005T180000");
+    expect(zeilen).toContain("DTEND:20261005T183000");
+    expect(zeilen).toContain("RRULE:FREQ=WEEKLY;UNTIL=20261227T180000;BYDAY=MO,TH");
+    expect(zeilen).toContain("TRIGGER:-PT2H");
+  });
+
+  it("ohne Uhrzeit: ganztägig mit Erinnerung um 9 Uhr", () => {
+    const zeilen = entfaltet(trainingstageIcs({ ...serie, tage: 64, stunde: null }, JETZT));
+    expect(zeilen).toContain("DTSTART;VALUE=DATE:20261004");
+    expect(zeilen).toContain("DTEND;VALUE=DATE:20261005");
+    expect(zeilen).toContain("RRULE:FREQ=WEEKLY;UNTIL=20261226;BYDAY=SU");
+    expect(zeilen).toContain("TRIGGER:PT9H");
+  });
+
+  it("nimmt bei nur einem Tag, der heute ist, den der nächsten Woche", () => {
+    expect(entfaltet(trainingstageIcs({ ...serie, tage: 8, stunde: 7 }, JETZT))).toContain("DTSTART:20261008T070000");
   });
 });
 

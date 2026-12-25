@@ -27,7 +27,7 @@ public partial class KatalogTexteEnTests
     {
         var db = InMemoryDbContext.Create();
         var dienste = Dienste(db);
-        await SportCatalogSeeder.SeedAsync(dienste);
+        await Vorlage.Katalog.KopierenNachAsync(db);
         await CountrySeeder.SeedAsync(dienste);
         return db;
     }
@@ -329,16 +329,21 @@ public partial class KatalogTexteEnTests
     }
 
     [Fact]
-    public async Task Seeder_AeltereDeutscheFassung_BekommtDasZugehoerigeEnglisch_GeaenderteBleibtDeutsch()
+    public async Task Seeder_FruehereEigeneFassung_BekommtDenHeutigenText_GeaenderteBleibtDeutsch()
     {
         await using var db = await KatalogAsync();
-        // Der Seeder überschreibt die Bewertung einer bestehenden Übung nie: Datenbanken, die vor dem
-        // geänderten Seed-Text angelegt wurden, tragen noch die ältere Fassung (z. B. BH/Fußarbeit).
-        var aeltere = FciTexteEn.Uebungen[("BH", "Fußarbeit")].Single(t => t.ScoringCriteria!.StartsWith("Hund läuft eng"));
+        // Datenbanken, die vor einem geänderten Seed-Text angelegt wurden, tragen noch die ältere
+        // Fassung (z. B. BH/Fußarbeit). Der Seeder erkennt sie an der Textdatei und erneuert beide Sprachen.
         var fussarbeit = await db.Exercises.Include(e => e.Sport).SingleAsync(e => e.Sport!.Code == "BH" && e.Name == "Fußarbeit");
+        var (heute, heuteEn) = (fussarbeit.ScoringCriteria, fussarbeit.ScoringCriteriaEn);
+        var aeltere = FciTexteEn.Uebungen[("BH", "Fußarbeit")].Single(t => t.ScoringCriteria!.StartsWith("Hund läuft eng"));
         fussarbeit.ScoringCriteria = aeltere.ScoringCriteria;
-        fussarbeit.ScoringCriteriaEn = null;
-        // Ein Admin hat den deutschen Text selbst geändert: Das Englisch zum Original passte nicht dazu.
+        fussarbeit.ScoringCriteriaEn = aeltere.ScoringCriteriaEn;
+        // Eine nationale Übung hat kein Englisch, ihr alter Text steht in SportCatalogSeeder.Altfassungen.cs.
+        var tunnel = await db.Exercises.Include(e => e.Sport).SingleAsync(e => e.Sport!.Code == "AGILITY" && e.Name == "Tunnel");
+        var tunnelHeute = tunnel.ScoringCriteria;
+        tunnel.ScoringCriteria = "Fester Tunnel. Bis zu vier Stück im Parcours, einer davon 3 bis 4 Meter lang.";
+        // Ein Admin hat den deutschen Text selbst geändert: Er bleibt, und das Englisch zum Original passte nicht dazu.
         var geaendert = await db.Exercises.Include(e => e.Sport).SingleAsync(e => e.Sport!.Code == "BH" && e.Name == "Freifolge");
         geaendert.ScoringCriteria = "Vom Admin umgeschrieben.";
         geaendert.ScoringCriteriaEn = null;
@@ -346,9 +351,10 @@ public partial class KatalogTexteEnTests
 
         await SportCatalogSeeder.SeedAsync(Dienste(db));
 
-        Assert.Equal(aeltere.ScoringCriteriaEn, (await db.Exercises.FindAsync(fussarbeit.Id))!.ScoringCriteriaEn);
-        Assert.Contains("close to and attentively beside the handler", aeltere.ScoringCriteriaEn);
-        Assert.Null((await db.Exercises.FindAsync(geaendert.Id))!.ScoringCriteriaEn);
+        Assert.NotEqual(aeltere.ScoringCriteria, heute);
+        Assert.Equal((heute, heuteEn), (fussarbeit.ScoringCriteria, fussarbeit.ScoringCriteriaEn));
+        Assert.Equal(tunnelHeute, tunnel.ScoringCriteria);
+        Assert.Equal(("Vom Admin umgeschrieben.", null), (geaendert.ScoringCriteria, geaendert.ScoringCriteriaEn));
     }
 
     [Fact]

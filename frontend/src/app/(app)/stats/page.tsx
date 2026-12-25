@@ -8,27 +8,27 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { BarChart, ChevronDown, ChevronRight, Dog } from "lucide-react";
+import { BarChart, ChevronDown, ChevronRight, Dog, TrendingUp } from "lucide-react";
 import { toast } from "sonner";
 import { ConditionStats } from "@/components/dogs/condition-stats";
-import { FaehrtenTrend, TrendBadge } from "@/components/tracking/faehrten-trend";
+import { BESSER_AB, FaehrtenTrend, TrendBadge } from "@/components/tracking/faehrten-trend";
 
 import { useSprache, useT } from "@/lib/i18n";
 import { uebungName } from "@/lib/katalog-name";
 import { zahlText } from "@/lib/ortsformat";
 import { wochenBeschriftungen } from "@/lib/wochenachse";
+import { Ladefehler } from "@/components/ui/ladefehler";
 
 /**
- * Übungs-Aufschlüsselung eines Hundes: lädt bei Aufklappen die Kennzahlen pro
- * Übung (schwächste zuerst) und zeigt eine rein regelbasierte, lokale
- * Fokus-Empfehlung - ganz ohne externe KI. Die schwächste Übung (niedrigste
- * Ø-Bewertung) ist die Empfehlung, worauf als Nächstes hingearbeitet werden
- * sollte.
+ * Übungen eines Hundes: Was besser läuft als früher, steht offen da - das ist der Grund, die Statistik zu öffnen.
+ * Aufgeklappt folgen die Kennzahlen pro Übung (schwächste zuerst), daraus die rein regelbasierte, lokale
+ * Fokus-Empfehlung ganz ohne externe KI, und die Verfassung.
  */
-function DogExercises({ dogId }: { dogId: string }) {
+function DogExercises({ dogId, offen, onToggle }: { dogId: string; offen: boolean; onToggle: () => void }) {
   const t = useT();
   const sprache = useSprache();
   const [rows, setRows] = useState<DogExerciseStat[] | null>(null);
+  const [fehler, setFehler] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -37,22 +37,46 @@ function DogExercises({ dogId }: { dogId: string }) {
       .then((data) => {
         if (active) setRows(data);
       })
-      .catch((err) => {
-        if (active) {
-          setRows([]);
-          toast.error(err instanceof ApiError ? err.message : t("Übungs-Statistik konnte nicht geladen werden."));
-        }
-      });
+      .catch(() => active && setFehler(true));
     return () => {
       active = false;
     };
-    // t bewusst nicht in der Liste: Der Uebersetzer wird hier nur im
-    // Fehlerfall gebraucht. Stuende er drin, liefe der ganze Abruf bei
-    // jedem Sprachwechsel erneut - Daten neu laden, weil ein Toast
-    // anders heissen wuerde.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dogId]);
 
+  const besser = (rows ?? [])
+    .filter((ex) => (ex.ratingTrend ?? 0) >= BESSER_AB)
+    .sort((a, b) => b.ratingTrend! - a.ratingTrend!)
+    .slice(0, 3);
+
+  return (
+    <>
+      {besser.length > 0 && (
+        <p className="flex min-w-0 items-start gap-2 text-sm">
+          <TrendingUp className="mt-0.5 size-4 shrink-0 text-erfolg-text" aria-hidden />
+          <span className="min-w-0 [overflow-wrap:anywhere]">
+            {t("Läuft besser als am Anfang: {uebungen}", { uebungen: besser.map((ex) => uebungName(ex, sprache)).join(", ") })}
+          </span>
+        </p>
+      )}
+      <div className="border-t pt-2">
+        <Button variant="ghost" size="sm" className="h-7 self-start px-2 text-xs text-muted-foreground coarse:min-h-11" aria-expanded={offen} onClick={onToggle}>
+          {offen ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
+          {t("Übungen & Schwerpunkte")}
+        </Button>
+        {offen && (
+          <div className="mt-2 flex flex-col gap-4">
+            {fehler ? <Ladefehler text={t("Übungs-Statistik konnte nicht geladen werden.")} /> : <UebungsListe rows={rows} />}
+            <ConditionStats dogId={dogId} />
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+
+function UebungsListe({ rows }: { rows: DogExerciseStat[] | null }) {
+  const t = useT();
+  const sprache = useSprache();
   if (rows === null) return <p className="text-xs text-muted-foreground">{t("Lädt…")}</p>;
   if (rows.length === 0) return <p className="text-xs text-muted-foreground">{t("Noch keine Übungen erfasst.")}</p>;
 
@@ -92,6 +116,7 @@ export default function StatsPage() {
   const [stats, setStats] = useState<DashboardStats | null>(() => getCachedDataSync<DashboardStats>("stats-dashboard"));
   // Einblenden nur, wenn die Seite erst nach dem Platzhalter erscheint - nicht bei Daten aus dem Speicher.
   const [ladeteZuerst] = useState(stats === null);
+  const [ladeFehler, setLadeFehler] = useState(false);
   // #hund-{id} (Link von der Hundeseite): Karte des Hundes mit aufgeklappten Übungen.
   const [sprungHund] = useState<string | null>(() =>
     typeof window === "undefined" ? null : (/^#hund-(.+)$/.exec(window.location.hash)?.[1] ?? null),
@@ -119,7 +144,9 @@ export default function StatsPage() {
         setStats(fresh);
         await setCachedData("stats-dashboard", fresh);
       } catch (err) {
-        if (!cached) toast.error(err instanceof ApiError ? err.message : t("Statistiken konnten nicht geladen werden."));
+        if (cached) return;
+        setLadeFehler(true);
+        toast.error(err instanceof ApiError ? err.message : t("Statistiken konnten nicht geladen werden."));
       }
     }
     load();
@@ -148,7 +175,9 @@ export default function StatsPage() {
         <p className="text-muted-foreground">{t("Trainingsfortschritt im Überblick.")}</p>
       </div>
 
-      {stats === null ? (
+      {stats === null && ladeFehler ? (
+        <Ladefehler text={t("Statistiken konnten nicht geladen werden.")} />
+      ) : stats === null ? (
         <div aria-busy="true" className="platzhalter-verzoegert flex flex-col gap-4">
           <span className="sr-only">{t("Lädt…")}</span>
           <div className="h-48 rounded-xl bg-card motion-safe:animate-pulse" />
@@ -255,27 +284,7 @@ export default function StatsPage() {
                   )}
                   <FaehrtenTrend dogId={dog.dogId} hoechstens={10} />
                   {dog.sessionCount > 0 && (
-                    <div className="border-t pt-2">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-7 self-start px-2 text-xs text-muted-foreground coarse:min-h-11"
-                        onClick={() => toggleDog(dog.dogId)}
-                      >
-                        {openDogs.has(dog.dogId) ? (
-                          <ChevronDown className="size-3.5" />
-                        ) : (
-                          <ChevronRight className="size-3.5" />
-                        )}
-                        {t("Übungen & Schwerpunkte")}
-                      </Button>
-                      {openDogs.has(dog.dogId) && (
-                        <div className="mt-2 flex flex-col gap-4">
-                          <DogExercises dogId={dog.dogId} />
-                          <ConditionStats dogId={dog.dogId} />
-                        </div>
-                      )}
-                    </div>
+                    <DogExercises dogId={dog.dogId} offen={openDogs.has(dog.dogId)} onToggle={() => toggleDog(dog.dogId)} />
                   )}
                 </CardContent>
               </Card>

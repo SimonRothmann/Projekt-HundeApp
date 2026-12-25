@@ -2630,7 +2630,15 @@ namespace Dogity.Infrastructure.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasDefaultValue(true);
 
+                    b.Property<bool>("ReminderTrainingDays")
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
                     b.Property<bool>("ReminderTrainingNotes")
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<bool>("ReminderWeeklyReview")
                         .HasColumnType("boolean")
                         .HasDefaultValue(true);
 

@@ -81,6 +81,12 @@ public class UserPreference : Entity
     /// <summary>Erinnerung vor dem Training an das, was auf dem Merkzettel des Hundes steht. Standard: ja.</summary>
     public bool ReminderTrainingNotes { get; set; } = true;
 
+    /// <summary>Erinnerung am Trainingstag, Nachfrage zum zweiten Training und nach einer Pause. Standard: ja.</summary>
+    public bool ReminderTrainingDays { get; set; } = true;
+
+    /// <summary>Wochenrückblick am Sonntagabend. Standard: ja.</summary>
+    public bool ReminderWeeklyReview { get; set; } = true;
+
     /// <summary>Zusammenfassung offener Rückmeldungen (nur für Trainer:innen relevant). Standard: ja.</summary>
     public bool ReminderTrainerSummary { get; set; } = true;
 

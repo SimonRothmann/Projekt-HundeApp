@@ -4,14 +4,15 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Archive, ArchiveRestore, ChevronDown, CirclePause, Eye, Pencil, Plus, Printer, Trash2, Users } from "lucide-react";
+import { Archive, ArchiveRestore, CalendarClock, ChevronDown, CirclePause, Eye, Pencil, Plus, Printer, Trash2, Users } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
-import type { Dog, DogBetreuung, DogOwner } from "@/lib/types";
+import type { Dog, DogBetreuung, DogOwner, Goal } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Sheet, BottomSheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { BetreuungenSection } from "@/components/dogs/betreuungen-section";
 import { CoOwnersSection } from "@/components/dogs/co-owners-section";
 import { PausenSection } from "@/components/dogs/pausen-section";
+import { TrainingstageSection } from "@/components/dogs/trainingstage-section";
 import { HUNDELISTE_IMMER } from "@/lib/hundeliste";
 import { clearCachedData } from "@/lib/read-cache";
 import { useRueckfrage } from "@/components/ui/rueckfrage";
@@ -33,6 +34,7 @@ const ZEILE =
  */
 export function DogActionsSheet({
   dog,
+  goals,
   isOwner,
   owners,
   currentUserId,
@@ -44,6 +46,7 @@ export function DogActionsSheet({
   archivierte,
 }: {
   dog: Dog;
+  goals: Goal[];
   isOwner: boolean;
   owners: DogOwner[];
   currentUserId: string | undefined;
@@ -62,6 +65,7 @@ export function DogActionsSheet({
   const router = useRouter();
   const [mitbesitzerOffen, setMitbesitzerOffen] = useState(false);
   const [pauseOffen, setPauseOffen] = useState(false);
+  const [tageOffen, setTageOffen] = useState(false);
   const [betreuungOffen, setBetreuungOffen] = useState(false);
   // Wer den Hund betreut. Geladen wird erst beim Öffnen des Sheets: Die Liste
   // gehört den Besitzer:innen und wird auf der Hundeseite sonst nirgends gebraucht.
@@ -171,7 +175,14 @@ export function DogActionsSheet({
                 <span className="min-w-0 flex-1">{t("Trainingspause")}</span>
                 <ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition-transform", pauseOffen && "rotate-180")} />
               </button>
-              {pauseOffen && <PausenSection dog={dog} onChanged={onChanged} />}
+              {pauseOffen && <PausenSection dog={dog} goals={goals} onChanged={onChanged} />}
+
+              <button type="button" className={ZEILE} aria-expanded={tageOffen} onClick={() => setTageOffen((v) => !v)}>
+                <CalendarClock className="size-4 shrink-0" />
+                <span className="min-w-0 flex-1">{t("Trainingstage")}</span>
+                <ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition-transform", tageOffen && "rotate-180")} />
+              </button>
+              {tageOffen && <TrainingstageSection key={dog.id} dogId={dog.id} hundName={dog.name} />}
 
               <button
                 type="button"
